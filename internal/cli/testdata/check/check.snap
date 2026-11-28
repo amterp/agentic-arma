@@ -1,0 +1,97 @@
+### TITLE ###
+default check explains why it cannot report a pass
+### ARGS ###
+check
+testdata/missions/clean
+### HEMTT ###
+unused
+### STDERR ###
+No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run HEMTT's default rules.
+### EXIT ###
+3
+
+### TITLE ###
+HEMTT reports no findings on a clean mission
+### ARGS ###
+check
+--all-lints
+testdata/missions/clean
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+
+### TITLE ###
+corpus counts SQF and embedded diagnostics across missions
+### ARGS ###
+check
+--corpus
+testdata/missions
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+"defects" HEMTT data warning L-S12 "type.sqf":1:1 "Invalid argument type"
+"defects" Incomplete HEMTT data error SPE2 "mission.sqm":19 field "Mission.Entities.Item1.Attributes.condition" (script 1:14) "SQF syntax could not be parsed"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 2. SQF files staged: 7. Embedded fields staged: 8.
+Lint findings: 1. Blocking diagnostics: 1. Incomplete missions: 1.
+L-S12 1
+SPE2 1
+### EXIT ###
+3
+
+### TITLE ###
+binary source diagnostics locate the field without a text line
+### ARGS ###
+check
+--all-lints
+### HEMTT ###
+binary
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+HEMTT data help L-S13 "mission.sqm" field "Mission.init" (script 1:6) "Undefined variable"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 1.
+Lint findings: 1. Blocking diagnostics: 0. Incomplete missions: 0.
+### EXIT ###
+1
+
+### TITLE ###
+missing HEMTT gives the setup step
+### ARGS ###
+check
+testdata/missions/clean
+--all-lints
+### HEMTT ###
+missing
+### STDOUT ###
+HEMTT may download its own reference data.
+### STDERR ###
+aarma check: "HEMTT is required. Install hemtt and put it on PATH"
+### EXIT ###
+3
+
+### TITLE ###
+HEMTT crash is incomplete
+### ARGS ###
+check
+testdata/missions/clean
+--all-lints
+### HEMTT ###
+crash
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
+### STDERR ###
+aarma check: "HEMTT check exited 1 without a readable diagnostic"
+### EXIT ###
+3

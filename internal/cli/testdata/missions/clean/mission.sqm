@@ -1,0 +1,25 @@
+version = 54;
+class Mission
+{
+    class Entities
+    {
+        class Item0
+        {
+            dataType = "Object";
+            class Attributes
+            {
+                init = "private _caption = ""Ready"";" \n "hint _caption;";
+            };
+        };
+        class Item1
+        {
+            class Attributes
+            {
+                condition = "this";
+                onActivation = "private _count = count thisList;";
+                onDeactivation = "private _trigger = thisTrigger;";
+            };
+            dataType = "Trigger";
+        };
+    };
+};

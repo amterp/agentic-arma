@@ -7,8 +7,8 @@ import (
 	"io"
 	"sync"
 
+	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/wiki"
-
 	"github.com/amterp/ra"
 )
 
@@ -20,11 +20,13 @@ var parseMu sync.Mutex
 type Dependencies struct {
 	HTTP     wiki.Downloader
 	CacheDir func() (string, error)
+	HEMTT    check.Runner
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
 	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios.", stdout)
 	wiki := registerWiki(root, stdout)
+	check := registerCheck(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -38,6 +40,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *wiki.used {
 		return wiki.run(ctx, stdout, stderr, deps)
+	}
+	if *check.used {
+		return check.run(ctx, stdout, stderr, deps.HEMTT)
 	}
 	return 0
 }

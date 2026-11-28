@@ -1,0 +1,233 @@
+package check
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+const (
+	maxMissionBytes = 32 << 20
+	projectTOML     = `name = "Mission check"
+prefix = "aarma"
+[version]
+major = 0
+minor = 0
+patch = 0
+git_hash = 0
+`
+	addonConfig = `class CfgPatches { class aarma_mission { requiredAddons[] = {}; }; };` + "\n"
+)
+
+type Report struct {
+	Files    int
+	Fields   int
+	Dataset  string
+	Findings []Finding
+}
+
+var compiledFiles = regexp.MustCompile(`Compiled ([0-9]+) sqf files`)
+
+func Version(ctx context.Context, runner Runner) (string, error) {
+	result, err := runner.Run(ctx, "", "--version")
+	if err != nil {
+		return "", err
+	}
+	version, ok := strings.CutPrefix(strings.TrimSpace(result.Stdout), "hemtt ")
+	if result.ExitCode != 0 || !ok || version == "" || strings.ContainsAny(version, "\r\n") {
+		return "", fmt.Errorf("HEMTT did not report its version")
+	}
+	return version, nil
+}
+
+func Mission(ctx context.Context, runner Runner, mission string) (Report, error) {
+	project, err := os.MkdirTemp("", "aarma-check-*")
+	if err != nil {
+		return Report{}, err
+	}
+	defer os.RemoveAll(project)
+	addon := filepath.Join(project, "addons", "mission")
+	source := filepath.Join(addon, "source")
+	for _, dir := range []string{filepath.Join(project, ".hemtt"), source} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return Report{}, err
+		}
+	}
+	for _, file := range []struct{ path, content string }{
+		{filepath.Join(project, ".hemtt", "project.toml"), projectTOML},
+		{filepath.Join(addon, "$PBOPREFIX$"), "aarma\\addons\\mission\n"},
+		{filepath.Join(addon, "config.cpp"), addonConfig},
+	} {
+		if err := os.WriteFile(file.path, []byte(file.content), 0o600); err != nil {
+			return Report{}, err
+		}
+	}
+	sqm, files, err := copyMission(mission, source)
+	if err != nil {
+		return Report{}, err
+	}
+	sqm, binary, err := textMission(ctx, runner, project, sqm)
+	if err != nil {
+		return Report{}, err
+	}
+	embedded, err := extractScripts(sqm)
+	if err != nil {
+		return Report{}, err
+	}
+	fields, err := writeScripts(source, embedded)
+	if err != nil {
+		return Report{}, err
+	}
+	result, err := runner.Run(ctx, project, "check", "--no-color")
+	if err != nil {
+		return Report{}, err
+	}
+	findings := readFindings(project, result, fields, binary)
+	if result.ExitCode != 0 && len(findings) == 0 {
+		return Report{}, fmt.Errorf("HEMTT check exited %d without a readable diagnostic", result.ExitCode)
+	}
+	count := 0
+	if match := compiledFiles.FindStringSubmatch(result.Stdout); match != nil {
+		count, _ = strconv.Atoi(match[1])
+	}
+	if count != files+len(fields) {
+		findings = append(findings, Finding{
+			Code: "HEMTT", Severity: "error", Incomplete: true,
+			Message: fmt.Sprintf("HEMTT accounted for %d of %d staged SQF inputs", count, files+len(fields)),
+		})
+	}
+	dataset := "revision not reported by HEMTT"
+	if strings.Contains(result.Stdout, "falling back to bundled version") {
+		dataset = "bundled with HEMTT"
+	}
+	return Report{Files: files, Fields: len(fields), Findings: findings, Dataset: dataset}, nil
+}
+
+func copyMission(mission, dest string) ([]byte, int, error) {
+	root, err := os.OpenRoot(mission)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer root.Close()
+	var sqm []byte
+	var found bool
+	var files int
+	err = fs.WalkDir(root.FS(), ".", func(rel string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if rel == "." {
+			return nil
+		}
+		if entry.Type()&fs.ModeSymlink != 0 {
+			return fmt.Errorf("mission contains a symbolic link at %q", rel)
+		}
+		local := filepath.FromSlash(rel)
+		if entry.IsDir() {
+			return os.Mkdir(filepath.Join(dest, local), 0o700)
+		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("mission contains a non-regular file at %q", rel)
+		}
+		input, err := root.Open(local)
+		if err != nil {
+			return err
+		}
+		defer input.Close()
+		if strings.EqualFold(rel, "mission.sqm") {
+			if found {
+				return fmt.Errorf("mission contains more than one mission.sqm")
+			}
+			found = true
+			sqm, err = readMissionData(input)
+			return err
+		}
+		if strings.EqualFold(filepath.Ext(rel), ".sqf") {
+			files++
+		}
+		output, err := os.OpenFile(filepath.Join(dest, local), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return err
+		}
+		_, copyErr := io.Copy(output, input)
+		return errors.Join(copyErr, output.Close())
+	})
+	if err == nil && !found {
+		err = fmt.Errorf("mission folder is missing mission.sqm")
+	}
+	return sqm, files, err
+}
+
+func readMissionData(input io.Reader) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(input, maxMissionBytes+1))
+	if err == nil && len(data) > maxMissionBytes {
+		return nil, fmt.Errorf("mission.sqm exceeds %d bytes", maxMissionBytes)
+	}
+	return data, err
+}
+
+func textMission(ctx context.Context, runner Runner, project string, data []byte) ([]byte, bool, error) {
+	if !bytes.HasPrefix(data, []byte("\x00raP")) {
+		return data, false, nil
+	}
+	input, output := "mission.sqm", "mission-text.sqm"
+	if err := os.WriteFile(filepath.Join(project, input), data, 0o600); err != nil {
+		return nil, true, err
+	}
+	result, err := runner.Run(ctx, project, "utils", "config", "derapify", input, output, "--no-color")
+	if err != nil {
+		return nil, true, err
+	}
+	if result.ExitCode != 0 {
+		return nil, true, fmt.Errorf("HEMTT could not convert binarized mission.sqm (exit %d)", result.ExitCode)
+	}
+	file, err := os.Open(filepath.Join(project, output))
+	if err != nil {
+		return nil, true, fmt.Errorf("HEMTT did not write converted mission.sqm: %w", err)
+	}
+	defer file.Close()
+	text, err := readMissionData(file)
+	return text, true, err
+}
+
+func writeScripts(source string, scripts []embeddedScript) (map[string]embeddedScript, error) {
+	files := make(map[string]embeddedScript, len(scripts))
+	for i, script := range scripts {
+		name := fmt.Sprintf("aarma-field-%05d.sqf", i+1)
+		file, err := os.OpenFile(filepath.Join(source, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return nil, fmt.Errorf("stage embedded script for %s: %w", script.field, err)
+		}
+		_, writeErr := io.WriteString(file, script.code+"\n")
+		if err := errors.Join(writeErr, file.Close()); err != nil {
+			return nil, err
+		}
+		files[name] = script
+	}
+	return files, nil
+}
+
+func Corpus(dir string) ([]string, error) {
+	var missions []string
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() && entry.Type().IsRegular() && strings.EqualFold(entry.Name(), "mission.sqm") {
+			missions = append(missions, filepath.Dir(path))
+		}
+		return nil
+	})
+	if err == nil && len(missions) == 0 {
+		err = fmt.Errorf("no mission.sqm files found below the corpus directory")
+	}
+	return missions, err
+}

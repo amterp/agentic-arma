@@ -1,7 +1,7 @@
 # Design
 
-Status: draft, not yet built. Decisions that are settled live in `.fencil/`; this document explains
-how the parts fit and what is still open.
+Status: draft. The CLI provides reference lookup and mission lint. Settled decisions live in
+`.fencil/`.
 
 ## Goal
 
@@ -84,8 +84,9 @@ and a minimal `config.cpp`). On one fixture mission with HEMTT 1.23.1 on macOS:
   so missions can be read offline however they were saved.
 
 One fixture is not the corpus test above, and none of this checked the script that lives inside
-`mission.sqm` as init fields and trigger expressions. That script would have to be extracted
-before it can be linted.
+`mission.sqm` as init fields and trigger expressions. The `check` command now extracts
+that script and reports its field and source line where available. `--corpus` runs the defaults
+against a directory of missions. Rules stay opt-in until they pass the admission tests.
 
 ### 3. Knowledge base
 
@@ -179,10 +180,12 @@ the rules below prevent is reach from anywhere else.
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
-- The CLI starts one program, the game, and stops only the game. It reads only the game's log.
-  A screenshot is of the game's own frame or window, never the desktop.
-- Nothing updates itself or downloads code (`no-background-fetch`). The addon has no installer.
-  Data fetches (the wiki) happen only in a command the user runs for that purpose.
+- The live commands start and stop the game and read its log. A screenshot is of the game's own
+  frame or window, never the desktop. `check` runs user-installed HEMTT on a temporary copy to
+  convert binarized mission files and lint scripts.
+- The project never updates itself or downloads code (`no-background-fetch`). The addon has no
+  installer. The CLI fetches the wiki only on explicit request. When `check` runs HEMTT, HEMTT
+  may download its own reference data.
 - Text that comes out of the game, a mod or the wiki is data. Tool output marks it as such, and
   no tool treats it as instruction.
 

@@ -2,7 +2,8 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-The CLI can look up SQF commands and event handlers. The live bridge is in development.
+The CLI can look up SQF commands and event handlers and check mission scripts. The live bridge is
+in development.
 [docs/design.md](docs/design.md) describes how the parts fit together.
 
 The project has three parts:
@@ -28,6 +29,25 @@ aarma wiki search Frame --kind event --limit 5
 `fetch` downloads a pinned revision of the [ACE command dataset](https://github.com/acemod/arma3-wiki)
 and prints its commit and date. `search` reads the local cache. An exact match includes every syntax
 variant, argument and return type, and locality. A partial name shows a page of matching names.
+
+## Check mission scripts
+
+Install [HEMTT](https://hemtt.dev/installation/) and put `hemtt` on `PATH`. Run these commands on
+Windows or Linux:
+
+```sh
+aarma check --all-lints path/to/mission
+aarma check --corpus path/to/mission-collection
+```
+
+`check` copies mission files into a temporary project and checks `.sqf` files, Eden init fields,
+and trigger expressions. HEMTT may download its own reference data. The output identifies the
+HEMTT version and shows diagnostics at the mission paths or embedded fields they refer to.
+
+Without a flag, `check` only runs rules that pass the project's admission tests. No rules have
+qualified yet. `--all-lints` and `--corpus` run HEMTT's non-pedantic rules so their results can be
+examined. A parse or tool error reports an incomplete check. Exit codes are 0 for a clean run,
+1 for findings, 2 for invalid arguments, and 3 for an incomplete check.
 
 ## Prior art
 

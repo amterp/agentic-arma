@@ -1,0 +1,15 @@
+id = "mission-lint-admission"
+question = "When does the check command report a HEMTT rule by default?"
+tags = ["offline", "testing", "cli"]
+paths = ["internal/check", "internal/cli/check.go"]
+
+[[revisions]]
+id = "9bilznh2"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "The default check reports admitted rules. A rule is admitted after it finds no defects in working missions that exercise it and reports a seeded defect that fails in the game. The initial admitted set is empty, so default check reports an incomplete result. All-lints and corpus runs use HEMTT's non-pedantic defaults explicitly."
+why = "A finding from a working mission can teach agents to ignore the tool. A clean result is meaningful only when the tool checks an admitted rule. Parse and preprocessing errors block coverage and are reported as incomplete checks."
+review = "Review the default result and the explicit rule evaluation commands."

@@ -1,0 +1,1 @@
+addMissionEventHandler ["UnrecognizableFixtureEvent", {}];

@@ -20,3 +20,21 @@ it; both should be exactly what the user built or installed.'''
   date = 2026-11-28
   quote = "updating itself in the background every six hours is crazy to me."
   note = "Reaction to an existing bridge whose plugin checks for and installs new versions in the background by default."
+
+[[revisions]]
+id = "xmjch5b8"
+base = "dxsp6y3d"
+date = 2026-11-28
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "This project never updates itself and fetches data only in a command the user runs for that purpose. A user-installed external tool may fetch its own reference data during an explicitly invoked command. The check command tells the user that HEMTT may download its reference data."
+why = "The project controls when its own code makes network requests. Letting HEMTT manage its reference data keeps stock HEMTT usable on Windows and Linux. A HEMTT lint result can change after the tool refreshes its data."
+change = "Clarify that the restriction applies to this project's code. The owner allowed user-installed HEMTT to manage its own reference downloads when check invokes it."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "Let HEMTT fetch"
+  note = "Asked whether aarma check should block HEMTT from reaching the network. This option allowed stock HEMTT on Windows and Linux to download its own reference data, with disclosure in command output and documentation."

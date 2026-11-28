@@ -14,6 +14,10 @@ CLI tests run through the argument parser and compare stdout, stderr and the exi
 snapshots. To accept a changed snapshot, run `go test ./internal/cli -update=<file-name>` and
 review the diff.
 
+To exercise the installed linter, run `AARMA_REAL_HEMTT=1 go test ./internal/cli -run TestRealHEMTT`.
+HEMTT may download its own reference data. The local gate uses a fake process runner to check
+how the CLI stages missions and reports results.
+
 ## Speed comes first
 
 The suite exists so that changes ship quickly without a person checking them. A test earns its
