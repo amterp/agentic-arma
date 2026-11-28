@@ -149,11 +149,8 @@ func scriptErrorBlock(data []byte, firstEnd int, atEOF bool) (int, errorResult) 
 		case bytes.HasPrefix(body, []byte("Error position: <")):
 			sawPosition = true
 			positionComplete = bytes.HasSuffix(body, []byte{'>'})
-		case positionComplete:
-			if bytes.HasPrefix(body, []byte("Error ")) || bytes.HasPrefix(body, []byte("Error:")) {
-				return finishErrorBlock(data, end, atEOF)
-			}
-			return 0, errorMissing
+		case positionComplete && (bytes.HasPrefix(body, []byte("Error ")) || bytes.HasPrefix(body, []byte("Error:"))):
+			return finishErrorBlock(data, end, atEOF)
 		case timestamped:
 			return 0, errorMissing
 		case sawPosition:

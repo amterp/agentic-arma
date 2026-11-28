@@ -19,7 +19,7 @@ import (
 
 const logError = " 1:02:03 Error in expression <_result =\r\n" +
 	"   _counter + 1>\r\n" +
-	" 1:02:03 Error position: <_counter +\r\n" +
+	" 1:02:03 Error position: <_counter >\r\n" +
 	"   1>\r\n" +
 	" 1:02:03 Error Undefined variable in expression: _counter\r\n"
 
