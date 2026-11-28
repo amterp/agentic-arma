@@ -20,6 +20,12 @@ Work is tracked on a kan board in `.kan/`. `kan board describe` explains the col
 Take work with `kan ready`. Cards you create are `provenance=ai-proposed` unless the owner asked
 for the work.
 
+## Testing
+
+Read [docs/testing.md](docs/testing.md) before writing code or tests. Two rules matter most: keep
+SQF thin and put logic in Go, and when the game behaves differently from the fake game, add a
+conformance case before changing code.
+
 ## Security rules that are easy to break
 
 The bridge runs a native library inside a game process and executes script an agent sends. These

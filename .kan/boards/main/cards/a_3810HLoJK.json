@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "test-harness-fake",
+  "alias_explicit": false,
+  "area": "workflow",
+  "blocked_by": [
+    "a_37ytGMHFu"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795894085878,
+  "creator": "Alexander Terp",
+  "description": "The foundation every later change is tested on (docs/testing.md). A fake game that drives the extension's entry points as the engine does, delivers callbacks frame by frame under the engine's limits, and answers requests as the addon would; an in-memory pipe; an injected clock; a small DSL so a test reads as the command run and what came out. Model only the engine behavior the first commands need. Includes the conformance-case format and a runner for the fake. Built together with the first command, not ahead of it.",
+  "effort": "l",
+  "id": "a_3810HLoJK",
+  "position": "a8",
+  "provenance": "approved",
+  "title": "Test harness: fake game, in-memory pipe and a test DSL",
+  "type": "feature",
+  "updated_at_millis": 1795894085878,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795894085878}
+  ]
+}

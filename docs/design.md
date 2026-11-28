@@ -294,6 +294,13 @@ mission, runs time acceleration where the scenario allows, and returns for each 
 it passed, when, and the log range and captures as evidence. This is the play-mode probe from
 lesson 3, and it is what "the scenario works" means in this project.
 
+## Testing
+
+[testing.md](testing.md) describes the suite. In short: component tests run the real CLI and
+extension against a fake game in seconds; a real-game suite runs unattended on a Windows machine;
+and a shared set of conformance cases, run against both, keeps the fake game honest. Logic is kept
+out of SQF wherever it can live in Go, because SQF can only be tested in the game.
+
 ## Build order
 
 0. **Spikes**, each answering one question before anything depends on the answer:

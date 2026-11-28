@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "game-suite-one",
+  "alias_explicit": false,
+  "area": "workflow",
+  "blocked_by": [
+    "a_37ytGhO1d"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795894086006,
+  "creator": "Alexander Terp",
+  "description": "Run over ssh with nobody at the desk: start the game, wait for the bridge, run the conformance cases and scenario fixtures, write a verdict file, stop the game. Reports clearly, and fails, when there is no desktop session or Steam is not running.",
+  "effort": "l",
+  "id": "a_3810HYUMD",
+  "position": "a9",
+  "provenance": "approved",
+  "title": "Game suite: one command runs conformance and scenarios in the real game",
+  "type": "feature",
+  "updated_at_millis": 1795894086006,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795894086006}
+  ]
+}

@@ -1,0 +1,117 @@
+# Testing
+
+The project is built mostly by agents, so the tests decide what ships. A change is done when the
+suite says so, not when a person has looked at it. This document says what the suite is made of
+and the rules that keep it worth trusting.
+
+## Speed comes first
+
+The suite exists so that changes ship quickly without a person checking them. A test earns its
+place by catching something that would otherwise reach the game or mislead an agent. A test that
+cannot fail for a reason anyone cares about is a cost: it slows the gate and has to be rewritten
+with every refactor.
+
+- The component tests finish in seconds. If the full local gate passes a minute, that is a defect
+  to fix before adding more tests.
+- Test behavior at the command boundary, where one test covers the parsing, the protocol and the
+  output together. Do not also unit-test each layer underneath unless it has logic that is hard
+  to reach from outside, such as geometry.
+- The fake game grows with the code. It models a piece of engine behavior when a command first
+  depends on that piece, not before.
+- Spikes are exempt. A spike answers a question and is thrown away; what it learns about the
+  engine is kept as conformance cases.
+- No coverage target. Nobody is asked to raise a number.
+
+## What makes this project hard to test
+
+Half of it runs inside a game that cannot run in CI. The addon is SQF, which only the game engine
+executes, and the engine behavior the bridge depends on is partly undocumented. So the suite has
+two halves: one that runs anywhere in seconds with the game replaced by a fake, and one that runs
+against the real game on a Windows machine. A shared set of cases keeps the fake honest.
+
+## The shape of the suite
+
+| Suite | Runs | Needs | Answers |
+|---|---|---|---|
+| Component tests | every change, in CI and locally, in seconds | nothing | Does our code do what we intend, given the game behaves as we believe? |
+| Addon lint | every change | HEMTT | Is our own SQF free of the defects a linter can see? |
+| Conformance cases | both halves | fake game, or real game | Does the fake game behave like the real one? |
+| Game suite | before merging a change to the addon, extension or protocol; after each game update | Windows, Arma 3, a desktop session | Does it work in the game? |
+
+### Component tests
+
+The real CLI code and the real extension code are wired together in one test process. Only the
+edges to the outside world are replaced:
+
+| Edge | Fake |
+|---|---|
+| The game engine and addon | A fake game: it calls the extension's entry points as the engine does, delivers callbacks frame by frame, and answers requests as the addon would |
+| The pipe | An in-memory connection. Tests on Windows also run over a real named pipe |
+| The clock | Injected, advanced by the test |
+| The filesystem | A temporary directory per test, holding fixture log files and mission workspaces |
+| Starting and stopping the game | A fake launcher that records what was asked |
+
+The fake game keeps the engine's contract, because the bugs worth catching live there: a reply
+buffer of 10,240 bytes, at most 100 callbacks per frame with a refusal when the buffer is full,
+no frames at all while the game is paused, and a session that ends when a preview starts. A test
+advances frames explicitly; nothing sleeps.
+
+These tests cover the wire protocol, chunking, deadlines and stale-request rejection, the
+indeterminate-outcome rule, log cursors and error extraction, workspace copy, save verification
+and restore, and every command's output.
+
+### Conformance cases
+
+A conformance case is a request and what must be true of the reply, written once as data. The
+component tests run every case against the fake game. The game suite runs the same cases against
+the real game. A case that passes on the fake and fails in the game means the fake is wrong, and
+the fix is to the fake first, then to whatever relied on it.
+
+This is the rule that stops the fast half from drifting into fiction. When the game surprises us,
+the surprise becomes a conformance case before it becomes a code change.
+
+### Game suite
+
+One command, run by an agent over ssh with nobody at the desk: start the game, wait for the
+bridge, run the conformance cases, run the scenario fixtures, collect a verdict file, stop the
+game. It includes the warm lap from the design (edit, save, preview, assert, return) as its first
+scenario, and reruns the probes attached to knowledge notes.
+
+It cannot run on hosted CI: it needs a licensed copy of the game and a graphics card. It runs on a
+contributor's Windows machine, and its verdict file is attached to the change. When the machine
+has no desktop session or Steam is not running, the suite says exactly that and exits; it never
+reports a pass it did not earn.
+
+## Rules
+
+1. **Keep SQF thin.** SQF cannot be tested without the game, so anything that can be decided
+   outside the game is decided in Go: resolving "beside" and "on top of" into coordinates,
+   validating arguments, paging, comparing what was asked with what was read back. An addon
+   function makes engine calls and returns what the engine said.
+2. **Every engine-dependent seam is an injected interface.** Clock, pipe, filesystem, process
+   launch and request-ID generation are passed in. Production code never reads the wall clock or
+   starts a process directly.
+3. **A fresh world per test.** Each test builds its own CLI, extension and fake game and throws
+   them away. No state is shared between tests.
+4. **Assert on what comes out.** Tests check command output, replies on the wire and files on
+   disk. They do not reach into internals.
+5. **Test the failures that would make an agent believe something false.** A lost reply, a paused
+   game, a request that arrives after a preview started, a save that did not happen, a restore
+   that fails halfway. Each gets its test when the code that handles it is written. Failures that
+   only produce a clear error need no more than the one test that shows the error.
+6. **No waiting on the wall clock.** Component tests advance frames and the injected clock. The
+   game suite waits on named conditions with a time limit and reports which one timed out.
+7. **Local only.** The component tests pass with no network. Nothing fetched from the wiki is
+   committed, so reference-index tests use small hand-written files in the dataset's format.
+8. **Command output is snapshot-tested.** Agents read the CLI's text, so a change to it is a
+   change to the interface and must show up in a diff.
+9. **A bug gets a test that fails first.** For a bug found in the game, that test is a
+   conformance case.
+
+## What still needs a person
+
+- Judging whether a scenario looks right. Screenshots are captured as evidence; no test asserts on
+  them.
+- Keeping one Windows machine with the game logged in to a desktop session, so the game suite can
+  run unattended.
+- Decisions.

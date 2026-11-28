@@ -1,0 +1,19 @@
+id = "fake-game-conformance"
+question = "How is code tested when the addon only runs inside a game that cannot run in CI?"
+tags = ["testing"]
+
+[[revisions]]
+id = "ahdolbz8"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Component tests run the real CLI and extension code against a fake game. A shared set of conformance cases runs against both the fake game and the real game, and a real-game suite runs unattended on a Windows machine. Logic lives in Go, not SQF, wherever it can."
+why = '''
+Agents build most of the project, so the suite has to decide what ships without a person in the
+loop, and it has to be fast. A fake game makes most tests run in seconds anywhere, but a fake that
+drifts from the engine gives false confidence; running the same cases against the real game is
+what detects drift. SQF cannot be executed outside the game, so every decision moved into Go is a
+decision the fast tests can check. The owner asked for automated testing from the first day and
+for it not to cost speed.'''
