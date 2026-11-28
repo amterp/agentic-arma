@@ -11,6 +11,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
@@ -130,61 +131,7 @@ func eachProcess(visit func(*windows.ProcessEntry32)) error {
 	return nil
 }
 
-func (windowsHost) Processes(_ context.Context, executableName string) ([]Process, error) {
-	var found []Process
-	err := eachProcess(func(entry *windows.ProcessEntry32) {
-		if !strings.EqualFold(windows.UTF16ToString(entry.ExeFile[:]), executableName) {
-			return
-		}
-		handle, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, entry.ProcessID)
-		if err != nil {
-			return
-		}
-		defer windows.CloseHandle(handle)
-		process, err := describe(handle, entry.ProcessID)
-		if err != nil {
-			return
-		}
-		if process.OwnerSID, err = ownerSID(handle); err == nil {
-			found = append(found, process)
-		}
-	})
-	return found, err
-}
-
-func describe(handle windows.Handle, pid uint32) (Process, error) {
-	process := Process{PID: pid}
-	buffer := make([]uint16, windows.MAX_LONG_PATH)
-	size := uint32(len(buffer))
-	if err := windows.QueryFullProcessImageName(handle, 0, &buffer[0], &size); err != nil {
-		return process, err
-	}
-	process.Image = windows.UTF16ToString(buffer[:size])
-	var created, exited, kernel, user windows.Filetime
-	if err := windows.GetProcessTimes(handle, &created, &exited, &kernel, &user); err != nil {
-		return process, err
-	}
-	process.CreatedTicks = uint64(created.HighDateTime)<<32 | uint64(created.LowDateTime)
-	return process, windows.ProcessIdToSessionId(pid, &process.Session)
-}
-
-func ownerSID(handle windows.Handle) (string, error) {
-	var token windows.Token
-	if err := windows.OpenProcessToken(handle, windows.TOKEN_QUERY, &token); err != nil {
-		return "", err
-	}
-	defer token.Close()
-	user, err := token.GetTokenUser()
-	if err != nil {
-		return "", err
-	}
-	return user.User.Sid.String(), nil
-}
-
-func ownedBy(handle windows.Handle, userSID string) bool {
-	owner, err := ownerSID(handle)
-	return err == nil && owner == userSID
-}
+func (windowsHost) Processes(context.Context) ([]Process, error) { return gameproc.List() }
 
 // openVerified opens the pid and checks it is still the listed process.
 // The checks run on the returned handle, so they hold for as long as it is open.
@@ -197,8 +144,8 @@ func (host windowsHost) openVerified(process Process, access uint32) (windows.Ha
 	if err != nil {
 		return 0, err
 	}
-	now, err := describe(handle, process.PID)
-	if err != nil || now.CreatedTicks != process.CreatedTicks || !sameFile(now.Image, process.Image) || !ownedBy(handle, userSID) {
+	now, err := gameproc.Describe(handle, process.PID)
+	if err != nil || now.CreatedTicks != process.CreatedTicks || !sameFile(now.Image, process.Image) || now.OwnerSID != userSID {
 		_ = windows.CloseHandle(handle)
 		return 0, ErrNotSameProcess
 	}

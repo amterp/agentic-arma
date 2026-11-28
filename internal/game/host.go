@@ -9,9 +9,11 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/amterp/agentic-arma/internal/gameproc"
 )
 
-const ExecutableName = "arma3_x64.exe"
+const ExecutableName = gameproc.ExecutableName
 
 // ErrNotSameProcess means a pid no longer names the process that was listed:
 // its image, owner or creation time differs.
@@ -28,15 +30,7 @@ type Session struct {
 	SteamRunning bool
 }
 
-// Process identifies one running game. A pid alone can be reused, so the
-// creation time and image path travel with it.
-type Process struct {
-	PID          uint32
-	Session      uint32
-	CreatedTicks uint64 // Windows FILETIME: 100 ns intervals since 1601
-	Image        string
-	OwnerSID     string
-}
+type Process = gameproc.Process
 
 // Handle holds one process open, so that checking, waiting and ending all
 // act on the same process whatever happens to its pid.
@@ -66,9 +60,9 @@ type Host interface {
 	Lock(ctx context.Context) (unlock func(), err error)
 	UserSID() (string, error)
 	DesktopSession(ctx context.Context) (Session, error)
-	// Processes lists the running processes whose executable has this file
-	// name, leaving out any it cannot read the image or owner of.
-	Processes(ctx context.Context, executableName string) ([]Process, error)
+	// Processes lists the running processes named like the game's
+	// executable, leaving out any whose image or owner it cannot read.
+	Processes(ctx context.Context) ([]Process, error)
 	// Open fails with ErrNotSameProcess unless the pid still names that process.
 	Open(process Process) (Handle, error)
 	// RunTask registers a new task from its XML definition and runs it once
@@ -95,13 +89,13 @@ func runningGames(ctx context.Context, host Host, executable string) ([]Process,
 	if err != nil {
 		return nil, err
 	}
-	candidates, err := host.Processes(ctx, ExecutableName)
+	candidates, err := host.Processes(ctx)
 	if err != nil {
 		return nil, err
 	}
 	var games []Process
-	for _, candidate := range candidates {
-		if candidate.OwnerSID == userSID && sameFile(candidate.Image, executable) {
+	for _, candidate := range gameproc.OwnedBy(candidates, userSID) {
+		if sameFile(candidate.Image, executable) {
 			games = append(games, candidate)
 		}
 	}

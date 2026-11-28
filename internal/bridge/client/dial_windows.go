@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
-	"unsafe"
 
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/bridge/winio"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -22,10 +21,15 @@ func DialLocal(ctx context.Context, pid uint32) (transport.Conn, uint32, error) 
 		return nil, 0, err
 	}
 	if pid == 0 {
-		pid, err = discoverGame(ctx, sid)
+		processes, err := gameproc.List()
 		if err != nil {
 			return nil, 0, err
 		}
+		game, err := gameproc.Only(processes, sid.String())
+		if err != nil {
+			return nil, 0, err
+		}
+		pid = game.PID
 	}
 	conn, err := dialPipe(ctx, pid, sid, sid)
 	if !errors.Is(err, ErrBusy) {
@@ -97,50 +101,4 @@ func verifyPipe(handle windows.Handle, pid uint32, expected *windows.SID) error 
 		return errors.New("game bridge pipe server PID differs from the selected PID")
 	}
 	return nil
-}
-
-func discoverGame(ctx context.Context, sid *windows.SID) (uint32, error) {
-	snapshot, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
-	if err != nil {
-		return 0, fmt.Errorf("list game processes: %w", err)
-	}
-	defer windows.CloseHandle(snapshot)
-	var entry windows.ProcessEntry32
-	entry.Size = uint32(unsafe.Sizeof(entry))
-	var pid uint32
-	for err = windows.Process32First(snapshot, &entry); err == nil; err = windows.Process32Next(snapshot, &entry) {
-		if err := ctx.Err(); err != nil {
-			return 0, err
-		}
-		if !strings.EqualFold(windows.UTF16ToString(entry.ExeFile[:]), "arma3_x64.exe") ||
-			!processOwnedBy(entry.ProcessID, sid) {
-			continue
-		}
-		if pid != 0 {
-			return 0, errors.New("multiple Arma 3 processes are running for this user; select one with --pid")
-		}
-		pid = entry.ProcessID
-	}
-	if !errors.Is(err, windows.ERROR_NO_MORE_FILES) {
-		return 0, fmt.Errorf("list game processes: %w", err)
-	}
-	if pid == 0 {
-		return 0, errors.New("no Arma 3 process is running for this Windows user")
-	}
-	return pid, nil
-}
-
-func processOwnedBy(pid uint32, expected *windows.SID) bool {
-	process, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
-	if err != nil {
-		return false
-	}
-	defer windows.CloseHandle(process)
-	var token windows.Token
-	if err := windows.OpenProcessToken(process, windows.TOKEN_QUERY, &token); err != nil {
-		return false
-	}
-	defer token.Close()
-	user, err := token.GetTokenUser()
-	return err == nil && user.User.Sid.Equals(expected)
 }

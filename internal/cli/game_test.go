@@ -164,7 +164,7 @@ func (h *fakeHost) DesktopSession(context.Context) (game.Session, error) {
 	return h.session, h.sessionErr
 }
 
-func (h *fakeHost) Processes(_ context.Context, _ string) ([]game.Process, error) {
+func (h *fakeHost) Processes(context.Context) ([]game.Process, error) {
 	found := append([]game.Process(nil), h.games...)
 	if h.taskRan && h.appears != nil {
 		h.gamesCalls++
