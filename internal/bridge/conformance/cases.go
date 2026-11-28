@@ -30,6 +30,21 @@ type EngineCase struct {
 }
 
 type WireCase struct {
+	// Operation is the typed operation the case sends; empty means exec.
+	Operation string `json:"operation,omitempty"`
+	// Fields are the operation's own request fields.
+	Fields map[string]any `json:"fields,omitempty"`
+	// WantFields are reply fields that must equal these values.
+	WantFields map[string]any `json:"want_fields,omitempty"`
+	// WantGreater names two numeric reply fields; the first must exceed the second.
+	WantGreater []string `json:"want_greater,omitempty"`
+	// WantDiffer names two reply fields that must not be equal.
+	WantDiffer []string `json:"want_differ,omitempty"`
+	// Mutates marks a case that changes or saves the open mission. It runs
+	// only where the mission is a copy made for the run.
+	Mutates bool `json:"mutates,omitempty"`
+	// FakeOnly says why the case cannot be set up in the real game.
+	FakeOnly         string         `json:"fake_only,omitempty"`
 	Mode             protocol.Mode  `json:"mode,omitempty"`
 	Body             string         `json:"body,omitempty"`
 	Script           string         `json:"script,omitempty"`
@@ -70,7 +85,27 @@ func Cases() ([]Case, error) {
 		if c.Name == "" || names[c.Name] || kinds != 1 {
 			return nil, fmt.Errorf("invalid conformance case %q", c.Name)
 		}
+		if c.Wire != nil && c.Wire.Operation != "" {
+			if _, err := c.Wire.operation(); err != nil {
+				return nil, fmt.Errorf("conformance case %q: %w", c.Name, err)
+			}
+			if (len(c.Wire.WantGreater) != 0 && len(c.Wire.WantGreater) != 2) || (len(c.Wire.WantDiffer) != 0 && len(c.Wire.WantDiffer) != 2) {
+				return nil, fmt.Errorf("conformance case %q: want_greater and want_differ each name two fields", c.Name)
+			}
+		}
 		names[c.Name] = true
 	}
 	return cases, nil
+}
+
+func (c WireCase) operation() (protocol.Operation, error) {
+	if c.Operation == "" {
+		return protocol.Exec, nil
+	}
+	for _, op := range protocol.Operations {
+		if op.Name == c.Operation && op.Name != protocol.Status.Name && op.Name != protocol.Exec.Name {
+			return op, nil
+		}
+	}
+	return protocol.Operation{}, fmt.Errorf("unknown operation %q", c.Operation)
 }

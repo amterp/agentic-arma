@@ -41,12 +41,12 @@ func TestGame(t *testing.T) {
 
 func runGameCase(t *testing.T, c *snap.Case) {
 	root := t.TempDir()
-	for _, dir := range []string{"tools/@aarma", "mods/@one", "mods/@two words é", "mods/@semi;colon", "missions/fixture.VR", "local"} {
+	for _, dir := range []string{"tools/@aarma", "mods/@one", "mods/@two words é", "mods/@semi;colon", "missions/fixture.VR", "local", "tmp"} {
 		if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(dir)), 0o700); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, file := range []string{"game/arma3_x64.exe", "elsewhere/arma3_x64.exe", "tools/aarma.exe", "missions/fixture.VR/mission.sqm", "missions/fixture.VR/init.sqf"} {
+	for _, file := range []string{"game/arma3_x64.exe", "elsewhere/arma3_x64.exe", "tools/aarma.exe", "missions/fixture.VR/mission.sqm", "missions/fixture.VR/init.sqf", "tools/missions/conformance.VR/mission.sqm"} {
 		path := filepath.Join(root, filepath.FromSlash(file))
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatal(err)
@@ -56,6 +56,9 @@ func runGameCase(t *testing.T, c *snap.Case) {
 		}
 	}
 	t.Chdir(root)
+	for _, variable := range []string{"TMPDIR", "TEMP", "TMP"} {
+		t.Setenv(variable, filepath.Join(root, "tmp"))
+	}
 
 	bridge := bridgetest.NewGame()
 	host := &fakeHost{bridge: bridge, root: root, session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
@@ -116,7 +119,7 @@ func runGameCase(t *testing.T, c *snap.Case) {
 		if volume := filepath.VolumeName(root); volume != "" {
 			s = strings.ReplaceAll(s, strconv.Quote(volume+`\`), `"/"`)
 		}
-		return s
+		return scratchName.ReplaceAllString(s, "aarma-suite-N")
 	}
 	c.Out("STDOUT", clean(stdout.String()))
 	c.Out("STDERR", clean(stderr.String()))
@@ -124,6 +127,8 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	c.Out("VERDICT", clean(verdictSummary(t, filepath.Join(root, "game-suite-verdict.json"))))
 	c.OutInt("EXIT", code)
 }
+
+var scratchName = regexp.MustCompile(`aarma-suite-\d+`)
 
 // verdictSummary reads the verdict file a game-suite run wrote and keeps what
 // a reader would act on; the per-case detail of passing cases is left out.
@@ -164,11 +169,14 @@ type fakeHost struct {
 	// pidReused: once the suite is running, the game exits and another
 	// process takes its pid.
 	pidReused, suiteRunning bool
-	reentersEditor          bool
-	root                    string
-	now                     time.Time
-	calls                   strings.Builder
-	session                 game.Session
+	// taskPID is the process the scheduler reports for a task's action,
+	// when it is not the game that appears.
+	taskPID        *uint32
+	reentersEditor bool
+	root           string
+	now            time.Time
+	calls          strings.Builder
+	session        game.Session
 
 	sessionErr, lockErr, registerErr, deleteErr, openErr error
 	noRegistry                                           bool
@@ -223,6 +231,9 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		h.registerErr = errors.New("access is denied")
 	case "task undeletable":
 		h.deleteErr = errors.New("access is denied")
+	case "task pid":
+		pid := number(2)
+		h.taskPID = &pid
 	case "task exit-code":
 		code := number(2)
 		h.actionCode = &code
@@ -235,7 +246,7 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 	case "game replaced":
 		h.openErr = game.ErrNotSameProcess
 	case "bridge silent":
-		h.bridge.Enter(protocol.Mode("main_menu"))
+		h.bridge.Enter(protocol.Mode("loading"))
 	case "bridge reenters-editor":
 		h.reentersEditor = true
 	case "game pid-reused":
@@ -247,22 +258,10 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 	}
 }
 
-// evaluate answers as the engine does, and moves the fake game between
-// states for the scripts the suite uses to drive the real one.
+// evaluate answers as the engine does.
 func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
 	switch {
-	case script == `do3DENAction "MissionPreview"`:
-		h.bridge.Enter(protocol.Preview)
-		return bridgetest.Result{Type: "nil"}
-	case script == `endMission "END1"`:
-		h.bridge.Enter(protocol.Debrief)
-		return bridgetest.Result{Type: "nil"}
-	case script == `(findDisplay 50) closeDisplay 1`:
-		h.bridge.Enter(protocol.Eden)
-		return bridgetest.Result{Type: "nil"}
-	case script == "time > 0":
-		return value("BOOL", "true")
 	case strings.Contains(script, "productVersion"):
 		h.suiteRunning = true
 		return value("STRING", `"Arma 3 fake"`)
@@ -328,6 +327,12 @@ func (h *fakeHost) RunTask(_ context.Context, name, definition string, session u
 	for _, action := range task.Actions {
 		fmt.Fprintf(&h.calls, "  command: %s\n  arguments: %s\n  directory: %s\n", action.Command, action.Arguments, action.WorkingDirectory)
 	}
+	// The game opens the mission its command line names.
+	if arguments := strings.Split(task.Actions[0].Arguments, `"`); strings.HasPrefix(name, "aarma-launch-") && len(arguments) > 2 {
+		if mission := arguments[len(arguments)-2]; filepath.Base(mission) == "mission.sqm" {
+			h.bridge.Eden.MissionDir = filepath.Dir(mission)
+		}
+	}
 	h.taskRan = true
 	return &fakeTask{host: h, name: name, closes: strings.HasPrefix(name, "aarma-close-")}, nil
 }
@@ -353,6 +358,16 @@ type fakeTask struct {
 	host   *fakeHost
 	name   string
 	closes bool
+}
+
+func (task *fakeTask) ActionPID() uint32 {
+	switch {
+	case task.host.taskPID != nil:
+		return *task.host.taskPID
+	case task.host.appears != nil:
+		return task.host.appears.PID
+	}
+	return 4242
 }
 
 func (task *fakeTask) ExitCode(context.Context, time.Duration) (uint32, bool, error) {

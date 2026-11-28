@@ -65,9 +65,9 @@ changed session
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"game or editor state changed before execution"}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"game or editor state changed before execution"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 ### EXIT ###
 3
 

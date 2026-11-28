@@ -1,0 +1,222 @@
+package bridgetest
+
+import (
+	"encoding/json"
+	"math"
+	"slices"
+	"strconv"
+
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+)
+
+// Editor is the part of Eden the typed operations touch, modeled on what
+// game version 2.22.154089 did.
+type Editor struct {
+	MissionName, World, MissionDir string
+	ProfileName                    string
+	// Entities holds each entity's attributes by Eden ID.
+	Entities map[int]map[string]protocol.Value
+	// OnSave stands for the engine writing the mission file.
+	OnSave func()
+	// OnScreenshot stands for the engine writing the image, and returns
+	// what the engine's command returns. Nil accepts and writes nothing.
+	OnScreenshot func(fileName string) bool
+	// HoldClock keeps a new preview's mission clock at zero.
+	HoldClock bool
+	// PreviewFails makes the editor accept a preview and stay where it is.
+	PreviewFails bool
+	// LoseReplyTo names an operation that acts and whose reply is lost.
+	LoseReplyTo string
+	// AfterRead runs after a read operation has replied, where another
+	// actor could change the game between a command's steps.
+	AfterRead func()
+
+	saves         int
+	previewSerial int
+	clockStarted  bool
+	fromEditor    bool
+}
+
+// FixtureEntityID is the unit in the conformance fixture mission.
+const FixtureEntityID = 1
+
+func newEditor() Editor {
+	return Editor{MissionName: "conformance", World: "vr", MissionDir: `c:\missions\conformance.vr\`, ProfileName: "player",
+		Entities: map[int]map[string]protocol.Value{FixtureEntityID: {
+			"name":     {Kind: "s"},
+			"skill":    protocol.Number(0.5),
+			"rotation": {Kind: "a", Items: []protocol.Value{protocol.Number(0), protocol.Number(0), protocol.Number(0)}},
+			"position": {Kind: "a", Items: []protocol.Value{protocol.Number(4000), protocol.Number(4000), protocol.Number(0)}},
+		}}}
+}
+
+// StartClock lets a preview held by HoldClock run.
+func (g *Game) StartClock() { g.Eden.clockStarted = true }
+
+func (g *Game) capabilities() []string {
+	if g.Capabilities != nil {
+		return g.Capabilities
+	}
+	var all []string
+	for _, op := range protocol.Operations {
+		all = append(all, op.Capability)
+	}
+	return all
+}
+
+func (g *Game) operation(name string) (protocol.Operation, bool) {
+	for _, op := range protocol.Operations {
+		if op.Name == name && op.Name != protocol.Status.Name {
+			for _, capability := range g.capabilities() {
+				if capability == op.Capability {
+					return op, true
+				}
+			}
+		}
+	}
+	return protocol.Operation{}, false
+}
+
+func (g *Game) operate(ticket, connection string, hello negotiation, op protocol.Operation, response protocol.Header, body []byte) {
+	result := protocol.Result{Header: response, Outcome: protocol.Completed}
+	reply := func(v any) {
+		if g.Eden.LoseReplyTo != op.Name {
+			g.reply(ticket, v)
+		}
+		if op.Read && g.Eden.AfterRead != nil {
+			g.Eden.AfterRead()
+		}
+	}
+	reject := func(message string) {
+		g.reply(ticket, protocol.Result{Header: response, Outcome: protocol.Rejected, Message: message})
+	}
+	// Like the addon: admission first, on whatever the request carries,
+	// then the operation's own arguments, then the claim.
+	var action protocol.Action
+	_ = json.Unmarshal(body, &action)
+	if err := g.admit(hello, connection, action, op); err != nil {
+		reject(err.Error())
+		return
+	}
+	valid := func(checks ...bool) bool {
+		if slices.Contains(checks, false) {
+			reject(protocol.InvalidArguments)
+			return false
+		}
+		_, claimed := g.Extension.Call("claim", []string{ticket}, g.OutputBytes)
+		return claimed
+	}
+	eden := &g.Eden
+
+	switch op.Name {
+	case protocol.EdenMission.Name:
+		if valid() {
+			reply(protocol.EdenMissionReply{Result: result, MissionName: eden.MissionName, World: eden.World,
+				MissionDir: eden.MissionDir, SaveCount: eden.saves})
+		}
+	case protocol.EdenSave.Name:
+		if valid() {
+			before := eden.saves
+			eden.saves++
+			if eden.OnSave != nil {
+				eden.OnSave()
+			}
+			reply(protocol.EdenSaveReply{Result: result, SaveCountBefore: before, SaveCountAfter: eden.saves})
+		}
+	case protocol.EdenSetAttribute.Name:
+		var request protocol.EdenSetAttributeRequest
+		var fields map[string]json.RawMessage
+		decoded := json.Unmarshal(body, &request)
+		_ = json.Unmarshal(body, &fields)
+		value, err := protocol.Received(fields["value"])
+		_, hasID := fields["entity_id"]
+		if valid(decoded == nil, err == nil, hasID, request.Attribute != "") {
+			answer := protocol.EdenSetAttributeReply{Result: result, Received: value, Held: protocol.Value{Kind: "nil"}}
+			if attributes, found := eden.Entities[request.EntityID]; found {
+				// The engine reports success for every write, kept or not.
+				answer.Found, answer.Accepted = true, true
+				if _, known := attributes[request.Attribute]; known {
+					attributes[request.Attribute] = stored(request.Attribute, value)
+					answer.Held = attributes[request.Attribute]
+				}
+			}
+			reply(answer)
+		}
+	case protocol.Screenshot.Name:
+		var request protocol.ScreenshotRequest
+		if valid(json.Unmarshal(body, &request) == nil, request.FileName != "") {
+			accepted := eden.OnScreenshot == nil || eden.OnScreenshot(request.FileName)
+			reply(protocol.ScreenshotReply{Result: result, Accepted: accepted, ProfileName: eden.ProfileName})
+		}
+	case protocol.PreviewStart.Name:
+		if valid() {
+			reply(result)
+			if !eden.PreviewFails {
+				g.Enter(protocol.Preview)
+			}
+		}
+	case protocol.PreviewState.Name:
+		if valid() {
+			reply(protocol.PreviewStateReply{Result: result, PreviewSerial: eden.previewSerial,
+				FromEditor: eden.fromEditor, ClockStarted: eden.clockStarted})
+		}
+	case protocol.MissionEnd.Name, protocol.DebriefingClose.Name:
+		request := protocol.PreviewRequest{PreviewSerial: -1}
+		_ = json.Unmarshal(body, &request)
+		switch {
+		case !eden.fromEditor:
+			reject(protocol.NotEditorPreview)
+		case request.PreviewSerial != eden.previewSerial:
+			reject(protocol.WrongPreview)
+		case !valid():
+		case op.Name == protocol.DebriefingClose.Name:
+			reply(result)
+			g.Enter(protocol.Eden)
+		default:
+			reply(protocol.MissionEndReply{Result: result, Ended: eden.clockStarted, ClockStarted: eden.clockStarted})
+			if eden.clockStarted {
+				g.Enter(protocol.Debrief)
+			}
+		}
+	}
+}
+
+// stored applies what the engine did to a value on the way in: a name that
+// is not a string became empty, skill was held to 0..1, and a rotation's
+// angles were wrapped into one turn.
+func stored(attribute string, value protocol.Value) protocol.Value {
+	switch {
+	case attribute == "name" && value.Kind != "s":
+		return protocol.Value{Kind: "s"}
+	case attribute == "skill" && value.Kind == "n":
+		return protocol.Number(float32(math.Min(1, math.Max(0, number(value)))))
+	case attribute == "rotation" && value.Kind == "a":
+		wrapped := protocol.Value{Kind: "a"}
+		for _, angle := range value.Items {
+			if angle.Kind == "n" {
+				angle = protocol.Number(float32(math.Mod(math.Mod(number(angle), 360)+360, 360)))
+			}
+			wrapped.Items = append(wrapped.Items, angle)
+		}
+		return wrapped
+	}
+	return value
+}
+
+func number(value protocol.Value) float64 {
+	parsed, _ := strconv.ParseFloat(value.Text, 64)
+	return parsed
+}
+
+// SaveFromEditor is a save someone makes in the editor's own menu.
+func (g *Game) SaveFromEditor() {
+	g.Eden.saves++
+	if g.Eden.OnSave != nil {
+		g.Eden.OnSave()
+	}
+}
+
+// State is the mode the game is in and how many saves it has completed.
+func (g *Game) State() (protocol.Mode, string) {
+	return g.mode, strconv.Itoa(g.Eden.saves)
+}

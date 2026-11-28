@@ -42,10 +42,32 @@ const MinExecTimeout = 20 * time.Millisecond
 var ErrEncodedScriptSize = errors.New("SQF request exceeds the bridge frame limit after JSON encoding")
 
 type Target struct {
-	PID                uint32
-	Timeout            time.Duration
-	ExpectedGeneration protocol.Generation
-	ExpectedMode       protocol.Mode
+	PID     uint32
+	Timeout time.Duration
+	// Pin, when set, is the state the command chose to act on. If the game
+	// is in any other when the request would be sent, nothing is sent.
+	Pin *Pin
+	// Needs are further operations the command will send later; it stops
+	// before its first write if the addon lacks one.
+	Needs []protocol.Operation
+}
+
+type Pin struct {
+	PID        uint32
+	Generation protocol.Generation
+	Mode       protocol.Mode
+}
+
+func PinOf(status Status) Pin {
+	return Pin{status.PID, status.Generation, status.Mode}
+}
+
+var ErrStateChanged = errors.New("the game changed state since the command read it; nothing was sent")
+
+type MissingCapability struct{ Capability string }
+
+func (e *MissingCapability) Error() string {
+	return fmt.Sprintf("the addon in the game does not serve %q; it is older than this program. Nothing was sent", e.Capability)
 }
 
 type Status struct {
@@ -85,8 +107,70 @@ func (c Client) Status(ctx context.Context, target Target) (Status, error) {
 }
 
 func (c Client) Exec(ctx context.Context, target Target, script string) (protocol.ExecReply, error) {
-	if err := ValidateTimeout(target.Timeout, MinExecTimeout); err != nil {
+	sent, err := c.act(ctx, target, protocol.Exec, func(action protocol.Action) any {
+		return protocol.ExecRequest{Action: action, Script: script}
+	})
+	if errors.Is(err, transport.ErrFrameSize) {
+		return protocol.ExecReply{}, ErrEncodedScriptSize
+	}
+	if err != nil {
 		return protocol.ExecReply{}, err
+	}
+	reply, err := protocol.Decode[protocol.ExecReply](sent.payload)
+	if err != nil {
+		return protocol.ExecReply{}, &Indeterminate{ID: sent.header.ID, Err: fmt.Errorf("decode exec reply: %w", err)}
+	}
+	if err := reply.Header.Check(sent.header); err != nil {
+		return protocol.ExecReply{}, &Indeterminate{ID: sent.header.ID, Err: err}
+	}
+	if err := reply.Validate(); err != nil {
+		return protocol.ExecReply{}, &Indeterminate{ID: sent.header.ID, Err: err}
+	}
+	return reply, nil
+}
+
+// Done is the answer to a typed operation and the hello it was sent under.
+type Done[Reply any] struct {
+	Reply  Reply
+	Result protocol.Result
+	Status Status
+}
+
+// Do sends one typed operation. An error that is not *Indeterminate means
+// nothing was sent.
+func Do[Request, Reply any](ctx context.Context, c Client, target Target, op protocol.Operation, build func(protocol.Action) Request) (Done[Reply], error) {
+	sent, err := c.act(ctx, target, op, func(action protocol.Action) any { return build(action) })
+	if err != nil {
+		return Done[Reply]{}, err
+	}
+	unsure := func(err error) error {
+		if op.Read {
+			return err
+		}
+		return &Indeterminate{ID: sent.header.ID, Err: err}
+	}
+	reply, result, err := protocol.DecodeReply[Reply](sent.payload)
+	if err != nil {
+		return Done[Reply]{}, unsure(fmt.Errorf("decode %s reply: %w", op.Name, err))
+	}
+	if err := result.Header.Check(sent.header); err != nil {
+		return Done[Reply]{}, unsure(err)
+	}
+	return Done[Reply]{reply, result, sent.status}, nil
+}
+
+type sent struct {
+	payload []byte
+	header  protocol.Header
+	status  Status
+}
+
+// act dials, says hello, checks that the addon serves what the command
+// needs and that the game is still in the state the command chose, and only
+// then sends the request.
+func (c Client) act(ctx context.Context, target Target, op protocol.Operation, build func(protocol.Action) any) (sent, error) {
+	if err := ValidateTimeout(target.Timeout, MinExecTimeout); err != nil {
+		return sent{}, err
 	}
 	deadline := c.Clock.Now().Add(target.Timeout)
 	if outer, ok := ctx.Deadline(); ok && outer.Before(deadline) {
@@ -95,49 +179,55 @@ func (c Client) Exec(ctx context.Context, target Target, script string) (protoco
 	ctx, cancel := c.Clock.WithTimeout(ctx, target.Timeout)
 	defer cancel()
 
-	conn, _, err := c.Dial(ctx, target.PID)
+	conn, pid, err := c.Dial(ctx, target.PID)
 	if err != nil {
-		return protocol.ExecReply{}, err
+		return sent{}, err
 	}
 	defer conn.Close()
 	hello, err := c.hello(ctx, conn)
 	if err != nil {
-		return protocol.ExecReply{}, err
+		return sent{}, err
 	}
-	if target.ExpectedGeneration.Valid() && hello.Generation != target.ExpectedGeneration ||
-		target.ExpectedMode != "" && hello.Mode != target.ExpectedMode {
-		return protocol.ExecReply{}, errors.New("game or editor state changed before execution")
+	for _, needed := range append([]protocol.Operation{op}, target.Needs...) {
+		if !slices.Contains(hello.Capabilities, needed.Capability) {
+			return sent{}, &MissingCapability{needed.Capability}
+		}
 	}
-	if !slices.Contains(hello.Capabilities, protocol.Exec.Command) {
-		return protocol.ExecReply{}, errors.New("addon does not advertise exec capability")
+	status := Status{pid, hello}
+	if target.Pin != nil && *target.Pin != PinOf(status) {
+		return sent{}, ErrStateChanged
 	}
 
-	request := protocol.ExecRequest{
-		Header: protocol.NewHeader(protocol.Exec, hello.ID), Generation: hello.Generation, Script: script,
-		RemainingMs: int(deadline.Sub(c.Clock.Now()).Milliseconds()),
+	action := protocol.Action{Header: protocol.NewHeader(op, hello.ID), Generation: hello.Generation,
+		RemainingMs: int(deadline.Sub(c.Clock.Now()).Milliseconds())}
+	if action.RemainingMs < 1 {
+		return sent{}, context.DeadlineExceeded
 	}
-	if request.RemainingMs < 1 {
-		return protocol.ExecReply{}, context.DeadlineExceeded
-	}
-	body, err := json.Marshal(request)
+	body, err := json.Marshal(build(action))
 	if err != nil {
-		return protocol.ExecReply{}, err
+		return sent{}, err
 	}
 	if err := transport.ValidateBody(body); err != nil {
-		if errors.Is(err, transport.ErrFrameSize) {
-			return protocol.ExecReply{}, ErrEncodedScriptSize
-		}
-		return protocol.ExecReply{}, err
+		return sent{}, err
 	}
 	if err := ctx.Err(); err != nil {
-		return protocol.ExecReply{}, err
+		return sent{}, err
 	}
 
-	reply, err := execute(ctx, conn, request.Header, body)
-	if err != nil {
-		return protocol.ExecReply{}, &Indeterminate{ID: request.ID, Err: err}
+	unsure := func(err error) error {
+		if op.Read {
+			return err
+		}
+		return &Indeterminate{ID: action.ID, Err: err}
 	}
-	return reply, nil
+	if err := transport.WriteFrame(ctx, conn, body); err != nil {
+		return sent{}, unsure(fmt.Errorf("send %s request: %w", op.Name, err))
+	}
+	payload, err := transport.ReadFrame(ctx, conn)
+	if err != nil {
+		return sent{}, unsure(fmt.Errorf("read %s reply: %w", op.Name, err))
+	}
+	return sent{payload, action.Header, status}, nil
 }
 
 func (c Client) hello(ctx context.Context, conn transport.Conn) (protocol.HelloReply, error) {
@@ -160,26 +250,8 @@ func (c Client) hello(ctx context.Context, conn transport.Conn) (protocol.HelloR
 	if err := reply.Header.Check(request.Header); err != nil {
 		return protocol.HelloReply{}, err
 	}
-	if !reply.Generation.Valid() || !reply.Mode.Supported() || !slices.Contains(reply.Capabilities, protocol.Status.Command) {
+	if !reply.Generation.Valid() || !reply.Mode.Supported() || !slices.Contains(reply.Capabilities, protocol.Status.Capability) {
 		return protocol.HelloReply{}, errors.New("addon is not ready in a supported game state")
 	}
 	return reply, nil
-}
-
-func execute(ctx context.Context, conn transport.Conn, header protocol.Header, body []byte) (protocol.ExecReply, error) {
-	if err := transport.WriteFrame(ctx, conn, body); err != nil {
-		return protocol.ExecReply{}, fmt.Errorf("send exec request: %w", err)
-	}
-	payload, err := transport.ReadFrame(ctx, conn)
-	if err != nil {
-		return protocol.ExecReply{}, fmt.Errorf("read exec reply: %w", err)
-	}
-	reply, err := protocol.Decode[protocol.ExecReply](payload)
-	if err != nil {
-		return protocol.ExecReply{}, fmt.Errorf("decode exec reply: %w", err)
-	}
-	if err := reply.Header.Check(header); err != nil {
-		return protocol.ExecReply{}, err
-	}
-	return reply, reply.Validate()
 }

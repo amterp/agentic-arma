@@ -26,7 +26,7 @@ type liveCommand struct {
 }
 
 func registerLive(root *ra.Cmd, stdout io.Writer, op protocol.Operation, description string) liveCommand {
-	cmd := newCommand(op.Command, description, stdout)
+	cmd := newCommand(op.Capability, description, stdout)
 	command := liveCommand{
 		used: must(root.RegisterCmd(cmd)),
 		pid: must(ra.NewInt64("pid").SetOptional(true).SetFlagOnly(true).

@@ -30,19 +30,35 @@ func (m Mode) Supported() bool {
 	}
 }
 
+var AllModes = []Mode{Eden, Preview, SinglePlay, Debrief}
+
 type Operation struct {
-	Name    string
-	Command string
-	Handler string
+	Name string
+	// Capability is the word the addon lists in its hello when it serves
+	// this operation. No two operations share one.
+	Capability string
+	Handler    string
+	// Modes are the game states the addon admits the operation in.
+	Modes []Mode
+	// Read marks an operation that changes nothing in the game, so a lost
+	// reply leaves nothing in doubt.
+	Read    bool
 	Request reflect.Type
 	Reply   reflect.Type
 }
 
-var Status = operation[HelloRequest, HelloReply]("hello", "status", "aarma_fnc_hello")
-var Exec = operation[ExecRequest, ExecReply]("exec", "exec", "aarma_fnc_execute")
+var Status = operation[HelloRequest, HelloReply]("hello", "status", "aarma_fnc_hello", AllModes)
+var Exec = operation[ExecRequest, ExecReply]("exec", "exec", "aarma_fnc_execute", AllModes)
 
-func operation[Request, Reply any](name, command, handler string) Operation {
-	return Operation{name, command, handler, reflect.TypeFor[Request](), reflect.TypeFor[Reply]()}
+func operation[Request, Reply any](name, capability, handler string, modes []Mode) Operation {
+	return Operation{Name: name, Capability: capability, Handler: handler, Modes: modes,
+		Request: reflect.TypeFor[Request](), Reply: reflect.TypeFor[Reply]()}
+}
+
+func read[Request, Reply any](name, handler string, modes []Mode) Operation {
+	op := operation[Request, Reply](name, name, handler, modes)
+	op.Read = true
+	return op
 }
 
 type Header struct {
@@ -85,11 +101,17 @@ type HelloReply struct {
 	Paused       bool     `json:"paused"`
 }
 
-type ExecRequest struct {
+// Action is what every request after the hello carries: the hello's ID, the
+// generation it was written for, and what is left of its time.
+type Action struct {
 	Header
 	Generation
-	RemainingMs int    `json:"remaining_ms"`
-	Script      string `json:"script"`
+	RemainingMs int `json:"remaining_ms"`
+}
+
+type ExecRequest struct {
+	Action
+	Script string `json:"script"`
 }
 
 const Completed = "completed"

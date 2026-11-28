@@ -38,16 +38,30 @@ func registerGameSuite(root *ra.Cmd, stdout io.Writer) gameSuiteCommand {
 	}
 }
 
-func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (game.Launched, error) {
+// launch starts the game on a copy of the fixture mission that this run
+// made, so that cases which edit and save the mission touch nothing else.
+// ownMissionDir is that copy; it is empty when --mission named the mission.
+func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (launched game.Launched, ownMissionDir string, err error) {
 	options := command.options(deps)
 	if options.Mission = *command.mission; options.Mission == "" {
 		self, err := deps.Game.Executable()
 		if err != nil {
-			return game.Launched{}, fmt.Errorf("could not find this program's location to look for the fixture mission: %v. Pass --mission", err)
+			return game.Launched{}, "", fmt.Errorf("could not find this program's location to look for the fixture mission: %v. Pass --mission", err)
 		}
-		options.Mission = filepath.Join(filepath.Dir(self), "missions", "conformance.VR")
+		fixture := filepath.Join(filepath.Dir(self), "missions", "conformance.VR")
+		scratch, err := os.MkdirTemp("", "aarma-suite-")
+		if err != nil {
+			return game.Launched{}, "", fmt.Errorf("could not make a directory for the suite's copy of the fixture mission: %v", err)
+		}
+		ownMissionDir = filepath.Join(scratch, "conformance.VR")
+		if err := os.CopyFS(ownMissionDir, os.DirFS(fixture)); err != nil {
+			_ = os.RemoveAll(scratch)
+			return game.Launched{}, "", fmt.Errorf("could not copy the fixture mission %s: %v. Pass --mission to run without the cases that change the mission", fixture, err)
+		}
+		options.Mission = ownMissionDir
 	}
-	return game.Launch(ctx, deps.Game, deps.Clock, options)
+	launched, err = game.Launch(ctx, deps.Game, deps.Clock, options)
+	return launched, ownMissionDir, err
 }
 
 func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
@@ -66,7 +80,10 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 	if *command.attach {
 		report = gamesuite.Run(ctx, suite)
 	} else {
-		launched, err := command.launch(ctx, deps)
+		launched, ownMissionDir, err := command.launch(ctx, deps)
+		if ownMissionDir != "" {
+			defer os.RemoveAll(filepath.Dir(ownMissionDir))
+		}
 		for _, warning := range launched.Warnings {
 			fmt.Fprintf(stderr, "%s game-suite: warning: %s\n", name, warning)
 		}
@@ -81,7 +98,7 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 			}
 			report = gamesuite.CouldNotRun(reason, deps.Clock.Now())
 		} else {
-			suite.PID = launched.Process.PID
+			suite.PID, suite.OwnMissionDir = launched.Process.PID, ownMissionDir
 			report = gamesuite.Run(ctx, suite)
 		}
 	}

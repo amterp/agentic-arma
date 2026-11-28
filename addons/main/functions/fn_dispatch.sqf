@@ -18,7 +18,7 @@ if (isNil "_op" || {isNil "_id"} || {!(_op isEqualType "")} || {!(_id isEqualTyp
 private _response = createHashMapFromArray [
     [AARMA_FIELD_VERSION, AARMA_VERSION], [AARMA_FIELD_OPERATION, _op], [AARMA_FIELD_ID, _id]
 ];
-private _handler = (uiNamespace getVariable "aarma_handlers") getOrDefault [_op, ""];
+((uiNamespace getVariable "aarma_handlers") getOrDefault [_op, ["", []]]) params ["_handler", "_modes"];
 private _version = _request getOrDefault [AARMA_FIELD_VERSION, ""];
 if (isNil "_version" || {_version isNotEqualTo AARMA_VERSION} || {_handler == ""}) exitWith {
     if (_op == AARMA_OP_STATUS) exitWith {
@@ -30,4 +30,4 @@ if (isNil "_version" || {_version isNotEqualTo AARMA_VERSION} || {_handler == ""
     _response set [AARMA_FIELD_MESSAGE, "unsupported operation or protocol version"];
     [_ticket, _response] call (uiNamespace getVariable "aarma_fnc_reply");
 };
-[_ticket, _connection, _mode, _request, _response] call (uiNamespace getVariable _handler);
+[_ticket, _connection, _mode, _request, _response, _modes] call (uiNamespace getVariable _handler);

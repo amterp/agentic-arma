@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -28,6 +29,10 @@ type Game struct {
 	Paused        bool
 	FramesStopped bool
 	Evaluate      func(string) Result
+	// Capabilities, when set, replaces the full list in the hello, as an
+	// older addon would send.
+	Capabilities []string
+	Eden         Editor
 
 	mu        sync.Mutex
 	freed     chan struct{} // open while a client holds the pipe
@@ -66,6 +71,7 @@ func NewGame() *Game {
 	clock := NewClock()
 	g := &Game{Clock: clock, OutputBytes: EngineOutputBytes, Version: protocol.Version}
 	g.Extension = transport.NewExtension("game-1", clock.WithTimeout, func() { g.QueueCallback() })
+	g.Eden = newEditor()
 	g.Enter(protocol.Eden)
 	return g
 }
@@ -139,6 +145,15 @@ func (p memoryPipe) io(ctx context.Context, op func() (int, error)) (int, error)
 }
 
 func (g *Game) Enter(mode protocol.Mode) {
+	switch mode {
+	case protocol.Preview:
+		g.Eden.previewSerial++
+		g.Eden.fromEditor = g.mode == protocol.Eden
+		g.Eden.clockStarted = !g.Eden.HoldClock
+	case protocol.Debrief:
+	default:
+		g.Eden.fromEditor = false
+	}
 	g.mode = mode
 	g.sequence++
 	g.generation = protocol.Generation{
@@ -232,21 +247,29 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 		if header.Version == g.Version {
 			g.hello = negotiation{header.ID, connection, g.Clock.Now()}
 			reply.Generation = g.generation
-			reply.Capabilities = []string{protocol.Status.Command, protocol.Exec.Command}
+			reply.Capabilities = g.capabilities()
 		}
 		g.reply(ticket, reply)
 		return
 	}
-	if header.Version != g.Version || header.Operation != protocol.Exec.Name {
+	op, served := g.operation(header.Operation)
+	if header.Version != g.Version || !served {
 		g.reply(ticket, protocol.ExecReply{Header: response, Outcome: protocol.Rejected,
 			Message: "unsupported operation or protocol version"})
 		return
 	}
-	request, err := protocol.Decode[protocol.ExecRequest](body)
 	hello := g.hello
 	g.hello = negotiation{}
+	if op.Name != protocol.Exec.Name {
+		g.operate(ticket, connection, hello, op, response, body)
+		return
+	}
+	request, err := protocol.Decode[protocol.ExecRequest](body)
 	if err == nil {
-		err = g.admit(hello, connection, request)
+		err = g.admit(hello, connection, request.Action, op)
+	}
+	if err == nil && request.Script == "" {
+		err = errors.New("invalid script or unsupported game state")
 	}
 	if err != nil {
 		g.reply(ticket, protocol.ExecReply{Header: response, Outcome: protocol.Rejected, Message: err.Error()})
@@ -278,7 +301,7 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	g.reply(ticket, reply)
 }
 
-func (g *Game) admit(hello negotiation, connection string, request protocol.ExecRequest) error {
+func (g *Game) admit(hello negotiation, connection string, request protocol.Action, op protocol.Operation) error {
 	switch {
 	case hello.id != request.ID || hello.connection != connection:
 		return errors.New("request requires a fresh hello on this connection")
@@ -287,8 +310,8 @@ func (g *Game) admit(hello negotiation, connection string, request protocol.Exec
 	case request.RemainingMs < 1 || request.RemainingMs > protocol.MaxTimeoutMs ||
 		g.Clock.Now().Sub(hello.started)+16*time.Millisecond >= time.Duration(request.RemainingMs)*time.Millisecond:
 		return errors.New("request deadline elapsed or invalid")
-	case request.Script == "":
-		return errors.New("invalid script or unsupported game state")
+	case !slices.Contains(op.Modes, g.mode):
+		return errors.New(protocol.WrongMode)
 	}
 	return nil
 }
@@ -299,11 +322,20 @@ func (g *Game) reply(ticket string, v any) {
 		panic(err)
 	}
 	if len(body) > transport.MaxBodyBytes {
-		reply := v.(protocol.ExecReply)
-		reply.Outcome = protocol.ResultTooLarge
-		reply.Message = "result exceeds the bridge frame limit"
-		reply.Value = nil
-		body, err = json.Marshal(reply)
+		var tooLarge any
+		message := "result exceeds the bridge frame limit"
+		if reply, ok := v.(protocol.ExecReply); ok {
+			reply.Outcome, reply.Message, reply.Value = protocol.ResultTooLarge, message, nil
+			tooLarge = reply
+		} else {
+			var result protocol.Result
+			if err := json.Unmarshal(body, &result); err != nil {
+				panic(err)
+			}
+			result.Outcome, result.Message = protocol.ResultTooLarge, message
+			tooLarge = result
+		}
+		body, err = json.Marshal(tooLarge)
 		if err != nil {
 			panic(err)
 		}

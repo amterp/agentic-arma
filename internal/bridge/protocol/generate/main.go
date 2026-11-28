@@ -42,15 +42,19 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_TIMEOUT_MS %d\n", protocol.MaxTimeoutMs)
 	fmt.Fprintf(&out, "#define AARMA_WAKE %q\n", transport.CallbackFunction)
 
-	var fields, capabilities, handlers []string
-	for _, op := range []protocol.Operation{protocol.Status, protocol.Exec} {
-		capabilities = append(capabilities, fmt.Sprintf("%q", op.Command))
-		handlers = append(handlers, fmt.Sprintf("[%q,%q]", op.Name, op.Handler))
-		fmt.Fprintf(&out, "#define AARMA_OP_%s %q\n", strings.ToUpper(op.Command), op.Name)
-		fields = append(fields, jsonFields(op.Request)...)
-		fields = append(fields, jsonFields(op.Reply)...)
+	var fields, capabilities, handlers, messages []string
+	for _, op := range protocol.Operations {
+		var modes []string
+		for _, mode := range op.Modes {
+			modes = append(modes, fmt.Sprintf("%q", mode))
+		}
+		capabilities = append(capabilities, fmt.Sprintf("%q", op.Capability))
+		handlers = append(handlers, fmt.Sprintf("[%q,[%q,[%s]]]", op.Name, op.Handler, strings.Join(modes, ",")))
+		fmt.Fprintf(&out, "#define AARMA_OP_%s %q\n", strings.ToUpper(op.Capability), op.Name)
+		fields = append(fields, protocol.FieldNames(op.Request)...)
+		fields = append(fields, protocol.FieldNames(op.Reply)...)
 	}
-	fields = append(fields, jsonFields(reflect.TypeFor[protocol.ScriptError]())...)
+	fields = append(fields, protocol.FieldNames(reflect.TypeFor[protocol.ScriptError]())...)
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))
 	fmt.Fprintf(&out, "#define AARMA_HANDLERS [%s]\n", strings.Join(handlers, ","))
 	slices.Sort(fields)
@@ -60,20 +64,15 @@ func render() []byte {
 	for _, value := range []protocol.Mode{protocol.Eden, protocol.Preview, protocol.SinglePlay, protocol.Debrief} {
 		fmt.Fprintf(&out, "#define AARMA_MODE_%s %q\n", strings.ToUpper(string(value)), value)
 	}
+	for name, value := range map[string]string{"WRONG_MODE": protocol.WrongMode, "INVALID_ARGUMENTS": protocol.InvalidArguments,
+		"WRONG_PREVIEW": protocol.WrongPreview, "NOT_EDITOR_PREVIEW": protocol.NotEditorPreview} {
+		messages = append(messages, fmt.Sprintf("#define AARMA_%s %q\n", name, value))
+	}
+	slices.Sort(messages)
+	out.WriteString(strings.Join(messages, ""))
 	for _, value := range []string{protocol.Completed, protocol.Rejected, protocol.Aborted, protocol.ResultTooLarge,
 		protocol.ErrorsUnavailable, protocol.ErrorsObserved, protocol.NoErrorsObserved} {
 		fmt.Fprintf(&out, "#define AARMA_%s %q\n", strings.ToUpper(value), value)
 	}
 	return out.Bytes()
-}
-
-func jsonFields(typ reflect.Type) []string {
-	var fields []string
-	for _, field := range reflect.VisibleFields(typ) {
-		if tag, ok := field.Tag.Lookup("json"); ok {
-			name, _, _ := strings.Cut(tag, ",")
-			fields = append(fields, name)
-		}
-	}
-	return fields
 }

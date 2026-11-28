@@ -1,0 +1,249 @@
+// Package drive moves the game between the editor, a preview and its
+// debriefing with the bridge's typed operations, and waits for each move to
+// finish. A command, the game suite and a test all take the same steps.
+package drive
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+)
+
+const (
+	requestLimit = 10 * time.Second
+	pollInterval = 250 * time.Millisecond
+)
+
+type Driver struct {
+	Bridge client.Client
+	PID    uint32
+	Sleep  func(context.Context, time.Duration) error
+	Now    func() time.Time
+	// Deadline covers every request and wait the driver makes.
+	Deadline time.Time
+}
+
+// Unconfirmed means the game acknowledged a request and was not then seen
+// to reach the state the request leads to. The request is not sent again.
+type Unconfirmed struct {
+	Sent    string
+	Waiting string
+	// Last is the last state the game reported, if it reported any.
+	Last *client.Status
+	Err  error
+}
+
+func (e *Unconfirmed) Error() string {
+	last := "the game did not report its state afterward"
+	if e.Last != nil {
+		last = fmt.Sprintf("the game last reported %s, editor generation %s", e.Last.Mode, e.Last.Generation.Session)
+	}
+	text := fmt.Sprintf("the game acknowledged %s, and the wait for %s ended first; %s", e.Sent, e.Waiting, last)
+	if e.Err != nil {
+		text += ": " + e.Err.Error()
+	}
+	return text
+}
+
+func (e *Unconfirmed) Unwrap() error { return e.Err }
+
+// Rejected means the addon refused a request and did nothing.
+type Rejected struct{ Operation, Message string }
+
+func (e *Rejected) Error() string {
+	return fmt.Sprintf("the game rejected %s and did nothing: %s", e.Operation, e.Message)
+}
+
+// WrongState means the game was not where the step starts. Nothing was sent.
+type WrongState struct {
+	Mode protocol.Mode
+	Need string
+}
+
+func (e *WrongState) Error() string {
+	return fmt.Sprintf("the game is in %q; %s. Nothing was sent", e.Mode, e.Need)
+}
+
+func (d Driver) target(pin *client.Pin, needs ...protocol.Operation) (client.Target, error) {
+	limit := min(requestLimit, d.Deadline.Sub(d.Now()))
+	if limit < client.MinExecTimeout {
+		return client.Target{}, context.DeadlineExceeded
+	}
+	return client.Target{PID: d.PID, Timeout: limit, Pin: pin, Needs: needs}, nil
+}
+
+func (d Driver) Status(ctx context.Context) (client.Status, error) {
+	target, err := d.target(nil)
+	if err != nil {
+		return client.Status{}, err
+	}
+	return d.Bridge.Status(ctx, target)
+}
+
+// Send sends one typed operation to the state the status describes. A
+// rejection comes back as *Rejected.
+func Send[Request, Reply any](ctx context.Context, d Driver, status client.Status, op protocol.Operation, build func(protocol.Action) Request, needs ...protocol.Operation) (Reply, error) {
+	pin := client.PinOf(status)
+	var none Reply
+	target, err := d.target(&pin, needs...)
+	if err != nil {
+		return none, err
+	}
+	done, err := client.Do[Request, Reply](ctx, d.Bridge, target, op, build)
+	if err != nil {
+		return none, err
+	}
+	if done.Result.Outcome != protocol.Completed {
+		return none, &Rejected{op.Name, done.Result.Message}
+	}
+	return done.Reply, nil
+}
+
+func plain(action protocol.Action) protocol.ActionRequest {
+	return protocol.ActionRequest{Action: action}
+}
+
+// Settled waits until the game reports the wanted mode twice in a row with
+// one generation. One answer is not enough: the game passes through a mode
+// several times while it loads, and a request written for the first pass is
+// rejected on the second.
+func (d Driver) Settled(ctx context.Context, want protocol.Mode) (client.Status, *client.Status, error) {
+	var previous, last *client.Status
+	for {
+		status, err := d.Status(ctx)
+		if errors.Is(err, context.DeadlineExceeded) && !d.Now().Before(d.Deadline) {
+			return client.Status{}, last, err
+		}
+		if err == nil {
+			last = &status
+			if status.Mode == want && previous != nil && client.PinOf(*previous) == client.PinOf(status) {
+				return status, last, nil
+			}
+			previous = &status
+		} else {
+			previous = nil
+		}
+		if d.Deadline.Sub(d.Now()) <= pollInterval {
+			return client.Status{}, last, context.DeadlineExceeded
+		}
+		if err := d.Sleep(ctx, pollInterval); err != nil {
+			return client.Status{}, last, err
+		}
+	}
+}
+
+// PreviewStart starts a preview from the editor and returns once the
+// preview has settled and its mission clock runs.
+func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
+	status, err := d.Status(ctx)
+	if err != nil {
+		return client.Status{}, err
+	}
+	if status.Mode != protocol.Eden {
+		return status, &WrongState{status.Mode, "a preview starts from the editor"}
+	}
+	if _, err := Send[protocol.ActionRequest, protocol.Result](ctx, d, status, protocol.PreviewStart, plain,
+		protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose); err != nil {
+		return status, err
+	}
+	sent := "the request to start a preview"
+	var last *client.Status
+	for {
+		settled, seen, err := d.Settled(ctx, protocol.Preview)
+		if seen != nil {
+			last = seen
+		}
+		if err != nil {
+			return status, &Unconfirmed{sent, "the preview to start", last, err}
+		}
+		state, err := Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, settled, protocol.PreviewState, plain)
+		if err == nil && state.FromEditor && state.ClockStarted {
+			return settled, nil
+		}
+		if d.Deadline.Sub(d.Now()) <= pollInterval {
+			return status, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+		}
+		if err := d.Sleep(ctx, pollInterval); err != nil {
+			return status, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+		}
+	}
+}
+
+// PreviewEnd ends the preview the game is in, or closes its debriefing, and
+// returns once the editor has settled. It acts only on a preview started
+// from the editor, and only on the one it first saw.
+func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) {
+	status, err := d.Status(ctx)
+	if err != nil {
+		return client.Status{}, err
+	}
+	if status.Mode != protocol.Preview && status.Mode != protocol.Debrief {
+		return status, &WrongState{status.Mode, "there is no preview or debriefing to end"}
+	}
+	state, err := Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, status, protocol.PreviewState, plain,
+		protocol.MissionEnd, protocol.DebriefingClose)
+	if err != nil {
+		return status, err
+	}
+	if !state.FromEditor {
+		return status, errors.New("the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent")
+	}
+	if status.Mode == protocol.Preview {
+		if status, err = d.MissionEnd(ctx, status, state.PreviewSerial); err != nil {
+			return status, err
+		}
+	}
+	return d.DebriefingClose(ctx, status, state.PreviewSerial)
+}
+
+// MissionEnd ends the preview with the given serial and returns once its
+// debriefing has settled.
+func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int) (client.Status, error) {
+	build := func(action protocol.Action) protocol.PreviewRequest {
+		return protocol.PreviewRequest{Action: action, PreviewSerial: serial}
+	}
+	for {
+		reply, err := Send[protocol.PreviewRequest, protocol.MissionEndReply](ctx, d, status, protocol.MissionEnd, build)
+		if err != nil {
+			return status, err
+		}
+		if reply.Ended {
+			break
+		}
+		// The addon did nothing because the mission clock has not started.
+		if d.Deadline.Sub(d.Now()) <= pollInterval {
+			return status, fmt.Errorf("the preview's mission clock had not started by the deadline, so the mission was not ended: %w", context.DeadlineExceeded)
+		}
+		if err := d.Sleep(ctx, pollInterval); err != nil {
+			return status, err
+		}
+		if status, err = d.Status(ctx); err != nil {
+			return status, err
+		}
+	}
+	settled, last, err := d.Settled(ctx, protocol.Debrief)
+	if err != nil {
+		return status, &Unconfirmed{"the request to end the mission", "the debriefing", last, err}
+	}
+	return settled, nil
+}
+
+// DebriefingClose closes the debriefing of the preview with the given
+// serial and returns once the editor has settled.
+func (d Driver) DebriefingClose(ctx context.Context, status client.Status, serial int) (client.Status, error) {
+	build := func(action protocol.Action) protocol.PreviewRequest {
+		return protocol.PreviewRequest{Action: action, PreviewSerial: serial}
+	}
+	if _, err := Send[protocol.PreviewRequest, protocol.Result](ctx, d, status, protocol.DebriefingClose, build); err != nil {
+		return status, err
+	}
+	settled, last, err := d.Settled(ctx, protocol.Eden)
+	if err != nil {
+		return status, &Unconfirmed{"the request to close the debriefing", "the editor", last, err}
+	}
+	return settled, nil
+}

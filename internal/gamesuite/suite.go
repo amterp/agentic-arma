@@ -52,6 +52,10 @@ type Options struct {
 	PID    uint32
 	Sleep  func(context.Context, time.Duration) error
 	Now    func() time.Time
+	// OwnMissionDir is the mission folder this run made and opened. Cases
+	// that change or save the mission run only when Eden has that folder
+	// open; empty means the run opened someone else's mission.
+	OwnMissionDir string
 }
 
 // CouldNotRun is the report for a run that never reached the bridge. Every
@@ -80,11 +84,18 @@ func Run(ctx context.Context, options Options) Report {
 	if err != nil {
 		return CouldNotRun("the conformance cases could not be read: "+err.Error(), started)
 	}
+	mutable, whyNot := subject.ownsMission(ctx)
 	for _, c := range cases {
 		result := CaseResult{Name: c.Name, Kind: kind(c)}
 		switch {
 		case ctx.Err() != nil:
 			result.Result, result.Detail = NotRun, "the run was interrupted"
+		case c.Wire != nil && c.Wire.FakeOnly != "":
+			result.Result, result.Detail = NotApplicable, c.Wire.FakeOnly
+		case c.Wire != nil && c.Wire.Mutates && options.OwnMissionDir == "":
+			result.Result, result.Detail = NotApplicable, "changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)"
+		case c.Wire != nil && c.Wire.Mutates && !mutable:
+			result.Result, result.Detail = NotRun, "changes or saves the open mission, and the run could not confirm Eden has its own copy open: "+whyNot
 		case c.Engine != nil:
 			result.Result, result.Detail = NotApplicable, "exercises the engine's extension interface directly, which needs a probe extension; the production extension has no entry point for it"
 		case c.Probe != nil:

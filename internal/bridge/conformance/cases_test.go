@@ -129,6 +129,10 @@ type fakeSubject struct {
 }
 
 func (s fakeSubject) Enter(_ context.Context, mode protocol.Mode) error {
+	if mode == protocol.Debrief {
+		// A debriefing follows a preview, as it does in the game.
+		s.game.Enter(protocol.Preview)
+	}
 	s.game.Enter(mode)
 	return nil
 }

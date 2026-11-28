@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -98,21 +99,30 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 		}
 	}
 
+	op, err := c.operation()
+	if err != nil {
+		return err
+	}
 	script := c.ScriptText()
 	body := []byte(c.Body)
 	if len(body) == 0 {
-		request := protocol.ExecRequest{Header: protocol.NewHeader(protocol.Exec, header.ID),
-			Generation: hello.Generation, RemainingMs: budgetMs, Script: script}
+		action := protocol.Action{Header: protocol.NewHeader(op, header.ID), Generation: hello.Generation, RemainingMs: budgetMs}
+		var request any = protocol.ExecRequest{Action: action, Script: script}
+		if c.Operation != "" {
+			request = action
+		}
 		if body, err = json.Marshal(request); err != nil {
 			return err
 		}
-		if len(c.Override) > 0 {
+		if len(c.Override) > 0 || len(c.Fields) > 0 {
 			var message map[string]any
 			if err := json.Unmarshal(body, &message); err != nil {
 				return err
 			}
-			for key, value := range c.Override {
-				message[key] = value
+			for _, fields := range []map[string]any{c.Fields, c.Override} {
+				for key, value := range fields {
+					message[key] = value
+				}
 			}
 			if body, err = json.Marshal(message); err != nil {
 				return err
@@ -139,6 +149,9 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 			return fmt.Errorf("got %s, want an empty JSON object", clip(reply))
 		}
 		return nil
+	}
+	if c.Operation != "" {
+		return checkTyped(c, op, body, reply)
 	}
 	result, err := protocol.Decode[protocol.ExecReply](reply)
 	if err != nil {
@@ -186,4 +199,52 @@ func clip(text []byte) string {
 		return string(text[:limit]) + fmt.Sprintf("... (%d bytes)", len(text))
 	}
 	return string(text)
+}
+
+// checkTyped checks the reply to a typed operation. The reply is decoded as
+// the client decodes it first, so a field the addon left out or added fails
+// the case whether or not the case names it.
+func checkTyped(c WireCase, op protocol.Operation, body, reply []byte) error {
+	decoded := reflect.New(op.Reply).Interface()
+	result, err := protocol.DecodeReplyInto(reply, decoded)
+	if err != nil {
+		return fmt.Errorf("%w: %s", err, clip(reply))
+	}
+	var sent protocol.Header
+	if err := json.Unmarshal(body, &sent); err != nil {
+		return err
+	}
+	sent.Version = protocol.Version
+	if err := result.Header.Check(sent); err != nil {
+		return fmt.Errorf("%w: %s", err, clip(reply))
+	}
+	if result.Outcome != c.WantOutcome || result.Message != c.WantMessage {
+		return fmt.Errorf("got outcome %q and message %q, want %q and %q", result.Outcome, result.Message, c.WantOutcome, c.WantMessage)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(reply, &fields); err != nil {
+		return err
+	}
+	for name, want := range c.WantFields {
+		if got, present := fields[name]; !present || !reflect.DeepEqual(got, want) {
+			gotText, _ := json.Marshal(got)
+			wantText, _ := json.Marshal(want)
+			return fmt.Errorf("reply field %q is %s, want %s", name, gotText, wantText)
+		}
+	}
+	if len(c.WantDiffer) == 2 {
+		first, okA := fields[c.WantDiffer[0]]
+		second, okB := fields[c.WantDiffer[1]]
+		if !okA || !okB || reflect.DeepEqual(first, second) {
+			return fmt.Errorf("reply fields %q and %q do not differ: %s", c.WantDiffer[0], c.WantDiffer[1], clip(reply))
+		}
+	}
+	if len(c.WantGreater) == 2 {
+		greater, okA := fields[c.WantGreater[0]].(float64)
+		lesser, okB := fields[c.WantGreater[1]].(float64)
+		if !okA || !okB || greater <= lesser {
+			return fmt.Errorf("reply field %q is not greater than %q: %s", c.WantGreater[0], c.WantGreater[1], clip(reply))
+		}
+	}
+	return nil
 }

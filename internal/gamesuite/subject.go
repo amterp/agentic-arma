@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/conformance"
+	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
 )
@@ -16,7 +18,6 @@ const (
 	requestLimit    = 10 * time.Second
 	silenceLimit    = 3 * time.Second
 	transitionLimit = 60 * time.Second
-	pollInterval    = 250 * time.Millisecond
 )
 
 // gameSubject runs cases over the real pipe and moves the game between the
@@ -44,6 +45,10 @@ func (s *gameSubject) exec(ctx context.Context, script string) (string, error) {
 	return *reply.Value, nil
 }
 
+func (s *gameSubject) driver() drive.Driver {
+	return drive.Driver{Bridge: s.Bridge, PID: s.PID, Sleep: s.Sleep, Now: s.Now, Deadline: s.Now().Add(transitionLimit)}
+}
+
 func (s *gameSubject) Enter(ctx context.Context, mode protocol.Mode) error {
 	switch mode {
 	case protocol.Eden, protocol.Preview, protocol.Debrief:
@@ -57,60 +62,38 @@ func (s *gameSubject) Enter(ctx context.Context, mode protocol.Mode) error {
 	}
 	// At most a full lap: editor, preview, debriefing, editor.
 	for range 4 {
-		status, err := s.Bridge.Status(ctx, s.target())
+		d := s.driver()
+		status, err := d.Status(ctx)
 		if err != nil {
 			return fmt.Errorf("status before entering %s: %w", mode, err)
 		}
 		if status.Mode == mode {
 			return nil
 		}
-		var step string
 		switch status.Mode {
 		case protocol.Eden:
-			step = `do3DENAction "MissionPreview"`
-		case protocol.Preview:
-			// Ending a mission whose clock has not started leaves the
-			// preview paused with no debriefing, so wait for it first.
-			if err := s.await(ctx, "the preview's clock to start", func() bool {
-				started, err := s.exec(ctx, "time > 0")
-				return err == nil && started == "true"
-			}); err != nil {
-				return err
+			_, err = d.PreviewStart(ctx)
+		case protocol.Preview, protocol.Debrief:
+			var state protocol.PreviewStateReply
+			state, err = drive.Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, status, protocol.PreviewState,
+				func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
+			switch {
+			case err != nil:
+			case status.Mode == protocol.Preview:
+				_, err = d.MissionEnd(ctx, status, state.PreviewSerial)
+			default:
+				_, err = d.DebriefingClose(ctx, status, state.PreviewSerial)
 			}
-			step = `endMission "END1"`
-		case protocol.Debrief:
-			step = `(findDisplay 50) closeDisplay 1`
 		default:
 			// Not ErrCannotEnter: the case could have run, and the game
 			// was somewhere the suite did not put it.
 			return fmt.Errorf("the game is in mode %q, which the suite cannot leave to reach %s", status.Mode, mode)
 		}
-		if _, err := s.exec(ctx, step); err != nil {
+		if err != nil {
 			return fmt.Errorf("leaving %s for %s: %w", status.Mode, mode, err)
-		}
-		left := status.Mode
-		if err := s.await(ctx, fmt.Sprintf("the game to leave %s after %s", left, step), func() bool {
-			status, err := s.Bridge.Status(ctx, s.target())
-			return err == nil && status.Mode != left
-		}); err != nil {
-			return err
 		}
 	}
 	return fmt.Errorf("the game did not reach %s", mode)
-}
-
-func (s *gameSubject) await(ctx context.Context, what string, done func() bool) error {
-	// By the clock, because a probe that gets no answer takes far longer
-	// than the pause between probes.
-	for started := s.Now(); s.Now().Sub(started) < transitionLimit; {
-		if done() {
-			return nil
-		}
-		if err := s.Sleep(ctx, pollInterval); err != nil {
-			return err
-		}
-	}
-	return fmt.Errorf("gave up waiting %s for %s", transitionLimit, what)
 }
 
 func (s *gameSubject) Dial(ctx context.Context) (transport.Conn, error) {
@@ -156,4 +139,31 @@ func (s *gameSubject) Exchange(ctx context.Context, conn transport.Conn, body []
 		return nil, conformance.ErrNoReply
 	}
 	return reply, err
+}
+
+// ownsMission reports whether Eden has open the mission folder this run
+// made, compared as files so that two spellings of one folder agree.
+func (s *gameSubject) ownsMission(ctx context.Context) (bool, string) {
+	if s.OwnMissionDir == "" {
+		return false, ""
+	}
+	if err := s.Enter(ctx, protocol.Eden); err != nil {
+		return false, err.Error()
+	}
+	d := s.driver()
+	status, err := d.Status(ctx)
+	if err != nil {
+		return false, err.Error()
+	}
+	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
+		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
+	if err != nil {
+		return false, err.Error()
+	}
+	own, errOwn := os.Stat(s.OwnMissionDir)
+	open, errOpen := os.Stat(mission.MissionDir)
+	if errOwn != nil || errOpen != nil || !os.SameFile(own, open) {
+		return false, fmt.Sprintf("Eden reports the mission folder %q, which is not the copy at %q", mission.MissionDir, s.OwnMissionDir)
+	}
+	return true, ""
 }

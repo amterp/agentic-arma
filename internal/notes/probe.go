@@ -38,7 +38,8 @@ type ProbeResult struct {
 func Recheck(ctx context.Context, all []Note, bridge client.Client, target client.Target,
 	publish func(ProbeResult) error) error {
 	status, err := bridge.Status(ctx, target)
-	target.PID, target.ExpectedGeneration, target.ExpectedMode = status.PID, status.Generation, status.Mode
+	pin := client.PinOf(status)
+	target.PID, target.Pin = status.PID, &pin
 	var version string
 	var versionErr error
 	if err == nil && slices.ContainsFunc(all, func(note Note) bool {

@@ -550,5 +550,477 @@
       "input": "Cover or minimize the game at default settings, then repeat with -noPause.",
       "observed": "The bridge answered throughout. At default settings a paused run reported isGamePaused true and mission time stopped. With -noPause it continued."
     }
+  },
+  {
+    "name": "eden_mission names the mission Eden has open",
+    "wire": {
+      "operation": "eden_mission",
+      "want_outcome": "completed",
+      "want_fields": {
+        "mission_name": "conformance",
+        "world": "vr"
+      }
+    }
+  },
+  {
+    "name": "eden_mission is rejected in a preview",
+    "wire": {
+      "operation": "eden_mission",
+      "mode": "preview",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "a typed operation is bound to its generation like exec",
+    "wire": {
+      "operation": "eden_mission",
+      "override": {
+        "editor_generation": "previous"
+      },
+      "want_outcome": "rejected",
+      "want_message": "game or editor generation changed"
+    }
+  },
+  {
+    "name": "a typed operation needs a fresh hello like exec",
+    "wire": {
+      "operation": "screenshot",
+      "fields": {
+        "file_name": "aarma/never.png"
+      },
+      "second_connection": true,
+      "want_outcome": "rejected",
+      "want_message": "request requires a fresh hello on this connection"
+    }
+  },
+  {
+    "name": "a typed operation's budget is checked like exec's",
+    "wire": {
+      "operation": "eden_save",
+      "override": {
+        "remaining_ms": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "request deadline elapsed or invalid"
+    }
+  },
+  {
+    "name": "eden_set_attribute returns what the entity holds after the write",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": "aarma_case"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "found": true,
+        "accepted": true,
+        "received": [
+          "s",
+          "aarma_case"
+        ],
+        "held": [
+          "s",
+          "aarma_case"
+        ]
+      }
+    }
+  },
+  {
+    "name": "eden_set_attribute reports an entity that does not exist",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 987654,
+        "attribute": "name",
+        "value": "x"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "found": false,
+        "accepted": false,
+        "held": [
+          "nil"
+        ]
+      }
+    }
+  },
+  {
+    "name": "the engine accepts a write to an attribute that does not exist and holds nothing",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 1,
+        "attribute": "aarma_no_such_attribute",
+        "value": 1
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "found": true,
+        "accepted": true,
+        "received": [
+          "n",
+          "1.00000000000000000000"
+        ],
+        "held": [
+          "nil"
+        ]
+      }
+    }
+  },
+  {
+    "name": "the engine holds skill within zero and one",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 1,
+        "attribute": "skill",
+        "value": 2
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": true,
+        "received": [
+          "n",
+          "2.00000000000000000000"
+        ],
+        "held": [
+          "n",
+          "1.00000000000000000000"
+        ]
+      }
+    }
+  },
+  {
+    "name": "the engine holds a rotation beyond one turn as another angle",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 1,
+        "attribute": "rotation",
+        "value": [
+          0,
+          0,
+          400
+        ]
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": true,
+        "received": [
+          "a",
+          [
+            [
+              "n",
+              "0.00000000000000000000"
+            ],
+            [
+              "n",
+              "0.00000000000000000000"
+            ],
+            [
+              "n",
+              "400.00000000000000000000"
+            ]
+          ]
+        ]
+      },
+      "want_differ": [
+        "held",
+        "received"
+      ]
+    }
+  },
+  {
+    "name": "the engine empties a name written as a number",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": 5
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": true,
+        "received": [
+          "n",
+          "5.00000000000000000000"
+        ],
+        "held": [
+          "s",
+          ""
+        ]
+      }
+    }
+  },
+  {
+    "name": "a number is received as a 32-bit float",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mutates": true,
+      "fields": {
+        "entity_id": 987654,
+        "attribute": "name",
+        "value": 16777217
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "received": [
+          "n",
+          "16777216.00000000000000000000"
+        ]
+      }
+    }
+  },
+  {
+    "name": "eden_set_attribute without a value is rejected",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "eden_set_attribute is rejected in a preview",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "mode": "preview",
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": "x"
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "eden_save reports the save Eden made inside the call",
+    "wire": {
+      "operation": "eden_save",
+      "mutates": true,
+      "want_outcome": "completed",
+      "want_greater": [
+        "save_count_after",
+        "save_count_before"
+      ]
+    }
+  },
+  {
+    "name": "eden_save is rejected in a preview",
+    "wire": {
+      "operation": "eden_save",
+      "mode": "preview",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "eden_save is rejected in a debriefing",
+    "wire": {
+      "operation": "eden_save",
+      "mode": "debriefing",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "screenshot is accepted in Eden",
+    "wire": {
+      "operation": "screenshot",
+      "fields": {
+        "file_name": "aarma\\conformance-eden.png"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": true
+      }
+    }
+  },
+  {
+    "name": "screenshot is accepted in a preview",
+    "wire": {
+      "operation": "screenshot",
+      "mode": "preview",
+      "fields": {
+        "file_name": "aarma\\conformance-preview.png"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": true
+      }
+    }
+  },
+  {
+    "name": "screenshot without a file name is rejected",
+    "wire": {
+      "operation": "screenshot",
+      "fields": {
+        "file_name": ""
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "preview_state is rejected in Eden",
+    "wire": {
+      "operation": "preview_state",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "preview_state says the preview came from the editor",
+    "wire": {
+      "operation": "preview_state",
+      "mode": "preview",
+      "want_outcome": "completed",
+      "want_fields": {
+        "from_editor": true
+      }
+    }
+  },
+  {
+    "name": "preview_state answers in the debriefing",
+    "wire": {
+      "operation": "preview_state",
+      "mode": "debriefing",
+      "want_outcome": "completed",
+      "want_fields": {
+        "from_editor": true
+      }
+    }
+  },
+  {
+    "name": "preview_start is rejected in a preview",
+    "wire": {
+      "operation": "preview_start",
+      "mode": "preview",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "mission_end is rejected in Eden",
+    "wire": {
+      "operation": "mission_end",
+      "fields": {
+        "preview_serial": 1
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "mission_end for another preview is rejected",
+    "wire": {
+      "operation": "mission_end",
+      "mode": "preview",
+      "fields": {
+        "preview_serial": -7
+      },
+      "want_outcome": "rejected",
+      "want_message": "preview serial does not match the current preview"
+    }
+  },
+  {
+    "name": "mission_end without a serial is rejected",
+    "wire": {
+      "operation": "mission_end",
+      "mode": "preview",
+      "want_outcome": "rejected",
+      "want_message": "preview serial does not match the current preview"
+    }
+  },
+  {
+    "name": "debriefing_close for another preview is rejected",
+    "wire": {
+      "operation": "debriefing_close",
+      "mode": "debriefing",
+      "fields": {
+        "preview_serial": -7
+      },
+      "want_outcome": "rejected",
+      "want_message": "preview serial does not match the current preview"
+    }
+  },
+  {
+    "name": "debriefing_close is rejected in a preview",
+    "wire": {
+      "operation": "debriefing_close",
+      "mode": "preview",
+      "fields": {
+        "preview_serial": 1
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "mission_end outside an editor preview is rejected",
+    "wire": {
+      "operation": "mission_end",
+      "mode": "single_player",
+      "fields": {
+        "preview_serial": 0
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "an Eden save writes the mission back into the folder it was opened from",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "A text mission.sqm opened by path from a folder outside the profile's missions directory, then do3DENAction \"MissionSave\"",
+      "observed": "The action returned nothing and the mission-saved event fired inside the call, on the same frame, with no dialog. Only mission.sqm changed: rewritten in place as text, with a new size and modification time. No other file appeared in the mission folder or the profile."
+    }
+  },
+  {
+    "name": "a screenshot lands under the profile's user folder",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "screenshot \"aarma\\probe1.png\" with -profiles set to a directory and the default profile name",
+      "observed": "The command returned true and a complete 1024x768 PNG appeared within three seconds at Users/<profile name>/Screenshots/aarma/probe1.png below the profiles directory. A forward slash in the name worked the same. An empty name wrote a file named by the time."
+    }
+  },
+  {
+    "name": "a spawned script's error stays out of exec replies",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "exec of `[] spawn { 1 + \"a\" }; 5` and of `[] spawn { uiSleep 1; 1 + \"a\" }; 6`, each followed by further exec calls",
+      "observed": "Both spawned scripts raised a real error in the game's log, one on the calling frame's scheduler pass and one a second later. The exec that spawned them and every later exec reported none_observed with no errors."
+    }
+  },
+  {
+    "name": "Eden closing to the main menu raises an unload on its display",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Unload on display 313 and ChildDestroyed on display 0, across a preview, its debriefing, the return to Eden, and (findDisplay 313) closeDisplay 2",
+      "observed": "Neither fired on entering the preview, on the debriefing or on returning to Eden; display 313 stayed loaded throughout. Both fired once, on the frame Eden closed, with exit code 2."
+    }
+  },
+  {
+    "name": "a rotation written as 400 degrees is held as just under 40",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "eden_set_attribute of rotation [0,0,400] on a unit",
+      "observed": "The engine reported the write accepted and held [0, 0, 39.99998855590820312500]: the angle wrapped into one turn and lost precision on the way, so a read-back is not the written value reduced by 360."
+    }
   }
 ]
