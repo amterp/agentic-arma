@@ -1,0 +1,15 @@
+id = "launch-bridge-ready"
+question = "When does `aarma launch` report that the bridge is ready?"
+tags = ["cli", "bridge"]
+paths = ["internal/game/launch.go", "internal/cli/launch.go"]
+
+[[revisions]]
+id = "t8hjy4gh"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "With a mission, launch polls status for the pid it started and reports one of three stages: no process, process but no bridge, bridge ready. Ready means two answers a second apart with the same mode and generation, within --bridge-wait-seconds (120 by default). Without a mission launch does not wait. A game whose bridge never answers is left running and named."
+why = "Callers otherwise poll status themselves, and the first answer is too early: opening a mission from the command line enters the editor three times over its first frames, each entry makes the bridge reject the request that follows a status, and a whole game-suite run failed that way. The bridge does not serve at the main menu, so a launch without a mission has nothing to wait for. Ending a game that started is the caller's choice, since it may be usable from the desktop."
+review = "Changes what a successful launch means and how long it takes; made without the owner."

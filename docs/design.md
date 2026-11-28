@@ -81,6 +81,14 @@ workspace copy, because the commands that make workspaces do not exist.
 When the task ran and no game process appeared within the wait, `launch` reports that the outcome
 is unknown and does not report a failure, since the game may still be starting.
 
+With a mission, `launch` then waits for the bridge and names the stage it reached: `no process`,
+`process but no bridge`, or `bridge ready`. Ready means two `status` answers a second apart with
+the same mode and generation (`launch-bridge-ready`). The first answer is too early: opening a
+mission from the command line enters the editor three times over its first frames, and each entry
+makes the bridge reject the request that follows. A game whose bridge does not answer within
+`--bridge-wait-seconds` is left running and named. Without a mission `launch` does not wait,
+because the bridge does not serve at the main menu.
+
 Stopping has the same constraint as starting. Asking the game's window to close ends the game
 normally, 4.4 and 4.6 seconds after `stop` began in the two timed runs. Only a process in the desktop
 session can ask, so `stop` sends that request through the same kind of task, whose action is the
@@ -570,6 +578,48 @@ reply from Eden came 16 or 17 seconds after the launch command in five timed run
 After 13 launches the profile directory held ten log files, so the game appears to delete older
 ones. The rule was not looked for.
 
+#### The production bridge in the game
+
+The production extension and addon first ran in game version 2.22.154089, started by `launch`
+with only the bridge mod and the fixture mission. `status` reported a compatible addon in Eden,
+and `launch`, `status`, `exec` and `stop` worked end to end, from a shell and from an ssh login.
+The game suite ran the 24 wire cases that can be driven there, and all passed: malformed and
+wrong-version requests, a request bound to its hello, connection and generations, an expired and
+a negative budget, a 60,000-byte literal with Unicode split across engine buffers, and exec in
+Eden, a preview and the debriefing. No change to the addon, the extension or the wire protocol
+was needed. What the run added:
+
+- **Generations.** The game generation held for the life of the process. The editor generation
+  rises by more than one per transition: it was 2 at the first reply and 4 once the mission had
+  opened, then rose by 3, 2 and 2 across Eden to preview to debriefing to Eden. A new mission
+  made in Eden raised it by one. Clients must compare it for equality and never count with it.
+- **A request straight after the first reply of a launch is rejected**, with nothing run, because
+  the editor is entered again while the mission opens. This is why `launch` waits for two
+  answers that agree.
+- **Error positions count bytes.** The same error after `"ascii"` and after a three-character
+  non-ASCII literal was reported at byte 8 and byte 12 of the script.
+- **A returning call keeps its errors.** `[] select 5` completed with nil and one error;
+  dividing by zero completed with a value and one error; a compile error inside `compile` was
+  reported twice; an uncaught `throw` aborted with the thrown value in the message.
+- **Numbers.** A whole number of seven digits came back with all its digits as a top-level value
+  and as `1.23457e+06` inside an array. Values an agent needs exactly should be formatted in the
+  script.
+- **A preview's clock.** `endMission` issued while a preview's `time` was still 0 showed no
+  debriefing and left the preview paused. The suite waits for `time > 0` first.
+- **Paused states answer.** The debriefing is paused throughout, and `status` and `exec` still
+  answered. `status` also reported paused for a moment after entering Eden or a preview.
+- **The main menu.** A game started without a mission, with the menu's background scene, has no
+  pipe, and `status` says so at once. At the main menu reached by closing Eden the pipe still
+  accepts a connection and nothing answers, so `status` waits out its time limit: the menu's
+  display stays loaded under Eden and its load event, where the addon suspends, does not fire
+  again.
+
+Not checked: a mission started outside the editor, which is reached only from the main menu; the
+main menu without a background scene at startup; and delivery by polling after a missed wakeup,
+which the production build cannot be made to miss. Another script's errors after a completed
+call were tried once, with a spawned script reading an undefined variable, which raises no
+event at all, so that check showed nothing.
+
 ## Operations
 
 First cut. Names are placeholders.
@@ -624,7 +674,9 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
    - Done: a game whose window is covered or minimized keeps answering the bridge. With default
      options it paused the mission when minimized, and in most cases when covered; with
      `-noPause` it did not.
-1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission: change an
+1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission. Done so
+   far: `launch`, `status`, `exec` and `stop` end to end with the production bridge, and the
+   game suite's conformance run. The rest of the lap: change an
    attribute, read it back, save, preview that exact revision, check one named condition and its
    log range, and return to the editor without restarting the game. Repeat it, and record cold
    and warm timings. Game speed stays normal; wall-clock deadlines are recorded separately from
@@ -654,8 +706,11 @@ Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
   started nothing in 35 seconds, for a reason the spike could not see. It needs a person at the
   desktop to test.
 - **Connecting at the main menu.** The production addon serves supported game states only.
-  `status` reports the bridge unavailable at the main menu. How the CLI takes such a game
-  into Eden is undecided.
+  `status` reports the bridge unavailable at the main menu of a game started there, and gets no
+  answer at the main menu reached by closing Eden. How the CLI takes such a game into Eden is
+  undecided, and so is whether the addon should close its pipe when Eden closes.
+- **A mission played outside the editor.** The bridge's single-player mode has not run in the
+  game: nothing the bridge can do reaches it.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **Mission files as text.** Placement goes through Eden first. Writing `mission.sqm` directly, or
   compiling it from a simpler checked format that agents write, is planned for after Eden-saved

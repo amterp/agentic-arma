@@ -95,18 +95,21 @@ through another CLI command.
 ### Conformance cases
 
 [The conformance cases](../internal/bridge/conformance/cases.json) record an engine action or
-wire request and its expected result. The Go runner drives the fake game through the real
-extension for these cases. Wire cases can negotiate a hello, override a field in the action,
-change generation, reconnect, advance the clock, and check the resulting reply. The data also
-retains observations made with a spike or codec probe, with the game version and expected
-observation. The fake runner skips those observations until it models the corresponding
-behavior.
+wire request and its expected result. Wire cases can negotiate a hello, override a field in the
+action, change generation, reconnect, let time pass, and check the resulting reply, including the
+byte offset of a script error. The data also retains observations made by hand or with a probe,
+with the game version and what was seen. No runner executes an observation until it has been
+written as an engine or wire case.
 
-Run `go test ./internal/bridge/conformance -v` to see the individual results. Reuse the wire
-cases against the production addon in the game. This is especially important for version,
-mode, deadline, connection, and generation checks, since the component suite executes a
-fake addon. When the game behaves differently, add the observation as a conformance case
-before changing the fake and the code that relies on it.
+The steps of a wire case are defined once, in `conformance.RunWire`, against an interface for the
+bridge under test. The fake game's test implements that interface with its frame counter and test
+clock, and the game suite implements it over the real pipe, so a case cannot mean one thing to
+the fake and another to the game. This matters most for the version, mode, deadline, connection
+and generation checks, which the component tests run against a fake addon.
+
+Run `go test ./internal/bridge/conformance -v` to see the individual results. When the game
+behaves differently, add the observation as a conformance case before changing the fake and the
+code that relies on it.
 
 On Windows, `go test ./internal/bridge/client -run TestWindowsPipe -v` exercises the real
 named pipe with no game. It covers same-user connection, owner mismatch, remote refusal,
@@ -126,6 +129,46 @@ suspicion that the fake game has drifted. When the machine has no desktop sessio
 running, it says exactly that and exits; it never reports a pass it did not earn.
 
 It cannot run on hosted CI, which has neither the game nor a graphics card.
+
+To run it, build everything the game needs into one directory on the Windows disk, outside the
+game's install directory, and run the suite from there. The build needs `hemtt` and the mingw-w64
+C compiler, and works from Linux or WSL:
+
+```
+scripts/build-windows <output-directory>
+<output-directory>/aarma.exe game-suite
+```
+
+The directory then holds `aarma.exe`, the mod as `@aarma` (the extension and the addon's PBO),
+and the fixture mission `missions/conformance.VR`, which is where `launch` and `game-suite` look
+by default. The suite loads only that mod and uses the CLI's own profile directory.
+
+The suite starts the game with `launch`'s code, so it refuses in the same words when nobody is
+logged on at the desktop, Steam is not running there, or a game is already running. It moves the
+game between the editor, a preview and the debriefing with `exec`, runs each case, and stops the
+game it started, also when the bridge never answered. `--attach` runs the cases against a game
+that is already open in Eden and neither starts nor stops it.
+
+Scenario fixtures do not exist yet, so the suite runs the conformance cases only.
+
+The verdict file (`game-suite-verdict.json` in the current directory, or `--verdict`) is written
+in every outcome and lists every case:
+
+| Case result | Meaning |
+|---|---|
+| `pass`, `fail` | The case ran in the game. A failure carries what differed. |
+| `not_applicable` | The case cannot run against the production build, with the reason: it needs a probe extension, it is an observation with no executable form, it needs a state reached only from the main menu, or it changes the game's state while holding the bridge's one connection. |
+| `not_run` | The case could have run and did not. |
+
+| Verdict | Exit | Meaning |
+|---|---|---|
+| `pass` | 0 | At least one case passed, none failed, and none that could run was skipped. |
+| `fail` | 1 | At least one case failed. |
+| `incomplete` | 3 | Nothing failed, and a case that could run did not. |
+| `could_not_run` | 3 | The game or its bridge never came up. `reason` says why. |
+
+A case that passes on the fake and fails in the game means the fake is wrong: fix the fake first,
+then what relied on it (rule 9).
 
 ## Rules
 
