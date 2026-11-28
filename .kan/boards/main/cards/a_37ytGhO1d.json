@@ -44,6 +44,12 @@
       "body": "Workspace slice landed (decision workspace-recovery): aarma workspace create/list, sync (several files or a whole tree, one revision), checkpoint create/list, and the file half of restore as a Go operation for the later Eden caller. Every command reports revision_sha256 over the whole mission folder. launch --workspace NAME opens the active copy; a mission outside a workspace needs --allow-original-mission. launch records what it started and log uses that profile by default. Confirmed in the game: an Eden save rewrites mission.sqm in the folder it was opened from, synchronously; the game reports that path lower-cased.",
       "author": "Alexander Terp",
       "created_at_millis": 1795909334286
+    },
+    {
+      "id": "c_387qXqkdp",
+      "body": "Operations slice landed: aarma edit, save, screenshot, preview start|end and wait, on eight typed wire operations (decisions typed-operations, command-state-pinning, bridge-wire r2, suite-own-mission). In the game (2.22.154089): game-suite passes, 54 cases run. Without the workspace steps, edit-save-preview-wait-screenshot-end took 6.9 s the first time after an 18.2 s launch and 6.4 s the second. set3DENAttribute returns true for every write, including to an attribute that does not exist, so the read-back is the only evidence and is what edit reports. Remaining: the full lap with the workspace steps and its recorded timings, and the restore command in the game.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795910394665
     }
   ],
   "created_at_millis": 1795889049835,
@@ -58,7 +64,7 @@
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795909334286,
+  "updated_at_millis": 1795910394665,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049835}
   ]

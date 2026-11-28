@@ -3,19 +3,28 @@
   "alias": "the-addon-closes-its",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_387qXrBHf",
+      "body": "Fixed: the addon hooks the Eden display's Unload and stops its pipe server. In the game, status after closing Eden answered 'unavailable' in 0.1 s.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795910394678
+    }
+  ],
   "created_at_millis": 1795907645952,
   "creator": "Alexander Terp",
   "description": "After Eden closes to a main menu with no background scene, the pipe still accepts a connection and nothing answers, so status waits out its time limit instead of saying the bridge is unavailable. An Eden unload hook that suspends the bridge would fix it.",
   "effort": "xs",
   "id": "a_386h2RLvt",
-  "position": "Zx",
+  "position": "Zp",
   "provenance": "agent-approved",
   "title": "The addon closes its pipe when Eden unloads to the main menu",
   "type": "bug",
-  "updated_at_millis": 1795907673590,
+  "updated_at_millis": 1795910394732,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795907645952},
-    {"field":"column","value":"in-progress","at":1795907673590}
+    {"field":"column","value":"in-progress","at":1795907673590},
+    {"field":"column","value":"review","at":1795910394732}
   ]
 }

@@ -3,7 +3,15 @@
   "alias": "launch-identifies",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_387qXtJ8e",
+      "body": "Fixed: launch adopts only the process the running task names. Not measured: a machine where Task Scheduler reports the task engine's process instead of the action's; there launch adopts none and says the outcome is unknown.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795910394690
+    }
+  ],
   "created_at_millis": 1795907645968,
   "creator": "Alexander Terp",
   "description": "launch takes the first matching game process that appears after its task ran. A game started by hand in that moment would be adopted, and game-suite would later stop it. Identify the process the task itself created.",
@@ -12,13 +20,14 @@
   "labels": [
     "security"
   ],
-  "position": "Zw",
+  "position": "Zo",
   "provenance": "agent-approved",
   "title": "launch identifies its game by the scheduled task's own process",
   "type": "bug",
-  "updated_at_millis": 1795907673604,
+  "updated_at_millis": 1795910394743,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795907645968},
-    {"field":"column","value":"in-progress","at":1795907673604}
+    {"field":"column","value":"in-progress","at":1795907673604},
+    {"field":"column","value":"review","at":1795910394743}
   ]
 }

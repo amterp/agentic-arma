@@ -3,7 +3,15 @@
   "alias": "delete-the-launch",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_387qXuvNr",
+      "body": "Done: a task deleted 38 ms after it was told to run still ran its action (two runs), so the task is deleted before the wait. Cost: the action's exit code is read once, so a game that dies seconds later is reported as not running, without a code.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795910394703
+    }
+  ],
   "created_at_millis": 1795905888081,
   "creator": "Alexander Terp",
   "description": "A launch killed while it waits for the game's process leaves its one-shot scheduled task registered. Deleting the task right after it is told to run would close that gap, if a task deleted before its action starts still runs. Check that on the real machine first.",
@@ -12,13 +20,14 @@
   "labels": [
     "security"
   ],
-  "position": "Zu",
+  "position": "Zn",
   "provenance": "agent-approved",
   "title": "Delete the launch task before waiting for the game to appear",
   "type": "enhancement",
-  "updated_at_millis": 1795907673628,
+  "updated_at_millis": 1795910394756,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795905888081},
-    {"field":"column","value":"in-progress","at":1795907673628}
+    {"field":"column","value":"in-progress","at":1795907673628},
+    {"field":"column","value":"review","at":1795910394756}
   ]
 }
