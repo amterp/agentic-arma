@@ -18,9 +18,9 @@ runs whatever it is sent. It is its own Go module so that the project's module a
 | `pipe/` | Creates the named pipe: one instance, byte mode, `PIPE_REJECT_REMOTE_CLIENTS`, and a protected DACL that allows only the process's own user |
 | `client/` | `spike-client.exe`: sends a request, prints the reply, prints the pipe's security descriptor |
 | `pipeprobe/` | A pipe with the same descriptor and no reject flag: the control that shows the flag is what refuses a remote path |
-| `mod/` | A HEMTT project with one addon. It registers an `ExtensionCallback` handler and a polling `EachFrame` handler at every point the game offers: game start, mission start, each editor event, and the main menu and debriefing displays |
+| `mod/` | A HEMTT project with one addon. It registers an `ExtensionCallback` handler, a polling `EachFrame` handler and a `ScriptError` handler at every point the game offers: game start, mission start, each editor event, and the main menu and debriefing displays. Each request is bracketed by two log lines, and its reply says how many `ScriptError` events arrived while it ran |
 | `mission/` | A one-unit mission, so the game can be started straight into the editor |
-| `scripts/` | Build, deploy, launch and one start-stop cycle |
+| `scripts/` | Build, deploy, launch, one start-stop cycle, and `focus.sh`, which covers, minimizes or restores the game's window |
 
 ## Running it
 
@@ -44,6 +44,14 @@ touched. With the game in the editor, from that directory:
 ./spike-client.exe exec -via poll - <<< 'is3DEN'          # through per-frame polling
 ./spike-client.exe exec -via ext stats                    # answered by the extension, no SQF
 ./spike-client.exe sd                                     # the pipe's owner and DACL
+```
+
+A second spike used the same code to find out what the `ScriptError` event reports and whether
+the bridge keeps answering when the game's window is covered or minimized:
+
+```sh
+./spike-client.exe exec - <<< '[] select 5'               # the reply's last field counts its errors
+scripts/focus.sh minimize <game pid>                      # also: cover, restore, report
 ```
 
 `launch.sh` has three routes. `task` registers a one-shot interactive scheduled task, runs it and

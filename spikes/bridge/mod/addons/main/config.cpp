@@ -20,6 +20,7 @@ class CfgFunctions {
             class onFrame {};
             class run {};
             class pollLoop {};
+            class onScriptError {};
         };
     };
 };

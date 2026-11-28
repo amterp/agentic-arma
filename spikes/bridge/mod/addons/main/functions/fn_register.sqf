@@ -20,8 +20,13 @@ private _frameId = addMissionEventHandler [
     {_thisArgs call (uiNamespace getVariable "aarma_spike_fnc_onFrame")},
     [_tag]
 ];
+private _errorId = addMissionEventHandler [
+    "ScriptError",
+    {(_this + _thisArgs) call (uiNamespace getVariable "aarma_spike_fnc_onScriptError")},
+    [_tag]
+];
 
 diag_log text format [
-    "[aarma-spike] register tag=%1 callbackId=%2 frameId=%3 %4 start=(%5)",
-    _tag, _callbackId, _frameId, call (uiNamespace getVariable "aarma_spike_fnc_context"), _started
+    "[aarma-spike] register tag=%1 callbackId=%2 frameId=%3 errorId=%4 %5 start=(%6)",
+    _tag, _callbackId, _frameId, _errorId, call (uiNamespace getVariable "aarma_spike_fnc_context"), _started
 ];
