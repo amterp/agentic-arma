@@ -44,11 +44,12 @@ type Game struct {
 }
 
 type Result struct {
-	Type      string
-	Value     *string
-	LoseReply bool
-	Aborted   bool
-	Errors    []protocol.ScriptError
+	Type              string
+	Value             *string
+	LoseReply         bool
+	Aborted           bool
+	Errors            []protocol.ScriptError
+	ErrorsUnavailable bool
 }
 
 type negotiation struct {
@@ -263,8 +264,11 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	}
 	reply := protocol.ExecReply{Header: response, Outcome: protocol.Completed,
 		SQFType: result.Type, Value: result.Value, ScriptError: protocol.NoErrorsObserved, Errors: result.Errors}
-	if len(reply.Errors) > 0 {
+	switch {
+	case len(reply.Errors) > 0:
 		reply.ScriptError = protocol.ErrorsObserved
+	case result.ErrorsUnavailable:
+		reply.ScriptError = protocol.ErrorsUnavailable
 	}
 	if result.Aborted {
 		reply.Outcome = protocol.Aborted

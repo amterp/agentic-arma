@@ -2,7 +2,7 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-The CLI can run SQF, read game logs, manage mission copies, look up reference, and
+The CLI can run SQF, read game logs, manage mission copies, look up reference and notes, and
 check mission scripts.
 [docs/design.md](docs/design.md) describes how the parts fit together.
 
@@ -129,6 +129,16 @@ aarma wiki search Frame --kind event --limit 5
 `fetch` downloads a pinned revision of the [ACE command dataset](https://github.com/acemod/arma3-wiki)
 and prints its commit and date. `search` reads the local cache. An exact match includes every syntax
 variant, argument and return type, and locality. A partial name shows a page of matching names.
+
+## Reviewed knowledge notes
+
+```sh
+aarma notes search fromjson
+aarma notes probe --timeout 5s
+```
+
+Search reads the notes embedded in the CLI. Probe reruns their SQF checks against a live bridge and
+prints the game build, mode and result. [Authoring guidelines](docs/knowledge-notes.md)
 
 ## Check mission scripts
 

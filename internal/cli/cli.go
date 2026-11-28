@@ -49,6 +49,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	workspaces := registerWorkspace(root, stdout)
 	sync := registerSync(root, stdout)
 	checkpoint := registerCheckpoint(root, stdout)
+	authoredNotes := registerNotes(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -95,6 +96,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *checkpoint.used {
 		return checkpoint.run(ctx, stdout, stderr, deps)
+	}
+	if *authoredNotes.used {
+		return authoredNotes.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

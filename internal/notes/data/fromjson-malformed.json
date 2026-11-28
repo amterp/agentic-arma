@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "fromjson-malformed",
+  "claim": "In Eden, fromJSON returned nil and raised no ScriptError for an unclosed JSON array.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, Bridge protocol. internal/bridge/conformance/cases.json, JSON malformed inputs.",
+  "probe": {
+    "modes": ["eden"],
+    "script": "isNil { fromJSON \"[\" } && { !isNil { fromJSON \"[]\" } }",
+    "expect": {
+      "outcome": "completed",
+      "script_errors": "none_observed",
+      "sqf_type": "BOOL",
+      "value": "true"
+    }
+  }
+}

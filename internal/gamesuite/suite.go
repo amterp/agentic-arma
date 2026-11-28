@@ -71,7 +71,7 @@ func CouldNotRun(reason string, now time.Time) Report {
 func Run(ctx context.Context, options Options) Report {
 	started := options.Now()
 	subject := &gameSubject{Options: options}
-	version, err := subject.exec(ctx, `format ["%1 %2.%3.%4 %5", productVersion select 0, productVersion select 2, productVersion select 3, productVersion select 4, productVersion select 6]`)
+	version, err := subject.exec(ctx, client.ProductVersionScript)
 	if err != nil {
 		return CouldNotRun("the bridge did not answer a first request: "+err.Error(), started)
 	}

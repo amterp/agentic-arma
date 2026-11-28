@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "no-pause-unfocused",
+  "claim": "In the measured launch with -noPause, covering or minimizing the game left mission time advancing. At default settings, the bridge could still reply while mission time stood still.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, A window that is not in front, and a paused game. internal/bridge/conformance/cases.json, unfocused game can pause simulation without stopping frames."
+}

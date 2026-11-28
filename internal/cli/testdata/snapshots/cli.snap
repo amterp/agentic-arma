@@ -13,6 +13,7 @@ Commands:
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
   launch       Start the game in the desktop session with the bridge mod loaded.
   log          Read, search, or list script errors in the Arma 3 log.
+  notes        Search reviewed knowledge notes and rerun their SQF probes.
   status       Check whether the live Arma 3 bridge is ready.
   stop         Ask the game to close, and end its process if it does not.
   sync         Install a batch of script files into the active workspace mission.

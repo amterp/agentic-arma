@@ -162,10 +162,10 @@ modset or terrain so a stale dump is detectable.
 
 **Authored notes**: lessons that are in neither of the above, such as "Eden's position attribute is
 height above terrain, not above sea level". A note enters only through a reviewed change that
-follows the authoring guidelines (`authored-knowledge`). Each note states the game version it was
-checked on and, where the claim can be shown by running script, carries a probe: a short SQF
-snippet and the result it should produce. A command reruns every probe through the bridge, so
-notes can be rechecked after a game update. The guidelines themselves are still to be written.
+follows the authoring guidelines (`authored-knowledge`). Each note states the game version and
+date checked and carries a probe or cites a source. The CLI embeds the reviewed notes.
+`aarma notes search` finds them by ID or claim. `aarma notes probe` reruns the probes against the
+live bridge and identifies which game build answered. [Authoring guidelines](knowledge-notes.md)
 
 ## What prior art taught us
 

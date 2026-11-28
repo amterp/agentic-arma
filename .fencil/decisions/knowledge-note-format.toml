@@ -1,0 +1,27 @@
+id = "knowledge-note-format"
+question = "What evidence does a reviewed knowledge note carry, and how can the CLI check it again?"
+tags = ["knowledge", "cli"]
+paths = ["internal/notes", "internal/cli/notes.go", "docs/knowledge-notes.md"]
+
+[[revisions]]
+id = "n2nmdqwa"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Embed reviewed, versioned JSON notes. Each note carries one claim, the game version and date
+checked, and either a short SQF probe with an explicit expected result or a cited source.
+Probes declare their game modes and produce a non-nil result. The explicit probe command
+uses the existing bridge, identifies the target build and reports which probes passed,
+differed, were skipped or could not be checked.
+'''
+why = '''
+A narrow claim and its evidence help a later reader decide whether it applies to their mission.
+An executable probe can detect a change after a game update. Source-only notes can cover
+observations that require equipment or game transitions a short bridge request cannot arrange.
+Embedding the reviewed collection keeps lookup offline and keeps the probe command tied to
+the scripts that were reviewed.
+'''
+review = "Review the note evidence requirements and the format used for authored notes."

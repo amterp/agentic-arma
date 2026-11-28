@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "undefined-local-unscheduled",
+  "claim": "Reading an undefined local in an unscheduled arithmetic expression in Eden returned nil without a ScriptError.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, What the engine does, Script errors. internal/bridge/conformance/cases.json, undefined variable in unscheduled SQF can be silent.",
+  "probe": {
+    "modes": ["eden"],
+    "script": "private _read = { _aarmaNotesOperand + 1 }; private _missing = call _read; private _aarmaNotesOperand = 4; isNil \"_missing\" && { (call _read) isEqualTo 5 }",
+    "expect": {
+      "outcome": "completed",
+      "script_errors": "none_observed",
+      "sqf_type": "BOOL",
+      "value": "true"
+    }
+  }
+}

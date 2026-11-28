@@ -42,8 +42,10 @@ const MinExecTimeout = 20 * time.Millisecond
 var ErrEncodedScriptSize = errors.New("SQF request exceeds the bridge frame limit after JSON encoding")
 
 type Target struct {
-	PID     uint32
-	Timeout time.Duration
+	PID                uint32
+	Timeout            time.Duration
+	ExpectedGeneration protocol.Generation
+	ExpectedMode       protocol.Mode
 }
 
 type Status struct {
@@ -101,6 +103,10 @@ func (c Client) Exec(ctx context.Context, target Target, script string) (protoco
 	hello, err := c.hello(ctx, conn)
 	if err != nil {
 		return protocol.ExecReply{}, err
+	}
+	if target.ExpectedGeneration.Valid() && hello.Generation != target.ExpectedGeneration ||
+		target.ExpectedMode != "" && hello.Mode != target.ExpectedMode {
+		return protocol.ExecReply{}, errors.New("game or editor state changed before execution")
 	}
 	if !slices.Contains(hello.Capabilities, protocol.Exec.Command) {
 		return protocol.ExecReply{}, errors.New("addon does not advertise exec capability")
