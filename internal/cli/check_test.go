@@ -167,7 +167,7 @@ func fakeCheck(t *testing.T, dir, kind string) check.ProcessResult {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if string(data) != "private _caption = \"Ready\";\nhint _caption;\n" {
+		if string(data) != "private __caption__ = \"Ready\";\nhint __caption__;\nhint 'a // b /* literal */';\n" {
 			t.Fatalf("embedded init as seen by HEMTT was %q", data)
 		}
 		return check.ProcessResult{Stdout: "INFO Compiled 5 sqf files\n"}

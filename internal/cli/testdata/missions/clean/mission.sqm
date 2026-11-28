@@ -8,7 +8,7 @@ class Mission
             dataType = "Object";
             class Attributes
             {
-                init = "private _caption = ""Ready"";" \n "hint _caption;";
+                init = "private __caption__ = ""Ready"";" \n "hint __caption__;" \n "hint 'a // b /* literal */';";
             };
         };
         class Item1
