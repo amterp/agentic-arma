@@ -3,18 +3,19 @@
   "alias": "reproducible-release",
   "alias_explicit": false,
   "area": "meta",
-  "column": "backlog-lo",
+  "column": "in-progress",
   "created_at_millis": 1795889050213,
   "creator": "Alexander Terp",
   "description": "Decide how releases of the daemon, extension and addon are built and published so a user can verify a binary matches a tagged commit: pinned toolchain, checksums, and build-from-source instructions.",
   "effort": "m",
   "id": "a_37ytHJTSJ",
-  "position": "a0",
+  "position": "Zs",
   "provenance": "ai-proposed",
   "title": "Reproducible release builds a user can check against a commit",
   "type": "chore",
-  "updated_at_millis": 1795889050213,
+  "updated_at_millis": 1795909366029,
   "history": [
-    {"field":"column","value":"backlog-lo","at":1795889050213}
+    {"field":"column","value":"backlog-lo","at":1795889050213},
+    {"field":"column","value":"in-progress","at":1795909366029}
   ]
 }
