@@ -1,0 +1,6 @@
+name = "agentic-arma bridge spike"
+prefix = "aarma_spike"
+mainprefix = "z"
+
+[version]
+git_hash = 0
