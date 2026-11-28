@@ -50,6 +50,11 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	sync := registerSync(root, stdout)
 	checkpoint := registerCheckpoint(root, stdout)
 	authoredNotes := registerNotes(root, stdout)
+	edit := registerEdit(root, stdout)
+	save := registerSave(root, stdout)
+	screenshot := registerScreenshot(root, stdout)
+	preview := registerPreview(root, stdout)
+	wait := registerWait(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -99,6 +104,21 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *authoredNotes.used {
 		return authoredNotes.run(ctx, stdout, stderr, deps)
+	}
+	if *edit.used {
+		return edit.run(ctx, stdout, stderr, deps)
+	}
+	if *save.used {
+		return save.run(ctx, stdout, stderr, deps)
+	}
+	if *screenshot.used {
+		return screenshot.run(ctx, stdout, stderr, deps)
+	}
+	if *preview.used {
+		return preview.run(ctx, stdout, stderr, deps)
+	}
+	if *wait.used {
+		return wait.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

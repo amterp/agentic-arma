@@ -104,12 +104,16 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 }
 
 func (c logCommand) resolveProfile(deps Dependencies) (dir, source string, recorded *launchRecord, err error) {
-	if *c.profileDir != "" {
-		return *c.profileDir, "profile_dir_flag", nil, nil
+	return resolveProfileDir(deps, *c.profileDir, *c.ownProfile)
+}
+
+func resolveProfileDir(deps Dependencies, explicitDir string, ownProfile bool) (dir, source string, recorded *launchRecord, err error) {
+	if explicitDir != "" {
+		return explicitDir, "profile_dir_flag", nil, nil
 	}
 	source = "default"
 	local, appDataErr := deps.appData()
-	if *c.ownProfile {
+	if ownProfile {
 		source = "own_profile_flag"
 	} else if appDataErr == nil {
 		recorded, err = readLaunchRecord(local)
@@ -121,11 +125,11 @@ func (c logCommand) resolveProfile(deps Dependencies) (dir, source string, recor
 		}
 	}
 	if deps.LogProfileDir != nil {
-		dir, err = deps.LogProfileDir(*c.ownProfile)
+		dir, err = deps.LogProfileDir(ownProfile)
 		return dir, source, nil, err
 	}
 	if appDataErr != nil {
 		return "", "", nil, fmt.Errorf("locate Local AppData: %w. Use --profile-dir to select the report directory", appDataErr)
 	}
-	return gamelog.ProfilePath(local, *c.ownProfile), source, nil, nil
+	return gamelog.ProfilePath(local, ownProfile), source, nil, nil
 }

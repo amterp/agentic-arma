@@ -1,0 +1,456 @@
+### TITLE ###
+edit reports what the engine received and holds, and that they match
+### RUN edit 1 name "alpha" ###
+### STDOUT ###
+{"entity_id":1,"attribute":"name","asked":"alpha","received":"alpha","held":"alpha","found":true,"accepted":true,"match":true,"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit says when the engine received a rounded number
+### RUN edit 1 position [4000.123456,4000.5,0] ###
+### STDOUT ###
+{"entity_id":1,"attribute":"position","asked":[4000.123456,4000.5,0],"received":[4000.1235,4000.5,0],"held":[4000.1235,4000.5,0],"found":true,"accepted":true,"match":true,"notes":["The engine keeps numbers as 32-bit floats, so it received a rounded number. match compares what it received with what it holds."]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit fails when the engine holds a different value from the one asked
+### RUN edit 1 skill 2 ###
+### STDOUT ###
+{"entity_id":1,"attribute":"skill","asked":2,"received":2,"held":1,"found":true,"accepted":true,"match":false,"notes":["The engine holds a different value from the one it received. The write happened; the engine changed or refused the value."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit fails for an attribute the entity does not hold
+### RUN edit 1 nonsense 1 ###
+### STDOUT ###
+{"entity_id":1,"attribute":"nonsense","asked":1,"received":1,"held":null,"found":true,"accepted":true,"match":false,"notes":["The entity holds no value under this attribute name after the write. The engine reports a write as accepted whether or not the attribute exists."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit fails for an entity that does not exist
+### RUN edit 99 name "alpha" ###
+### STDOUT ###
+{"entity_id":99,"attribute":"name","asked":"alpha","received":"alpha","held":null,"found":false,"accepted":false,"match":false,"notes":["No entity has this ID. Nothing was changed."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit refuses a value that is not JSON before sending anything
+### RUN edit 1 name alpha ###
+### STDERR ###
+aarma edit: invalid character 'a' looking for beginning of value. Nothing was sent
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit refuses an object value before sending anything
+### RUN edit 1 name {"a":1} ###
+### STDERR ###
+aarma edit: a value must be a string, a boolean, a number, or an array of those. Nothing was sent
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit is rejected outside the editor and changes nothing
+### SCENE ###
+mode preview
+### RUN edit 1 name "alpha" ###
+### STDERR ###
+aarma edit: the game rejected eden_set_attribute and did nothing: operation is not available in this game state
+### EXIT ###
+1
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+edit names the capability an older addon lacks and sends nothing
+### SCENE ###
+old-addon
+### RUN edit 1 name "alpha" ###
+### STDERR ###
+aarma edit: the addon in the game does not serve "eden_set_attribute"; it is older than this program. Nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+edit whose reply is lost is indeterminate, not failed
+### SCENE ###
+lose eden_set_attribute
+### RUN edit 1 name "alpha" ###
+### STDOUT ###
+{"id":"request-2","message":"read eden_set_attribute reply: context canceled","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+save confirms the game reported the save and the file changed
+### SCENE ###
+save writes
+### RUN save ###
+### STDOUT ###
+{"outcome":"saved","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":true,"contents_changed":true,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"9b1c8005ebe85829233f29296976c6e2e8072e503a705f4d8167274bc71df83b"}}
+### GAME ###
+mode eden, saves 1, mission file version=2;
+
+### TITLE ###
+save counts a rewrite with identical bytes as saved and says the contents did not change
+### SCENE ###
+save same-bytes
+### RUN save ###
+### STDOUT ###
+{"outcome":"saved","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":true,"contents_changed":false,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"}}
+### GAME ###
+mode eden, saves 1, mission file version=1;
+
+### TITLE ###
+save is indeterminate when the game reports a save and the file does not change
+### SCENE ###
+save nothing
+### RUN save --timeout 3s ###
+### STDOUT ###
+{"outcome":"indeterminate","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":false,"contents_changed":false,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"message":"The game reported a completed save and the mission file had not changed when this command stopped looking. Do not treat the mission as saved; read the file again before saving again."}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 1, mission file version=1;
+
+### TITLE ###
+save refuses a mission that has never been saved
+### SCENE ###
+no-mission-dir
+### RUN save ###
+### STDERR ###
+aarma save: the mission Eden has open has never been saved, so it has no folder to save into, and saving it would open a dialog in the game. Nothing was sent. Open a mission from a folder first
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+save is rejected in a preview
+### SCENE ###
+mode preview
+save writes
+### RUN save ###
+### STDERR ###
+aarma save: the game rejected eden_mission and did nothing: operation is not available in this game state
+### EXIT ###
+1
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+save sends nothing when Eden opened another mission after the file was read
+### SCENE ###
+save writes
+after-read eden-reopens
+### RUN save ###
+### STDERR ###
+aarma save: the game changed state since the command read it; nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+save does not credit itself with someone else's save
+### SCENE ###
+save writes
+after-read someone-saves
+### RUN save ###
+### STDOUT ###
+{"outcome":"indeterminate","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":true,"contents_changed":true,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"324beb6ca4ed233b890c13d49db66d02bf480078033b359997e4fbe2499f1341"},"message":"The game reported this save, and it also completed another save between this command's reading of the file and its own save, so the change to the file cannot be credited to this save alone. Run save again."}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 2, mission file version=3;
+
+### TITLE ###
+save whose reply is lost is indeterminate
+### SCENE ###
+save writes
+lose eden_save
+### RUN save ###
+### STDOUT ###
+{"id":"request-3","message":"read eden_save reply: context canceled","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 1, mission file version=2;
+
+### TITLE ###
+screenshot confirms a whole PNG at the path it chose
+### SCENE ###
+screenshot whole
+### RUN screenshot ###
+### STDOUT ###
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":25}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+screenshot waits out a file that is still being written
+### SCENE ###
+screenshot partial-then-whole
+### RUN screenshot ###
+### STDOUT ###
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":25}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+screenshot accepted with no file is indeterminate
+### SCENE ###
+screenshot none
+### RUN screenshot --timeout 3s ###
+### STDOUT ###
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","message":"The engine accepted the screenshot and no complete PNG was at this path when the command stopped looking. The engine reports acceptance even when it then writes nothing, as it did with its window minimized. The file may still arrive; check the path, and check --profile-dir names the directory the game was launched with.","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+screenshot refused by the engine fails
+### SCENE ###
+screenshot refused
+### RUN screenshot ###
+### STDERR ###
+aarma screenshot: the engine refused to take the screenshot. No file was written
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+screenshot works in a preview
+### SCENE ###
+mode preview
+screenshot whole
+### RUN screenshot ###
+### STDOUT ###
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"preview","outcome":"written","size_bytes":25}
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+preview starts, ends through the debriefing and returns to the editor
+### RUN preview start ###
+### STDOUT ###
+{"editor_generation":"2","elapsed_ms":N,"mode":"preview","outcome":"completed","pid":42}
+### RUN status ###
+### STDOUT ###
+{"pid":42,"version":"1","operation":"hello","id":"request-6","game_generation":"game-1","editor_generation":"2","mode":"preview","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close"],"paused":false}
+### RUN preview end ###
+### STDOUT ###
+{"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
+### RUN status ###
+### STDOUT ###
+{"pid":42,"version":"1","operation":"hello","id":"request-15","game_generation":"game-1","editor_generation":"4","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close"],"paused":false}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview start waits for the mission clock
+### SCENE ###
+hold-clock 3s
+### RUN preview start ###
+### STDOUT ###
+{"editor_generation":"2","elapsed_ms":N,"mode":"preview","outcome":"completed","pid":42}
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+preview end waits for the mission clock before ending the mission
+### SCENE ###
+mode preview
+hold-clock 3s
+### RUN preview end ###
+### STDOUT ###
+{"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview end from the debriefing closes it
+### SCENE ###
+mode debriefing
+### RUN preview end ###
+### STDOUT ###
+{"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview start refuses when a preview is already running
+### SCENE ###
+mode preview
+### RUN preview start ###
+### STDERR ###
+aarma preview: the game is in "preview"; a preview starts from the editor. Nothing was sent
+### EXIT ###
+1
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+preview end refuses in the editor
+### RUN preview end ###
+### STDERR ###
+aarma preview: the game is in "eden"; there is no preview or debriefing to end. Nothing was sent
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview end leaves a mission that was not started from the editor
+### SCENE ###
+mode debriefing-outside-editor
+### RUN preview end ###
+### STDERR ###
+aarma preview: the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode debriefing, saves 0, mission file version=1;
+
+### TITLE ###
+preview end sends nothing when another preview replaced the one it saw
+### SCENE ###
+mode preview
+after-read preview-restarts
+### RUN preview end ###
+### STDERR ###
+aarma preview: the game changed state since the command read it; nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+preview start whose reply is lost is indeterminate
+### SCENE ###
+lose preview_start
+### RUN preview start ###
+### STDOUT ###
+{"id":"request-2","message":"read preview_start reply: context canceled","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+preview start acknowledged without a preview appearing is indeterminate
+### SCENE ###
+preview-does-not-start
+### RUN preview start --timeout 5s ###
+### STDOUT ###
+{"message":"the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview needs every operation it will use before it starts
+### SCENE ###
+old-addon
+### RUN preview start ###
+### STDERR ###
+aarma preview: the addon in the game does not serve "preview_start"; it is older than this program. Nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait returns when the condition holds
+### SCENE ###
+ready-after xxx
+### RUN wait ready ###
+### STDOUT ###
+{"outcome":"held","polls":3,"polls_unanswered":0,"elapsed_ms":N,"last_value":"true"}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait times out with the last value
+### SCENE ###
+ready-after xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+### RUN wait ready --timeout 3s ###
+### STDOUT ###
+{"outcome":"timed_out","polls":6,"polls_unanswered":0,"elapsed_ms":N,"last_value":"false","message":"The condition did not return true before the time ran out."}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait stops at once when the condition raises an error
+### RUN wait boom ###
+### STDOUT ###
+{"outcome":"condition_failed","polls":1,"polls_unanswered":0,"elapsed_ms":N,"last_value":null,"message":"The condition ended as aborted with 1 script errors, so it cannot be waited on. Run it with `aarma exec` to see them.","id":"request-1"}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait stops when the condition is not a boolean
+### RUN wait five ###
+### STDOUT ###
+{"outcome":"condition_failed","polls":1,"polls_unanswered":0,"elapsed_ms":N,"last_value":"5","message":"The condition returned a value of type SCALAR, not a boolean."}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait is indeterminate when a run of the condition is lost
+### RUN wait lost --timeout 3s ###
+### STDOUT ###
+{"outcome":"indeterminate","polls":0,"polls_unanswered":0,"elapsed_ms":N,"last_value":null,"message":"A run of the condition reached the game and its result is not known: read exec reply: context canceled","id":"request-1"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait carries on while the bridge does not answer
+### SCENE ###
+mode main_menu
+mode-after 12250ms eden
+### RUN wait ready --timeout 40s ###
+### STDOUT ###
+{"outcome":"held","polls":1,"polls_unanswered":25,"elapsed_ms":N,"last_value":"true","last_problem":"game bridge is unavailable"}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait refuses an interval that is too short
+### RUN wait ready --interval 1ms ###
+### STDERR ###
+aarma wait: invalid --interval: it must be between 50ms and 1m
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
