@@ -6,18 +6,27 @@
   "blocked_by": [
     "a_37ytGxJLx"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_387K4iqcE",
+      "body": "Started ahead of the game-data dump: every rule that needs no classname catalog is being built now, and the classname rule waits for the dump.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795909146523
+    }
+  ],
   "created_at_millis": 1795889050052,
   "creator": "Alexander Terp",
   "description": "Parse the mission files and report: duplicate or out-of-range entity IDs, classnames absent from the dumped catalog, references to scripts, markers and variables that do not exist. Each rule is admitted only by the corpus test in docs/design.md.",
   "effort": "l",
   "id": "a_37ytH3yWx",
-  "position": "a5",
+  "position": "Zt",
   "provenance": "approved",
   "title": "Offline structural check for mission.sqm and description.ext",
   "type": "feature",
-  "updated_at_millis": 1795889050052,
+  "updated_at_millis": 1795909146523,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889050052}
+    {"field":"column","value":"backlog-hi","at":1795889050052},
+    {"field":"column","value":"in-progress","at":1795909146511}
   ]
 }
