@@ -77,12 +77,33 @@ func fakeCheck(t *testing.T, dir, kind string) check.ProcessResult {
 	if kind == "crash" {
 		return check.ProcessResult{ExitCode: 1, Stderr: "HEMTT crashed"}
 	}
+	if kind == "invalid text" {
+		return check.ProcessResult{
+			Stdout: "INFO Compiled 5 sqf files\n",
+			Stderr: "warning[L-S12]: " + strings.Repeat("\x80", 1100) +
+				"\n  ┌─ addons/mission/source/init.sqf:2:1\n",
+		}
+	}
+	if kind == "directive" {
+		return check.ProcessResult{Stdout: "INFO Compiled 0 sqf files\n"}
+	}
 	if kind == "binary" {
 		return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n", Stderr: `help[L-S13]: Undefined variable
   ┌─ addons/mission/source/aarma-field-00001.sqf:1:6
 `}
 	}
 	source := filepath.Join(dir, "addons", "mission", "source")
+	if kind == "nested" {
+		for _, staged := range []string{"bad.sqf", "child/bad.sqf"} {
+			if _, err := os.Stat(filepath.Join(source, filepath.FromSlash(staged))); err == nil {
+				return check.ProcessResult{
+					Stdout: "INFO Compiled 1 sqf files\n",
+					Stderr: "help[L-S13]: Undefined variable\n  ┌─ addons/mission/source/" + staged + ":1:6\n",
+				}
+			}
+		}
+		return check.ProcessResult{Stdout: "INFO Compiled 0 sqf files\n"}
+	}
 	if _, err := os.Stat(filepath.Join(source, "include", "message.hpp")); err == nil {
 		data, err := os.ReadFile(filepath.Join(source, "aarma-field-00001.sqf"))
 		if err != nil {

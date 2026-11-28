@@ -1,0 +1,15 @@
+#define FIELD init
+class Mission
+{
+    class Entities
+    {
+        class Item0
+        {
+            dataType = "Object";
+            class Attributes
+            {
+                FIELD = "hint _missingInInit;";
+            };
+        };
+    };
+};

@@ -95,3 +95,61 @@ Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
 aarma check: "HEMTT check exited 1 without a readable diagnostic"
 ### EXIT ###
 3
+
+### TITLE ###
+invalid text in a long diagnostic still produces a bounded finding
+### ARGS ###
+check
+--all-lints
+testdata/missions/clean
+### HEMTT ###
+invalid text
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+HEMTT data warning L-S12 "init.sqf":2:1 "..."
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
+Lint findings: 1. Blocking diagnostics: 0. Incomplete missions: 0.
+### EXIT ###
+1
+
+### TITLE ###
+config directives prevent a false clean result
+### ARGS ###
+check
+--all-lints
+testdata/check-input/directive
+### HEMTT ###
+directive
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
+### STDERR ###
+aarma check: "mission.sqm:1 uses a config directive that may change embedded scripts"
+### EXIT ###
+3
+
+### TITLE ###
+a nested mission counts only as its own corpus entry
+### ARGS ###
+check
+--corpus
+testdata/check-input/nested
+### HEMTT ###
+nested
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+"child" HEMTT data help L-S13 "bad.sqf":1:6 "Undefined variable"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 2. SQF files staged: 1. Embedded fields staged: 0.
+Lint findings: 1. Blocking diagnostics: 0. Incomplete missions: 0.
+L-S13 1
+### EXIT ###
+1

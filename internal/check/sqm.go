@@ -60,8 +60,8 @@ func extractScripts(data []byte) ([]embeddedScript, error) {
 			}
 			class = scopes[len(scopes)-1]
 			scopes = scopes[:len(scopes)-1]
-		case token.is(symbolToken, "#") && lexer.peek().is(wordToken, "include"):
-			return nil, fmt.Errorf("mission.sqm:%d uses an include that may contain embedded script", token.line)
+		case token.is(symbolToken, "#"):
+			return nil, fmt.Errorf("mission.sqm:%d uses a config directive that may change embedded scripts", token.line)
 		case token.kind == wordToken:
 			if err := extractAssignment(&lexer, class, token, &candidates); err != nil {
 				return nil, err

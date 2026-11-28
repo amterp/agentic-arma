@@ -18,7 +18,8 @@ It covers the Eden editor and single-player missions on Windows. Multiplayer is 
 
 ## Command reference
 
-Install `aarma` with `go install ./cmd/aarma` from the repository root. Then run:
+Install `aarma` with `go install ./cmd/aarma` from the repository root. Fetch the data once and
+search the local index.
 
 ```sh
 aarma wiki fetch
@@ -32,8 +33,8 @@ variant, argument and return type, and locality. A partial name shows a page of 
 
 ## Check mission scripts
 
-Install [HEMTT](https://hemtt.dev/installation/) and put `hemtt` on `PATH`. Run these commands on
-Windows or Linux:
+Install HEMTT and put `hemtt` on `PATH`. Both commands run on Windows and Linux.
+[HEMTT installation instructions](https://hemtt.dev/installation/)
 
 ```sh
 aarma check --all-lints path/to/mission
@@ -46,8 +47,9 @@ HEMTT version and shows diagnostics at the mission paths or embedded fields they
 
 Without a flag, `check` only runs rules that pass the project's admission tests. No rules have
 qualified yet. `--all-lints` and `--corpus` run HEMTT's non-pedantic rules so their results can be
-examined. A parse or tool error reports an incomplete check. Exit codes are 0 for a clean run,
-1 for findings, 2 for invalid arguments, and 3 for an incomplete check.
+examined. A parse error, a tool error, or a config directive in `mission.sqm` reports an incomplete
+check. Exit codes are 0 for a clean run, 1 for findings, 2 for invalid arguments, and 3 for an
+incomplete check.
 
 ## Prior art
 

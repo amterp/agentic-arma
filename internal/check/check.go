@@ -132,6 +132,15 @@ func copyMission(mission, dest string) ([]byte, int, error) {
 		}
 		local := filepath.FromSlash(rel)
 		if entry.IsDir() {
+			children, err := fs.ReadDir(root.FS(), rel)
+			if err != nil {
+				return err
+			}
+			for _, child := range children {
+				if isMissionFile(child) {
+					return fs.SkipDir
+				}
+			}
 			return os.Mkdir(filepath.Join(dest, local), 0o700)
 		}
 		if !entry.Type().IsRegular() {
@@ -221,7 +230,7 @@ func Corpus(dir string) ([]string, error) {
 		if err != nil {
 			return err
 		}
-		if !entry.IsDir() && entry.Type().IsRegular() && strings.EqualFold(entry.Name(), "mission.sqm") {
+		if isMissionFile(entry) {
 			missions = append(missions, filepath.Dir(path))
 		}
 		return nil
@@ -230,4 +239,8 @@ func Corpus(dir string) ([]string, error) {
 		err = fmt.Errorf("no mission.sqm files found below the corpus directory")
 	}
 	return missions, err
+}
+
+func isMissionFile(entry fs.DirEntry) bool {
+	return entry.Type().IsRegular() && strings.EqualFold(entry.Name(), "mission.sqm")
 }

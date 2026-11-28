@@ -141,7 +141,7 @@ func printFinding(out io.Writer, mission string, finding check.Finding, code str
 	message := finding.Message
 	if len(message) > 1024 {
 		end := 1024
-		for !utf8.RuneStart(message[end]) {
+		for end > 0 && !utf8.RuneStart(message[end]) {
 			end--
 		}
 		message = message[:end] + "..."
