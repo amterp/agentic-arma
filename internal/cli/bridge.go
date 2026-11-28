@@ -121,7 +121,7 @@ func displayExec(reply protocol.ExecReply) execOutput {
 	}
 	switch {
 	case reply.Outcome == protocol.Aborted:
-		output.ErrorNote = "The abort error window extends to the next frame and may include unrelated errors. An empty error list does not establish success."
+		output.ErrorNote = "The abort error window stays open until a later frame detects the abort and may include unrelated errors. An empty error list does not establish success."
 	case reply.Outcome != protocol.Rejected && len(reply.Errors) == 0:
 		output.ErrorNote = "An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."
 	}

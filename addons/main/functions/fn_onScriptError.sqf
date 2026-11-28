@@ -18,5 +18,5 @@ if (count _file > 1024) then {
 };
 _errors pushBack createHashMapFromArray [
     [AARMA_FIELD_MESSAGE, _message], [AARMA_FIELD_FILE, _file],
-    [AARMA_FIELD_LINE, _line toFixed 0], [AARMA_FIELD_POSITION, _position toFixed 0]
+    [AARMA_FIELD_LINE, _line toFixed 0], [AARMA_FIELD_POSITION_BYTES, _position toFixed 0]
 ];

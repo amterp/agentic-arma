@@ -20,7 +20,7 @@
 #define AARMA_FIELD_OPERATION "operation"
 #define AARMA_FIELD_OUTCOME "outcome"
 #define AARMA_FIELD_PAUSED "paused"
-#define AARMA_FIELD_POSITION "position"
+#define AARMA_FIELD_POSITION_BYTES "position_bytes"
 #define AARMA_FIELD_REMAINING_MS "remaining_ms"
 #define AARMA_FIELD_SCRIPT "script"
 #define AARMA_FIELD_SCRIPT_ERRORS "script_errors"

@@ -40,7 +40,7 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 			return bridgetest.Result{Type: "nil"}
 		case `1 + "a"`, "1 + \"a\"\n":
 			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{
-				{Message: "Generic error in expression", File: "", Line: "1", Position: "2"},
+				{Message: "Generic error in expression", File: "", Line: "1", PositionBytes: "2"},
 			}}
 		case "change":
 			changes++

@@ -101,10 +101,10 @@ const ErrorsObserved = "observed"
 const NoErrorsObserved = "none_observed"
 
 type ScriptError struct {
-	Message  string `json:"message"`
-	File     string `json:"file"`
-	Line     string `json:"line"`
-	Position string `json:"position"`
+	Message       string `json:"message"`
+	File          string `json:"file"`
+	Line          string `json:"line"`
+	PositionBytes string `json:"position_bytes"`
 }
 
 type ExecReply struct {

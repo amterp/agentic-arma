@@ -46,8 +46,9 @@ whether the simulation is paused, protocol version, capabilities, and game and e
 `exec` reports the SQF type and text, or a JSON null for nil, and the script errors the game reported
 during the call. An empty error list does not establish success. An undefined variable in unscheduled
 SQF can produce no error event. If the engine ends the request before it returns, the addon reports
-`aborted` on the next frame. Errors reported between the abort and that frame can be included.
-The response flags an error list that exceeded its size limit.
+`aborted` when a later frame detects the interruption. Errors reported between the abort and that
+frame can be included. Each error includes its position in bytes. The response flags an error
+list that exceeded its size limit.
 
 Before any SQF runs, the addon can reject an expired request or one for an earlier editor session.
 If SQF may have run and its reply is lost, `aarma` reports `indeterminate` and the request ID. Check the

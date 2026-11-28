@@ -111,7 +111,7 @@ abort
 1 + "a"
 ### RUN exec --script=- ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"aborted","value":null,"script_errors":"observed","errors":[{"message":"Generic error in expression","file":"","line":"1","position":"2"}],"error_note":"The abort error window extends to the next frame and may include unrelated errors. An empty error list does not establish success."}
+{"version":"1","operation":"exec","id":"request-1","outcome":"aborted","value":null,"script_errors":"observed","errors":[{"message":"Generic error in expression","file":"","line":"1","position_bytes":"2"}],"error_note":"The abort error window stays open until a later frame detects the abort and may include unrelated errors. An empty error list does not establish success."}
 ### EXIT ###
 1
 

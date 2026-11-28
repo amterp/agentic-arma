@@ -131,7 +131,7 @@ func runWireCase(t *testing.T, game *bridgetest.Game, c conformance.WireCase) {
 			return bridgetest.Result{Type: "nil"}
 		case `1 + "a"`:
 			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{
-				{Message: "Generic error in expression", File: "", Line: "1", Position: "2"},
+				{Message: "Generic error in expression", File: "", Line: "1", PositionBytes: "2"},
 			}}
 		case `_response = 19; _ticket = "client"; _response`:
 			value := "19"
