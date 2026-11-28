@@ -129,12 +129,10 @@ next section.
 6. **Long tool lists cost accuracy.** Epic's Unreal server returns four meta-tools until the agent
    asks for a toolset, and CoplayDev's Unity server enables only a core group by default. Both
    keep one run-script tool beside typed tools.
-7. **Running arbitrary script is the main attack surface, and "localhost" is not authentication.**
-   blender-mcp has a CVE for passing received code to `exec`
-   ([CVE-2026-10688](https://nvd.nist.gov/vuln/detail/CVE-2026-10688)), and the MCP SDKs had
-   DNS-rebinding CVEs for unauthenticated local HTTP servers
-   ([CVE-2025-66416](https://nvd.nist.gov/vuln/detail/cve-2025-66416)). None of the Arma bridges
-   authenticates the process at the other end of its pipe.
+7. **A local network port is not a private channel.** The MCP SDKs had DNS-rebinding CVEs for
+   unauthenticated local HTTP servers
+   ([CVE-2025-66416](https://nvd.nist.gov/vuln/detail/cve-2025-66416)): a web page in the user's
+   browser could reach them. A named pipe restricted to one user has no such path in.
 8. **Requests outlive the state they were written for.** Both Arma bridge families can apply a
    queued edit after a timeout, a mission change or a return from preview.
 9. **Eden has quirks worth inheriting as tests.** Arma-MCP and eden-mcp-bridge record many: Eden
@@ -146,40 +144,31 @@ next section.
 
 **Trust**
 
-- The bridge starts only when the daemon launched the game. The daemon passes a random secret and
-  a pipe name to the game it starts. A game started any other way loads the addon and does
-  nothing.
-- The daemon creates the game pipe under a fresh name, as its first and only instance, restricted
-  to the current Windows user and to local clients. On every connection each side proves it holds
-  the secret, without sending it, before any request or game data crosses. An unproven peer is
-  dropped and never replaces a live one.
-- The secret reaches the extension through the game process's environment and stays there: it
-  never appears in SQF, command-line arguments, the game log or any tool result.
-- The client reaches the daemon over a second local pipe with the same restrictions. A client run
-  from an ssh login is a different logon session from the desktop daemon, so the pipe admits the
-  configured Windows account across its sessions, and the client verifies it has opened the real
-  daemon before sending anything. How the client finds and verifies the daemon is settled in the
-  first spike.
+The bridge trusts the Windows user who installed it. Someone who installs the addon and starts the
+daemon has chosen to let programs they run drive the game, and a hostile program already running
+as that user can do anything the user can, so the bridge does not try to defend against it. What
+the rules below prevent is reach from anywhere else.
+
+- Both pipes are restricted to the current Windows user and refuse clients from other machines.
 - No TCP or HTTP listener exists anywhere in the project. Remote use is the client run over ssh.
-- The extension can move bytes over that one pipe. It cannot start processes, open URLs, touch the
+- The game can be started any way the user likes, including from Steam. The addon looks for a
+  running daemon and connects when it finds one. With no daemon running, the addon does nothing.
+  The daemon can also start the game itself, which an agent working over ssh needs.
+- The addon serves requests only in Eden and in single-player missions, and disconnects if the
+  game enters multiplayer.
+- The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
-- What the daemon may touch is fixed in local configuration: the game executable, its launch
-  flags, profile and modset. It stops only the game process it started, reads only that launch's
-  log, and captures only that process's window. If window capture fails it reports that; it never
-  falls back to capturing the desktop.
-- The addon checks before each request that the game is in Eden or a single-player mission, and
-  shuts the bridge down if the game enters multiplayer.
-- Typed operations carry data, never script. Writing script into a mission (an init field, a
-  trigger expression, a script file) is a separate operation from changing an attribute. `exec`
-  runs arbitrary SQF and is the full authority of the game's scripting; it is on only when local
-  configuration enables it.
+- The daemon stops only a game process it started, reads only the running game's log, and captures
+  only the game's window. If window capture fails it reports that; it never falls back to
+  capturing the desktop.
 - Nothing updates itself or downloads code (`no-background-fetch`). The addon has no installer.
   Data fetches (the wiki) happen only in a command the user runs for that purpose.
-- This protects against other users, other machines, and a second program talking to the game by
-  accident. It does not protect against hostile code already running as the same Windows user,
-  which can do anything the user can.
 - Text that comes out of the game, a mod or the wiki is data. Tool output marks it as such, and
   no tool treats it as instruction.
+
+`exec` runs arbitrary SQF and is always available: it is what assertions, probes and anything the
+typed operations do not cover are built on. Typed operations still carry data and never script,
+because a typed write can be read back and checked, not because script is forbidden.
 
 **Truth**
 
@@ -258,12 +247,11 @@ lesson 3, and it is what "the scenario works" means in this project.
 ## Build order
 
 0. **Spikes**, each answering one question before anything depends on the answer:
-   - The authenticated launch, end to end: a client run over ssh asks the desktop daemon to start
-     the game; the daemon starts the real game process, not a launcher that hands off to another;
-     the extension reads the secret on its first call; both sides prove themselves; a request
-     round-trips; the game shuts down cleanly. Also: a game launched by hand stays inert, a wrong
-     secret is refused, and blocked I/O can be cancelled. This spike is also what chooses the
-     extension's language (see open questions), since the launch path constrains it.
+   - The extension, end to end: a Go library built as a Windows DLL loads in the game, connects
+     to the daemon's pipe, round-trips a request from a client run over ssh, calls back into SQF
+     from its own thread, and lets the game exit cleanly. If Go misbehaves inside the game
+     process, the fallback is Rust with [arma-rs](https://github.com/BrettMayson/arma-rs).
+   - How the daemon starts the game so that it gets a window, when the request arrives over ssh.
    - Whether the `ScriptError` event reports errors in Eden and in a preview, tested with one
      real error and one legitimate `nil`.
    - Whether HEMTT lints a mission folder without false findings.
@@ -272,7 +260,7 @@ lesson 3, and it is what "the scenario works" means in this project.
    log range, and return to the editor without restarting the game. Repeat it, and record cold
    and warm timings. Game speed stays normal; wall-clock deadlines are recorded separately from
    simulation time. This is the milestone that shows the loop is fast enough to be worth the
-   rest. The trust and recovery rules are in place from its first commit.
+   rest. The recovery rules are in place from its first commit.
 2. **Eden**: the full read, place, edit, group and waypoint operations, then the MCP wrapper.
 3. **Scenario tests.**
 4. **Knowledge**: wiki fetcher and index, class and terrain dumps, notes with probes.
@@ -283,11 +271,10 @@ fetcher depends on nothing and can start at once.
 
 ## Open questions
 
-- **Implementation languages.** Proposed: Go for the daemon and client, giving one static binary
-  with a small dependency tree. For the extension the choice is Go built as a C shared library,
-  Rust with [arma-rs](https://github.com/BrettMayson/arma-rs), or a few hundred lines of C++.
-  The extension is the piece that runs inside the game, so the test is which option is smallest
-  to review and loads and shuts down cleanly. Undecided until the spike.
+- **The extension's language.** Go is the first choice, matching the daemon and client, which are
+  one static Go binary. A Go DLL carries the Go runtime into the game process and cannot be
+  unloaded, which is acceptable only if the spike shows the game starts, runs and exits cleanly
+  with it.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **The wire format.** One checked schema for operations, with shared test fixtures that both the
   Go side and the SQF side must pass; the extension carries opaque bounded frames and does not

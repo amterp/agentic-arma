@@ -1,0 +1,25 @@
+id = "local-user-trust"
+question = "Whom does the bridge trust, and what must a program do before it can drive the game?"
+tags = ["security", "bridge"]
+
+[[revisions]]
+id = "ta8fxong"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "It trusts the Windows user who installed it. Any program that user runs on the same machine may use the bridge with no secret, handshake or opt-in switch, and the game may be started any way, including from Steam. The pipes are restricted to that user and to the local machine. Running arbitrary SQF is always available."
+why = '''
+Installing the addon and starting the daemon is the opt-in. A hostile program already running as
+the same user can do anything that user can, so a per-launch secret would defend only against a
+threat the project does not claim to stop, while forcing every launch through the daemon. Reach
+from other users and other machines is closed by the pipe's access list, which costs the user
+nothing. An earlier draft required a launch secret and a config switch for script execution; both
+were dropped for ease of use.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "It just seems like a barrier to usage ... I think we should just make this simple. The user is choosing to run this daemon, they're choosing to install the DLL extension. I'm not sure why we have to be so careful here."
+  note = "Response to a design draft in which the daemon had to launch the game with a per-launch secret that both ends proved, and arbitrary script execution was off unless enabled in config."
