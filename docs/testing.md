@@ -14,8 +14,9 @@ checkout, run `go mod download` to prime the Go module cache. The Go component t
 fixtures and need no game or network.
 
 GitHub Actions runs the full gate on Linux with pinned HEMTT and MinGW-w64. Windows runs
-`./dev --go-only` with native Go, which also exercises the real Windows named pipe. Both jobs
-use the Go version in `go.mod`.
+`./dev --go-only` with native Go, which also exercises the real Windows named pipe. The
+redirector test skips when the Windows network redirector cannot reach the pipe. Both jobs use
+the Go version in `go.mod`.
 
 CLI tests run through the argument parser and compare stdout, stderr and the exit code against
 snapshots. To accept a changed snapshot, run `go test ./internal/cli -update=<file-name>` and
