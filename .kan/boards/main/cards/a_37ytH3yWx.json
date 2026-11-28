@@ -6,13 +6,19 @@
   "blocked_by": [
     "a_37ytGxJLx"
   ],
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_387K4iqcE",
       "body": "Started ahead of the game-data dump: every rule that needs no classname catalog is being built now, and the classname rule waits for the dump.",
       "author": "Alexander Terp",
       "created_at_millis": 1795909146523
+    },
+    {
+      "id": "c_387gG5xyP",
+      "body": "Landed, opt-in behind --all-lints and --corpus: one parser for mission.sqm and description.ext; duplicate and out-of-range Eden entity IDs; explicit mission-local .sqf paths in CfgFunctions; preprocessor directives reported as incomplete coverage. Left out on purpose: marker and variable references (a script can create either at runtime, so an offline lookup would report errors that are not errors). The classname rule reports 'catalog unavailable' until the game-data dump exists. No rule is admitted to the default check: each needs its in-game run (card a_383kdpiVU). Local corpus: seven missions, zero structural findings; none had a description.ext, so the function-file rule is unexercised by a working mission.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795909999255
     }
   ],
   "created_at_millis": 1795889050052,
@@ -20,13 +26,14 @@
   "description": "Parse the mission files and report: duplicate or out-of-range entity IDs, classnames absent from the dumped catalog, references to scripts, markers and variables that do not exist. Each rule is admitted only by the corpus test in docs/design.md.",
   "effort": "l",
   "id": "a_37ytH3yWx",
-  "position": "Zt",
+  "position": "Zq",
   "provenance": "approved",
   "title": "Offline structural check for mission.sqm and description.ext",
   "type": "feature",
-  "updated_at_millis": 1795909146523,
+  "updated_at_millis": 1795909999268,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889050052},
-    {"field":"column","value":"in-progress","at":1795909146511}
+    {"field":"column","value":"in-progress","at":1795909146511},
+    {"field":"column","value":"review","at":1795909999268}
   ]
 }
