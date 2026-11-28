@@ -21,7 +21,7 @@ var (
 	EdenSave         = operation[ActionRequest, EdenSaveReply]("eden_save", "eden_save", "aarma_fnc_edenSave", []Mode{Eden})
 	EdenSetAttribute = operation[EdenSetAttributeRequest, EdenSetAttributeReply]("eden_set_attribute", "eden_set_attribute", "aarma_fnc_edenSetAttribute", []Mode{Eden})
 	Screenshot       = operation[ScreenshotRequest, ScreenshotReply]("screenshot", "screenshot", "aarma_fnc_screenshot", AllModes)
-	PreviewStart     = operation[ActionRequest, Result]("preview_start", "preview_start", "aarma_fnc_previewStart", []Mode{Eden})
+	PreviewStart     = operation[ActionRequest, PreviewStartReply]("preview_start", "preview_start", "aarma_fnc_previewStart", []Mode{Eden})
 	PreviewState     = read[ActionRequest, PreviewStateReply]("preview_state", "aarma_fnc_previewState", []Mode{Preview, Debrief})
 	MissionEnd       = operation[PreviewRequest, MissionEndReply]("mission_end", "mission_end", "aarma_fnc_missionEnd", []Mode{Preview})
 	DebriefingClose  = operation[PreviewRequest, Result]("debriefing_close", "debriefing_close", "aarma_fnc_debriefingClose", []Mode{Debrief})
@@ -87,6 +87,13 @@ type ScreenshotReply struct {
 	Accepted bool `json:"accepted"`
 	// ProfileName is the game profile whose Screenshots folder the file goes to.
 	ProfileName string `json:"profile_name"`
+}
+
+// PreviewStartReply carries the serial of the last preview before this
+// one, so the preview this request starts is the next.
+type PreviewStartReply struct {
+	Result
+	PreviewSerial int `json:"preview_serial"`
 }
 
 type PreviewStateReply struct {

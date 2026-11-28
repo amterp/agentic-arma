@@ -23,6 +23,9 @@ type Subject interface {
 	// between the hello and the request. A subject that cannot get there
 	// returns an error wrapping ErrCannotEnter.
 	Enter(ctx context.Context, mode protocol.Mode) error
+	// Admit is asked, with the hello the case's request will be bound to,
+	// whether the case may send its request to this game state.
+	Admit(hello protocol.HelloReply, c WireCase) error
 	Dial(ctx context.Context) (transport.Conn, error)
 	// Exchange sends one frame and returns the reply. When the case
 	// expects silence, it returns ErrNoReply once it has waited long
@@ -85,6 +88,9 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 	}
 	if hello.Mode != mode {
 		return fmt.Errorf("the game is in mode %q, and the case needs %q", hello.Mode, mode)
+	}
+	if err := subject.Admit(hello, c); err != nil {
+		return err
 	}
 	if c.SecondConnection {
 		_ = conn.Close()

@@ -27,9 +27,9 @@ type Editor struct {
 	PreviewFails bool
 	// LoseReplyTo names an operation that acts and whose reply is lost.
 	LoseReplyTo string
-	// AfterRead runs after a read operation has replied, where another
-	// actor could change the game between a command's steps.
-	AfterRead func()
+	// After runs once the named operation has acted and built its reply,
+	// where another actor could change the game between a command's steps.
+	After func(operation string)
 
 	saves         int
 	previewSerial int
@@ -80,11 +80,13 @@ func (g *Game) operation(name string) (protocol.Operation, bool) {
 func (g *Game) operate(ticket, connection string, hello negotiation, op protocol.Operation, response protocol.Header, body []byte) {
 	result := protocol.Result{Header: response, Outcome: protocol.Completed}
 	reply := func(v any) {
+		// Before the reply leaves, so the client always sees the event as
+		// having happened by the time it reads the answer.
+		if g.Eden.After != nil {
+			g.Eden.After(op.Name)
+		}
 		if g.Eden.LoseReplyTo != op.Name {
 			g.reply(ticket, v)
-		}
-		if op.Read && g.Eden.AfterRead != nil {
-			g.Eden.AfterRead()
 		}
 	}
 	reject := func(message string) {
@@ -150,7 +152,7 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 		}
 	case protocol.PreviewStart.Name:
 		if valid() {
-			reply(result)
+			reply(protocol.PreviewStartReply{Result: result, PreviewSerial: eden.previewSerial})
 			if !eden.PreviewFails {
 				g.Enter(protocol.Preview)
 			}
@@ -181,6 +183,11 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 	}
 }
 
+// measuredRotation is what the engine held for an angle of 400 degrees.
+// Its arithmetic is not known, so the fake repeats the measurement and
+// wraps any other angle exactly.
+const measuredRotation = "39.99998855590820312500"
+
 // stored applies what the engine did to a value on the way in: a name that
 // is not a string became empty, skill was held to 0..1, and a rotation's
 // angles were wrapped into one turn.
@@ -193,7 +200,10 @@ func stored(attribute string, value protocol.Value) protocol.Value {
 	case attribute == "rotation" && value.Kind == "a":
 		wrapped := protocol.Value{Kind: "a"}
 		for _, angle := range value.Items {
-			if angle.Kind == "n" {
+			switch {
+			case angle.Kind == "n" && number(angle) == 400:
+				angle = protocol.Value{Kind: "n", Text: measuredRotation}
+			case angle.Kind == "n":
 				angle = protocol.Number(float32(math.Mod(math.Mod(number(angle), 360)+360, 360)))
 			}
 			wrapped.Items = append(wrapped.Items, angle)

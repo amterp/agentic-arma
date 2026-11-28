@@ -145,10 +145,11 @@ scripts/build-windows <output-directory>
 The directory then holds `aarma.exe`, the mod as `@aarma` (the extension and the addon's PBO),
 and the fixture mission `missions/conformance.VR`. `launch` and `game-suite` look for the mod
 there by default. Unless `--mission` names another mission, `game-suite` copies the fixture to a
-new temporary directory, opens the copy, and removes it afterward. Cases marked `mutates` change
-or save the open mission. They run only when the suite made the copy and Eden confirms it has
-that folder open; with `--mission` or `--attach` they are `not_applicable`, so the suite never
-edits or saves a mission it did not make. A case marked `fake_only` gives the reason it cannot be
+new temporary directory, opens the copy, and removes it afterward. Cases marked `own_mission`
+change or save the open mission, send a request that would if the addon wrongly admitted it, or
+expect the fixture's contents. They run only when the suite made the copy and Eden confirms it has
+that folder open, which it asks again before each such case; with `--mission` or `--attach` they
+are `not_applicable`, so the suite never edits or saves a mission it did not make. A case marked `fake_only` gives the reason it cannot be
 set up in the game and is `not_applicable` there. The suite
 loads only that mod and uses the CLI's own profile directory. Building into the same directory
 again replaces the fixture's files and leaves anything else saved beside them.

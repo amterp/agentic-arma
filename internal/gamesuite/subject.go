@@ -25,6 +25,24 @@ const (
 type gameSubject struct {
 	Options
 	holdsConnection bool
+	// owned is the editor state in which Eden was last confirmed to have
+	// the run's own mission copy open.
+	owned *client.Pin
+}
+
+// Admit keeps a case that needs the run's own mission from reaching any
+// other. In the editor the request must be bound to the very state that
+// was confirmed; elsewhere, to the same game process, since the suite
+// itself moved the game there from that state.
+func (s *gameSubject) Admit(hello protocol.HelloReply, c conformance.WireCase) error {
+	if !c.OwnMission {
+		return nil
+	}
+	if s.owned == nil || hello.Generation.Process != s.owned.Generation.Process ||
+		(hello.Mode == protocol.Eden && hello.Generation != s.owned.Generation) {
+		return errors.New("the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent")
+	}
+	return nil
 }
 
 func (s *gameSubject) target() client.Target {
@@ -144,6 +162,7 @@ func (s *gameSubject) Exchange(ctx context.Context, conn transport.Conn, body []
 // ownsMission reports whether Eden has open the mission folder this run
 // made, compared as files so that two spellings of one folder agree.
 func (s *gameSubject) ownsMission(ctx context.Context) (bool, string) {
+	s.owned = nil
 	if s.OwnMissionDir == "" {
 		return false, ""
 	}
@@ -165,5 +184,7 @@ func (s *gameSubject) ownsMission(ctx context.Context) (bool, string) {
 	if errOwn != nil || errOpen != nil || !os.SameFile(own, open) {
 		return false, fmt.Sprintf("Eden reports the mission folder %q, which is not the copy at %q", mission.MissionDir, s.OwnMissionDir)
 	}
+	pin := client.PinOf(status)
+	s.owned = &pin
 	return true, ""
 }

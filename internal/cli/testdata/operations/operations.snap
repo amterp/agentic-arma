@@ -101,6 +101,16 @@ lose eden_set_attribute
 mode eden, saves 0, mission file version=1;
 
 ### TITLE ###
+edit whose read-back is too large to return is indeterminate, since the write ran
+### RUN edit 1 position TEN-THOUSAND-ZEROS ###
+### STDOUT ###
+{"id":"request-2","message":"the game ran eden_set_attribute and its reply was too large to send: result exceeds the bridge frame limit","outcome":"indeterminate"}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
 save confirms the game reported the save and the file changed
 ### SCENE ###
 save writes
@@ -161,7 +171,7 @@ mode preview, saves 0, mission file version=1;
 save sends nothing when Eden opened another mission after the file was read
 ### SCENE ###
 save writes
-after-read eden-reopens
+after eden_mission eden-reopens
 ### RUN save ###
 ### STDERR ###
 aarma save: the game changed state since the command read it; nothing was sent
@@ -174,10 +184,23 @@ mode eden, saves 0, mission file version=1;
 save does not credit itself with someone else's save
 ### SCENE ###
 save writes
-after-read someone-saves
+after eden_mission someone-saves
 ### RUN save ###
 ### STDOUT ###
-{"outcome":"indeterminate","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":true,"contents_changed":true,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"324beb6ca4ed233b890c13d49db66d02bf480078033b359997e4fbe2499f1341"},"message":"The game reported this save, and it also completed another save between this command's reading of the file and its own save, so the change to the file cannot be credited to this save alone. Run save again."}
+{"outcome":"indeterminate","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":false,"contents_changed":false,"before":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"324beb6ca4ed233b890c13d49db66d02bf480078033b359997e4fbe2499f1341"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"324beb6ca4ed233b890c13d49db66d02bf480078033b359997e4fbe2499f1341"},"message":"The game reported a completed save and the mission file had not changed when this command stopped looking. Do not treat the mission as saved; read the file again before saving again."}
+### EXIT ###
+4
+### GAME ###
+mode eden, saves 2, mission file version=3;
+
+### TITLE ###
+save does not report a later save's file as its own
+### SCENE ###
+save writes
+after eden_save someone-saves
+### RUN save ###
+### STDOUT ###
+{"outcome":"indeterminate","mission_name":"conformance","file":"<ROOT>/mission.vr/mission.sqm","game_reported_save":true,"file_rewritten":true,"contents_changed":true,"before":{"size_bytes":11,"modified":"2026-01-02T03:04:05Z","sha256":"b8eadf4023f0e9b9c26112d2ba261b2de57bb8e04fa9e4e6a43a46fbb7631e03"},"after":{"size_bytes":11,"modified":"2026-05-06T07:08:09Z","sha256":"324beb6ca4ed233b890c13d49db66d02bf480078033b359997e4fbe2499f1341"},"message":"The game reported this save. Another save completed, or the editor changed state, between this command's first and last reading of the file, so the file's contents cannot be credited to this save alone. Run save again."}
 ### EXIT ###
 4
 ### GAME ###
@@ -202,7 +225,7 @@ screenshot confirms a whole PNG at the path it chose
 screenshot whole
 ### RUN screenshot ###
 ### STDOUT ###
-{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":25}
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":76}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
 
@@ -212,7 +235,7 @@ screenshot waits out a file that is still being written
 screenshot partial-then-whole
 ### RUN screenshot ###
 ### STDOUT ###
-{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":25}
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"eden","outcome":"written","size_bytes":76}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
 
@@ -247,7 +270,7 @@ mode preview
 screenshot whole
 ### RUN screenshot ###
 ### STDOUT ###
-{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"preview","outcome":"written","size_bytes":25}
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"preview","outcome":"written","size_bytes":76}
 ### GAME ###
 mode preview, saves 0, mission file version=1;
 
@@ -337,7 +360,7 @@ mode debriefing, saves 0, mission file version=1;
 preview end sends nothing when another preview replaced the one it saw
 ### SCENE ###
 mode preview
-after-read preview-restarts
+after preview_state preview-restarts
 ### RUN preview end ###
 ### STDERR ###
 aarma preview: the game changed state since the command read it; nothing was sent

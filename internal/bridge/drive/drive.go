@@ -97,6 +97,10 @@ func Send[Request, Reply any](ctx context.Context, d Driver, status client.Statu
 	if err != nil {
 		return none, err
 	}
+	// A reply too large to send says the operation ran.
+	if done.Result.Outcome == protocol.ResultTooLarge && !op.Read {
+		return none, &client.Indeterminate{ID: done.Result.ID, Err: fmt.Errorf("the game ran %s and its reply was too large to send: %s", op.Name, done.Result.Message)}
+	}
 	if done.Result.Outcome != protocol.Completed {
 		return none, &Rejected{op.Name, done.Result.Message}
 	}
@@ -107,11 +111,12 @@ func plain(action protocol.Action) protocol.ActionRequest {
 	return protocol.ActionRequest{Action: action}
 }
 
-// Settled waits until the game reports the wanted mode twice in a row with
-// one generation. One answer is not enough: the game passes through a mode
-// several times while it loads, and a request written for the first pass is
-// rejected on the second.
-func (d Driver) Settled(ctx context.Context, want protocol.Mode) (client.Status, *client.Status, error) {
+// Settled waits until the game that origin describes reports the wanted
+// mode twice in a row with one generation. One answer is not enough: the
+// game passes through a mode several times while it loads, and a request
+// written for the first pass is rejected on the second. Another game
+// process answering in its place never counts.
+func (d Driver) Settled(ctx context.Context, origin client.Status, want protocol.Mode) (client.Status, *client.Status, error) {
 	var previous, last *client.Status
 	for {
 		status, err := d.Status(ctx)
@@ -120,6 +125,9 @@ func (d Driver) Settled(ctx context.Context, want protocol.Mode) (client.Status,
 		}
 		if err == nil {
 			last = &status
+			if !sameGame(origin, status) {
+				return client.Status{}, last, errors.New("another game process answered in place of the one the request was sent to")
+			}
 			if status.Mode == want && previous != nil && client.PinOf(*previous) == client.PinOf(status) {
 				return status, last, nil
 			}
@@ -136,7 +144,22 @@ func (d Driver) Settled(ctx context.Context, want protocol.Mode) (client.Status,
 	}
 }
 
-// PreviewStart starts a preview from the editor and returns once the
+func sameGame(a, b client.Status) bool {
+	return a.PID == b.PID && a.Generation.Process == b.Generation.Process
+}
+
+// afterWrite turns a failure that follows an acknowledged request into
+// one that says so: the command changed the game and did not finish.
+func afterWrite(err error, sent, waiting string, last *client.Status) error {
+	var lost *client.Indeterminate
+	var unconfirmed *Unconfirmed
+	if err == nil || errors.As(err, &lost) || errors.As(err, &unconfirmed) {
+		return err
+	}
+	return &Unconfirmed{sent, waiting, last, err}
+}
+
+// PreviewStart starts a preview from the editor and returns once that
 // preview has settled and its mission clock runs.
 func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 	status, err := d.Status(ctx)
@@ -146,14 +169,15 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 	if status.Mode != protocol.Eden {
 		return status, &WrongState{status.Mode, "a preview starts from the editor"}
 	}
-	if _, err := Send[protocol.ActionRequest, protocol.Result](ctx, d, status, protocol.PreviewStart, plain,
-		protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose); err != nil {
+	started, err := Send[protocol.ActionRequest, protocol.PreviewStartReply](ctx, d, status, protocol.PreviewStart, plain,
+		protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose)
+	if err != nil {
 		return status, err
 	}
 	sent := "the request to start a preview"
 	var last *client.Status
 	for {
-		settled, seen, err := d.Settled(ctx, protocol.Preview)
+		settled, seen, err := d.Settled(ctx, status, protocol.Preview)
 		if seen != nil {
 			last = seen
 		}
@@ -161,6 +185,9 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 			return status, &Unconfirmed{sent, "the preview to start", last, err}
 		}
 		state, err := Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, settled, protocol.PreviewState, plain)
+		if err == nil && state.PreviewSerial != started.PreviewSerial+1 {
+			return status, &Unconfirmed{sent, "the preview it started", last, errors.New("the game is in a later preview than the one this request started")}
+		}
 		if err == nil && state.FromEditor && state.ClockStarted {
 			return settled, nil
 		}
@@ -192,12 +219,17 @@ func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) {
 	if !state.FromEditor {
 		return status, errors.New("the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent")
 	}
-	if status.Mode == protocol.Preview {
-		if status, err = d.MissionEnd(ctx, status, state.PreviewSerial); err != nil {
-			return status, err
-		}
+	if status.Mode == protocol.Debrief {
+		return d.DebriefingClose(ctx, status, state.PreviewSerial)
 	}
-	return d.DebriefingClose(ctx, status, state.PreviewSerial)
+	debriefing, err := d.MissionEnd(ctx, status, state.PreviewSerial)
+	if err != nil {
+		return debriefing, err
+	}
+	// The mission has ended, so nothing from here on may read as
+	// "nothing was sent".
+	editor, err := d.DebriefingClose(ctx, debriefing, state.PreviewSerial)
+	return editor, afterWrite(err, "the request to end the mission", "its debriefing to close", &debriefing)
 }
 
 // MissionEnd ends the preview with the given serial and returns once its
@@ -206,6 +238,7 @@ func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int
 	build := func(action protocol.Action) protocol.PreviewRequest {
 		return protocol.PreviewRequest{Action: action, PreviewSerial: serial}
 	}
+	origin := status
 	for {
 		reply, err := Send[protocol.PreviewRequest, protocol.MissionEndReply](ctx, d, status, protocol.MissionEnd, build)
 		if err != nil {
@@ -224,8 +257,11 @@ func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int
 		if status, err = d.Status(ctx); err != nil {
 			return status, err
 		}
+		if !sameGame(origin, status) {
+			return status, errors.New("another game process answered in place of the one the preview was in. Nothing was sent to it")
+		}
 	}
-	settled, last, err := d.Settled(ctx, protocol.Debrief)
+	settled, last, err := d.Settled(ctx, origin, protocol.Debrief)
 	if err != nil {
 		return status, &Unconfirmed{"the request to end the mission", "the debriefing", last, err}
 	}
@@ -241,7 +277,7 @@ func (d Driver) DebriefingClose(ctx context.Context, status client.Status, seria
 	if _, err := Send[protocol.PreviewRequest, protocol.Result](ctx, d, status, protocol.DebriefingClose, build); err != nil {
 		return status, err
 	}
-	settled, last, err := d.Settled(ctx, protocol.Eden)
+	settled, last, err := d.Settled(ctx, status, protocol.Eden)
 	if err != nil {
 		return status, &Unconfirmed{"the request to close the debriefing", "the editor", last, err}
 	}

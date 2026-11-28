@@ -3,9 +3,12 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -82,7 +85,11 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		}
 		return bridgetest.EngineAnswer(script)
 	}
-	const png = "\x89PNG\r\n\x1a\nimage\x00\x00\x00\x00IEND\xaeB`\x82"
+	var encoded bytes.Buffer
+	if err := png.Encode(&encoded, image.NewGray(image.Rect(0, 0, 2, 2))); err != nil {
+		t.Fatal(err)
+	}
+	png := encoded.String()
 	// Things that happen beside the command stop with the test.
 	besideCtx, stopBeside := context.WithCancel(t.Context())
 	var beside sync.WaitGroup
@@ -132,22 +139,27 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			fake.Eden.MissionDir = ""
 		case "ready-after":
 			readyAfter = len(words[1])
-		case "after-read":
-			switch words[1] {
+		case "after":
+			// "after <operation> <event>": the event happens once, when
+			// that operation has replied.
+			var event func()
+			switch words[2] {
 			case "eden-reopens":
-				fake.Eden.AfterRead = func() { fake.Eden.AfterRead = nil; fake.Enter(protocol.Eden) }
+				event = func() { fake.Enter(protocol.Eden) }
 			case "preview-restarts":
-				fake.Eden.AfterRead = func() {
-					fake.Eden.AfterRead = nil
-					fake.Enter(protocol.Eden)
-					fake.Enter(protocol.Preview)
-				}
+				event = func() { fake.Enter(protocol.Eden); fake.Enter(protocol.Preview) }
 			case "someone-saves":
-				fake.Eden.AfterRead = func() {
-					fake.Eden.AfterRead = nil
-					fake.Eden.OnSave = nil
-					fake.SaveFromEditor()
+				event = func() {
 					fake.Eden.OnSave = func() { write(missionFile, "version=3;\n", now) }
+					fake.SaveFromEditor()
+				}
+			default:
+				t.Fatalf("unknown SCENE line %q", line)
+			}
+			fake.Eden.After = func(operation string) {
+				if operation == words[1] {
+					fake.Eden.After = nil
+					event()
 				}
 			}
 		case "save":
@@ -218,7 +230,14 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 	}
 	for _, step := range c.Steps() {
 		var stdout, stderr bytes.Buffer
-		code := cli.Run(t.Context(), step.Args, &stdout, &stderr, deps)
+		args := slices.Clone(step.Args)
+		for i, arg := range args {
+			// A value whose read-back does not fit one reply frame.
+			if arg == "TEN-THOUSAND-ZEROS" {
+				args[i] = "[" + strings.Repeat("0,", 9999) + "0]"
+			}
+		}
+		code := cli.Run(t.Context(), args, &stdout, &stderr, deps)
 		step.Out("STDOUT", clean(stdout.String()))
 		step.Out("STDERR", clean(stderr.String()))
 		step.OutInt("EXIT", code)

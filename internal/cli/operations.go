@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image/png"
 	"io"
 	"math"
 	"os"
@@ -285,11 +286,18 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			break
 		}
 	}
+	// A save by someone else after this one would make the file read
+	// above describe their revision.
+	if output.GameReported && output.Rewritten && alone {
+		again, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
+			func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
+		alone = err == nil && again.SaveCount == saved.SaveCountAfter
+	}
 	code := 0
 	switch {
 	case output.GameReported && output.Rewritten && !alone:
 		output.Outcome, code = "indeterminate", exitIndeterminate
-		output.Message = "The game reported this save, and it also completed another save between this command's reading of the file and its own save, so the change to the file cannot be credited to this save alone. Run save again."
+		output.Message = "The game reported this save. Another save completed, or the editor changed state, between this command's first and last reading of the file, so the file's contents cannot be credited to this save alone. Run save again."
 	case output.GameReported && output.Rewritten:
 		output.Outcome = "saved"
 	case output.GameReported:
@@ -324,12 +332,15 @@ func registerScreenshot(root *ra.Cmd, stdout io.Writer) screenshotCommand {
 }
 
 var pngEnd = []byte{0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xAE, 0x42, 0x60, 0x82}
-var pngStart = []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'}
 
-// completePNG reports the size of a file that starts and ends as a PNG.
+// completePNG reports the size of a file that decodes as a PNG image and
+// ends with a PNG's last chunk.
 func completePNG(path string) (int64, bool) {
 	body, err := os.ReadFile(path)
-	if err != nil || !bytes.HasPrefix(body, pngStart) || !bytes.HasSuffix(body, pngEnd) {
+	if err != nil || !bytes.HasSuffix(body, pngEnd) {
+		return 0, false
+	}
+	if _, err := png.Decode(bytes.NewReader(body)); err != nil {
 		return 0, false
 	}
 	return int64(len(body)), true

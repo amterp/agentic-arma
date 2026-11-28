@@ -40,9 +40,11 @@ type WireCase struct {
 	WantGreater []string `json:"want_greater,omitempty"`
 	// WantDiffer names two reply fields that must not be equal.
 	WantDiffer []string `json:"want_differ,omitempty"`
-	// Mutates marks a case that changes or saves the open mission. It runs
-	// only where the mission is a copy made for the run.
-	Mutates bool `json:"mutates,omitempty"`
+	// OwnMission marks a case that may run only on a mission the run made
+	// for itself: it changes or saves the open mission, sends a request
+	// that would if the addon wrongly admitted it, or expects the fixture's
+	// own contents.
+	OwnMission bool `json:"own_mission,omitempty"`
 	// FakeOnly says why the case cannot be set up in the real game.
 	FakeOnly         string         `json:"fake_only,omitempty"`
 	Mode             protocol.Mode  `json:"mode,omitempty"`
@@ -84,6 +86,9 @@ func Cases() ([]Case, error) {
 		}
 		if c.Name == "" || names[c.Name] || kinds != 1 {
 			return nil, fmt.Errorf("invalid conformance case %q", c.Name)
+		}
+		if c.Wire != nil && !c.Wire.OwnMission && (c.Wire.Operation == protocol.EdenSave.Name || c.Wire.Operation == protocol.EdenSetAttribute.Name) {
+			return nil, fmt.Errorf("conformance case %q sends %s without own_mission", c.Name, c.Wire.Operation)
 		}
 		if c.Wire != nil && c.Wire.Operation != "" {
 			if _, err := c.Wire.operation(); err != nil {

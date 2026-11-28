@@ -947,7 +947,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 46 passed, 0 failed, 0 not run, 54 not applicable
+cases: 40 passed, 0 failed, 0 not run, 60 not applicable
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -964,19 +964,25 @@ delete task aarma-close-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
+cases: 100, pass 40, fail 0, not_run 0, not_applicable 60
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
-not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds skill within zero and one: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds a rotation beyond one turn as another angle: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine empties a name written as a number: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a number is received as a 32-bit float: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_save reports the save Eden made inside the call: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_mission names the mission Eden has open: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a typed operation's budget is checked like exec's: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute returns what the entity holds after the write: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute reports an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds skill within zero and one: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds a rotation beyond one turn as another angle: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine empties a name written as a number: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a number is received as a 32-bit float: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute without a value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save reports the save Eden made inside the call: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 
 ### TITLE ###
@@ -1024,7 +1030,7 @@ bridge wrong-number
 ### STDOUT ###
 Started the game (pid 42).
 verdict: fail
-cases: 45 passed, 1 failed, 0 not run, 54 not applicable
+cases: 39 passed, 1 failed, 0 not run, 60 not applicable
 failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
@@ -1042,20 +1048,26 @@ delete task aarma-close-id1
 ### VERDICT ###
 verdict: fail
 game: "Arma 3 fake"
-cases: 100, pass 45, fail 1, not_run 0, not_applicable 54
+cases: 100, pass 39, fail 1, not_run 0, not_applicable 60
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 fail: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
-not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds skill within zero and one: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds a rotation beyond one turn as another angle: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine empties a name written as a number: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a number is received as a 32-bit float: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_save reports the save Eden made inside the call: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_mission names the mission Eden has open: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a typed operation's budget is checked like exec's: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute returns what the entity holds after the write: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute reports an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds skill within zero and one: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds a rotation beyond one turn as another angle: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine empties a name written as a number: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a number is received as a 32-bit float: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute without a value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save reports the save Eden made inside the call: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 ### EXIT ###
 1
@@ -1148,7 +1160,7 @@ game pid-reused
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 46 passed, 0 failed, 0 not run, 54 not applicable
+cases: 40 passed, 0 failed, 0 not run, 60 not applicable
 verdict file: game-suite-verdict.json
 The game (pid 42) had already exited.
 ### CALLS ###
@@ -1160,19 +1172,25 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
+cases: 100, pass 40, fail 0, not_run 0, not_applicable 60
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
-not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds skill within zero and one: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds a rotation beyond one turn as another angle: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine empties a name written as a number: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a number is received as a 32-bit float: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_save reports the save Eden made inside the call: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_mission names the mission Eden has open: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a typed operation's budget is checked like exec's: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute returns what the entity holds after the write: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute reports an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds skill within zero and one: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds a rotation beyond one turn as another angle: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine empties a name written as a number: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a number is received as a 32-bit float: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute without a value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save reports the save Eden made inside the call: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 
 ### TITLE ###
@@ -1230,24 +1248,30 @@ game-suite
 game running 42 1
 ### STDOUT ###
 verdict: pass
-cases: 46 passed, 0 failed, 0 not run, 54 not applicable
+cases: 40 passed, 0 failed, 0 not run, 60 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
+cases: 100, pass 40, fail 0, not_run 0, not_applicable 60
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
-not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds skill within zero and one: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine holds a rotation beyond one turn as another angle: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: the engine empties a name written as a number: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a number is received as a 32-bit float: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: eden_save reports the save Eden made inside the call: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_mission names the mission Eden has open: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a typed operation's budget is checked like exec's: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute returns what the entity holds after the write: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute reports an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts a write to an attribute that does not exist and holds nothing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds skill within zero and one: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine holds a rotation beyond one turn as another angle: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine empties a name written as a number: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a number is received as a 32-bit float: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute without a value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attribute is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save reports the save Eden made inside the call: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save is rejected in a debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 
 ### TITLE ###

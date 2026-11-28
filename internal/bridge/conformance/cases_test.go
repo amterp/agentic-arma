@@ -137,6 +137,8 @@ func (s fakeSubject) Enter(_ context.Context, mode protocol.Mode) error {
 	return nil
 }
 
+func (s fakeSubject) Admit(protocol.HelloReply, conformance.WireCase) error { return nil }
+
 func (s fakeSubject) Dial(context.Context) (transport.Conn, error) {
 	// The server frees the pipe only after it has seen the last client leave.
 	synctest.Wait()

@@ -17,3 +17,20 @@ why = '''
 The suite can be pointed at any mission and any running game, and several operations now edit and save what Eden has open. A user's mission must never be edited or saved by a test run. Comparing the folder Eden reports with the copy as files, not as text, makes two spellings of one path agree.
 '''
 review = "A safety rule for the game suite chosen during implementation; a plan review raised the risk."
+
+[[revisions]]
+id = "79lhzkdv"
+base = "8kg1zei6"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Only a copy of the fixture mission that the run made in a new temporary directory. Before each case that changes or saves the mission, sends a request that would if the addon wrongly admitted it, or expects the fixture's contents, the suite asks Eden which folder it has open, and the case's request is sent only to that confirmed editor state. Such cases are not applicable when the suite is attached to a running game or given a mission by path. The copy is removed when the run ends.
+'''
+why = '''
+The suite can be pointed at any mission and any running game, and several operations now edit and save what Eden has open. A user's mission must never be edited or saved by a test run. Comparing the folder Eden reports with the copy as files, not as text, makes two spellings of one path agree.
+'''
+change = "A code review found the check ran once per run, so a mission opened later in the run could be edited. The check now runs before each such case and the case's request is bound to the state that was confirmed."
+review = "A safety rule for the game suite chosen during implementation and tightened after a code review."

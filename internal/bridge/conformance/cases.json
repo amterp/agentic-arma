@@ -559,7 +559,8 @@
       "want_fields": {
         "mission_name": "conformance",
         "world": "vr"
-      }
+      },
+      "own_mission": true
     }
   },
   {
@@ -602,14 +603,14 @@
         "remaining_ms": -1
       },
       "want_outcome": "rejected",
-      "want_message": "request deadline elapsed or invalid"
+      "want_message": "request deadline elapsed or invalid",
+      "own_mission": true
     }
   },
   {
     "name": "eden_set_attribute returns what the entity holds after the write",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 1,
         "attribute": "name",
@@ -627,14 +628,14 @@
           "s",
           "aarma_case"
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
     "name": "eden_set_attribute reports an entity that does not exist",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 987654,
         "attribute": "name",
@@ -647,14 +648,14 @@
         "held": [
           "nil"
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
     "name": "the engine accepts a write to an attribute that does not exist and holds nothing",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 1,
         "attribute": "aarma_no_such_attribute",
@@ -671,14 +672,14 @@
         "held": [
           "nil"
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
     "name": "the engine holds skill within zero and one",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 1,
         "attribute": "skill",
@@ -695,14 +696,14 @@
           "n",
           "1.00000000000000000000"
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
     "name": "the engine holds a rotation beyond one turn as another angle",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 1,
         "attribute": "rotation",
@@ -731,19 +732,32 @@
               "400.00000000000000000000"
             ]
           ]
+        ],
+        "held": [
+          "a",
+          [
+            [
+              "n",
+              "0.00000000000000000000"
+            ],
+            [
+              "n",
+              "0.00000000000000000000"
+            ],
+            [
+              "n",
+              "39.99998855590820312500"
+            ]
+          ]
         ]
       },
-      "want_differ": [
-        "held",
-        "received"
-      ]
+      "own_mission": true
     }
   },
   {
     "name": "the engine empties a name written as a number",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 1,
         "attribute": "name",
@@ -760,14 +774,14 @@
           "s",
           ""
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
     "name": "a number is received as a 32-bit float",
     "wire": {
       "operation": "eden_set_attribute",
-      "mutates": true,
       "fields": {
         "entity_id": 987654,
         "attribute": "name",
@@ -779,7 +793,8 @@
           "n",
           "16777216.00000000000000000000"
         ]
-      }
+      },
+      "own_mission": true
     }
   },
   {
@@ -791,7 +806,8 @@
         "attribute": "name"
       },
       "want_outcome": "rejected",
-      "want_message": "invalid arguments"
+      "want_message": "invalid arguments",
+      "own_mission": true
     }
   },
   {
@@ -805,19 +821,20 @@
         "value": "x"
       },
       "want_outcome": "rejected",
-      "want_message": "operation is not available in this game state"
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
     }
   },
   {
     "name": "eden_save reports the save Eden made inside the call",
     "wire": {
       "operation": "eden_save",
-      "mutates": true,
       "want_outcome": "completed",
       "want_greater": [
         "save_count_after",
         "save_count_before"
-      ]
+      ],
+      "own_mission": true
     }
   },
   {
@@ -826,7 +843,8 @@
       "operation": "eden_save",
       "mode": "preview",
       "want_outcome": "rejected",
-      "want_message": "operation is not available in this game state"
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
     }
   },
   {
@@ -835,7 +853,8 @@
       "operation": "eden_save",
       "mode": "debriefing",
       "want_outcome": "rejected",
-      "want_message": "operation is not available in this game state"
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
     }
   },
   {
