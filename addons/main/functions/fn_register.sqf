@@ -12,6 +12,18 @@ uiNamespace setVariable ["aarma_errorHandler", false];
 if (isMultiplayer || {!hasInterface}) exitWith {
     [] call (uiNamespace getVariable "aarma_fnc_suspend");
 };
+if (_entry == "eden") then {
+    private _eden = findDisplay 313;
+    if (!isNull _eden && {!(_eden getVariable ["aarma_unloadHooked", false])}) then {
+        _eden setVariable ["aarma_unloadHooked", true];
+        // Eden's display stays loaded through a preview and unloads only
+        // when the editor closes, where nothing else tells the addon to
+        // stop serving.
+        _eden displayAddEventHandler ["Unload", {
+            [] call (uiNamespace getVariable "aarma_fnc_suspend");
+        }];
+    };
+};
 if (_entry == "debriefing" && {!(uiNamespace getVariable ["aarma_debriefAllowed", false])}) exitWith {};
 
 addMissionEventHandler ["EachFrame", {

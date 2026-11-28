@@ -919,7 +919,7 @@ game: "Arma 3 fake"
 cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
-not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
@@ -960,7 +960,7 @@ game: "Arma 3 fake"
 cases: 100, pass 54, fail 0, not_run 0, not_applicable 46
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
-not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 
@@ -997,7 +997,7 @@ game: "Arma 3 fake"
 cases: 100, pass 45, fail 1, not_run 0, not_applicable 54
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
-not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 fail: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
 not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
@@ -1115,7 +1115,7 @@ game: "Arma 3 fake"
 cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
-not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
@@ -1190,7 +1190,7 @@ game: "Arma 3 fake"
 cases: 100, pass 46, fail 0, not_run 0, not_applicable 54
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
-not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: eden_set_attribute returns what the entity holds after the write: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attribute reports an entity that does not exist: changes or saves the open mission, and this run did not open a copy of its own (it ran with --attach or --mission)

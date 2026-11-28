@@ -39,7 +39,17 @@ aarma exec: "bridge protocol mismatch: client \"1\", addon \"99\""
 3
 
 ### TITLE ###
-a main menu with no handler cannot report readiness
+status says unavailable at once after the editor closed to the main menu
+### SCENE ###
+editor closed
+### RUN status ###
+### STDERR ###
+aarma status: "game bridge is unavailable"
+### EXIT ###
+3
+
+### TITLE ###
+a game that is still loading cannot report readiness
 ### SCENE ###
 unsupported mode
 ### RUN status --timeout 1s ###

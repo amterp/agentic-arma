@@ -70,7 +70,9 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 		case "wrong version":
 			game.Version = "99"
 		case "unsupported mode":
-			game.Enter(protocol.Mode("main_menu"))
+			game.Enter(protocol.Mode("loading"))
+		case "editor closed":
+			game.Enter(bridgetest.MainMenu)
 		case "paused simulation":
 			game.Paused = true
 		case "busy":

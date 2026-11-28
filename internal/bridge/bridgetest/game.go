@@ -21,6 +21,9 @@ const EngineOutputBytes = 20_480
 const CallbackSlots = 100
 const PID = 42
 
+// MainMenu is the menu the game returns to when the editor closes.
+const MainMenu = protocol.Mode("main_menu")
+
 type Game struct {
 	Clock         *Clock
 	Extension     *transport.Extension
@@ -36,6 +39,7 @@ type Game struct {
 
 	mu        sync.Mutex
 	freed     chan struct{} // open while a client holds the pipe
+	served    net.Conn
 	queue     int
 	delivered int
 	nextID    int
@@ -89,7 +93,7 @@ func (g *Game) Dial(ctx context.Context, pid uint32) (transport.Conn, uint32, er
 	if err := ctx.Err(); err != nil {
 		return nil, 0, err
 	}
-	if pid != 0 && pid != PID {
+	if (pid != 0 && pid != PID) || g.mode == MainMenu {
 		return nil, 0, client.ErrUnavailable
 	}
 	// Like the real client, wait for the pipe while another client holds
@@ -111,6 +115,7 @@ func (g *Game) Dial(ctx context.Context, pid uint32) (transport.Conn, uint32, er
 	freed := make(chan struct{})
 	g.freed = freed
 	left, right := net.Pipe()
+	g.served = left
 	go func() {
 		g.Extension.Serve(context.Background(), memoryPipe{left})
 		g.mu.Lock()
@@ -155,6 +160,14 @@ func (g *Game) Enter(mode protocol.Mode) {
 		g.Eden.fromEditor = false
 	}
 	g.mode = mode
+	if mode == MainMenu {
+		// The addon stops its pipe server when the editor closes.
+		g.mu.Lock()
+		if g.served != nil {
+			_ = g.served.Close()
+		}
+		g.mu.Unlock()
+	}
 	g.sequence++
 	g.generation = protocol.Generation{
 		Process: g.Extension.Generation(), Session: strconv.Itoa(g.sequence),

@@ -141,6 +141,12 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 		}
 		return nil
 	}
+	if c.WantOutcome == "closed" {
+		if err == nil {
+			return fmt.Errorf("wanted the connection closed, got %s", clip(reply))
+		}
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("request: %w", err)
 	}
