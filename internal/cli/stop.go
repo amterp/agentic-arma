@@ -14,6 +14,8 @@ import (
 // A larger number would wrap to another pid when narrowed to Windows' 32 bits.
 const maxPID = math.MaxUint32
 
+const stopWait = 20 * time.Second
+
 type stopCommand struct {
 	used, kill, noKill *bool
 	gameDir            *string

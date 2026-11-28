@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -12,10 +13,14 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
+	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/cli"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/gamesuite"
 	snap "github.com/amterp/go-snap"
 )
 
@@ -26,8 +31,9 @@ func TestGame(t *testing.T) {
 	t.Setenv("RA_COLOR", "never")
 	suite := snap.Suite{
 		Inputs:  []snap.Input{{Name: "ARGS", List: true, Quoted: true}, {Name: "HOST", List: true}},
-		Outputs: []snap.Output{{Name: "STDOUT"}, {Name: "STDERR"}, {Name: "CALLS"}, {Name: "EXIT", Int: true}},
-		Run:     runGameCase,
+		Outputs: []snap.Output{{Name: "STDOUT"}, {Name: "STDERR"}, {Name: "CALLS"}, {Name: "VERDICT"}, {Name: "EXIT", Int: true}},
+		// The fake game's frames and every wait run on synctest's clock.
+		Run: func(t *testing.T, c *snap.Case) { synctest.Test(t, func(t *testing.T) { runGameCase(t, c) }) },
 	}
 	snap.Run(t, "testdata/game", &suite)
 }
@@ -50,7 +56,8 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	}
 	t.Chdir(root)
 
-	host := &fakeHost{root: root, session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
+	bridge := bridgetest.NewGame()
+	host := &fakeHost{bridge: bridge, root: root, session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
 	for _, line := range c.List("HOST") {
 		host.script(t, strings.Fields(line))
 	}
@@ -61,11 +68,29 @@ func runGameCase(t *testing.T, c *snap.Case) {
 		}
 		host.appears.Image = filepath.Join(root, gameDir, game.ExecutableName)
 	}
+	bridge.Evaluate = host.evaluate
+	framesCtx, stopFrames := context.WithCancel(t.Context())
+	framesDone := make(chan struct{})
+	go func() {
+		defer close(framesDone)
+		for framesCtx.Err() == nil {
+			bridge.Frame()
+			bridge.Clock.Advance(time.Millisecond)
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	defer func() { stopFrames(); <-framesDone }()
+
 	deps := cli.Dependencies{
-		Game: host,
+		Game:   host,
+		Bridge: bridge.Client(),
 		Clock: game.Clock{
-			Sleep: func(_ context.Context, d time.Duration) error { host.now = host.now.Add(d); return nil },
-			Now:   func() time.Time { return host.now },
+			Sleep: func(ctx context.Context, d time.Duration) error {
+				host.now = host.now.Add(d)
+				time.Sleep(d)
+				return ctx.Err()
+			},
+			Now: func() time.Time { return host.now },
 		},
 		Env:   func(string) string { return "" },
 		NewID: func() string { return "id1" },
@@ -76,14 +101,50 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	c.Out("STDOUT", clean(stdout.String()))
 	c.Out("STDERR", clean(stderr.String()))
 	c.Out("CALLS", clean(host.calls.String()))
+	c.Out("VERDICT", clean(verdictSummary(t, filepath.Join(root, "game-suite-verdict.json"))))
 	c.OutInt("EXIT", code)
 }
 
+// verdictSummary reads the verdict file a game-suite run wrote and keeps what
+// a reader would act on; the per-case detail of passing cases is left out.
+func verdictSummary(t *testing.T, path string) string {
+	body, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return ""
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var report gamesuite.Report
+	if err := json.Unmarshal(body, &report); err != nil {
+		t.Fatalf("the verdict file is not valid JSON: %v", err)
+	}
+	var out strings.Builder
+	fmt.Fprintf(&out, "verdict: %s\n", report.Verdict)
+	if report.Reason != "" {
+		fmt.Fprintf(&out, "reason: %s\n", report.Reason)
+	}
+	if report.GameVersion != "" {
+		fmt.Fprintf(&out, "game: %s\n", report.GameVersion)
+	}
+	fmt.Fprintf(&out, "cases: %d, pass %d, fail %d, not_run %d, not_applicable %d\n",
+		len(report.Cases), report.Counts[gamesuite.Pass],
+		report.Counts[gamesuite.Fail], report.Counts[gamesuite.NotRun], report.Counts[gamesuite.NotApplicable])
+	for _, result := range report.Cases {
+		if result.Kind == "wire" && result.Result != gamesuite.Pass && result.Result != gamesuite.NotRun {
+			fmt.Fprintf(&out, "%s: %s: %s\n", result.Result, result.Name, result.Detail)
+		}
+	}
+	return out.String()
+}
+
 type fakeHost struct {
-	root    string
-	now     time.Time
-	calls   strings.Builder
-	session game.Session
+	bridge      *bridgetest.Game
+	wrongNumber bool
+	root        string
+	now         time.Time
+	calls       strings.Builder
+	session     game.Session
 
 	sessionErr, lockErr, registerErr, deleteErr, openErr error
 	noRegistry                                           bool
@@ -149,9 +210,37 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		h.exitsWhenAsked = false
 	case "game replaced":
 		h.openErr = game.ErrNotSameProcess
+	case "bridge silent":
+		h.bridge.Enter(protocol.Mode("main_menu"))
+	case "bridge wrong-number":
+		h.wrongNumber = true
 	default:
 		t.Fatalf("unknown HOST line %q", strings.Join(words, " "))
 	}
+}
+
+// evaluate answers as the engine does, and moves the fake game between
+// states for the scripts the suite uses to drive the real one.
+func (h *fakeHost) evaluate(script string) bridgetest.Result {
+	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
+	switch {
+	case script == `do3DENAction "MissionPreview"`:
+		h.bridge.Enter(protocol.Preview)
+		return bridgetest.Result{Type: "nil"}
+	case script == `endMission "END1"`:
+		h.bridge.Enter(protocol.Debrief)
+		return bridgetest.Result{Type: "nil"}
+	case script == `(findDisplay 50) closeDisplay 1`:
+		h.bridge.Enter(protocol.Eden)
+		return bridgetest.Result{Type: "nil"}
+	case script == "time > 0":
+		return value("BOOL", "true")
+	case strings.Contains(script, "productVersion"):
+		return value("STRING", `"Arma 3 fake"`)
+	case script == "1234567" && h.wrongNumber:
+		return value("SCALAR", "1.23457e+06")
+	}
+	return bridgetest.EngineAnswer(script)
 }
 
 func (h *fakeHost) Lock(context.Context) (func(), error) {

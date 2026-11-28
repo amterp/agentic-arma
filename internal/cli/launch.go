@@ -2,20 +2,70 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
 	"time"
 
+	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/ra"
 )
 
+// The three points a launch can reach, named the same way in every output.
+const (
+	stageNoProcess = "no process"
+	stageNoBridge  = "process but no bridge"
+	stageReady     = "bridge ready"
+)
+
+type launchFlags struct {
+	gameDir, bridgeMod, profileDir *string
+	waitSeconds, bridgeWaitSeconds *int
+}
+
+func registerLaunchFlags(cmd *ra.Cmd) launchFlags {
+	return launchFlags{
+		gameDir: must(gameDirFlag().Register(cmd)),
+		bridgeMod: must(ra.NewString("bridge-mod").SetFlagOnly(true).SetOptional(true).
+			SetUsage("The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.").Register(cmd)),
+		profileDir: must(ra.NewString("profile-dir").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.").Register(cmd)),
+		waitSeconds: must(ra.NewInt("wait-seconds").SetFlagOnly(true).SetOptional(true).SetDefault(30).
+			SetMin(1, true).SetMax(600, true).SetUsage("How long to wait for the game's process to appear.").Register(cmd)),
+		bridgeWaitSeconds: must(ra.NewInt("bridge-wait-seconds").SetFlagOnly(true).SetOptional(true).SetDefault(120).
+			SetMin(1, true).SetMax(600, true).SetUsage("How long to wait, once the process is up, for the bridge to answer.").Register(cmd)),
+	}
+}
+
+func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
+	bridge := deps.Bridge
+	if bridge.Dial == nil {
+		bridge = client.NewLocal()
+	}
+	return game.LaunchOptions{
+		GameDir:    orEnv(deps, *flags.gameDir, "AARMA_GAME_DIR"),
+		BridgeMod:  orEnv(deps, *flags.bridgeMod, "AARMA_BRIDGE_MOD"),
+		ProfileDir: *flags.profileDir,
+		Wait:       time.Duration(*flags.waitSeconds) * time.Second,
+		BridgeWait: time.Duration(*flags.bridgeWaitSeconds) * time.Second,
+		TaskID:     deps.NewID(),
+		BridgeReady: func(ctx context.Context, pid uint32) (string, error) {
+			status, err := bridge.Status(ctx, client.Target{PID: pid, Timeout: 2 * time.Second})
+			if err != nil {
+				return "", err
+			}
+			return "mode " + string(status.Mode), nil
+		},
+	}
+}
+
 type launchCommand struct {
-	used, ownProfile                        *bool
-	mission, gameDir, bridgeMod, profileDir *string
-	mods                                    *[]string
-	waitSeconds                             *int
+	launchFlags
+	used, ownProfile *bool
+	mission          *string
+	mods             *[]string
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
@@ -24,17 +74,11 @@ func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
 		used: must(root.RegisterCmd(cmd)),
 		mission: must(ra.NewString("mission").SetOptional(true).
 			SetUsage("Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.").Register(cmd)),
-		gameDir: must(gameDirFlag().Register(cmd)),
-		bridgeMod: must(ra.NewString("bridge-mod").SetFlagOnly(true).SetOptional(true).
-			SetUsage("The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.").Register(cmd)),
+		launchFlags: registerLaunchFlags(cmd),
 		mods: must(ra.NewStringSlice("mod").SetFlagOnly(true).SetOptional(true).
 			SetUsage("A further mod directory to load. Repeatable. No other mod is loaded.").Register(cmd)),
-		profileDir: must(ra.NewString("profile-dir").SetFlagOnly(true).SetOptional(true).
-			SetUsage("Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.").Register(cmd)),
 		ownProfile: must(ra.NewBool("own-profile").
 			SetUsage("Use the player's own profile and settings.").Register(cmd)),
-		waitSeconds: must(ra.NewInt("wait-seconds").SetFlagOnly(true).SetOptional(true).SetDefault(30).
-			SetMin(1, true).SetMax(600, true).SetUsage("How long to wait for the game's process to appear.").Register(cmd)),
 	}
 }
 
@@ -48,26 +92,39 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 		fmt.Fprintf(stderr, "%s launch: --own-profile and --profile-dir cannot be used together\n", name)
 		return exitUsage
 	}
-	launched, err := game.Launch(ctx, deps.Game, deps.Clock, game.LaunchOptions{
-		Mission:    *command.mission,
-		GameDir:    orEnv(deps, *command.gameDir, "AARMA_GAME_DIR"),
-		BridgeMod:  orEnv(deps, *command.bridgeMod, "AARMA_BRIDGE_MOD"),
-		Mods:       *command.mods,
-		ProfileDir: *command.profileDir,
-		OwnProfile: *command.ownProfile,
-		Wait:       time.Duration(*command.waitSeconds) * time.Second,
-		TaskID:     deps.NewID(),
-	})
+	options := command.options(deps)
+	options.Mission, options.Mods, options.OwnProfile = *command.mission, *command.mods, *command.ownProfile
+	launched, err := game.Launch(ctx, deps.Game, deps.Clock, options)
 	for _, warning := range launched.Warnings {
 		fmt.Fprintf(stderr, "%s launch: warning: %s\n", name, warning)
 	}
-	if err != nil {
+	if err != nil && launched.Process.PID == 0 {
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
-		if launched.Executable != "" && launched.Arguments != "" {
-			fmt.Fprintf(stderr, "executable: %s\narguments: %s\n", launched.Executable, launched.Arguments)
+		if errors.Is(err, game.ErrIndeterminate) {
+			fmt.Fprintf(stderr, "stage: %s\nexecutable: %s\narguments: %s\n", stageNoProcess, launched.Executable, launched.Arguments)
 		}
 		return exitFailed
 	}
+	fmt.Fprintf(stdout, "Started the game.\nstage: %s\n", launchStage(launched, err))
+	printLaunched(stdout, launched)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
+		return exitFailed
+	}
+	return 0
+}
+
+func launchStage(launched game.Launched, err error) string {
+	switch {
+	case err != nil:
+		return stageNoBridge
+	case launched.Bridge != "":
+		return fmt.Sprintf("%s (%s, after %.1f seconds)", stageReady, launched.Bridge, launched.BridgeWaited.Seconds())
+	}
+	return stageNoBridge + " (not waited for: the bridge does not serve at the main menu)"
+}
+
+func printLaunched(stdout io.Writer, launched game.Launched) {
 	profile := launched.ProfileDir
 	if profile == "" {
 		profile = "the player's own"
@@ -76,10 +133,9 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	if mission == "" {
 		mission = "none (main menu)"
 	}
-	fmt.Fprintf(stdout, "Started the game.\npid: %d\nsession: %d\nexecutable: %s\narguments: %s\nmission: %s\nprofile: %s\nmods: %s\n",
+	fmt.Fprintf(stdout, "pid: %d\nsession: %d\nexecutable: %s\narguments: %s\nmission: %s\nprofile: %s\nmods: %s\n",
 		launched.Process.PID, launched.Process.Session, launched.Executable, launched.Arguments,
 		mission, profile, strings.Join(launched.Mods, "\n      "))
-	return 0
 }
 
 func orEnv(deps Dependencies, value, variable string) string {

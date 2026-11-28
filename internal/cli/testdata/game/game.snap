@@ -4,10 +4,11 @@ launch opens a mission in Eden
 launch
 missions/fixture.VR
 ### HOST ###
-game appears 4242 1 2
+game appears 42 1 2
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: bridge ready (mode eden, after 0.0 seconds)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
@@ -26,10 +27,11 @@ launch without a mission keeps the main menu's scene
 ### ARGS ###
 launch
 ### HOST ###
-game appears 4242 1 0
+game appears 42 1 0
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -55,10 +57,11 @@ mods/@two words é
 --profile-dir
 my profile
 ### HOST ###
-game appears 4242 1 0
+game appears 42 1 0
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: bridge ready (mode eden, after 0.0 seconds)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma;<ROOT>/mods/@one;<ROOT>/mods/@two words é" -profiles="<ROOT>/my profile" "<ROOT>/missions/fixture.VR/mission.sqm"
@@ -80,10 +83,11 @@ launch with the player's own profile passes no profile argument
 launch
 --own-profile
 ### HOST ###
-game appears 4242 1 0
+game appears 42 1 0
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma"
@@ -104,11 +108,12 @@ launch
 --game-dir
 elsewhere
 ### HOST ###
-game appears 4242 1 0
+game appears 42 1 0
 game running 77 1
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
 session: 1
 executable: <ROOT>/elsewhere/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -195,10 +200,11 @@ a same-named program elsewhere is not a running game
 launch
 ### HOST ###
 game elsewhere 77 1
-game appears 4242 1 0
+game appears 42 1 0
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -333,6 +339,7 @@ launch
 3
 ### STDERR ###
 aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 3s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -354,6 +361,7 @@ launch
 task exit-code 2
 ### STDERR ###
 aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 2s; the task's action ended with code 2. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -372,9 +380,10 @@ launch
 --wait-seconds
 1
 ### HOST ###
-game appears 4242 0 0
+game appears 42 0 0
 ### STDERR ###
 aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 1s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -391,11 +400,12 @@ launch reports a task it could not delete
 ### ARGS ###
 launch
 ### HOST ###
-game appears 4242 1 0
+game appears 42 1 0
 task undeletable
 ### STDOUT ###
 Started the game.
-pid: 4242
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -731,13 +741,14 @@ Usage:
   launch [mission] [OPTIONS]
 
 Arguments:
-      --mission str        (optional) Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.
-      --game-dir str       (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
-      --bridge-mod str     (optional) The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.
-      --mod strs           (optional) A further mod directory to load. Repeatable. No other mod is loaded.
-      --profile-dir str    (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
-      --own-profile        Use the player's own profile and settings.
-      --wait-seconds int   How long to wait for the game's process to appear. Range: [1, 600] (default 30)
+      --mission str               (optional) Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.
+      --game-dir str              (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
+      --bridge-mod str            (optional) The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.
+      --profile-dir str           (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
+      --wait-seconds int          How long to wait for the game's process to appear. Range: [1, 600] (default 30)
+      --bridge-wait-seconds int   How long to wait, once the process is up, for the bridge to answer. Range: [1, 600] (default 120)
+      --mod strs                  (optional) A further mod directory to load. Repeatable. No other mod is loaded.
+      --own-profile               Use the player's own profile and settings.
 
 Global options:
   -h, --help   Print usage string.
@@ -812,3 +823,275 @@ C:\Windows\explorer.exe
 close result 0
 ### EXIT ###
 5
+
+### TITLE ###
+launch reports a process whose bridge never answers
+### ARGS ###
+launch
+missions/fixture.VR
+--bridge-wait-seconds
+5
+### HOST ###
+game appears 42 1 0
+bridge silent
+### STDOUT ###
+Started the game.
+stage: process but no bridge
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### STDERR ###
+aarma launch: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
+game-suite starts the game, runs the cases and stops it
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 1
+### STDOUT ###
+Started the game (pid 42).
+verdict: pass
+cases: 24 passed, 0 failed, 0 not run, 37 not applicable
+verdict file: game-suite-verdict.json
+Stopped the game (pid 42).
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### VERDICT ###
+verdict: pass
+game: "Arma 3 fake"
+cases: 61, pass 24, fail 0, not_run 0, not_applicable 37
+not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
+not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
+not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
+
+### TITLE ###
+game-suite reports a case the game fails
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 0
+bridge wrong-number
+### STDOUT ###
+Started the game (pid 42).
+verdict: fail
+cases: 23 passed, 1 failed, 0 not run, 37 not applicable
+failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
+verdict file: game-suite-verdict.json
+Stopped the game (pid 42).
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### VERDICT ###
+verdict: fail
+game: "Arma 3 fake"
+cases: 61, pass 23, fail 1, not_run 0, not_applicable 37
+not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
+not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
+not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
+fail: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
+### EXIT ###
+1
+
+### TITLE ###
+game-suite says why it could not run with nobody at the desktop
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+### HOST ###
+desktop nobody
+### STDOUT ###
+verdict: could_not_run
+reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
+cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+verdict file: game-suite-verdict.json
+### VERDICT ###
+verdict: could_not_run
+reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
+cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+### EXIT ###
+3
+
+### TITLE ###
+game-suite says why it could not run without Steam
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+### HOST ###
+desktop no-steam
+### STDOUT ###
+verdict: could_not_run
+reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
+cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+verdict file: game-suite-verdict.json
+### VERDICT ###
+verdict: could_not_run
+reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
+cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+### EXIT ###
+3
+
+### TITLE ###
+game-suite stops a game whose bridge never answered
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+--bridge-wait-seconds
+5
+### HOST ###
+game appears 42 1 0
+bridge silent
+### STDOUT ###
+Started the game (pid 42).
+verdict: could_not_run
+reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
+cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+verdict file: game-suite-verdict.json
+Stopped the game (pid 42).
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### VERDICT ###
+verdict: could_not_run
+reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
+cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+### EXIT ###
+3
+
+### TITLE ###
+game-suite refuses while a game is running
+### ARGS ###
+game-suite
+--mission
+missions/fixture.VR
+### HOST ###
+game running 77 1
+### STDOUT ###
+verdict: could_not_run
+reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
+cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+verdict file: game-suite-verdict.json
+### VERDICT ###
+verdict: could_not_run
+reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
+cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+### EXIT ###
+3
+
+### TITLE ###
+game-suite attaches to a running game and leaves it running
+### ARGS ###
+game-suite
+--attach
+### HOST ###
+game running 42 1
+### STDOUT ###
+verdict: pass
+cases: 24 passed, 0 failed, 0 not run, 37 not applicable
+verdict file: game-suite-verdict.json
+### VERDICT ###
+verdict: pass
+game: "Arma 3 fake"
+cases: 61, pass 24, fail 0, not_run 0, not_applicable 37
+not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
+not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
+not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
+not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
+
+### TITLE ###
+game-suite looks for its fixture beside the program
+### ARGS ###
+game-suite
+### STDOUT ###
+verdict: could_not_run
+reason: <ROOT>/tools/missions/conformance.VR is not a mission: give a mission folder or its mission.sqm
+cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+verdict file: game-suite-verdict.json
+### VERDICT ###
+verdict: could_not_run
+reason: <ROOT>/tools/missions/conformance.VR is not a mission: give a mission folder or its mission.sqm
+cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+### EXIT ###
+3
+
+### TITLE ###
+game-suite refuses a pid without attach
+### ARGS ###
+game-suite
+--pid
+42
+### STDERR ###
+aarma game-suite: --pid needs --attach
+### EXIT ###
+2
+
+### TITLE ###
+game-suite help
+### ARGS ###
+game-suite
+--help
+### STDOUT ###
+Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
+
+Usage:
+  game-suite [OPTIONS]
+
+Arguments:
+      --mission str               (optional) Mission to open in Eden. Default: missions/conformance.VR beside this program.
+      --verdict str               Where to write the verdict file. (default game-suite-verdict.json)
+      --attach                    Run against a game that is already running in Eden. It is neither started nor stopped.
+      --pid int                   With --attach: which game, when more than one is running. Range: [0, 4294967295] (default 0)
+      --game-dir str              (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
+      --bridge-mod str            (optional) The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.
+      --profile-dir str           (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
+      --wait-seconds int          How long to wait for the game's process to appear. Range: [1, 600] (default 30)
+      --bridge-wait-seconds int   How long to wait, once the process is up, for the bridge to answer. Range: [1, 600] (default 120)
+
+Global options:
+  -h, --help   Print usage string.

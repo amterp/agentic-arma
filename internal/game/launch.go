@@ -11,6 +11,7 @@ import (
 )
 
 const pollInterval = 500 * time.Millisecond
+const bridgePollInterval = time.Second
 
 type LaunchOptions struct {
 	Mission    string // a mission folder or its mission.sqm; empty for the main menu
@@ -21,6 +22,10 @@ type LaunchOptions struct {
 	OwnProfile bool
 	Wait       time.Duration
 	TaskID     string
+	// BridgeReady asks the bridge in one process whether it answers, and
+	// describes what answered. Nil means the launch does not wait for it.
+	BridgeReady func(ctx context.Context, pid uint32) (string, error)
+	BridgeWait  time.Duration
 }
 
 type Launched struct {
@@ -31,7 +36,14 @@ type Launched struct {
 	Mods       []string
 	Mission    string
 	Warnings   []string
+	// Bridge describes the bridge once it answered; empty if it was not waited for.
+	Bridge       string
+	BridgeWaited time.Duration
 }
+
+// ErrNoBridge means the game's process started and its bridge did not
+// answer in time. The game is left running.
+var ErrNoBridge = errors.New("the game started and its bridge did not answer")
 
 // ErrIndeterminate means the task ran and no game process was seen in time.
 // The game may still be starting, so the caller must not simply retry.
@@ -113,7 +125,23 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, but %s. Look at the desktop, or the process list for %s. Running launch again is safe: it refuses while a game of this user is running", ErrIndeterminate, detail, ExecutableName)
 	}
 	plan.Process = process
-	return plan.Launched, nil
+	if options.BridgeReady == nil || plan.Mission == "" {
+		return plan.Launched, nil
+	}
+	started := clock.Now()
+	var last error
+	for {
+		if plan.Bridge, last = options.BridgeReady(ctx, process.PID); last == nil {
+			plan.BridgeWaited = clock.Now().Sub(started)
+			return plan.Launched, nil
+		}
+		if clock.Now().Sub(started) >= options.BridgeWait {
+			return plan.Launched, fmt.Errorf("%w within %s: %v. The game (pid %d) is still running; look at it at the desktop, or end it with `aarma stop`", ErrNoBridge, options.BridgeWait, last, process.PID)
+		}
+		if err := clock.Sleep(ctx, bridgePollInterval); err != nil {
+			return plan.Launched, err
+		}
+	}
 }
 
 type launchPlan struct{ Launched }

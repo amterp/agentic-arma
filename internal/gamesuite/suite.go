@@ -1,0 +1,144 @@
+// Package gamesuite runs the shared conformance cases against a running game
+// and says, case by case, what the game did. It observes; it is not a gate.
+package gamesuite
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/conformance"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+)
+
+// Results of one case.
+const (
+	Pass          = "pass"
+	Fail          = "fail"
+	NotApplicable = "not_applicable" // cannot run against the production build
+	NotRun        = "not_run"        // could have run and did not
+)
+
+// Verdicts of a whole run.
+const (
+	VerdictPass        = "pass"
+	VerdictFail        = "fail"
+	VerdictIncomplete  = "incomplete"
+	VerdictCouldNotRun = "could_not_run"
+)
+
+type CaseResult struct {
+	Name   string `json:"name"`
+	Kind   string `json:"kind"`
+	Result string `json:"result"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type Report struct {
+	Verdict         string         `json:"verdict"`
+	Reason          string         `json:"reason,omitempty"`
+	GameVersion     string         `json:"game_version,omitempty"`
+	ProtocolVersion string         `json:"protocol_version"`
+	StartedAt       string         `json:"started_at"`
+	EndedAt         string         `json:"ended_at"`
+	Counts          map[string]int `json:"counts"`
+	Cases           []CaseResult   `json:"cases"`
+}
+
+type Options struct {
+	Bridge client.Client
+	PID    uint32
+	Sleep  func(context.Context, time.Duration) error
+	Now    func() time.Time
+}
+
+// CouldNotRun is the report for a run that never reached the bridge. Every
+// case is listed as not run, so the file never reads as a shorter suite.
+func CouldNotRun(reason string, now time.Time) Report {
+	report := Report{Reason: reason, StartedAt: stamp(now)}
+	cases, err := conformance.Cases()
+	if err != nil {
+		report.Reason += "; the conformance cases could not be read: " + err.Error()
+	}
+	for _, c := range cases {
+		report.Cases = append(report.Cases, CaseResult{Name: c.Name, Kind: kind(c), Result: NotRun})
+	}
+	return report.finish(now)
+}
+
+func Run(ctx context.Context, options Options) Report {
+	started := options.Now()
+	subject := &gameSubject{Options: options}
+	version, err := subject.exec(ctx, `format ["%1 %2.%3.%4 %5", productVersion select 0, productVersion select 2, productVersion select 3, productVersion select 4, productVersion select 6]`)
+	if err != nil {
+		return CouldNotRun("the bridge did not answer a first request: "+err.Error(), started)
+	}
+	report := Report{GameVersion: version, StartedAt: stamp(started)}
+	cases, err := conformance.Cases()
+	if err != nil {
+		return CouldNotRun("the conformance cases could not be read: "+err.Error(), started)
+	}
+	for _, c := range cases {
+		result := CaseResult{Name: c.Name, Kind: kind(c)}
+		switch {
+		case ctx.Err() != nil:
+			result.Result, result.Detail = NotRun, "the run was interrupted"
+		case c.Engine != nil:
+			result.Result, result.Detail = NotApplicable, "exercises the engine's extension interface directly, which needs a probe extension; the production extension has no entry point for it"
+		case c.Probe != nil:
+			result.Result, result.Detail = NotApplicable, "a recorded observation with no executable form: "+c.Probe.Observed
+		default:
+			err := conformance.RunWire(ctx, subject, *c.Wire)
+			switch {
+			case err == nil:
+				result.Result = Pass
+			case errors.Is(err, conformance.ErrCannotEnter):
+				result.Result, result.Detail = NotApplicable, err.Error()
+			default:
+				result.Result, result.Detail = Fail, err.Error()
+			}
+		}
+		report.Cases = append(report.Cases, result)
+	}
+	// Leave the game where an agent would expect to find it.
+	_ = subject.Enter(ctx, protocol.Eden)
+	return report.finish(options.Now())
+}
+
+func (report Report) finish(ended time.Time) Report {
+	report.ProtocolVersion = protocol.Version
+	report.EndedAt = stamp(ended)
+	report.Counts = map[string]int{Pass: 0, Fail: 0, NotApplicable: 0, NotRun: 0}
+	for _, result := range report.Cases {
+		report.Counts[result.Result]++
+	}
+	switch {
+	case report.Reason != "":
+		report.Verdict = VerdictCouldNotRun
+	case report.Counts[Fail] > 0:
+		report.Verdict = VerdictFail
+	case report.Counts[NotRun] > 0 || report.Counts[Pass] == 0:
+		report.Verdict = VerdictIncomplete
+	default:
+		report.Verdict = VerdictPass
+	}
+	return report
+}
+
+func kind(c conformance.Case) string {
+	switch {
+	case c.Engine != nil:
+		return "engine"
+	case c.Probe != nil:
+		return "probe"
+	}
+	return "wire"
+}
+
+func stamp(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+
+func cannotEnter(mode protocol.Mode, why string) error {
+	return fmt.Errorf("%w (%s): %s", conformance.ErrCannotEnter, mode, why)
+}

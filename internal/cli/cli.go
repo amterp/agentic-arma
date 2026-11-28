@@ -45,6 +45,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	stop := registerStop(root, stdout)
 	closeWindow := registerCloseWindow(root, stdout)
 	log := registerLog(root, stdout)
+	gameSuite := registerGameSuite(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -79,6 +80,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *log.used {
 		return log.run(ctx, stdout, stderr, deps)
+	}
+	if *gameSuite.used {
+		return gameSuite.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }
