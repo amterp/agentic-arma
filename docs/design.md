@@ -229,11 +229,42 @@ because a typed write can be read back and checked, not because script is forbid
 
 **One definition**
 
-- Each operation is defined once: name, arguments, result. The command, the wire message and the addon's dispatch table are generated from or checked against that
+- Each operation is defined once: name, arguments, result. The command, the wire message and the
+  addon's dispatch table are generated from or checked against that
   definition. eden-mcp-bridge needs five coordinated edits to add an operation, and its Python and
   SQF sides can disagree about what the addon supports.
 - The CLI and the addon exchange versions and capabilities when they connect, and refuse to
   work across a mismatch.
+
+## How the mod is built
+
+The addon follows the conventions Arma modders already use, so the repository reads as a normal
+mod to anyone who has seen one. [ACE3](https://github.com/acemod/ACE3) is the layout model.
+
+- [HEMTT](https://github.com/BrettMayson/HEMTT) builds, launches, signs and packages the addon.
+  `hemtt launch` starts the game with the development build linked in and file patching on, so
+  an edited script takes effect without rebuilding.
+- Each component is a folder under `addons/` with a `$PBOPREFIX$`, a `config.cpp` holding
+  `CfgPatches`, and its functions registered through `CfgFunctions`.
+- The extension is built separately and placed at the mod root as `<name>_x64.dll`, where the
+  engine looks for it. Changing the extension means restarting the game; changing SQF does not.
+- The addon depends on no other mod. [CBA_A3](https://github.com/CBATeam/CBA_A3) is the base mod
+  most Arma mods build on, and nearly every player has it, but each facility a bridge would use
+  has an engine equivalent: `CfgFunctions` `preInit`/`postInit` for startup, `Cfg3DEN` event
+  handlers for the editor, the `EachFrame` mission event for per-frame work, and native hash
+  maps. A dependency would add an install step and buy nothing the bridge needs.
+
+Engine limits that shape the wire protocol:
+
+- A reply from the extension to SQF is at most 10,240 bytes, so larger results are sent in
+  chunks.
+- A call into the extension blocks the game, and the engine logs an error when one takes over a
+  second. Calls only enqueue and dequeue; all I/O happens on the extension's own thread.
+- The extension pushes requests into SQF through the engine's callback, which the
+  `ExtensionCallback` mission event receives, up to 100 per frame. Whether that event fires in
+  Eden with no mission running, and survives entering and leaving a preview, is unconfirmed and
+  is part of the first spike. The fallback is polling the extension from `EachFrame`.
+- The engine loads the extension on first use and keeps it for the life of the process.
 
 ## Operations
 
@@ -292,8 +323,10 @@ fetcher depends on nothing and can start at once.
 
 - **The extension's language.** Go is the first choice, matching the CLI, which is one static Go
   binary. A Go DLL carries the Go runtime into the game process and cannot be
-  unloaded, which is acceptable only if the spike shows the game starts, runs and exits cleanly
-  with it.
+  unloaded. [OCAP2](https://github.com/OCAP2/extension) ships a working Go extension, built in a
+  mingw container; another Go extension library warns that building with cgo directly on Windows
+  can crash the game on load. Rust with arma-rs is the more common choice, used by ACE3. Go stays
+  only if the spike shows the game starts, runs and exits cleanly with it.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **The wire format.** One checked schema for operations, with shared test fixtures that both the
   Go side and the SQF side must pass; the extension carries opaque bounded frames and does not
