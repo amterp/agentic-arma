@@ -66,6 +66,17 @@ type report struct {
 
 var ErrOffset = errors.New("requested byte offset is outside the report")
 
+func ProfileDir(ownProfile bool) (string, error) {
+	dir, err := localAppData()
+	if err != nil {
+		return "", fmt.Errorf("locate the local application data directory: %w. Use --profile-dir to select the report directory", err)
+	}
+	if ownProfile {
+		return filepath.Join(dir, "Arma 3"), nil
+	}
+	return filepath.Join(dir, "aarma", "profile"), nil
+}
+
 func ValidFileName(name string) bool {
 	return filepath.IsLocal(name) && !strings.ContainsAny(name, "/\\:\x00") &&
 		strings.EqualFold(filepath.Ext(name), ".rpt")

@@ -10,6 +10,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+func localAppData() (string, error) {
+	if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
+		return dir, nil
+	}
+	return "", errors.New("LOCALAPPDATA is unavailable")
+}
+
 func fileIdentity(file *os.File) (string, error) {
 	var stat unix.Stat_t
 	if err := unix.Fstat(int(file.Fd()), &stat); err != nil {

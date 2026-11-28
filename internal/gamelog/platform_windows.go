@@ -8,6 +8,10 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+func localAppData() (string, error) {
+	return windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
+}
+
 func fileIdentity(file *os.File) (string, error) {
 	var info windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(windows.Handle(file.Fd()), &info); err != nil {

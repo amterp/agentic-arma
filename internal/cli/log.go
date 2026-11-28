@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"regexp"
 
 	"github.com/amterp/agentic-arma/internal/gamelog"
@@ -77,7 +76,7 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 	if dir == "" {
 		resolve := deps.LogProfileDir
 		if resolve == nil {
-			resolve = logProfileDir
+			resolve = gamelog.ProfileDir
 		}
 		var err error
 		dir, err = resolve(*c.ownProfile)
@@ -111,15 +110,4 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 		return liveError(stderr, "log", err)
 	}
 	return 0
-}
-
-func logProfileDir(ownProfile bool) (string, error) {
-	localAppData := os.Getenv("LOCALAPPDATA")
-	if localAppData == "" {
-		return "", errors.New("LOCALAPPDATA is unavailable. Use --profile-dir to select the report directory")
-	}
-	if ownProfile {
-		return filepath.Join(localAppData, "Arma 3"), nil
-	}
-	return filepath.Join(localAppData, "aarma", "profile"), nil
 }
