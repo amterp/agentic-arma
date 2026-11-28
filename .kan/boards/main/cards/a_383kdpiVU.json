@@ -7,6 +7,14 @@
     "a_37ytGhO1d"
   ],
   "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_384LmFhvw",
+      "body": "Also for the in-game run: an embedded field holding a comment or a preprocessor directive now makes check report incomplete, because HEMTT preprocesses the staged field and the game is believed to compile its text as it is. Confirm in the game: for an object init and a trigger condition and action, compare a working control with the same script plus a line comment, a block comment, and a directive, and a control with the markers inside a string. Record what each does and the script errors logged, as conformance cases, before changing the incomplete verdict.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795902062111
+    }
+  ],
   "created_at_millis": 1795900634613,
   "creator": "Alexander Terp",
   "description": "The default 'aarma check' admits no rule yet (decision mission-lint-admission). For each candidate HEMTT code, run it over working missions that exercise its construct and expect no finding, then build an Eden-loadable fixture whose seeded defect fails in single-player in a named, observable way and confirm that through the bridge. Record HEMTT's version, its data revision when it reports one, counts, and any blocking diagnostics before adding the code to the admitted list. The SQF fixtures under internal/cli/testdata/missions are the starting inputs. Needs the bridge's exec and log operations.",
@@ -19,7 +27,7 @@
   "provenance": "ai-proposed",
   "title": "Admit HEMTT lint rules to the default check, one in-game run per rule",
   "type": "feature",
-  "updated_at_millis": 1795900634613,
+  "updated_at_millis": 1795902062111,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795900634613}
   ]
