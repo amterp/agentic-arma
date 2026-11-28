@@ -1,6 +1,8 @@
 // Runs one request's SQF text and hands the result back to the extension.
 params ["_data", "_via", "_tag"];
 
+if (isMultiplayer) exitWith {};
+
 private _separator = _data find "|";
 private _id = _data select [0, _separator];
 private _code = _data select [_separator + 1];

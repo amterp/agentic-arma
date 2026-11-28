@@ -2,6 +2,9 @@
 // tag so the log shows which registrations are still delivering later.
 params ["_where"];
 
+// The project is single-player only: in multiplayer the bridge never starts.
+if (isMultiplayer) exitWith {};
+
 private _sequence = (uiNamespace getVariable ["aarma_spike_registrations", 0]) + 1;
 uiNamespace setVariable ["aarma_spike_registrations", _sequence];
 private _tag = format ["%1#%2", _where, _sequence];
