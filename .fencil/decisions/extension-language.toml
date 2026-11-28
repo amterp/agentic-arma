@@ -26,3 +26,31 @@ Rust with arma-rs remains the alternative if Go later shows a fault inside the g
 extension is small and carries opaque frames, so rewriting it would not change the wire protocol
 or the addon.'''
 review = "The design named Go as the first choice, to be kept only if a spike showed the game starts, runs and exits cleanly with it. The spike did show that, but no owner has seen its result."
+
+[[revisions]]
+id = "p3tahdo7"
+base = "l259vq9y"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Go, built as a c-shared library with the mingw-w64 C compiler."
+why = '''
+Go matches the command-line program, so the wire types, the pipe code and the tests are shared and
+the component tests can run the real extension code in one process with the fake game.
+
+The risks named for Go did not appear in the spike (spikes/bridge, game version 2.22). A Go
+library cross-compiled on Linux loaded in the game in all 13 launches in a desktop session. In
+the longest session it served over 100,000 calls from SQF. It called back into SQF from its own
+goroutine and recovered from a deliberate panic inside a call. Eight launches went through the
+editor, a preview and back without a crash. The six that were closed through the game's window
+each ended with the game's normal shutdown log, about five seconds after the request, three of
+which were the spike's own wait. The spike saw the engine load the extension once per process and
+never unload it, so the Go runtime's inability to unload cost nothing.
+
+Rust with arma-rs remains the alternative if Go later shows a fault inside the game process. The
+extension is small and carries opaque frames, so rewriting it would not change the wire protocol
+or the addon.'''
+change = "Corrected the launch counts after one more run and stated the close timing as measured."
+review = "The design named Go as the first choice, to be kept only if a spike showed the game starts, runs and exits cleanly with it. The spike did show that, but no owner has seen its result."

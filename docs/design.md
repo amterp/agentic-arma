@@ -65,8 +65,9 @@ still need a helper in the desktop session, and the first spike showed neither d
   The CLI reads the file from disk.
 
 Stopping has the same constraint as starting. Asking the game's window to close ends the game
-normally within five seconds, but only a process in the desktop session can ask, so the CLI sends
-that request through the same kind of task. Killing the process works from any session and is the
+normally, about five seconds after the CLI's request in the spike, three of which were the
+spike's own wait. Only a process in the desktop session can ask, so the CLI sends that request
+through the same kind of task. Killing the process worked from the services session and is the
 fallback.
 
 ### 2. Offline checks
@@ -292,17 +293,23 @@ Calls from SQF into the extension:
 - The reply buffer is 20,480 bytes, so a reply carries at most 20,479. The engine's documentation
   says 10,240; the extension uses the size the engine passes on each call and never assumes one.
   Larger results are sent in chunks.
-- A call blocks the game. One that takes over a second still returns its result, with error code
-  301, and the engine logs `Warning: <n> ms spent in callExtension`. A 900 ms call logs nothing.
-  Calls only enqueue and dequeue; all I/O happens on the extension's own thread.
-- The array form takes up to 2,048 arguments; one more returns an empty result with error code
-  201. A 10 MB string argument arrived whole. The plain form passed 1 MB whole and delivered an
-  empty string for 10 MB, so requests use the array form.
-- Arguments arrive as SQF source: strings in double quotes with inner quotes doubled, and large
-  numbers in scientific notation (`1e+006`).
-- Calling an extension that is not installed returns an empty result with error code 404.
-- The engine loads the extension on first use, which can be as early as a `preStart` function,
-  and keeps it for the life of the process.
+- A call blocks the game. Calls of 1,100 and 3,000 ms still returned their result, with error
+  code 301 in the array form, and the engine logged `Warning: <n> ms spent in callExtension`. A
+  900 ms call returned error code 0 and logged nothing. The engine's documentation puts the
+  threshold at one second. So a call only enqueues or dequeues, and the pipe's reads and writes
+  happen on the extension's own thread; the one exception is the first call, which creates the
+  pipe.
+- The array form took 2,048 arguments; 2,049 returned an empty result with error code 201. From
+  SQF to the extension, a 10 MB string argument arrived with its full length. In the plain form
+  1 MB arrived with its full length and a 10 MB string lost its content, so requests use the
+  array form. The probes counted bytes and did not compare content.
+- String arguments arrive wrapped in double quotes, and the spike read them back correctly by
+  stripping the pair and halving doubled quotes inside. A number does not arrive as plain digits
+  when it is large: SQF prints 1,000,000 as `1e+06`, and an integer parser rejected the argument.
+- Calling an extension that is not installed returns an empty string in the plain form and an
+  empty result with error code 404 in the array form.
+- The engine loaded the extension on first use, which was a `preStart` function, and logged one
+  load per process in every run.
 
 Callbacks from the extension into SQF:
 
@@ -313,16 +320,19 @@ Callbacks from the extension into SQF:
   99 down to 0, and a call made while the queue is full returns -1 and is discarded. The queue
   drains 100 a frame, so an extension that retries a refused callback a millisecond later
   delivered 500 in five frames.
-- Callback data of 10 MB arrived whole.
-- **An accepted callback is not a delivered one.** The engine hands it to whichever handlers
-  exist on the frame it drains, and if none exists it is lost: of callbacks sent once a second,
-  one disappeared at each of two changes of state below. Where no frame runs at all, callbacks
-  stay queued until the queue fills. A request therefore needs its deadline and its
-  indeterminate outcome even on this path.
+- Callback data of 10 MB arrived with its full length.
+- **An accepted callback is not a delivered one.** With one callback sent each second, some that
+  the engine accepted while the game was changing state never reached a handler: one going from
+  Eden into a preview, and one coming back from the debriefing to Eden in each of two runs. The
+  spike did not find out why; a callback that drains on a frame with no handler is the likely
+  cause. Where no handler ran at all, callbacks stayed queued until the queue filled. A request
+  therefore needs its deadline and its indeterminate outcome even on this path.
 
-Where the addon can run. Mission event handlers do not carry from one state to the next, so the
-addon adds its handlers again on every entry below. Both `ExtensionCallback` and `EachFrame`
-worked wherever either did.
+Where the addon can run. In most changes of state the spike saw, handlers added earlier stopped
+and new ones were numbered from 0 again, so the addon adds its handlers on every entry below. The
+exception seen was a preview left by closing its display, whose handlers kept running in the
+debriefing. `ExtensionCallback` and `EachFrame` polling each served requests in every state
+marked yes.
 
 | State | Entered through | Handlers work |
 |---|---|---|
@@ -334,12 +344,13 @@ worked wherever either did.
 | Debriefing, after `endMission` in a preview | the debriefing display's `onLoad` | Yes, once added again there. Without that the bridge stayed silent and callbacks queued |
 | Eden again, after closing the debriefing display from SQF | `Cfg3DEN` `onMissionPreviewEnd` | Yes |
 
-A request sent in Eden drove the whole loop with nobody at the keyboard: preview, end the
-mission, close the debriefing, back in the editor, and a second preview. Starting the game with a
-`mission.sqm` path as an argument opens that mission in Eden, ready about 16 seconds after the
-process starts.
+A series of requests drove the whole loop with nobody at the keyboard: start a preview from
+Eden, end the mission, close the debriefing, and, back in the editor, start a second preview.
+Starting the game with a `mission.sqm` path as an argument opens that mission in Eden. The first
+reply from Eden came 16 or 17 seconds after the launch command in five timed runs.
 
-The game keeps its ten newest log files in the profile directory and deletes older ones.
+After 13 launches the profile directory held ten log files, so the game appears to delete older
+ones. The rule was not looked for.
 
 ## Operations
 
@@ -382,7 +393,7 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 0. **Spikes**, each answering one question before anything depends on the answer:
    - Done: the extension, end to end. A Go library built as a Windows DLL loads in the game,
      opens a user-restricted pipe, round-trips a request from a client run over ssh, calls back
-     into SQF from its own thread, and lets the game exit cleanly. Twelve launches, seven of them
+     into SQF from its own thread, and lets the game exit cleanly. Thirteen launches, eight of them
      through the editor, a preview and back, produced no crash, so the Rust fallback was not
      needed. "What the engine does" has the measurements.
    - Done: the CLI, run from an ssh login, starts the game with a window through a one-shot
@@ -407,13 +418,18 @@ fetcher depends on nothing and can start at once.
 ## Open questions
 
 - **A game window that is not in front.** If the game stops running frames when its window
-  loses focus, the bridge goes silent with it. The spike could not take focus away without a
-  helper in the desktop session, so this is untested, as is whether the `-noPause` option
-  prevents it.
+  loses focus, the bridge goes silent with it. The spike opened another program's window in the
+  desktop session and the game still reported itself focused, so this is untested, as is whether
+  the `-noPause` option prevents it.
 - **A game the user started from Steam.** The rule that the game can be started any way is
   unproven for Steam. Asking the Steam client to start the game with the spike's arguments
-  started nothing in 35 seconds, most likely because Steam was waiting on a dialog. It needs a
-  person at the desktop to test.
+  started nothing in 35 seconds, for a reason the spike could not see. It needs a person at the
+  desktop to test.
+- **A program that takes the pipe's name first.** The extension refuses to start if its pipe
+  name already exists, but the spike's client sends to whatever answers at that name. A program
+  run by another account on the machine could create the pipe before the game does and receive
+  the CLI's requests. The CLI could check that the pipe's owner is its own user and open it so
+  that the server can identify but not impersonate it. Not built or tested.
 - **Connecting at the main menu.** A game started without a mission argument sits at the main
   menu, where the bridge works only while the menu's background scene is running. How the CLI
   takes such a game into Eden, or what it tells the agent when it cannot, is undecided.
