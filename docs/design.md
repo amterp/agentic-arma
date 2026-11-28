@@ -27,23 +27,31 @@ targets (HEMTT already serves mod authors), and Arma Reforger.
 
 ### 1. Live bridge
 
-The bridge has four pieces.
+The bridge has three pieces.
 
 | Piece | Runs | Does |
 |---|---|---|
 | Addon | inside the game, as SQF in a mod | Executes requests on the game's main thread, reads state back, reports results |
-| Extension | inside the game, as a native library the addon calls | Moves bytes between the addon and the daemon. Has no other capability |
-| Daemon | beside the game, in the user's desktop session | Starts and stops the game, owns the connection to it, reads the game log, captures the game window |
-| Client | wherever the agent runs | A command-line program and an MCP server, both thin wrappers that send one request to the daemon |
+| Extension | inside the game, as a native library the addon calls | Listens on a local pipe and moves bytes between it and the addon |
+| CLI | wherever the agent runs | One command per operation. Connects to the pipe, sends one request, prints the result |
 
-The daemon exists because the connection to the game has to outlive any one command. The client is
-separate so an agent on another machine can reach the game by running the client over ssh. The
-project provides no network listener of its own.
+There is no separate daemon to start. Loading the mod is all the setup the game side needs: the
+extension opens its pipe when the addon first calls it, and the CLI connects to the game directly.
+An agent on another machine runs the CLI over ssh.
 
-Daemon and client are one program with three modes: daemon, command line, and MCP server over
-stdio. The user starts the daemon in the foreground of their desktop session. It manages one game
-and applies one change at a time. A Windows service, an installer and starting with the desktop
-are deferred until the simple form proves insufficient.
+The CLI also does what the game cannot do for itself. It starts and stops the game, and it reads
+the game's log file straight from disk, so a crash or a hang still leaves the agent with the log.
+State that must outlive one command, such as how far into the log an agent has read, lives in the
+extension or in a small file, not in a long-running process.
+
+The CLI is the project's interface, and it is built first. An MCP server, if added later, wraps the
+same operations (`cli-first`).
+
+Arma-MCP puts a daemon between the client and the game, and an earlier draft of this design did
+too. The cost was a program to start before every session. What the daemon did moves to
+the extension (hold the connection) and the CLI (launch, logs). Two things need a spike before this
+is settled: starting the game from an ssh login so that it gets a window, and capturing a
+screenshot without a helper process in the desktop session.
 
 ### 2. Offline checks
 
@@ -144,23 +152,21 @@ next section.
 
 **Trust**
 
-The bridge trusts the Windows user who installed it. Someone who installs the addon and starts the
-daemon has chosen to let programs they run drive the game, and a hostile program already running
+The bridge trusts the Windows user who installed it. Someone who installs the addon and runs the
+CLI has chosen to let programs they run drive the game, and a hostile program already running
 as that user can do anything the user can, so the bridge does not try to defend against it. What
 the rules below prevent is reach from anywhere else.
 
-- Both pipes are restricted to the current Windows user and refuse clients from other machines.
+- The pipe is restricted to the current Windows user and refuses clients from other machines.
 - No TCP or HTTP listener exists anywhere in the project. Remote use is the client run over ssh.
-- The game can be started any way the user likes, including from Steam. The addon looks for a
-  running daemon and connects when it finds one. With no daemon running, the addon does nothing.
-  The daemon can also start the game itself, which an agent working over ssh needs.
+- The game can be started any way the user likes, including from Steam. The CLI can also start
+  it, which an agent working over ssh needs.
 - The addon serves requests only in Eden and in single-player missions, and disconnects if the
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
-- The daemon stops only a game process it started, reads only the running game's log, and captures
-  only the game's window. If window capture fails it reports that; it never falls back to
-  capturing the desktop.
+- The CLI starts one program, the game, and stops only the game. It reads only the game's log.
+  A screenshot is of the game's own frame or window, never the desktop.
 - Nothing updates itself or downloads code (`no-background-fetch`). The addon has no installer.
   Data fetches (the wiki) happen only in a command the user runs for that purpose.
 - Text that comes out of the game, a mod or the wiki is data. Tool output marks it as such, and
@@ -209,11 +215,10 @@ because a typed write can be read back and checked, not because script is forbid
 
 **One definition**
 
-- Each operation is defined once: name, arguments, result. The command line, the MCP tool, the
-  wire message and the addon's dispatch table are generated from or checked against that
+- Each operation is defined once: name, arguments, result. The command, the wire message and the addon's dispatch table are generated from or checked against that
   definition. eden-mcp-bridge needs five coordinated edits to add an operation, and its Python and
   SQF sides can disagree about what the addon supports.
-- The daemon and the addon exchange versions and capabilities when they connect, and refuse to
+- The CLI and the addon exchange versions and capabilities when they connect, and refuse to
   work across a mismatch.
 
 ## Operations
@@ -247,11 +252,12 @@ lesson 3, and it is what "the scenario works" means in this project.
 ## Build order
 
 0. **Spikes**, each answering one question before anything depends on the answer:
-   - The extension, end to end: a Go library built as a Windows DLL loads in the game, connects
-     to the daemon's pipe, round-trips a request from a client run over ssh, calls back into SQF
+   - The extension, end to end: a Go library built as a Windows DLL loads in the game, opens
+     a user-restricted pipe, round-trips a request from the CLI run over ssh, calls back into SQF
      from its own thread, and lets the game exit cleanly. If Go misbehaves inside the game
      process, the fallback is Rust with [arma-rs](https://github.com/BrettMayson/arma-rs).
-   - How the daemon starts the game so that it gets a window, when the request arrives over ssh.
+   - How the CLI, run from an ssh login, starts the game so that it gets a window, and how a
+     screenshot is captured with no helper process in the desktop session.
    - Whether the `ScriptError` event reports errors in Eden and in a preview, tested with one
      real error and one legitimate `nil`.
    - Whether HEMTT lints a mission folder without false findings.
@@ -261,7 +267,7 @@ lesson 3, and it is what "the scenario works" means in this project.
    and warm timings. Game speed stays normal; wall-clock deadlines are recorded separately from
    simulation time. This is the milestone that shows the loop is fast enough to be worth the
    rest. The recovery rules are in place from its first commit.
-2. **Eden**: the full read, place, edit, group and waypoint operations, then the MCP wrapper.
+2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
 4. **Knowledge**: wiki fetcher and index, class and terrain dumps, notes with probes.
 5. **Offline checks**, each admitted by the corpus test.
@@ -271,15 +277,15 @@ fetcher depends on nothing and can start at once.
 
 ## Open questions
 
-- **The extension's language.** Go is the first choice, matching the daemon and client, which are
-  one static Go binary. A Go DLL carries the Go runtime into the game process and cannot be
+- **The extension's language.** Go is the first choice, matching the CLI, which is one static Go
+  binary. A Go DLL carries the Go runtime into the game process and cannot be
   unloaded, which is acceptable only if the spike shows the game starts, runs and exits cleanly
   with it.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **The wire format.** One checked schema for operations, with shared test fixtures that both the
   Go side and the SQF side must pass; the extension carries opaque bounded frames and does not
   parse them. Whether generated types (protobuf) are worth adding is open.
-- **Where the client talks MCP.** An MCP server over stdio run through ssh is the plan; whether
-  agents do better with MCP tools or with the command line plus a skill file is unsettled in
-  published measurements, so both are kept thin and equal.
+- **Mission files as text.** Placement goes through Eden first. Writing `mission.sqm` directly, or
+  compiling it from a simpler checked format that agents write, is planned for after Eden-saved
+  missions exist to learn the format from.
 - **Time acceleration in tests.** Which scenario behavior changes under `setAccTime` is unknown.

@@ -1,0 +1,23 @@
+id = "eden-before-text"
+question = "Does an agent place mission content through the Eden editor or by writing mission.sqm text?"
+tags = ["bridge", "offline"]
+
+[[revisions]]
+id = "vo4lypqi"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "Through Eden first. Writing mission.sqm directly, or compiling it from a simpler checked format, comes later, once Eden-saved missions exist to learn the format from. Scripts and description.ext are written as text from the start."
+why = '''
+Eden validates what it is given and saves a file the user can open normally. The format's rules
+for IDs, axis order, heights, group nesting and addon lists are undocumented, and how the game
+treats small errors in them is unknown; comparing Eden's saved text with what was placed is how
+they will be learned.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "we should probably start with the Eden support and then potentially plan to support straight writing mission text in the future once we have some examples to go off of. ... you write in some sort of intermediary ... and that kind of transpiles into an SQM file or something like that. We could maybe explore that down the road."
+  note = "Reply to the recommendation to build Eden placement first and add text generation after learning the format by round trips through Eden."

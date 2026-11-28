@@ -1,6 +1,6 @@
 {
   "_v": 4,
-  "alias": "write-mission-sqm-as",
+  "alias": "write-mission-files",
   "alias_explicit": false,
   "area": "offline",
   "blocked_by": [
@@ -9,14 +9,14 @@
   "column": "uncommitted",
   "created_at_millis": 1795892614157,
   "creator": "Alexander Terp",
-  "description": "Idea from the owner: generating mission.sqm text directly could be faster than placing entities through Eden, and a body of Eden-saved missions would give agents examples to learn the format from. Route: once the bridge can place and save, build fixtures in Eden, diff the saved text against what was placed to learn each construct (IDs, axis order, heights, group nesting, addon lists, attribute encoding), then write a generator whose output Eden opens and re-saves unchanged. Not committed to; depends on the Eden operations.",
+  "description": "Idea from the owner: generating mission.sqm text directly could be faster than placing entities through Eden, and a body of Eden-saved missions would give agents examples to learn the format from. A further step: agents write a simpler, higher-level format that is checked and then compiled to mission.sqm, so they never handle the raw format's pitfalls. Route: once the bridge can place and save, build fixtures in Eden, diff the saved text against what was placed to learn each construct (IDs, axis order, heights, group nesting, addon lists, attribute encoding), then write a generator whose output Eden opens and re-saves unchanged. Not committed to; depends on the Eden operations.",
   "effort": "l",
   "id": "a_380Nzbp0l",
   "position": "a0",
   "provenance": "human-raised",
-  "title": "Write mission.sqm as text, learned by round trips through Eden",
+  "title": "Write mission files as text, or compile them from a simpler checked format",
   "type": "feature",
-  "updated_at_millis": 1795892614157,
+  "updated_at_millis": 1795893021152,
   "history": [
     {"field":"column","value":"uncommitted","at":1795892614157}
   ]

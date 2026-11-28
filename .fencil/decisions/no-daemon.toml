@@ -1,0 +1,24 @@
+id = "no-daemon"
+question = "Does the bridge need a long-running program beside the game?"
+tags = ["bridge"]
+
+[[revisions]]
+id = "pr5trnvl"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "No. The extension inside the game listens on the pipe and the command-line program connects to it directly. The command-line program launches the game and reads its log from disk."
+why = '''
+A daemon is one more thing to start before every session. Its three jobs have other homes: the
+extension holds the connection, and the command-line program can start the game and read the log
+file without help. Two points are unproven and are tested first: starting the game from an ssh
+login so that it gets a window, and capturing a screenshot with no helper in the desktop session.
+If either fails, a small helper returns for that job alone.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "does the [daemon], can that not just be launched by the extension itself and run as part of the extension?"
+  note = "A question about a draft with a separate daemon the user starts by hand each session. Recorded as the owner's suggestion, not a ruling."

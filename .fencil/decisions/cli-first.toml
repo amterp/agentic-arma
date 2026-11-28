@@ -1,0 +1,22 @@
+id = "cli-first"
+question = "What is the project's interface for agents and people: a command-line program, an MCP server, or both?"
+tags = ["interface"]
+
+[[revisions]]
+id = "6plhcgrq"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "A command-line program, built first. An MCP server may be added later as a wrapper over the same operations."
+why = '''
+A command works over ssh with no extra setup, composes in scripts, and is usable by a person as
+well as an agent. Published measurements do not show MCP tools costing agents fewer tokens than a
+command line with a skill file.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "I actually quite like CLIs. I think maybe we should build the CLI first and MCP can come later"
+  note = "Asked whether the project would expose an MCP server or an interface usable from the command line."

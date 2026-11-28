@@ -6,7 +6,7 @@
   "column": "next",
   "created_at_millis": 1795889049621,
   "creator": "Alexander Terp",
-  "description": "Prove the bridge's transport before anything is built on it (docs/design.md, Build order step 0). A Go library built as a Windows DLL loads in the game, connects to the daemon's user-restricted pipe, round-trips one request sent by a client run over ssh, calls back into SQF from its own thread, and lets the game exit cleanly. Also settle how the daemon starts the game so it gets a window when the request arrives over ssh, and confirm a game started from Steam connects to a running daemon. If Go misbehaves inside the game process, repeat with Rust and arma-rs. Record the language as a Fencil decision.",
+  "description": "Prove the bridge's transport before anything is built on it (docs/design.md, Build order step 0). A Go library built as a Windows DLL loads in the game, opens a user-restricted pipe, round-trips one request sent by the CLI run over ssh, calls back into SQF from its own thread, and lets the game exit cleanly. Also settle the two unknowns behind decision no-daemon: how the CLI, run from an ssh login, starts the game so it gets a window; and how a screenshot is captured with no helper process in the desktop session. Confirm a game started from Steam accepts a CLI connection. If Go misbehaves inside the game process, repeat with Rust and arma-rs. Record the language as a Fencil decision.",
   "effort": "l",
   "id": "a_37ytGMHFu",
   "labels": [
@@ -17,7 +17,7 @@
   "provenance": "approved",
   "title": "Spike: a Go extension DLL round-trips a request from ssh",
   "type": "research",
-  "updated_at_millis": 1795892614102,
+  "updated_at_millis": 1795893021039,
   "history": [
     {"field":"column","value":"next","at":1795889049621}
   ]
