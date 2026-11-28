@@ -72,21 +72,9 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 		fmt.Fprintf(stderr, "%s log: --file must be an RPT file name within the profile directory\n", name)
 		return exitUsage
 	}
-	dir, source := *c.profileDir, "profile_dir_flag"
-	if dir == "" {
-		resolve := deps.LogProfileDir
-		if resolve == nil {
-			resolve = gamelog.ProfileDir
-		}
-		var err error
-		dir, err = resolve(*c.ownProfile)
-		if err != nil {
-			return liveError(stderr, "log", err)
-		}
-		source = "default"
-		if *c.ownProfile {
-			source = "own_profile_flag"
-		}
+	dir, source, recorded, err := c.resolveProfile(deps)
+	if err != nil {
+		return liveError(stderr, "log", err)
 	}
 	opts := gamelog.Options{
 		ProfileDir: dir, ProfileSource: source, FileName: *c.fileName, CursorName: *c.cursorName,
@@ -99,8 +87,11 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 	if cacheDir == nil {
 		cacheDir = os.UserCacheDir
 	}
-	err := gamelog.Read(ctx, opts, cacheDir, func(page gamelog.Page) error {
-		return json.NewEncoder(stdout).Encode(page)
+	err = gamelog.Read(ctx, opts, cacheDir, func(page gamelog.Page) error {
+		return json.NewEncoder(stdout).Encode(struct {
+			gamelog.Page
+			Launch *launchRecord `json:"launch,omitempty"`
+		}{page, recorded})
 	})
 	if errors.Is(err, gamelog.ErrOffset) {
 		fmt.Fprintf(stderr, "%s log: %v\n", name, err)
@@ -110,4 +101,31 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 		return liveError(stderr, "log", err)
 	}
 	return 0
+}
+
+func (c logCommand) resolveProfile(deps Dependencies) (dir, source string, recorded *launchRecord, err error) {
+	if *c.profileDir != "" {
+		return *c.profileDir, "profile_dir_flag", nil, nil
+	}
+	source = "default"
+	local, appDataErr := deps.appData()
+	if *c.ownProfile {
+		source = "own_profile_flag"
+	} else if appDataErr == nil {
+		recorded, err = readLaunchRecord(local)
+		if err != nil {
+			return "", "", nil, fmt.Errorf("read last launch record: %w. Use --profile-dir or --own-profile", err)
+		}
+		if recorded != nil {
+			return recorded.ReportDir, "last_launch", recorded, nil
+		}
+	}
+	if deps.LogProfileDir != nil {
+		dir, err = deps.LogProfileDir(*c.ownProfile)
+		return dir, source, nil, err
+	}
+	if appDataErr != nil {
+		return "", "", nil, fmt.Errorf("locate Local AppData: %w. Use --profile-dir to select the report directory", appDataErr)
+	}
+	return gamelog.ProfilePath(local, *c.ownProfile), source, nil, nil
 }

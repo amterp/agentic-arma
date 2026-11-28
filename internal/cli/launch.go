@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/workspace"
 	"github.com/amterp/ra"
 )
 
@@ -63,9 +65,9 @@ func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
 
 type launchCommand struct {
 	launchFlags
-	used, ownProfile *bool
-	mission          *string
-	mods             *[]string
+	used, ownProfile, allowOriginalMission *bool
+	mission, workspaceName, workspaceRoot  *string
+	mods                                   *[]string
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
@@ -73,7 +75,13 @@ func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
 	return launchCommand{
 		used: must(root.RegisterCmd(cmd)),
 		mission: must(ra.NewString("mission").SetOptional(true).
-			SetUsage("Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.").Register(cmd)),
+			SetUsage("Active workspace mission folder or mission.sqm.").Register(cmd)),
+		workspaceName: must(ra.NewString("workspace").SetFlagOnly(true).SetOptional(true).
+			SetExcludes([]string{"mission", "allow-original-mission"}).
+			SetUsage("Open this workspace's active mission in Eden.").Register(cmd)),
+		workspaceRoot: workspaceRootFlag(cmd),
+		allowOriginalMission: must(ra.NewBool("allow-original-mission").SetFlagOnly(true).
+			SetUsage("Allow opening a mission outside the workspace root.").Register(cmd)),
 		launchFlags: registerLaunchFlags(cmd),
 		mods: must(ra.NewStringSlice("mod").SetFlagOnly(true).SetOptional(true).
 			SetUsage("A further mod directory to load. Repeatable. No other mod is loaded.").Register(cmd)),
@@ -94,6 +102,22 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	}
 	options := command.options(deps)
 	options.Mission, options.Mods, options.OwnProfile = *command.mission, *command.mods, *command.ownProfile
+	var selected workspace.Mission
+	if options.Mission != "" || *command.workspaceName != "" {
+		active, err := command.selectMission(ctx, deps)
+		if err != nil {
+			fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
+			return exitFailed
+		}
+		if active.MissionPath != "" {
+			defer active.Close()
+			selected = active.Mission
+			options.Mission = active.MissionPath
+		}
+	}
+	options.RecordLaunch = func(requestedAt time.Time, launched game.Launched) error {
+		return recordLaunch(deps, requestedAt, launched, selected)
+	}
 	launched, err := game.Launch(ctx, deps.Game, deps.Clock, options)
 	for _, warning := range launched.Warnings {
 		fmt.Fprintf(stderr, "%s launch: warning: %s\n", name, warning)
@@ -107,11 +131,32 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	}
 	fmt.Fprintf(stdout, "Started the game.\nstage: %s\n", launchStage(launched, err))
 	printLaunched(stdout, launched)
+	if selected.Workspace != "" {
+		fmt.Fprintf(stdout, "workspace: %s\nrevision_sha256: %s\n", selected.Workspace, selected.RevisionSHA256)
+	}
 	if err != nil {
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
 		return exitFailed
 	}
 	return 0
+}
+
+func (command launchCommand) selectMission(ctx context.Context, deps Dependencies) (workspace.ActiveMission, error) {
+	store, err := workspaceStore(deps, *command.workspaceRoot)
+	if err != nil {
+		return workspace.ActiveMission{}, err
+	}
+	if *command.workspaceName != "" {
+		return store.Active(ctx, *command.workspaceName)
+	}
+	active, err := store.ResolveMission(ctx, *command.mission)
+	if errors.Is(err, workspace.ErrOutside) {
+		if *command.allowOriginalMission {
+			return workspace.ActiveMission{}, nil
+		}
+		return workspace.ActiveMission{}, fmt.Errorf("mission %q is outside the workspace root. Use --workspace or pass --allow-original-mission explicitly", filepath.Clean(*command.mission))
+	}
+	return active, err
 }
 
 func launchStage(launched game.Launched, err error) string {

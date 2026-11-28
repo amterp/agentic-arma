@@ -22,3 +22,31 @@ archived reports. The report is available directly from disk after the game exit
 profile discovery can follow once the launcher records what it started.
 '''
 review = "Review how the CLI chooses a report for both managed and manual launches."
+
+[[revisions]]
+id = "dxbpdznj"
+base = "9z68bpd9"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Choose an explicit report directory first, then the player's default Arma 3 report directory
+when --own-profile is supplied. Otherwise use the report directory in the last recorded start
+attempt. If no record exists, use the CLI-managed profile directory. Select the newest regular
+report by modification time unless the caller names an RPT in that directory.
+
+After Task Scheduler accepts a start, launch records its time, report directory, mission and
+workspace revision where applicable in a small state file. The record starts indeterminate.
+When the process appears, launch adds its PID and creation time and records it as started.
+The record identifies the last accepted attempt and does not say the game is still running.
+'''
+why = '''
+The launcher knows which profile the game will use before the process appears. Recording an
+accepted attempt keeps log pointed at that profile even when the process appears after the
+launch wait. Directory overrides let the caller read a manual launch or an archived report.
+Reports are available from disk after the game exits.
+'''
+change = "Use the persisted last launch attempt when no directory override is supplied."
+review = "Review the log selection rules and last-launch record, including indeterminate starts."

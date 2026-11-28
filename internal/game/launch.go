@@ -24,8 +24,9 @@ type LaunchOptions struct {
 	TaskID     string
 	// BridgeReady asks the bridge in one process for its state. Nil means
 	// the launch does not wait for it.
-	BridgeReady func(ctx context.Context, pid uint32) (BridgeState, error)
-	BridgeWait  time.Duration
+	BridgeReady  func(ctx context.Context, pid uint32) (BridgeState, error)
+	BridgeWait   time.Duration
+	RecordLaunch func(requestedAt time.Time, launched Launched) error
 }
 
 // BridgeState is what a bridge answered. Generation changes whenever the
@@ -116,6 +117,19 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	if err != nil {
 		return Launched{}, fmt.Errorf("could not register and run the scheduled task %q that starts the game: %v. Nothing was started", name, err)
 	}
+	var requestedAt time.Time
+	recordLaunch := func() {
+		if options.RecordLaunch == nil {
+			return
+		}
+		if err := options.RecordLaunch(requestedAt, plan.Launched); err != nil {
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("could not record the launch: %v", err))
+		}
+	}
+	if options.RecordLaunch != nil {
+		requestedAt = clock.Now()
+		recordLaunch()
+	}
 	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, options.Wait)
 	actionCode, actionEnded, actionErr := task.ExitCode(ctx, 0)
 	if err := task.Delete(); err != nil {
@@ -132,6 +146,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, but %s. Look at the desktop, or the process list for %s. Running launch again is safe: it refuses while a game of this user is running", ErrIndeterminate, detail, ExecutableName)
 	}
 	plan.Process = process
+	recordLaunch()
 	if options.BridgeReady == nil || plan.Mission == "" {
 		return plan.Launched, nil
 	}

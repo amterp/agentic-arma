@@ -75,11 +75,14 @@ scene. By default the only mod is the bridge and the profile directory is the CL
 between launches, so a run is repeatable and the player's settings are untouched; `--mod` adds
 mods and `--own-profile` uses the player's profile. The game's raw arguments cannot be passed
 through. A list of forbidden ones would not hold: the game can read further arguments from a
-file, and some select multiplayer hosting. `launch` does not yet check that the mission is a
-workspace copy, because the commands that make workspaces do not exist.
+file, and some select multiplayer hosting. For a mission, `launch` requires an active
+workspace copy by default. `--workspace` names a workspace directly and `--allow-original-mission`
+permits an external mission path.
 
 When the task ran and no game process appeared within the wait, `launch` reports that the outcome
-is unknown and does not report a failure, since the game may still be starting.
+is unknown, since the game may still be starting. It records the report directory and mission
+as soon as Windows accepts the start and adds the process identity when it appears. By default
+`log` reads the recorded report directory.
 
 With a mission, `launch` then waits for the bridge and names the stage it reached: `no process`,
 `process but no bridge`, or `bridge ready`. Ready means two `status` answers a second apart with
@@ -248,8 +251,8 @@ the rules below prevent is reach from anywhere else.
   checked, and only when the process is still running after a posted close request and the
   wait, or when the user passed `--kill`. With `--kill` no task is registered.
 - `launch` and `stop` start no other program and cannot pass the game an argument given as raw
-  text. Beyond the task, `launch` creates the game's profile directory and its parents if they
-  are missing.
+  text. `launch` creates the game's profile directory and its parents if they are missing and
+  records the last start accepted by Windows under Local AppData.
 - A task is left registered if deleting it fails or the command is interrupted before it does.
   The command names a task it failed to delete and how to remove it. A leftover task has no
   trigger, so nothing runs it unless someone starts it by hand.
@@ -302,9 +305,11 @@ because a typed write can be read back and checked, not because script is forbid
   copy through an explicit sync step, so the revision under test is always known.
 - `save` runs only while Eden is in editing mode, and confirms the game reported a completed save
   and that the file on disk changed, before a checkpoint or preview may use it.
-- `checkpoint` copies the saved mission. `restore` stages a checkpoint as a new copy, has Eden open
-  it, confirms it opened, and only then retires the previous copy. A failed restore leaves the
-  previous copy untouched.
+- `checkpoint` copies the mission files on disk and records their digest. The workspace package
+  can stage and verify a checkpoint as a new copy. The restore caller opens that copy in Eden
+  and confirms the path before the package changes which copy is active. A failed restore
+  leaves the previous copy untouched. The staged copy remains available if Eden may have opened
+  it.
 - Agent guidance says to restore after a failed edit sequence, not to patch the result.
 - One tool call is one undo step in Eden.
 
@@ -574,6 +579,12 @@ A series of requests drove the whole loop with nobody at the keyboard: start a p
 Eden, end the mission, close the debriefing, and, back in the editor, start a second preview.
 Starting the game with a `mission.sqm` path as an argument opens that mission in Eden. The first
 reply from Eden came 16 or 17 seconds after the launch command in five timed runs.
+
+In one run on 2.22.154089, saving a mission that Eden opened from a command-line path rewrote
+`mission.sqm` synchronously in the same folder outside the profile's missions directory. No
+other file changed. The mission asked for text output with `binarizationWanted=0`. The game's
+reported path was lowercased. The workspace code compares Eden's confirmed path
+case-insensitively on Windows.
 
 After 13 launches the profile directory held ten log files, so the game appears to delete older
 ones. The rule was not looked for.

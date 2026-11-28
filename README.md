@@ -2,8 +2,8 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-The CLI can check the live bridge, run SQF, look up commands and event handlers, and check
-mission scripts. The first version of the production addon is ready for in-game verification.
+The CLI can run SQF, read game logs, manage mission copies, look up reference, and
+check mission scripts.
 [docs/design.md](docs/design.md) describes how the parts fit together.
 
 The project has three parts:
@@ -62,12 +62,35 @@ game state before deciding whether to try again.
 | 3 | Bridge unavailable, protocol mismatch, or reply too large to return |
 | 4 | Execution indeterminate |
 
+### Work on a mission copy
+
+```sh
+aarma workspace create demo path/to/mission.VR
+aarma sync demo path/to/edited-files init.sqf scripts/check.sqf
+aarma checkpoint create demo baseline
+aarma launch --workspace demo
+```
+
+The workspace holds a full copy under `%LOCALAPPDATA%/aarma/workspaces`. Pass `--workspace-root`
+to use a different directory. The commands print the mission path and a SHA-256 digest of the
+files in it. Use `aarma workspace list` and `aarma checkpoint list demo` to find copies. A
+checkpoint captures what Eden already saved to disk.
+
+Sync installs one batch at the workspace mission's existing path. Omit the file names to install
+every supported script and include file under the source directory. The batch leaves
+`mission.sqm` and files absent from the batch in place. Finish sync before asking Eden to save or
+preview. Source trees must contain ordinary local files and Windows-safe paths.
+
+`aarma launch` opens a workspace by name or by its active mission path. To look at a mission
+outside the workspace root, pass `--allow-original-mission` with its path.
+
 ### Read the game log
 
-`aarma log` reads the newest RPT by modification time, even after the game exits. It uses
-`%LOCALAPPDATA%\aarma\profile` by default. Use `--own-profile` for `%LOCALAPPDATA%\Arma 3`, or
-`--profile-dir` for a custom launch or an archived report. Use `--file` to select a specific RPT by
-name within that directory.
+`aarma log` reads the newest RPT by modification time, even after the game exits. It uses the
+report directory from the last start accepted by Windows and shows whether a process was observed.
+Without a record it uses `%LOCALAPPDATA%/aarma/profile`. Use `--own-profile` for the player's
+report directory or `--profile-dir` for a manual launch or archived report. Use `--file` to
+select a specific RPT by name within that directory.
 
 ```sh
 aarma log --search "Warning:"

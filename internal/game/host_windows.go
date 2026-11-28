@@ -11,6 +11,8 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/amterp/agentic-arma/internal/localstate"
+
 	"github.com/amterp/agentic-arma/internal/gameproc"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
@@ -199,7 +201,7 @@ func (windowsHost) GameDir() (string, error) {
 func (windowsHost) Executable() (string, error) { return os.Executable() }
 
 func (windowsHost) LocalAppData() (string, error) {
-	return windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
+	return localstate.AppData()
 }
 
 func (host windowsHost) CloseMainWindow(process Process) int {

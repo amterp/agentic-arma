@@ -10,6 +10,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+
+	"github.com/amterp/agentic-arma/internal/localstate"
 )
 
 const (
@@ -46,8 +48,11 @@ func openCursorStore(cacheDir func() (string, error), profileDir string, opts Op
 	if err != nil {
 		return nil, err
 	}
-	if err := lockCursor(lock); err != nil {
+	if err := localstate.Lock(lock); err != nil {
 		lock.Close()
+		if errors.Is(err, localstate.ErrLocked) {
+			return nil, errors.New("cursor is in use")
+		}
 		return nil, err
 	}
 	return &cursorStore{path: path + ".json", lock: lock}, nil

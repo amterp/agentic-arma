@@ -1,0 +1,34 @@
+id = "workspace-recovery"
+question = "How does the CLI keep an editable mission copy and identify the revision under test?"
+tags = ["cli", "windows", "security"]
+paths = ["internal/workspace", "internal/cli/workspace.go", "internal/cli/launch.go"]
+
+[[revisions]]
+id = "cgjkh7i7"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+A named workspace holds a full copy under Local AppData by default, with an explicit root
+override. A versioned manifest selects the active mission copy. An SHA-256 digest covers the
+mission's relative paths, entry types, and file bytes. A sync batches selected script files
+into that copy while retaining its path. Checkpoints preserve saved files and the captured
+digest. Restore copies and checks a checkpoint, then changes the selection only after Eden
+confirms the new path. Earlier copies and any copy Eden may have opened stay available. The
+launcher admits a workspace's active copy by default. An explicit override opens an external
+mission for inspection.
+'''
+why = '''
+A full copy keeps script inputs and Eden saves away from the source. The digest includes editor
+saves and assets as well as scripts. A batch gives a caller one revision to preview. Keeping the
+active path stable lets an existing Eden session load the new script files. A restore can leave
+both copies in place even when the outcome of an Eden request is uncertain.
+
+One run on Arma 3 2.22.154089 opened a mission from a command-line path outside the profile's
+missions directory. An Eden save synchronously rewrote mission.sqm in that folder, as text with
+binarizationWanted=0, with no other file change. The game reported the folder in lowercase.
+Match game-reported paths case-insensitively on Windows. Binarized saves were not tested.
+'''
+review = "Review the workspace layout, batch sync behavior and launch admission for mission authors."

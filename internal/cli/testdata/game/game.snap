@@ -2,6 +2,7 @@
 launch opens a mission in Eden
 ### ARGS ###
 launch
+--allow-original-mission
 missions/fixture.VR
 ### HOST ###
 game appears 42 1 2
@@ -49,6 +50,7 @@ delete task aarma-launch-id1
 launch takes the mission file, more mods and a profile directory
 ### ARGS ###
 launch
+--allow-original-mission
 missions/fixture.VR/mission.sqm
 --mod
 mods/@one
@@ -299,6 +301,7 @@ aarma launch: the profile directory "<ROOT>/%TEMP%" contains '%', which cannot b
 launch refuses a file that is not a mission
 ### ARGS ###
 launch
+--allow-original-mission
 missions/fixture.VR/init.sqf
 ### STDERR ###
 aarma launch: <ROOT>/missions/fixture.VR/init.sqf is not a mission: give a mission folder or its mission.sqm
@@ -741,7 +744,10 @@ Usage:
   launch [mission] [OPTIONS]
 
 Arguments:
-      --mission str               (optional) Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.
+      --mission str               (optional) Active workspace mission folder or mission.sqm.
+      --workspace str             (optional) Open this workspace's active mission in Eden. Excludes: mission, allow-original-mission
+      --workspace-root str        (optional) Directory holding mission workspaces. Default: aarma/workspaces under Local AppData.
+      --allow-original-mission    Allow opening a mission outside the workspace root.
       --game-dir str              (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
       --bridge-mod str            (optional) The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.
       --profile-dir str           (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
@@ -828,6 +834,7 @@ close result 0
 launch waits until the game has stopped entering the editor
 ### ARGS ###
 launch
+--allow-original-mission
 missions/fixture.VR
 ### HOST ###
 game appears 42 1 0
@@ -853,6 +860,7 @@ delete task aarma-launch-id1
 launch reports a process whose bridge never answers
 ### ARGS ###
 launch
+--allow-original-mission
 missions/fixture.VR
 --bridge-wait-seconds
 5

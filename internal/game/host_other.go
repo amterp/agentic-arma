@@ -5,6 +5,8 @@ package game
 import (
 	"context"
 	"errors"
+
+	"github.com/amterp/agentic-arma/internal/localstate"
 )
 
 var errNeedsWindows = errors.New("this command runs on the Windows machine that has the game")
@@ -21,7 +23,7 @@ func (otherHost) Processes(context.Context) ([]Process, error)    { return nil, 
 func (otherHost) Open(Process) (Handle, error)                    { return nil, errNeedsWindows }
 func (otherHost) GameDir() (string, error)                        { return "", errNeedsWindows }
 func (otherHost) Executable() (string, error)                     { return "", errNeedsWindows }
-func (otherHost) LocalAppData() (string, error)                   { return "", errNeedsWindows }
+func (otherHost) LocalAppData() (string, error)                   { return localstate.AppData() }
 func (otherHost) CloseMainWindow(Process) int                     { return CloseRefused }
 func (otherHost) RunTask(context.Context, string, string, uint32) (TaskRun, error) {
 	return nil, errNeedsWindows

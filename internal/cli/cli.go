@@ -30,7 +30,7 @@ type Dependencies struct {
 	Game     game.Host
 	Clock    game.Clock
 	Env      func(string) string
-	// NewID returns a short random string, used to name one-shot scheduled tasks.
+	// NewID returns a short random string for tasks and workspace copies.
 	NewID         func() string
 	LogProfileDir func(ownProfile bool) (string, error)
 }
@@ -46,6 +46,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	closeWindow := registerCloseWindow(root, stdout)
 	log := registerLog(root, stdout)
 	gameSuite := registerGameSuite(root, stdout)
+	workspaces := registerWorkspace(root, stdout)
+	sync := registerSync(root, stdout)
+	checkpoint := registerCheckpoint(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -83,6 +86,15 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *gameSuite.used {
 		return gameSuite.run(ctx, stdout, stderr, deps)
+	}
+	if *workspaces.used {
+		return workspaces.run(ctx, stdout, stderr, deps)
+	}
+	if *sync.used {
+		return sync.run(ctx, stdout, stderr, deps)
+	}
+	if *checkpoint.used {
+		return checkpoint.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }
