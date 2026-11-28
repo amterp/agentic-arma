@@ -12,6 +12,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"unicode"
@@ -39,6 +40,13 @@ func canonicalAbsolute(abs string) (string, error) {
 		return "", err
 	}
 	return filepath.Join(resolved, filepath.Base(abs)), nil
+}
+
+func samePath(a, b string) bool {
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
 }
 
 func isWithin(root, name string) bool {
@@ -262,41 +270,71 @@ func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]st
 	return paths, nil
 }
 
-func checkPathCase(root *os.Root, name string) error {
+func scriptEntry(root *os.Root, dir, name string) (fs.DirEntry, error) {
+	entries, err := fs.ReadDir(root.FS(), dir)
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range entries {
+		if entry.Name() == name {
+			return entry, nil
+		}
+		if strings.EqualFold(entry.Name(), name) {
+			return nil, fmt.Errorf("path %q differs in case from existing path %q", name, entry.Name())
+		}
+	}
+	return nil, nil
+}
+
+func scriptFile(root *os.Root, name string, createParents bool) (exists bool, err error) {
 	parent := "."
-	for _, part := range strings.Split(name, "/") {
-		entries, err := fs.ReadDir(root.FS(), parent)
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil
-		}
+	parts := strings.Split(name, "/")
+	for _, part := range parts[:len(parts)-1] {
+		entry, err := scriptEntry(root, parent, part)
 		if err != nil {
-			return err
-		}
-		for _, entry := range entries {
-			if entry.Name() != part && strings.EqualFold(entry.Name(), part) {
-				return fmt.Errorf("path %q differs in case from existing path %q", part, entry.Name())
-			}
+			return false, err
 		}
 		parent = path.Join(parent, part)
+		if entry == nil {
+			if !createParents {
+				return false, fmt.Errorf("script directory %q: %w", parent, fs.ErrNotExist)
+			}
+			if err := root.Mkdir(filepath.FromSlash(parent), 0700); err != nil {
+				return false, err
+			}
+		} else if !entry.IsDir() {
+			return false, fmt.Errorf("script directory %q is not an ordinary directory", parent)
+		}
 	}
-	return nil
+	entry, err := scriptEntry(root, parent, parts[len(parts)-1])
+	if err != nil || entry == nil {
+		return false, err
+	}
+	if !entry.Type().IsRegular() {
+		return false, fmt.Errorf("script %q is not a regular file", name)
+	}
+	return true, nil
 }
 
 func copyScript(ctx context.Context, source, stage *os.Root, name string) error {
-	if err := checkPathCase(stage, name); err != nil {
-		return err
-	}
-	native := filepath.FromSlash(name)
-	parent, err := checkedDir(source, filepath.Dir(native))
+	exists, err := scriptFile(source, name, false)
 	if err != nil {
 		return err
 	}
-	parent.Close()
+	if !exists {
+		return fmt.Errorf("script %q: %w", name, fs.ErrNotExist)
+	}
+	native := filepath.FromSlash(name)
 	return readContents(source, native, func(input *os.File, sizeBytes int64) error {
-		if err := stage.MkdirAll(filepath.Dir(native), 0700); err != nil {
+		exists, err := scriptFile(stage, name, true)
+		if err != nil {
 			return err
 		}
-		output, err := stage.OpenFile(native, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0600)
+		flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+		if exists {
+			flags = os.O_WRONLY | os.O_TRUNC
+		}
+		output, err := stage.OpenFile(native, flags, 0600)
 		if err != nil {
 			return err
 		}

@@ -262,12 +262,7 @@ func (s Store) Active(ctx context.Context, name string) (ActiveMission, error) {
 		w.Close()
 		return ActiveMission{}, err
 	}
-	path, err := canonicalPath(filepath.Join(w.root.Name(), dir, missionFile))
-	if err != nil {
-		w.Close()
-		return ActiveMission{}, err
-	}
-	return ActiveMission{Mission{w.name, path, digest}, w}, nil
+	return ActiveMission{Mission{w.name, filepath.Join(w.root.Name(), dir, missionFile), digest}, w}, nil
 }
 
 func (s Store) ResolveMission(ctx context.Context, mission string) (ActiveMission, error) {
@@ -305,7 +300,7 @@ func (s Store) ResolveMission(ctx context.Context, mission string) (ActiveMissio
 	if err != nil {
 		return ActiveMission{}, err
 	}
-	if absolute != active.MissionPath {
+	if !samePath(absolute, active.MissionPath) {
 		active.Close()
 		return ActiveMission{}, errors.New("use the exact active mission path or --workspace")
 	}
@@ -313,14 +308,16 @@ func (s Store) ResolveMission(ctx context.Context, mission string) (ActiveMissio
 }
 
 func requireMission(root *os.Root) error {
-	info, err := root.Lstat(missionFile)
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
-		return fmt.Errorf("read %s: %w", missionFile, err)
+		return err
 	}
-	if !info.Mode().IsRegular() {
-		return errors.New("mission.sqm must be a regular file")
+	for _, entry := range entries {
+		if samePath(entry.Name(), missionFile) && entry.Type().IsRegular() {
+			return nil
+		}
 	}
-	return nil
+	return errors.New("mission folder must contain a regular mission.sqm")
 }
 
 func copyTo(ctx context.Context, source, root *os.Root, name string) (string, error) {

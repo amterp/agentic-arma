@@ -7,8 +7,6 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
-	"runtime"
-	"strings"
 
 	"github.com/amterp/agentic-arma/internal/localstate"
 )
@@ -170,10 +168,7 @@ func confirmedMission(reported, mission string) bool {
 		return false
 	}
 	reported = filepath.Clean(reported)
-	if runtime.GOOS == "windows" {
-		return strings.EqualFold(reported, mission) || strings.EqualFold(reported, filepath.Dir(mission))
-	}
-	return reported == mission || reported == filepath.Dir(mission)
+	return samePath(reported, mission) || samePath(reported, filepath.Dir(mission))
 }
 
 func (w *lockedWorkspace) activate(ctx context.Context, id, rel, expectedSHA256 string) error {

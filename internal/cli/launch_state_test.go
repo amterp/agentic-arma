@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -121,6 +122,35 @@ func TestLaunchRejectsNonActiveWorkspacePaths(t *testing.T) {
 	_, diagnostic := runLaunchCommand(t, deps, 1, "launch", staged.MissionPath)
 	if !strings.Contains(diagnostic, "active mission") {
 		t.Fatalf("launch admitted the staged copy: %s", diagnostic)
+	}
+}
+
+func TestWindowsWorkspaceLaunchAcceptsMissionFilenameCase(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("checks Windows mission filename spelling")
+	}
+	root := t.TempDir()
+	host, deps := launchFixture(t, root)
+	source := filepath.Join(root, "Fixture.VR")
+	writeWorkspaceFile(t, source, "MISSION.SQM", "fixture")
+	output, _ := runLaunchCommand(t, deps, 0, "workspace", "create", "lap", source)
+	created := workspaceJSON[workspace.Mission](t, output)
+	output, _ = runLaunchCommand(t, deps, 0, "workspace", "list")
+	list := workspaceJSON[[]workspace.Mission](t, output)
+	if len(list) != 1 || list[0] != created {
+		t.Fatalf("workspace commands disagreed about the active mission: %v, %v", created, list)
+	}
+	host.games = []game.Process{*startedProcess(root, 42)}
+	for _, args := range [][]string{
+		{"launch", "--workspace", "lap"},
+		{"launch", created.MissionPath},
+		{"launch", strings.ToUpper(created.MissionPath)},
+		{"launch", filepath.Dir(created.MissionPath)},
+	} {
+		_, diagnostic := runLaunchCommand(t, deps, 1, args...)
+		if !strings.Contains(diagnostic, "a game is already running") {
+			t.Errorf("launch rejected %v before reaching the host: %s", args, diagnostic)
+		}
 	}
 }
 

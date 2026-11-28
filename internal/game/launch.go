@@ -236,7 +236,7 @@ func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
 		if isDir(mission) {
 			mission = filepath.Join(mission, "mission.sqm")
 		}
-		if filepath.Base(mission) != "mission.sqm" || !isFile(mission) {
+		if !strings.EqualFold(filepath.Base(mission), "mission.sqm") || !isFile(mission) {
 			return plan, fmt.Errorf("%s is not a mission: give a mission folder or its mission.sqm", mission)
 		}
 		if err := checkPath("the mission", mission); err != nil {
