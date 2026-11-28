@@ -1,0 +1,26 @@
+{
+  "_v": 4,
+  "alias": "one-warm-lap-edit",
+  "alias_explicit": false,
+  "area": "bridge",
+  "blocked_by": [
+    "a_37ytGMHFu"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795889049835,
+  "creator": "Alexander Terp",
+  "description": "Milestone 1 in docs/design.md. On a tiny fixture mission, from the command line over ssh: change an attribute, read it back, save, preview that exact revision, check one named condition and its log range, and return to the editor without restarting the game. Repeat it and record cold and warm timings. Includes the workspace copy, verified save, request IDs with generations and deadlines, and the capability bounds from the Trust rules.",
+  "effort": "xl",
+  "id": "a_37ytGhO1d",
+  "labels": [
+    "security"
+  ],
+  "position": "a1",
+  "provenance": "approved",
+  "title": "One warm lap: edit, save, preview, assert and return, over ssh",
+  "type": "feature",
+  "updated_at_millis": 1795889049835,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795889049835}
+  ]
+}

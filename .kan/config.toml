@@ -1,0 +1,9 @@
+kan_schema = "project/3"
+id = "p_37ye8zzCf"
+name = "agentic-arma"
+
+[favicon]
+  background = "#8b5cf6"
+  icon_type = "letter"
+  letter = "A"
+  emoji = ""

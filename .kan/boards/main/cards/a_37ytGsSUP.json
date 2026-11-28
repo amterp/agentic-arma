@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "scenario-tests-named",
+  "alias_explicit": false,
+  "area": "workflow",
+  "blocked_by": [
+    "a_37ytGhO1d"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795889049945,
+  "creator": "Alexander Terp",
+  "description": "A test file beside the mission: setup script, named assertions each with an SQF condition and a time limit, optional camera captures. The test operation loads the mission and returns, per assertion, whether it passed, when, and the log range and captures as evidence.",
+  "effort": "l",
+  "id": "a_37ytGsSUP",
+  "position": "a3",
+  "provenance": "approved",
+  "title": "Scenario tests: named assertions with time limits and a verdict record",
+  "type": "feature",
+  "updated_at_millis": 1795889049945,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795889049945}
+  ]
+}

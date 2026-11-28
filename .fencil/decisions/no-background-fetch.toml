@@ -1,0 +1,22 @@
+id = "no-background-fetch"
+question = "May any part of the project update itself, or download and run code, without the user asking?"
+tags = ["security"]
+
+[[revisions]]
+id = "dxsp6y3d"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "No. Nothing updates itself, and nothing fetches code or data except a command the user runs for that purpose."
+why = '''
+An updater puts code nobody reviewed onto the machine at the next start, so a reviewed install
+stops being reviewed. The project runs a native library inside a game process and a server beside
+it; both should be exactly what the user built or installed.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "updating itself in the background every six hours is crazy to me."
+  note = "Reaction to an existing bridge whose plugin checks for and installs new versions in the background by default."

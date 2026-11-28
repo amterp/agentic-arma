@@ -1,0 +1,24 @@
+{
+  "_v": 4,
+  "alias": "spike-authenticated",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "next",
+  "created_at_millis": 1795889049621,
+  "creator": "Alexander Terp",
+  "description": "Prove the trust design end to end before anything is built on it (docs/design.md, Build order step 0). A client run over ssh asks the desktop daemon to start the game; the daemon starts the real game process with a per-launch secret in its environment; the extension reads the secret on its first call; both sides prove themselves over a user-restricted pipe; one request round-trips; the game shuts down cleanly. Also show: a game launched by hand stays inert, a wrong secret is refused, blocked I/O can be cancelled, and the client can find and verify the daemon from an ssh logon session. The result chooses the extension's language (Go as a C shared library, Rust with arma-rs, or small C++): whichever is smallest to review and loads and unloads cleanly. Record the choice as a Fencil decision.",
+  "effort": "l",
+  "id": "a_37ytGMHFu",
+  "labels": [
+    "security",
+    "manual-verify"
+  ],
+  "position": "a0",
+  "provenance": "approved",
+  "title": "Spike: authenticated launch from ssh to a request round-trip",
+  "type": "research",
+  "updated_at_millis": 1795889049621,
+  "history": [
+    {"field":"column","value":"next","at":1795889049621}
+  ]
+}

@@ -1,0 +1,21 @@
+id = "authored-knowledge"
+question = "How do lessons learned while using the project enter its knowledge base?"
+tags = ["knowledge"]
+
+[[revisions]]
+id = "lhhkejcv"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "Deliberately. An authored note joins the knowledge base only through a reviewed change that follows written authoring guidelines. Nothing is added automatically from agent sessions."
+why = '''
+Notes accumulated automatically go stale or encode a mistake as fact, and every later agent then
+trusts them. A controlled path keeps the collection small enough to stay correct.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "I don't know that it should include knowledge that we learn between sessions. I think, at least not automatically, I think that should maybe be deliberate. ... There should be some sort of authoring guidelines for it, be a little bit more controlled."
+  note = "On whether the public project's knowledge should include lessons learned across agent sessions, in addition to the wiki."

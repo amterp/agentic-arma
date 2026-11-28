@@ -1,0 +1,22 @@
+id = "public-repo"
+question = "Is the repository public?"
+tags = ["scope"]
+
+[[revisions]]
+id = "hydbhu34"
+date = 2026-11-28
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "owner"
+reversibility = "one-way"
+reversal = "A published repository cannot be unpublished: clones and caches persist. Making it private later only stops new readers."
+answer = "Yes, and it is written to be public from the first commit: nothing personal, machine-specific or private goes into the repo, its history, its board or its decision records."
+why = '''
+The owner wants a project others can use. Writing for publication from the start avoids a later
+scrub of history.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "This repo will be public, so let's build it to be public from day one"
+  note = "Instruction given when asking for the new repository to be created."

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "fetch-and-index-the",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795889049776,
+  "creator": "Alexander Terp",
+  "description": "A command the user runs that downloads the acemod/arma3-wiki dataset to a local cache and builds a searchable index of commands and event handlers: syntax, argument and return types, locality. Nothing fetched is committed (decision wiki-fetched-not-shipped). Depends on nothing else and can start at once.",
+  "effort": "m",
+  "id": "a_37ytGbKhv",
+  "position": "a2",
+  "provenance": "approved",
+  "title": "Fetch and index the script command reference",
+  "type": "feature",
+  "updated_at_millis": 1795889049776,
+  "history": [
+    {"field":"column","value":"next","at":1795889049776}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "dump-game-data",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "blocked_by": [
+    "a_37ytGhO1d"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795889050000,
+  "creator": "Alexander Terp",
+  "description": "Through the bridge, dump every placeable class in the loaded modset (display name, side, faction, editor category), per-terrain data (named locations, roads), and the documented headers of the game's BIS functions. Key each dump by a fingerprint of the modset or terrain so a stale one is detectable. Confirm first that function source and headers can be read from a running game.",
+  "effort": "l",
+  "id": "a_37ytGxJLx",
+  "position": "a4",
+  "provenance": "approved",
+  "title": "Dump game data: placeable classes, terrain, and function reference",
+  "type": "feature",
+  "updated_at_millis": 1795889050000,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795889050000}
+  ]
+}

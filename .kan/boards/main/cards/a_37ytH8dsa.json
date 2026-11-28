@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "authoring-guidelines",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795889050107,
+  "creator": "Alexander Terp",
+  "description": "Write the guidelines an authored note must follow (decision authored-knowledge): what qualifies as a note, the required fields (claim, game version checked, date), how a probe is written, and how a note is reviewed. Then the note format and a command that reruns every probe through the bridge. The owner reviews the guidelines draft before notes are accepted. Question for the owner: is the draft's bar for accepting a note the one you want? Recommendation: accept a note only with a probe or a cited source.",
+  "effort": "m",
+  "id": "a_37ytH8dsa",
+  "labels": [
+    "needs-decision"
+  ],
+  "position": "a6",
+  "provenance": "endorsed",
+  "title": "Authoring guidelines for knowledge notes, and notes with probes",
+  "type": "feature",
+  "updated_at_millis": 1795889050107,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795889050107}
+  ]
+}

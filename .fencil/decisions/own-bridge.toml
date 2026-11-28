@@ -1,0 +1,23 @@
+id = "own-bridge"
+question = "Does the project build its own bridge into Arma 3, or adopt or fork an existing one?"
+tags = ["bridge", "scope"]
+
+[[revisions]]
+id = "aief6lwb"
+date = 2026-11-28
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "It builds its own, in this repository. Existing bridges are prior art: their designs are studied and credited, and code is borrowed only where its license allows and it has been read."
+why = '''
+A static review of the three existing Arma 3 MCP bridges at pinned commits found no bridge whose
+trust model suited running on a personal machine unchanged. The parts worth having are designs,
+which cost little to implement again, and a single-player bridge is much smaller than the general
+ones.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "it sounds more and more probable that we should just build our own ... I would say we should start a new repository under its own directory."
+  note = "Said after hearing the review results for the existing bridges, when weighing whether to fork one privately or build from scratch."

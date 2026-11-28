@@ -1,0 +1,22 @@
+id = "single-player-only"
+question = "Does the project support multiplayer missions and servers?"
+tags = ["scope", "bridge", "security"]
+
+[[revisions]]
+id = "0bvdxv0o"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "No. It covers the Eden editor and single-player missions. The bridge contains no code that sends script to other machines."
+why = '''
+Multiplayer adds a second trust boundary: script execution that crosses machines, which was the
+most serious finding in the review of prior art. The owner does not build multiplayer missions,
+and leaving it out removes that boundary and most of the bridge's size.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "I don't plan on doing multiplayer."
+  note = "Said when told the bridge needs BattlEye off. A statement about the owner's own use, not a ruling on project scope."

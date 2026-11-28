@@ -1,0 +1,210 @@
+kan_schema = "board/14"
+id = "b_37ye8zqbj"
+name = "main"
+default_column = "uncommitted"
+
+[[columns]]
+  name = "uncommitted"
+  color = "#6b7280"
+  description = "Ideas and open questions nobody has committed to: an agent's idea the owner has not taken up, or one of the owner's that is not yet decided. kan ready never lists this column. Work the owner has asked for goes in a backlog column instead, even while decisions about it remain open. A card that waits on the owner carries needs-decision."
+  limit = 0
+  on_move_default_position = "bottom"
+  category = "idea"
+
+[[columns]]
+  name = "backlog-lo"
+  color = "#3b82f6"
+  description = "Worth doing eventually. Speculative, nice-to-have, or waiting until the live bridge proves itself."
+  limit = 0
+  on_move_default_position = "bottom"
+  category = "open"
+
+[[columns]]
+  name = "backlog-hi"
+  color = "#f59e0b"
+  description = "Committed work on the path to an agent building and verifying a single-player scenario end to end. Not scheduled yet, but not optional either."
+  limit = 0
+  on_move_default_position = "bottom"
+  category = "open"
+
+[[columns]]
+  name = "next"
+  color = "#10b981"
+  description = "Ready to pick up now: scoped, unblocked, and understood well enough to start without further design. Agents: when finishing work empties this column, refill it from backlog-hi first, then backlog-lo, preferring cards that unblock others."
+  limit = 8
+  on_move_default_position = "bottom"
+  category = "open"
+
+[[columns]]
+  name = "in-progress"
+  color = "#9333ea"
+  description = "Actively being worked. A card sitting here untouched is stalled work, not work in flight."
+  limit = 8
+  category = "active"
+
+[[columns]]
+  name = "review"
+  color = "#ec4899"
+  description = "Built, checks passing, and here for the owner to look at. It counts as done: a card here releases the cards it blocks. The last comment says what was built and what to check."
+  limit = 0
+  category = "done"
+
+[[columns]]
+  name = "done"
+  color = "#22c55e"
+  description = "Finished and verified: merged, checks green, docs updated where the change needed them."
+  limit = 0
+  category = "done"
+
+[ready]
+  exclude = ["provenance=ai-proposed", "provenance=human-raised", "provenance=endorsed", "labels=needs-decision", "labels=blocked-external", "labels=manual-verify"]
+
+[custom_fields]
+
+  [custom_fields.area]
+    type = "enum"
+    description = "Which part of the project the work lands in."
+
+    [[custom_fields.area.options]]
+      value = "bridge"
+      description = "The live bridge: the in-game mod, its native extension, and the server agents talk to"
+
+    [[custom_fields.area.options]]
+      value = "offline"
+      description = "Checks that run without the game: linting, mission-file validation"
+
+    [[custom_fields.area.options]]
+      value = "knowledge"
+      description = "The wiki fetcher and index, data dumped from the game, and authored notes"
+
+    [[custom_fields.area.options]]
+      value = "workflow"
+      description = "What agents are given to work with: skills, tool descriptions, scenario test harness"
+
+    [[custom_fields.area.options]]
+      value = "meta"
+      description = "Repo, docs, build, releases, and the board itself"
+
+  [custom_fields.effort]
+    type = "enum"
+    wanted = true
+    description = "Rough size."
+
+    [[custom_fields.effort.options]]
+      value = "xs"
+      color = "#86efac"
+      description = "Under 30 minutes"
+
+    [[custom_fields.effort.options]]
+      value = "s"
+      color = "#bef264"
+      description = "1-2 hours"
+
+    [[custom_fields.effort.options]]
+      value = "m"
+      color = "#fde047"
+      description = "Half a day"
+
+    [[custom_fields.effort.options]]
+      value = "l"
+      color = "#fb923c"
+      description = "1-2 days"
+
+    [[custom_fields.effort.options]]
+      value = "xl"
+      color = "#f87171"
+      description = "More than two days. Probably wants splitting."
+
+  [custom_fields.labels]
+    type = "enum-set"
+    description = "Cross-cutting flags"
+
+    [[custom_fields.labels.options]]
+      value = "needs-decision"
+      description = "Blocked on a call only the owner can make. The card ends with the question and a recommendation."
+
+    [[custom_fields.labels.options]]
+      value = "blocked-external"
+      description = "Waiting on something outside this repo"
+
+    [[custom_fields.labels.options]]
+      value = "manual-verify"
+      description = "Cannot be fully checked without a person at a machine running Arma 3."
+
+    [[custom_fields.labels.options]]
+      value = "owner-review"
+      description = "An agent made a small call on this card that is cheap to reverse, and the owner has not looked at it yet. The last comment says what was chosen."
+
+    [[custom_fields.labels.options]]
+      value = "security"
+      description = "Touches the trust boundary: who can reach the bridge, what it will execute, what it installs or fetches."
+
+  [custom_fields.provenance]
+    type = "enum"
+    wanted = true
+    description = "Who raised this card and how far it has been vetted. An agent may write production code only for 'approved' or 'agent-approved'. Agent-created cards land as 'ai-proposed'."
+
+    [[custom_fields.provenance.options]]
+      value = "ai-proposed"
+      color = "#94a3b8"
+      description = "An agent raised this, or an agent decided its scope. The owner has not reviewed it as written. Refine and argue it; do not build it."
+
+    [[custom_fields.provenance.options]]
+      value = "human-raised"
+      color = "#7dd3fc"
+      description = "The owner asked for this in their own words. The premise is theirs, but scope and design may still be open."
+
+    [[custom_fields.provenance.options]]
+      value = "endorsed"
+      color = "#fbbf24"
+      description = "The owner agrees this should happen. Design questions remain, usually flagged with needs-decision."
+
+    [[custom_fields.provenance.options]]
+      value = "approved"
+      color = "#4ade80"
+      description = "Concept and open decisions both settled. Safe for an agent to implement without asking."
+
+    [[custom_fields.provenance.options]]
+      value = "agent-approved"
+      color = "#a3e635"
+      description = "An agent approved it under four tests: a defect fix, a follow-on from the owner's ask or unseen upkeep; overturns no owner decision; adds no public interface, persisted format or dependency; changes nothing outside the repo. Safe to implement without asking."
+
+  [custom_fields.type]
+    type = "enum"
+    wanted = true
+    description = "What kind of work this is."
+
+    [[custom_fields.type.options]]
+      value = "feature"
+      color = "#16a34a"
+      description = "A capability the project did not have."
+
+    [[custom_fields.type.options]]
+      value = "enhancement"
+      color = "#0ea5e9"
+      description = "Something the project already does, done better."
+
+    [[custom_fields.type.options]]
+      value = "bug"
+      color = "#dc2626"
+      description = "The project does not do what it says it does."
+
+    [[custom_fields.type.options]]
+      value = "research"
+      color = "#eab308"
+      description = "A question to answer by reading or by an experiment in the game. The output is a finding, recorded where later work will read it."
+
+    [[custom_fields.type.options]]
+      value = "refactor"
+      color = "#a855f7"
+      description = "Changes the shape of the code and nothing a person can observe."
+
+    [[custom_fields.type.options]]
+      value = "chore"
+      color = "#6b7280"
+      description = "Housekeeping around the code: build, CI, dependencies, docs, and the board itself."
+
+[card_display]
+  type_indicator = "type"
+  tint = "provenance"
+  badges = ["labels"]

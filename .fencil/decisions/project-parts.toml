@@ -1,0 +1,22 @@
+id = "project-parts"
+question = "What does the project consist of?"
+tags = ["scope"]
+
+[[revisions]]
+id = "y4u61mx0"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "Three parts: a live bridge that lets an agent act in and observe the running game and its Eden editor; offline checks that run without the game; and a knowledge base."
+why = '''
+The live game is the only complete validator, but starting it is slow, so checks that run in
+seconds without it shorten the common loop. Agents also need reference knowledge that is absent
+from or wrong in their training data: SQF has little public code to learn from.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "it should kind of include this MCP [idea]. It should include offline tooling and it should include knowledge, including the wiki."
+  note = "Describing what a public project of our own should contain."
