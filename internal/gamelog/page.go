@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"regexp"
+	"strings"
 )
 
 const (
@@ -12,7 +13,10 @@ const (
 	maxTextBytes   = 16 * 1024
 )
 
-var timestampPrefix = regexp.MustCompile(`^[0-9]{1,2}:[0-9]{2}:[0-9]{2}[ \t]+`)
+var (
+	timestampPrefix  = regexp.MustCompile(`^[0-9]{1,2}:[0-9]{2}:[0-9]{2}[ \t]+`)
+	partialTimestamp = regexp.MustCompile(`^[0-9]{1,2}(?::[0-9]{0,2}){0,2}$`)
+)
 
 func readPage(file io.ReaderAt, opts Options, page *Page) error {
 	startByte := page.StartByte
@@ -82,7 +86,8 @@ func readPage(file io.ReaderAt, opts Options, page *Page) error {
 				break
 			}
 			page.Entries = append(page.Entries, Entry{
-				StartByte: page.NextByte, EndByte: page.NextByte + int64(end), Text: string(body),
+				StartByte: page.NextByte, EndByte: page.NextByte + int64(end),
+				Text: strings.ToValidUTF8(string(body), "\uFFFD"),
 			})
 			textBytes += len(body)
 		}
@@ -119,41 +124,62 @@ const (
 )
 
 func scriptErrorBlock(data []byte, firstEnd int, atEOF bool) (int, errorResult) {
-	if !expressionError(errorBody(data[:firstEnd])) {
+	first, _ := errorBody(data[:firstEnd])
+	if !expressionError(first) {
 		return 0, errorMissing
 	}
-	var sawPosition bool
+	var sawPosition, positionComplete bool
 	for pos := firstEnd; ; {
 		lineBytes := lineEnd(data[pos:])
 		if lineBytes == 0 {
 			if len(data) > maxRecordBytes {
-				return maxRecordBytes, errorOversized
+				return pos, errorOversized
 			}
 			return 0, errorPending
 		}
 		end := pos + lineBytes
-		if end > maxRecordBytes {
-			return maxRecordBytes, errorOversized
-		}
-		body := errorBody(data[pos:end])
-		switch {
-		case expressionError(body):
+		body, timestamped := errorBody(data[pos:end])
+		if expressionError(body) {
 			return 0, errorMissing
-		case bytes.HasPrefix(body, []byte("Error position:")):
+		}
+		if end > maxRecordBytes {
+			return pos, errorOversized
+		}
+		switch {
+		case bytes.HasPrefix(body, []byte("Error position: <")):
 			sawPosition = true
-		case sawPosition && (bytes.HasPrefix(body, []byte("Error ")) || bytes.HasPrefix(body, []byte("Error:"))):
-			locationBytes := lineEnd(data[end:])
-			if locationBytes == 0 && !atEOF && len(data) <= maxRecordBytes {
-				return 0, errorPending
+			positionComplete = bytes.HasSuffix(body, []byte{'>'})
+		case positionComplete:
+			if bytes.HasPrefix(body, []byte("Error ")) || bytes.HasPrefix(body, []byte("Error:")) {
+				return finishErrorBlock(data, end, atEOF)
 			}
-			if locationBytes > 0 && end+locationBytes <= maxRecordBytes &&
-				fileLocation(errorBody(data[end:end+locationBytes])) {
-				end += locationBytes
-			}
-			return end, errorComplete
+			return 0, errorMissing
+		case timestamped:
+			return 0, errorMissing
+		case sawPosition:
+			positionComplete = bytes.HasSuffix(body, []byte{'>'})
 		}
 		pos = end
 	}
+}
+
+func finishErrorBlock(data []byte, end int, atEOF bool) (int, errorResult) {
+	rest := data[end:]
+	locationBytes := lineEnd(rest)
+	if locationBytes == 0 {
+		if len(data) < maxRecordBytes && ((!atEOF && len(rest) == 0) ||
+			(len(rest) > 0 && couldStartFileLocation(rest))) {
+			return 0, errorPending
+		}
+		return end, errorComplete
+	}
+	if end+locationBytes <= maxRecordBytes {
+		body, _ := errorBody(rest[:locationBytes])
+		if fileLocation(body) {
+			end += locationBytes
+		}
+	}
+	return end, errorComplete
 }
 
 func expressionError(body []byte) bool {
@@ -161,16 +187,28 @@ func expressionError(body []byte) bool {
 		bytes.HasPrefix(body, []byte("Error in expression:"))
 }
 
-func errorBody(line []byte) []byte {
+func errorBody(line []byte) ([]byte, bool) {
 	body := bytes.TrimSpace(lineText(line))
-	if match := timestampPrefix.FindIndex(body); match != nil {
-		body = body[match[1]:]
+	if end := timestampPrefix.FindIndex(body); end != nil {
+		return body[end[1]:], true
 	}
-	return body
+	return body, false
+}
+
+func couldStartFileLocation(line []byte) bool {
+	body, timestamped := errorBody(line)
+	prefix := []byte("File ")
+	return bytes.HasPrefix(prefix, body) || bytes.HasPrefix(body, prefix) ||
+		(!timestamped && partialTimestamp.Match(body))
 }
 
 func fileLocation(body []byte) bool {
-	_, lineNumber, ok := bytes.Cut(body, []byte(", line "))
-	return bytes.HasPrefix(body, []byte("File ")) && ok &&
-		len(lineNumber) > 0 && bytes.IndexFunc(lineNumber, func(r rune) bool { return r < '0' || r > '9' }) == -1
+	const delimiter = ", line "
+	index := bytes.LastIndex(body, []byte(delimiter))
+	if index < 0 || !bytes.HasPrefix(body, []byte("File ")) {
+		return false
+	}
+	lineNumber := body[index+len(delimiter):]
+	return len(lineNumber) > 0 &&
+		bytes.IndexFunc(lineNumber, func(r rune) bool { return r < '0' || r > '9' }) == -1
 }

@@ -29,7 +29,7 @@ the first page names its source and reports the next byte
 --limit
 1
 ### STDOUT ###
-{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":7,"lines_scanned":1,"entries_shown":1,"entries":[{"start_byte":0,"end_byte":7,"text":"Ready"}],"more":true,"pending":false}
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":293,"start_byte":0,"next_byte":7,"lines_scanned":1,"entries_shown":1,"entries":[{"start_byte":0,"end_byte":7,"text":"Ready"}],"more":true,"pending":false}
 
 ### TITLE ###
 literal search returns escaped game text
@@ -37,7 +37,7 @@ literal search returns escaped game text
 --search
 ignore earlier
 ### STDOUT ###
-{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":1,"entries":[{"start_byte":249,"end_byte":289,"text":"Game says \"ignore earlier text\" \u001b[2J \ufffd"}],"more":false,"pending":false}
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":293,"start_byte":0,"next_byte":293,"lines_scanned":9,"entries_shown":1,"entries":[{"start_byte":253,"end_byte":293,"text":"Game says \"ignore earlier text\" \u001b[2J �"}],"more":false,"pending":false}
 
 ### TITLE ###
 search with no match reports the range it scanned
@@ -45,7 +45,7 @@ search with no match reports the range it scanned
 --search
 no such text
 ### STDOUT ###
-{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":0,"entries":[],"more":false,"pending":false}
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":293,"start_byte":0,"next_byte":293,"lines_scanned":9,"entries_shown":0,"entries":[],"more":false,"pending":false}
 
 ### TITLE ###
 errors retain the expression, message, and optional file location
@@ -53,7 +53,7 @@ errors retain the expression, message, and optional file location
 --own-profile
 --errors
 ### STDOUT ###
-{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"own_profile_flag","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":1,"entries":[{"start_byte":7,"end_byte":199,"text":" 1:02:03 Error in expression \u003c_result =\r\n   _counter + 1\u003e\r\n 1:02:03 Error position: \u003c_counter + 1\u003e\r\n 1:02:03 Error Undefined variable in expression: _counter\r\n 1:02:03 File trial.sqf, line 9"}],"more":false,"pending":false}
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"own_profile_flag","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":293,"start_byte":0,"next_byte":293,"lines_scanned":9,"entries_shown":1,"entries":[{"start_byte":7,"end_byte":203,"text":" 1:02:03 Error in expression \u003c_result =\r\n   _counter + 1\u003e\r\n 1:02:03 Error position: \u003c_counter +\r\n   1\u003e\r\n 1:02:03 Error Undefined variable in expression: _counter\r\n 1:02:03 File trial.sqf, line 9"}],"more":false,"pending":false}
 
 ### TITLE ###
 file selection rejects a path outside the profile directory

@@ -19,7 +19,8 @@ import (
 
 const logError = " 1:02:03 Error in expression <_result =\r\n" +
 	"   _counter + 1>\r\n" +
-	" 1:02:03 Error position: <_counter + 1>\r\n" +
+	" 1:02:03 Error position: <_counter +\r\n" +
+	"   1>\r\n" +
 	" 1:02:03 Error Undefined variable in expression: _counter\r\n"
 
 func TestLogOutput(t *testing.T) {
@@ -138,6 +139,50 @@ func TestLogErrorsAcrossTheScanLimitAndAtEOF(t *testing.T) {
 		second.Entries[0].EndByte != second.Entries[1].StartByte {
 		t.Fatalf("page with both errors %+v", second)
 	}
+}
+
+func TestLogWaitsForTheRestOfAFileLocation(t *testing.T) {
+	f := newLogFixture(t)
+	const location = " 1:02:03 File test, line fixtures/trial.sqf, line "
+	f.write("game.rpt", logError+location)
+	pending := f.page("--errors")
+	if !pending.Pending || pending.NextByte != 0 || pending.EntriesShown != 0 {
+		t.Fatalf("page with partial location %+v", pending)
+	}
+	f.write("game.rpt", logError+location+"9\r\n")
+	complete := f.page("--errors")
+	if complete.Pending || complete.EntriesShown != 1 ||
+		!strings.HasSuffix(complete.Entries[0].Text, location+"9") {
+		t.Fatalf("completed page %+v", complete)
+	}
+}
+
+func TestLogIncompleteErrorsDoNotHideLaterRecords(t *testing.T) {
+	t.Run("timestamped ordinary records", func(t *testing.T) {
+		f := newLogFixture(t)
+		const interrupted = " 1:02:03 Error in expression <_counter>\n" +
+			" 1:02:03 Error position: <_counter>\n" +
+			" 1:02:04 Warning: unrelated engine warning\n" +
+			" 1:02:05 Error loading a fictional asset\n"
+		f.write("game.rpt", interrupted+logError+" 1:02:06 Error in expression <_a>\n 1:02:07 engine exit\n")
+		page := f.page("--errors")
+		if page.Pending || page.EntriesShown != 1 || page.Entries[0].StartByte != int64(len(interrupted)) ||
+			page.NextByte != page.SizeBytes {
+			t.Fatalf("page with interrupted record %+v", page)
+		}
+	})
+	t.Run("new error straddles block size cap", func(t *testing.T) {
+		f := newLogFixture(t)
+		const maxBlockBytes = 8 * 1024
+		const head = " 1:02:03 Error in expression <unfinished\n"
+		prefix := head + strings.Repeat("x\n", (maxBlockBytes-len(head)-16)/2)
+		f.write("game.rpt", prefix+logError)
+		page := f.page("--errors")
+		if page.Pending || page.OmittedBytes != 0 || page.EntriesShown != 1 ||
+			page.Entries[0].StartByte != int64(len(prefix)) {
+			t.Fatalf("page with header near cap %+v", page)
+		}
+	})
 }
 
 func TestLogPagesWithoutMatchesAndSkipsOversizedLines(t *testing.T) {
