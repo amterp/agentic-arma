@@ -49,9 +49,25 @@ same operations (`cli-first`).
 
 Arma-MCP puts a daemon between the client and the game, and an earlier draft of this design did
 too. The cost was a program to start before every session. What the daemon did moves to
-the extension (hold the connection) and the CLI (launch, logs). Two things need a spike before this
-is settled: starting the game from an ssh login so that it gets a window, and capturing a
-screenshot without a helper process in the desktop session.
+the extension (hold the connection) and the CLI (launch, logs). Two jobs looked as if they might
+still need a helper in the desktop session, and the first spike showed neither does:
+
+- **Starting the game from a login with no desktop.** An ssh login to Windows, and a WSL shell
+  started outside the desktop, both run in the services session, which has no display. A game
+  started there as an ordinary child process hung creating its display, and Steam was then found
+  restarted in that session with none left at the desktop, so the CLI never does this. It
+  registers a one-shot interactive scheduled task, runs it and removes it. Windows runs such a
+  task in the logged-on user's session, with no stored password, and the game gets a window.
+  Someone must be logged on at the desktop with Steam running.
+- **Capturing a frame.** The engine's `screenshot` command writes a PNG of the rendered scene,
+  without the editor's interface, under the profile directory within a second. It accepts a file
+  name or a relative path below its own `Screenshots` folder and refuses absolute paths and `..`.
+  The CLI reads the file from disk.
+
+Stopping has the same constraint as starting. Asking the game's window to close ends the game
+normally within five seconds, but only a process in the desktop session can ask, so the CLI sends
+that request through the same kind of task. Killing the process works from any session and is the
+fallback.
 
 ### 2. Offline checks
 
@@ -172,7 +188,11 @@ CLI has chosen to let programs they run drive the game, and a hostile program al
 as that user can do anything the user can, so the bridge does not try to defend against it. What
 the rules below prevent is reach from anywhere else.
 
-- The pipe is restricted to the current Windows user and refuses clients from other machines.
+- The pipe is restricted to the current Windows user and refuses clients from other machines. It
+  is created with `PIPE_REJECT_REMOTE_CLIENTS` and a protected access list whose only entry
+  allows the user the game runs as. The spike saw paths through the network redirector refused,
+  and the same paths accepted by a control pipe without the flag. The access list must not deny
+  the `NETWORK` group: an ssh login carries it, and the client run over ssh has to connect.
 - No TCP or HTTP listener exists anywhere in the project. Remote use is the client run over ssh.
 - The game can be started any way the user likes, including from Steam. The CLI can also start
   it, which an agent working over ssh needs.
@@ -249,25 +269,77 @@ mod to anyone who has seen one. [ACE3](https://github.com/acemod/ACE3) is the la
   an edited script takes effect without rebuilding.
 - Each component is a folder under `addons/` with a `$PBOPREFIX$`, a `config.cpp` holding
   `CfgPatches`, and its functions registered through `CfgFunctions`.
-- The extension is built separately and placed at the mod root as `<name>_x64.dll`, where the
-  engine looks for it. Changing the extension means restarting the game; changing SQF does not.
+- The extension is written in Go (`extension-language`), built separately with
+  `go build -buildmode=c-shared` and the mingw-w64 C compiler, and placed at the mod root as
+  `<name>_x64.dll`, where the engine looks for it. It exports `RVExtension`, `RVExtensionArgs`,
+  `RVExtensionVersion` and `RVExtensionRegisterCallback`, and recovers from a panic in each, since
+  a Go library cannot be unloaded and a panic that reached the engine would end the game.
+  Changing the extension means restarting the game; changing SQF does not.
 - The addon depends on no other mod. [CBA_A3](https://github.com/CBATeam/CBA_A3) is the base mod
   most Arma mods build on, and nearly every player has it, but each facility a bridge would use
   has an engine equivalent: `CfgFunctions` `preInit`/`postInit` for startup, `Cfg3DEN` event
   handlers for the editor, the `EachFrame` mission event for per-frame work, and native hash
   maps. A dependency would add an install step and buy nothing the bridge needs.
 
-Engine limits that shape the wire protocol:
+### What the engine does
 
-- A reply from the extension to SQF is at most 10,240 bytes, so larger results are sent in
-  chunks.
-- A call into the extension blocks the game, and the engine logs an error when one takes over a
-  second. Calls only enqueue and dequeue; all I/O happens on the extension's own thread.
-- The extension pushes requests into SQF through the engine's callback, which the
-  `ExtensionCallback` mission event receives, up to 100 per frame. Whether that event fires in
-  Eden with no mission running, and survives entering and leaving a preview, is unconfirmed and
-  is part of the first spike. The fallback is polling the extension from `EachFrame`.
-- The engine loads the extension on first use and keeps it for the life of the process.
+The first spike measured these on game version 2.22 with the code in
+[spikes/bridge](../spikes/bridge/). They shape the wire protocol and are what the fake game
+models.
+
+Calls from SQF into the extension:
+
+- The reply buffer is 20,480 bytes, so a reply carries at most 20,479. The engine's documentation
+  says 10,240; the extension uses the size the engine passes on each call and never assumes one.
+  Larger results are sent in chunks.
+- A call blocks the game. One that takes over a second still returns its result, with error code
+  301, and the engine logs `Warning: <n> ms spent in callExtension`. A 900 ms call logs nothing.
+  Calls only enqueue and dequeue; all I/O happens on the extension's own thread.
+- The array form takes up to 2,048 arguments; one more returns an empty result with error code
+  201. A 10 MB string argument arrived whole. The plain form passed 1 MB whole and delivered an
+  empty string for 10 MB, so requests use the array form.
+- Arguments arrive as SQF source: strings in double quotes with inner quotes doubled, and large
+  numbers in scientific notation (`1e+006`).
+- Calling an extension that is not installed returns an empty result with error code 404.
+- The engine loads the extension on first use, which can be as early as a `preStart` function,
+  and keeps it for the life of the process.
+
+Callbacks from the extension into SQF:
+
+- The extension calls the engine's callback from its own thread, and the `ExtensionCallback`
+  mission event receives it on a later frame. A request sent this way and answered through a call
+  took about 3 ms end to end at 350 frames a second, the same as polling from `EachFrame`.
+- The engine queues 100 callbacks. Each accepted call returns the number of free slots left, from
+  99 down to 0, and a call made while the queue is full returns -1 and is discarded. The queue
+  drains 100 a frame, so an extension that retries a refused callback a millisecond later
+  delivered 500 in five frames.
+- Callback data of 10 MB arrived whole.
+- **An accepted callback is not a delivered one.** The engine hands it to whichever handlers
+  exist on the frame it drains, and if none exists it is lost: of callbacks sent once a second,
+  one disappeared at each of two changes of state below. Where no frame runs at all, callbacks
+  stay queued until the queue fills. A request therefore needs its deadline and its
+  indeterminate outcome even on this path.
+
+Where the addon can run. Mission event handlers do not carry from one state to the next, so the
+addon adds its handlers again on every entry below. Both `ExtensionCallback` and `EachFrame`
+worked wherever either did.
+
+| State | Entered through | Handlers work |
+|---|---|---|
+| Game start | `CfgFunctions` `preStart` | No. The extension loads, but no frame runs yet |
+| Main menu with its background scene | `preInit` of the scene's mission | Yes |
+| Main menu without one (`-skipIntro`, `-world=empty`) | the menu display's `onLoad` | No. Nothing runs per frame, and scheduled script does not start |
+| Eden, mission opened from the command line | `Cfg3DEN` `onMissionLoad`, then `onMissionNew` and `onTerrainNew` | Yes |
+| Preview, started with `do3DENAction "MissionPreview"` | `preInit`, then `Cfg3DEN` `onMissionPreview` | Yes. The editor's handlers stop |
+| Debriefing, after `endMission` in a preview | the debriefing display's `onLoad` | Yes, once added again there. Without that the bridge stayed silent and callbacks queued |
+| Eden again, after closing the debriefing display from SQF | `Cfg3DEN` `onMissionPreviewEnd` | Yes |
+
+A request sent in Eden drove the whole loop with nobody at the keyboard: preview, end the
+mission, close the debriefing, back in the editor, and a second preview. Starting the game with a
+`mission.sqm` path as an argument opens that mission in Eden, ready about 16 seconds after the
+process starts.
+
+The game keeps its ten newest log files in the profile directory and deletes older ones.
 
 ## Operations
 
@@ -308,12 +380,14 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 ## Build order
 
 0. **Spikes**, each answering one question before anything depends on the answer:
-   - The extension, end to end: a Go library built as a Windows DLL loads in the game, opens
-     a user-restricted pipe, round-trips a request from the CLI run over ssh, calls back into SQF
-     from its own thread, and lets the game exit cleanly. If Go misbehaves inside the game
-     process, the fallback is Rust with [arma-rs](https://github.com/BrettMayson/arma-rs).
-   - How the CLI, run from an ssh login, starts the game so that it gets a window, and how a
-     screenshot is captured with no helper process in the desktop session.
+   - Done: the extension, end to end. A Go library built as a Windows DLL loads in the game,
+     opens a user-restricted pipe, round-trips a request from a client run over ssh, calls back
+     into SQF from its own thread, and lets the game exit cleanly. Twelve launches, seven of them
+     through the editor, a preview and back, produced no crash, so the Rust fallback was not
+     needed. "What the engine does" has the measurements.
+   - Done: the CLI, run from an ssh login, starts the game with a window through a one-shot
+     interactive scheduled task, and a frame is captured with the engine's `screenshot` command.
+     "Live bridge" has both.
    - Whether the `ScriptError` event reports errors in Eden and in a preview, tested with one
      real error and one legitimate `nil`.
 1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission: change an
@@ -332,12 +406,17 @@ fetcher depends on nothing and can start at once.
 
 ## Open questions
 
-- **The extension's language.** Go is the first choice, matching the CLI, which is one static Go
-  binary. A Go DLL carries the Go runtime into the game process and cannot be
-  unloaded. [OCAP2](https://github.com/OCAP2/extension) ships a working Go extension, built in a
-  mingw container; another Go extension library warns that building with cgo directly on Windows
-  can crash the game on load. Rust with arma-rs is the more common choice, used by ACE3. Go stays
-  only if the spike shows the game starts, runs and exits cleanly with it.
+- **A game window that is not in front.** If the game stops running frames when its window
+  loses focus, the bridge goes silent with it. The spike could not take focus away without a
+  helper in the desktop session, so this is untested, as is whether the `-noPause` option
+  prevents it.
+- **A game the user started from Steam.** The rule that the game can be started any way is
+  unproven for Steam. Asking the Steam client to start the game with the spike's arguments
+  started nothing in 35 seconds, most likely because Steam was waiting on a dialog. It needs a
+  person at the desktop to test.
+- **Connecting at the main menu.** A game started without a mission argument sits at the main
+  menu, where the bridge works only while the menu's background scene is running. How the CLI
+  takes such a game into Eden, or what it tells the agent when it cannot, is undecided.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **The wire format.** One checked schema for operations, with shared test fixtures that both the
   Go side and the SQF side must pass; the extension carries opaque bounded frames and does not

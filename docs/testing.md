@@ -66,9 +66,10 @@ edges to the outside world are replaced:
 | Starting and stopping the game | A fake launcher that records what was asked |
 
 The fake game keeps the engine's contract, because the bugs worth catching live there: a reply
-buffer of 10,240 bytes, at most 100 callbacks per frame with a refusal when the buffer is full,
-no frames at all while the game is paused, and a session that ends when a preview starts. A test
-advances frames explicitly; nothing sleeps.
+buffer of 20,480 bytes, at most 100 callbacks per frame with a refusal when the buffer is full,
+a callback that is accepted and then lost when no handler exists, no frames at all while the game
+is paused, and handlers that stop when a preview starts. The design document's "What the engine
+does" lists what was measured. A test advances frames explicitly; nothing sleeps.
 
 These tests cover the wire protocol, chunking, deadlines and stale-request rejection, the
 indeterminate-outcome rule, log cursors and error extraction, workspace copy, save verification
