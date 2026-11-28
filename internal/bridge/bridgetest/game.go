@@ -30,7 +30,7 @@ type Game struct {
 	Evaluate      func(string) Result
 
 	mu        sync.Mutex
-	busy      bool
+	freed     chan struct{} // open while a client holds the pipe
 	queue     int
 	delivered int
 	nextID    int
@@ -85,18 +85,31 @@ func (g *Game) Dial(ctx context.Context, pid uint32) (transport.Conn, uint32, er
 	if pid != 0 && pid != PID {
 		return nil, 0, client.ErrUnavailable
 	}
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	if g.busy {
-		return nil, 0, client.ErrBusy
+	// Like the real client, wait for the pipe while another client holds
+	// it: the server frees it a moment after that client closes.
+	for {
+		g.mu.Lock()
+		freed := g.freed
+		if freed == nil {
+			break
+		}
+		g.mu.Unlock()
+		select {
+		case <-freed:
+		case <-ctx.Done():
+			return nil, PID, client.ErrBusy
+		}
 	}
-	g.busy = true
+	defer g.mu.Unlock()
+	freed := make(chan struct{})
+	g.freed = freed
 	left, right := net.Pipe()
 	go func() {
 		g.Extension.Serve(context.Background(), memoryPipe{left})
 		g.mu.Lock()
-		g.busy = false
+		g.freed = nil
 		g.mu.Unlock()
+		close(freed)
 	}()
 	return memoryPipe{right}, PID, nil
 }

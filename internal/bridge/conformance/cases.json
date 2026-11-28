@@ -403,6 +403,82 @@
     }
   },
   {
+    "name": "a returning call reports the error it raised",
+    "wire": {
+      "script": "[] select 5",
+      "want_outcome": "completed",
+      "want_errors": 1,
+      "want_position_bytes": "3"
+    }
+  },
+  {
+    "name": "error position counts bytes after an ASCII literal",
+    "wire": {
+      "script": "\"ascii\" + 1",
+      "want_outcome": "aborted",
+      "want_errors": 1,
+      "want_position_bytes": "8"
+    }
+  },
+  {
+    "name": "error position counts bytes after a non-ASCII literal",
+    "wire": {
+      "script": "\"日本語\" + 1",
+      "want_outcome": "aborted",
+      "want_errors": 1,
+      "want_position_bytes": "12"
+    }
+  },
+  {
+    "name": "a whole number above six digits keeps its digits",
+    "wire": {
+      "script": "1234567",
+      "want_outcome": "completed",
+      "want_value": "1234567"
+    }
+  },
+  {
+    "name": "a string value keeps quotes, a backslash and Unicode",
+    "wire": {
+      "script": "\"日😀 \"\"quoted\"\" \\ back\"",
+      "want_outcome": "completed",
+      "want_value": "\"日😀 \"\"quoted\"\" \\ back\""
+    }
+  },
+  {
+    "name": "an uncaught throw aborts with the thrown value",
+    "wire": {
+      "script": "throw \"boom\"",
+      "want_outcome": "aborted",
+      "want_errors": 1,
+      "want_position_bytes": "0"
+    }
+  },
+  {
+    "name": "ending a preview before its clock starts",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Start a preview from Eden and call endMission while time is still 0.",
+      "observed": "The call returned nil. No debriefing display appeared, the preview stayed paused with time at 0, and the bridge kept answering in preview mode. After time passed 0 the same call opened the debriefing."
+    }
+  },
+  {
+    "name": "editor generation moves by more than one per transition",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read status in Eden after opening a mission from the command line, then across Eden, preview, debriefing and Eden again.",
+      "observed": "The editor generation was 2 at the first reply and 4 soon after, then rose by 3, 2 and 2 across the three transitions. The game generation did not change. Each state entry and each mode change adds one, and opening a mission fires three editor events."
+    }
+  },
+  {
+    "name": "status reports paused while a state is loading",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read status and isGamePaused right after the first reply in Eden, right after entering a preview, and a second later, with -noPause.",
+      "observed": "Paused was true with time at 0 in the first replies and false afterward. In the debriefing it stayed true, and status and exec still answered."
+    }
+  },
+  {
     "name": "nonfatal script error before return",
     "probe": {
       "game_version": "2.22.154089",
@@ -412,10 +488,11 @@
   },
   {
     "name": "compile error duplicates the event",
-    "probe": {
-      "game_version": "2.22.154089",
-      "input": "Compile the expression 1 +* 2.",
-      "observed": "Two identical ScriptError events and a nil result."
+    "wire": {
+      "script": "call compile \"1 +\"",
+      "want_outcome": "completed",
+      "want_errors": 2,
+      "want_position_bytes": "3"
     }
   },
   {

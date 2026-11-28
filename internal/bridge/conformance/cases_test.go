@@ -1,11 +1,8 @@
 package conformance_test
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
-	"strconv"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -112,106 +109,47 @@ func runEngineCase(t *testing.T, game *bridgetest.Game, c conformance.EngineCase
 
 func runWireCase(t *testing.T, game *bridgetest.Game, c conformance.WireCase) {
 	t.Helper()
-	if c.Mode != "" {
-		game.Enter(c.Mode)
-	}
-	script := c.Script
-	if script == "" {
-		script = "nil"
-	}
-	if c.LiteralCopies > 0 {
-		script = strconv.Quote(strings.Repeat(script, c.LiteralCopies))
-	}
+	script := c.ScriptText()
 	game.Evaluate = func(got string) bridgetest.Result {
 		if got != script || (c.WantOutcome != protocol.Completed && c.WantOutcome != protocol.Aborted) {
 			t.Fatalf("unexpected execution of %d script bytes", len(got))
 		}
-		switch got {
-		case "nil", "_undefinedThing + 1":
-			return bridgetest.Result{Type: "nil"}
-		case `1 + "a"`:
-			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{
-				{Message: "Generic error in expression", File: "", Line: "1", PositionBytes: "2"},
-			}}
-		case `_response = 19; _ticket = "client"; _response`:
-			value := "19"
-			return bridgetest.Result{Type: "SCALAR", Value: &value}
-		case "1234567":
-			return bridgetest.Result{Type: "SCALAR", Value: &got}
-		default:
-			return bridgetest.Result{Type: "STRING", Value: &got}
-		}
+		return bridgetest.EngineAnswer(got)
 	}
-	conn := dial(t, game)
-	defer func() { _ = conn.Close() }()
-	header := protocol.NewHeader(protocol.Status, "case-id")
-	helloBody := encode(t, protocol.HelloRequest{Header: header})
-	helloData, err := exchange(t, game, conn, helloBody, false)
-	if err != nil {
+	if err := conformance.RunWire(t.Context(), fakeSubject{t, game}, c); err != nil {
 		t.Fatal(err)
 	}
-	hello, err := protocol.Decode[protocol.HelloReply](helloData)
-	if err != nil || hello.Header.Check(header) != nil || !hello.Generation.Valid() {
-		t.Fatalf("invalid hello reply %s: %v", helloData, err)
+}
+
+// fakeSubject runs a case against the fake game, advancing its frames and
+// clock by hand inside a synctest bubble.
+type fakeSubject struct {
+	t    *testing.T
+	game *bridgetest.Game
+}
+
+func (s fakeSubject) Enter(_ context.Context, mode protocol.Mode) error {
+	s.game.Enter(mode)
+	return nil
+}
+
+func (s fakeSubject) Dial(context.Context) (transport.Conn, error) {
+	// The server frees the pipe only after it has seen the last client leave.
+	synctest.Wait()
+	return dial(s.t, s.game), nil
+}
+
+func (s fakeSubject) Advance(_ context.Context, elapsed time.Duration) error {
+	s.game.Clock.Advance(elapsed)
+	return nil
+}
+
+func (s fakeSubject) Exchange(_ context.Context, conn transport.Conn, body []byte, expectSilence bool) ([]byte, error) {
+	reply, err := exchange(s.t, s.game, conn, body, expectSilence)
+	if expectSilence && errors.Is(err, context.Canceled) {
+		return nil, conformance.ErrNoReply
 	}
-	if c.SecondConnection {
-		_ = conn.Close()
-		synctest.Wait()
-		conn = dial(t, game)
-	}
-	if c.Enter != "" {
-		game.Enter(c.Enter)
-	}
-	body := []byte(c.Body)
-	if len(body) == 0 {
-		request := protocol.ExecRequest{Header: protocol.NewHeader(protocol.Exec, header.ID),
-			Generation: hello.Generation, RemainingMs: 1000, Script: script}
-		body = encode(t, request)
-		if len(c.Override) > 0 {
-			var message map[string]any
-			if err := json.Unmarshal(body, &message); err != nil {
-				t.Fatal(err)
-			}
-			for key, value := range c.Override {
-				message[key] = value
-			}
-			body = encode(t, message)
-		}
-	}
-	game.Clock.Advance(time.Duration(c.AdvanceMs) * time.Millisecond)
-	reply, err := exchange(t, game, conn, body, c.WantOutcome == "no_reply")
-	if c.WantOutcome == "no_reply" {
-		if !errors.Is(err, context.Canceled) {
-			t.Fatalf("wanted no reply before cancellation, got %s, %v", reply, err)
-		}
-		return
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.WantOutcome == "empty_reply" {
-		if !bytes.Equal(reply, []byte("{}")) {
-			t.Fatalf("got %s, want empty JSON object", reply)
-		}
-		return
-	}
-	result, err := protocol.Decode[protocol.ExecReply](reply)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(result.Errors) != c.WantErrors {
-		t.Fatalf("got %d errors, want %d", len(result.Errors), c.WantErrors)
-	}
-	if result.Outcome != c.WantOutcome || result.Message != c.WantMessage {
-		t.Fatalf("got outcome %q, message %q", result.Outcome, result.Message)
-	}
-	if c.LiteralCopies > 0 {
-		c.WantValue = &script
-	}
-	if c.WantValue == nil && result.Value != nil || c.WantValue != nil &&
-		(result.Value == nil || *result.Value != *c.WantValue) {
-		t.Fatal("reply did not preserve the expected SQF value")
-	}
+	return reply, err
 }
 
 func dial(t *testing.T, game *bridgetest.Game) transport.Conn {
@@ -221,15 +159,6 @@ func dial(t *testing.T, game *bridgetest.Game) transport.Conn {
 		t.Fatal(err)
 	}
 	return conn
-}
-
-func encode(t *testing.T, value any) []byte {
-	t.Helper()
-	body, err := json.Marshal(value)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return body
 }
 
 func exchange(t *testing.T, game *bridgetest.Game, conn transport.Conn, body []byte, cancelBeforeReply bool) ([]byte, error) {

@@ -42,6 +42,8 @@ type WireCase struct {
 	WantErrors       int            `json:"want_errors,omitempty"`
 	WantMessage      string         `json:"want_message,omitempty"`
 	WantValue        *string        `json:"want_value,omitempty"`
+	// WantPositionBytes is the first script error's offset into the script, in UTF-8 bytes.
+	WantPositionBytes string `json:"want_position_bytes,omitempty"`
 }
 
 type Probe struct {
