@@ -6,18 +6,19 @@
   "blocked_by": [
     "a_3810HLoJK"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795894086074,
   "creator": "Alexander Terp",
   "description": "GitHub Actions: Go tests on Windows and Linux, HEMTT check of the addon with a pinned HEMTT version, and a build of the extension DLL. The real-game suite is not part of hosted CI.",
   "effort": "m",
   "id": "a_3810HfN36",
-  "position": "aA",
+  "position": "a0",
   "provenance": "approved",
   "title": "CI: component tests, addon lint and extension build on every change",
   "type": "chore",
-  "updated_at_millis": 1795894086074,
+  "updated_at_millis": 1795905134287,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795894086074}
+    {"field":"column","value":"backlog-hi","at":1795894086074},
+    {"field":"column","value":"in-progress","at":1795905134287}
   ]
 }
