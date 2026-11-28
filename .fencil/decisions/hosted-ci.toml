@@ -1,0 +1,23 @@
+id = "hosted-ci"
+question = "What does hosted CI run for every change?"
+tags = ["build", "testing"]
+paths = [".github/workflows/ci.yml", "dev"]
+
+[[revisions]]
+id = "szr3b0cs"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+GitHub Actions runs the repository's dev gate on Linux with pinned HEMTT and MinGW-w64, and
+runs the same Go checks on native Windows. Both jobs use the Go version in go.mod.
+The workflow pins actions by commit and uses a read-only repository token. The real-game
+suite runs separately.
+'''
+why = '''
+Using dev keeps the hosted and local checks in sync. Native Windows runs the pipe tests,
+and cross-compiling from Linux checks the same DLL build users can run from WSL.
+'''
+review = "Review the hosted platforms, shared gate, and tool and action pinning."

@@ -1,11 +1,20 @@
 #!/bin/sh
 set -eu
 
+case "$#:${1:-}" in
+    0:|1:--go-only) ;;
+    *) printf '%s\n' 'Usage: ./dev [--go-only]' >&2; exit 2 ;;
+esac
+
 cd "$(dirname "$0")"
 go build ./...
 go vet ./...
 go test ./...
 go run ./internal/bridge/protocol/generate -check
+
+if [ "${1:-}" = --go-only ]; then
+    exit 0
+fi
 
 if command -v hemtt >/dev/null 2>&1; then
     printf '%s\n' 'Checking addon with HEMTT. HEMTT may download its own reference data.'

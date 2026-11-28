@@ -1,0 +1,65 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+
+jobs:
+  linux:
+    name: Linux, addon lint, and extension build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install MinGW-w64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-win32=13.2.0-6ubuntu1+26.1
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-win32
+      - name: Install HEMTT
+        run: |
+          bin_dir="$RUNNER_TEMP/hemtt-bin"
+          mkdir -p "$bin_dir"
+          curl --fail --silent --show-error --location --proto '=https' \
+            https://github.com/BrettMayson/HEMTT/releases/download/v1.23.1/linux-x64 \
+            --output "$bin_dir/hemtt"
+          printf '%s  %s\n' fff5546fa8bf187b27fe6667958fe23b5c40f13ece5e3013a8c537d4f882d5d6 \
+            "$bin_dir/hemtt" | sha256sum --check
+          chmod +x "$bin_dir/hemtt"
+          printf '%s\n' "$bin_dir" >> "$GITHUB_PATH"
+      - name: Run full gate
+        run: |
+          hemtt --version
+          x86_64-w64-mingw32-gcc --version
+          ./dev
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: "false"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Run native Go gate
+        shell: bash
+        run: ./dev --go-only

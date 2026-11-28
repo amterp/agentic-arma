@@ -13,6 +13,10 @@ The gate prints a skip for a missing tool. HEMTT may download its own reference 
 checkout, run `go mod download` to prime the Go module cache. The Go component tests use local
 fixtures and need no game or network.
 
+GitHub Actions runs the full gate on Linux with pinned HEMTT and MinGW-w64. Windows runs
+`./dev --go-only` with native Go, which also exercises the real Windows named pipe. Both jobs
+use the Go version in `go.mod`.
+
 CLI tests run through the argument parser and compare stdout, stderr and the exit code against
 snapshots. To accept a changed snapshot, run `go test ./internal/cli -update=<file-name>` and
 review the diff.
