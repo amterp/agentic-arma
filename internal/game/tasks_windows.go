@@ -79,6 +79,7 @@ func comError(err error) error {
 }
 
 func (windowsHost) RunTask(_ context.Context, name, definition string, session uint32) (TaskRun, error) {
+	var actionPID uint32
 	err := withRootFolder(func(folder *ole.IDispatch) error {
 		registered, err := oleutil.CallMethod(folder, "RegisterTask", name, definition,
 			taskCreate, nil, nil, taskLogonInteractiveToken, nil)
@@ -88,6 +89,12 @@ func (windowsHost) RunTask(_ context.Context, name, definition string, session u
 		defer registered.Clear()
 		running, err := oleutil.CallMethod(registered.ToIDispatch(), "RunEx", nil, taskRunUseSessionID, int(session), "")
 		if err == nil {
+			// Measured on Windows 11: for a task with one Exec action this
+			// is the action's own process, already started when RunEx returns.
+			if pid, pidErr := oleutil.GetProperty(running.ToIDispatch(), "EnginePID"); pidErr == nil {
+				actionPID = uint32(pid.Val)
+				_ = pid.Clear()
+			}
 			_ = running.Clear()
 		} else {
 			err = fmt.Errorf("running: %w", comError(err))
@@ -101,17 +108,22 @@ func (windowsHost) RunTask(_ context.Context, name, definition string, session u
 	if err != nil {
 		return nil, err
 	}
-	return scheduledTask(name), nil
+	return scheduledTask{name, actionPID}, nil
 }
 
-type scheduledTask string
+type scheduledTask struct {
+	name      string
+	actionPID uint32
+}
+
+func (task scheduledTask) ActionPID() uint32 { return task.actionPID }
 
 func (task scheduledTask) ExitCode(ctx context.Context, limit time.Duration) (uint32, bool, error) {
 	const interval = 100 * time.Millisecond
 	for {
 		var state, result int64
 		err := withRootFolder(func(folder *ole.IDispatch) error {
-			registered, err := oleutil.CallMethod(folder, "GetTask", string(task))
+			registered, err := oleutil.CallMethod(folder, "GetTask", task.name)
 			if err != nil {
 				return comError(err)
 			}
@@ -149,7 +161,7 @@ func (task scheduledTask) ExitCode(ctx context.Context, limit time.Duration) (ui
 
 func (task scheduledTask) Delete() error {
 	return withRootFolder(func(folder *ole.IDispatch) error {
-		_, err := oleutil.CallMethod(folder, "DeleteTask", string(task), 0)
+		_, err := oleutil.CallMethod(folder, "DeleteTask", task.name, 0)
 		return comError(err)
 	})
 }

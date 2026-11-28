@@ -341,7 +341,7 @@ launch
 --wait-seconds
 3
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 3s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet
 stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -363,7 +363,7 @@ launch
 ### HOST ###
 task exit-code 2
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 2s; the task's action ended with code 2. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 2s; the task's action ended with code 2. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet
 stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -385,7 +385,7 @@ launch
 ### HOST ###
 game appears 42 0 0
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 1s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but its process (pid 42) was not a running game within 1s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet
 stage: no process
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
@@ -889,6 +889,54 @@ delete task aarma-launch-id1
 1
 
 ### TITLE ###
+launch does not adopt a game its task did not start
+### ARGS ###
+launch
+--allow-original-mission
+missions/fixture.VR
+--wait-seconds
+2
+### HOST ###
+game appears 42 1 0
+task pid 77
+### STDERR ###
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but its process (pid 77) was not a running game within 2s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet
+stage: no process
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
+launch adopts no game when the scheduler does not name the task's process
+### ARGS ###
+launch
+--allow-original-mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 0
+task pid 0
+### STDERR ###
+aarma launch: the game may or may not be starting: the task that starts it was told to run, and Task Scheduler did not say which process it started, so launch cannot tell its own game from one started another way and adopts none. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet
+stage: no process
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
 game-suite starts the game, runs the cases and stops it
 ### ARGS ###
 game-suite
@@ -1137,7 +1185,7 @@ missions/fixture.VR
 3
 ### STDOUT ###
 verdict: could_not_run
-reason: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 3s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
+reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
 cases: 0 passed, 0 failed, 100 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### CALLS ###
@@ -1148,7 +1196,7 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
-reason: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 3s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
+reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
 cases: 100, pass 0, fail 0, not_run 100, not_applicable 0
 ### EXIT ###
 3
@@ -1208,7 +1256,7 @@ game-suite looks for its fixture beside the program
 game-suite
 ### STDOUT ###
 verdict: could_not_run
-reason: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 30s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
+reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
 cases: 0 passed, 0 failed, 100 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### CALLS ###
@@ -1219,7 +1267,7 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
-reason: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 30s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
+reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
 cases: 100, pass 0, fail 0, not_run 100, not_applicable 0
 ### EXIT ###
 3

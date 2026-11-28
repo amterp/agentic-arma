@@ -41,6 +41,9 @@ type Handle interface {
 }
 
 type TaskRun interface {
+	// ActionPID is the process the task's action started, or 0 when the
+	// scheduler did not say.
+	ActionPID() uint32
 	// ExitCode waits up to limit for the task's action to finish.
 	ExitCode(ctx context.Context, limit time.Duration) (code uint32, finished bool, err error)
 	Delete() error

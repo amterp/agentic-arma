@@ -130,20 +130,28 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		requestedAt = clock.Now()
 		recordLaunch()
 	}
-	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, options.Wait)
+	// The task has done its work once its action has started, which it
+	// has when it reports a process. Deleting it before the wait means a
+	// launch that is interrupted while waiting leaves no task registered.
+	actionPID := task.ActionPID()
 	actionCode, actionEnded, actionErr := task.ExitCode(ctx, 0)
 	if err := task.Delete(); err != nil {
 		plan.Warnings = append(plan.Warnings, fmt.Sprintf("The scheduled task %q could not be deleted: %v. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN %s /F", name, err, name))
 	}
+	const checkFirst = "Before running launch again, look at the desktop or the process list for " + ExecutableName + ": launch refuses while a game of this user is running, and a game that is still starting is not listed yet"
+	if actionPID == 0 {
+		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, and Task Scheduler did not say which process it started, so launch cannot tell its own game from one started another way and adopts none. %s", ErrIndeterminate, checkFirst)
+	}
+	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, actionPID, options.Wait)
 	if !appeared {
-		detail := fmt.Sprintf("no game process appeared within %s", options.Wait)
+		detail := fmt.Sprintf("its process (pid %d) was not a running game within %s", actionPID, options.Wait)
 		if waitErr != nil {
 			detail = fmt.Sprintf("watching for the game's process failed: %v", waitErr)
 		}
 		if actionErr == nil && actionEnded {
 			detail += fmt.Sprintf("; the task's action ended with code %d", actionCode)
 		}
-		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, but %s. Look at the desktop, or the process list for %s. Running launch again is safe: it refuses while a game of this user is running", ErrIndeterminate, detail, ExecutableName)
+		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, but %s. %s", ErrIndeterminate, detail, checkFirst)
 	}
 	plan.Process = process
 	recordLaunch()
@@ -277,14 +285,17 @@ func desktopSession(ctx context.Context, host Host, userSID string) (Session, er
 	return session, nil
 }
 
-func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session uint32, limit time.Duration) (Process, bool, error) {
+// awaitGame waits for the process the task started to be listed as a game
+// in the desktop session. A game that someone else started in the meantime
+// is not the task's and is never returned.
+func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session, pid uint32, limit time.Duration) (Process, bool, error) {
 	for waited := time.Duration(0); ; waited += pollInterval {
 		games, err := runningGames(ctx, host, executable)
 		if err != nil {
 			return Process{}, false, err
 		}
 		for _, game := range games {
-			if game.Session == session {
+			if game.Session == session && game.PID == pid {
 				return game, true, nil
 			}
 		}
