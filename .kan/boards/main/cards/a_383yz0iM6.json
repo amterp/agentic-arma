@@ -3,13 +3,19 @@
   "alias": "find-out-whether-the",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_384a3ADAS",
       "body": "Agent-approved: it follows from the owner's ask for a bridge that works with nobody at the desk, and is research that changes nothing a user sees.",
       "author": "Alexander Terp",
       "created_at_millis": 1795902610760
+    },
+    {
+      "id": "c_385KXV5NO",
+      "body": "Result: focus was moved without a person. The bridge keeps answering when the game is covered or minimized, but with default options the game pauses and mission time stops; with -noPause it keeps running at about 58 frames a second. launch passes -noPause and status reports isGamePaused. Not tried: locked desktop, sleeping display, exclusive full-screen.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795904397811
     }
   ],
   "created_at_millis": 1795901185909,
@@ -20,13 +26,14 @@
   "labels": [
     "manual-verify"
   ],
-  "position": "Zz",
+  "position": "Zv",
   "provenance": "agent-approved",
   "title": "Find out whether the bridge goes silent when the game window loses focus",
   "type": "research",
-  "updated_at_millis": 1795902610781,
+  "updated_at_millis": 1795904397811,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795901185909},
-    {"field":"column","value":"in-progress","at":1795902610781}
+    {"field":"column","value":"in-progress","at":1795902610781},
+    {"field":"column","value":"review","at":1795904397790}
   ]
 }

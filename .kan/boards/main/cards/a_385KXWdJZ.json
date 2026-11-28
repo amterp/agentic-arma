@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "test-the-bridge-on",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795904397825,
+  "creator": "Alexander Terp",
+  "description": "The focus spike showed a covered or minimized game keeps answering with -noPause. It did not try a locked desktop, a sleeping display or exclusive full-screen, which are the states an unattended machine is usually in. Find out whether the game keeps running frames and whether screenshot still writes a frame in each.",
+  "effort": "s",
+  "id": "a_385KXWdJZ",
+  "labels": [
+    "manual-verify"
+  ],
+  "position": "aF",
+  "provenance": "agent-approved",
+  "title": "Test the bridge on an unattended desktop: locked, display asleep, exclusive full-screen",
+  "type": "research",
+  "updated_at_millis": 1795904397825,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795904397825}
+  ]
+}

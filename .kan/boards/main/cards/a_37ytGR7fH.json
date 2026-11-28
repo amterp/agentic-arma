@@ -6,19 +6,28 @@
   "blocked_by": [
     "a_37ytGMHFu"
   ],
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_385KXULkA",
+      "body": "Result: the ScriptError event attributes a request's own errors. Counting events across the request's unscheduled call separated 400 requests from 3,843 errors raised by other scripts with none crossing. Limits: an undefined variable read in unscheduled code raises no event and no log line; some errors end the calling function, so the addon detects an aborted request on the next frame; errors from code the request left behind arrive after the reply and are not attributed. Handlers must be added again per game state. Findings in docs/design.md, 'Script errors'.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795904397801
+    }
+  ],
   "created_at_millis": 1795889049679,
   "creator": "Alexander Terp",
   "description": "Errors are currently matched to a request by log range, which cannot tell a request's own error from one a mission script logged at the same time. Test whether the ScriptError mission event gives a tighter signal: raise one real error and one legitimate nil result, in Eden and in a preview, and record what each path reports.",
   "effort": "s",
   "id": "a_37ytGR7fH",
-  "position": "Zy",
+  "position": "Zw",
   "provenance": "approved",
   "title": "Spike: does the ScriptError event report errors in Eden and in preview",
   "type": "research",
-  "updated_at_millis": 1795902610791,
+  "updated_at_millis": 1795904397801,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049679},
-    {"field":"column","value":"in-progress","at":1795902610791}
+    {"field":"column","value":"in-progress","at":1795902610791},
+    {"field":"column","value":"review","at":1795904397780}
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "catch-an-undefined",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795904397839,
+  "creator": "Alexander Terp",
+  "description": "An undefined variable read in unscheduled code raises no ScriptError event and no log line, and the request returns nil like a legitimate nil. exec says an empty error list is not success, but an agent will still be misled. Options: lint the request text with HEMTT's undefined-variable rule before sending, or have the addon compare the result against a sentinel. Decide after exec exists.",
+  "effort": "s",
+  "id": "a_385KXXluq",
+  "position": "aG",
+  "provenance": "ai-proposed",
+  "title": "Catch an undefined variable in an exec request before it runs",
+  "type": "enhancement",
+  "updated_at_millis": 1795904397839,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795904397839}
+  ]
+}
