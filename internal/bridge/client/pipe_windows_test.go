@@ -61,13 +61,18 @@ func TestWindowsPipe(t *testing.T) {
 		t.Fatalf("wrong-owner open failed before checking the owner: %v", err)
 	}
 
-	conn := connectAfterDisconnect(t, ctx, pid)
+	conn, _, err := DialLocal(ctx, pid)
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer func() {
 		if conn != nil {
 			_ = conn.Close()
 		}
 	}()
-	if unexpected, _, err := DialLocal(ctx, pid); !errors.Is(err, ErrBusy) {
+	busyCtx, busyDone := context.WithTimeout(ctx, 10*time.Millisecond)
+	defer busyDone()
+	if unexpected, _, err := DialLocal(busyCtx, pid); !errors.Is(err, ErrBusy) {
 		if unexpected != nil {
 			unexpected.Close()
 		}
@@ -95,30 +100,15 @@ func TestWindowsPipe(t *testing.T) {
 	}
 	conn = nil
 
-	reconnected := connectAfterDisconnect(t, ctx, pid)
+	reconnected, _, err := DialLocal(ctx, pid)
+	if err != nil {
+		t.Fatal(err)
+	}
 	reconnected.Close()
 	select {
 	case <-payloadRead:
 		t.Fatal("an unverified connection sent payload data")
 	default:
-	}
-}
-
-func connectAfterDisconnect(t *testing.T, ctx context.Context, pid uint32) transport.Conn {
-	t.Helper()
-	for {
-		conn, _, err := DialLocal(ctx, pid)
-		if err == nil {
-			return conn
-		}
-		if !errors.Is(err, ErrBusy) {
-			t.Fatalf("open test pipe: %v", err)
-		}
-		select {
-		case <-ctx.Done():
-			t.Fatal(ctx.Err())
-		case <-time.After(time.Millisecond):
-		}
 	}
 }
 

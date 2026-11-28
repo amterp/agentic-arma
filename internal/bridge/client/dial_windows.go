@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 	"unsafe"
 
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
@@ -27,7 +28,26 @@ func DialLocal(ctx context.Context, pid uint32) (transport.Conn, uint32, error) 
 		}
 	}
 	conn, err := dialPipe(ctx, pid, sid, sid)
-	return conn, pid, err
+	if !errors.Is(err, ErrBusy) {
+		return conn, pid, err
+	}
+	// The previous client can have closed before the server disconnects its end.
+	retry := time.NewTicker(5 * time.Millisecond)
+	defer retry.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil, pid, ErrBusy
+		case <-retry.C:
+			conn, err := dialPipe(ctx, pid, sid, sid)
+			if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+				return nil, pid, ErrBusy
+			}
+			if !errors.Is(err, ErrBusy) {
+				return conn, pid, err
+			}
+		}
+	}
 }
 
 func dialPipe(ctx context.Context, pid uint32, nameSID, ownerSID *windows.SID) (transport.Conn, error) {
