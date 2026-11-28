@@ -26,6 +26,12 @@
       "body": "First slice landed: wire protocol (JSON via the engine's fromJSON and toJSON, decisions bridge-wire, bridge-pipe-identity, bridge-exec-errors), production extension and addon, aarma status and aarma exec, all against the fake game. The addon has been built and linted but never run in the game. Next: launch and stop (in progress), then the first production run in the game.",
       "author": "Alexander Terp",
       "created_at_millis": 1795905134100
+    },
+    {
+      "id": "c_385xJ8qrb",
+      "body": "Launch slice landed: aarma launch and aarma stop, through a one-shot interactive scheduled task registered over COM (decisions game-start-stop and launch-defaults). Defaults are a clean game: bridge mod only, an isolated reused profile, no raw game arguments. Exercised by hand on the real machine from a WSL shell and an ssh login. When workspaces exist, launch should refuse a mission outside one. Next: the first production run of the extension and addon in the game.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795905888066
     }
   ],
   "created_at_millis": 1795889049835,
@@ -40,7 +46,7 @@
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795905134100,
+  "updated_at_millis": 1795905888066,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049835}
   ]

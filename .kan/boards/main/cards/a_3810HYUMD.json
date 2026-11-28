@@ -6,18 +6,19 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795894086006,
   "creator": "Alexander Terp",
   "description": "Run over ssh with nobody at the desk: start the game, wait for the bridge, run the conformance cases and scenario fixtures, write a verdict file, stop the game. Reports clearly, and fails, when there is no desktop session or Steam is not running. It is occasional and observational, not a gate (docs/testing.md): its output feeds the fake game and the conformance cases.",
   "effort": "l",
   "id": "a_3810HYUMD",
-  "position": "a9",
+  "position": "Zz",
   "provenance": "approved",
   "title": "Game suite: one command runs conformance and scenarios in the real game",
   "type": "feature",
-  "updated_at_millis": 1795894549265,
+  "updated_at_millis": 1795905888109,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795894086006}
+    {"field":"column","value":"backlog-hi","at":1795894086006},
+    {"field":"column","value":"in-progress","at":1795905888109}
   ]
 }

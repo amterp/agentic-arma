@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "run-launch-and-stop",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795905888096,
+  "creator": "Alexander Terp",
+  "description": "Both callers in the hand tests had an administrator's token. Registering and running an interactive scheduled task from an ordinary user's login is untested.",
+  "effort": "xs",
+  "id": "a_385xJB5Ot",
+  "labels": [
+    "manual-verify"
+  ],
+  "position": "aI",
+  "provenance": "agent-approved",
+  "title": "Run launch and stop from a login without administrator rights",
+  "type": "research",
+  "updated_at_millis": 1795905888096,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795905888096}
+  ]
+}
