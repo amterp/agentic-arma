@@ -69,8 +69,8 @@ The fake game keeps the engine's contract, because the bugs worth catching live 
 buffer of 20,480 bytes, a queue of 100 callbacks that refuses more when it is full, callbacks
 that stay queued while no handler runs, a callback that is accepted and then lost at a change of
 state, a paused game that still runs frames and answers while mission time and `sleep` stand
-still, a script error that ends the code that would have replied, an undefined variable that
-raises no error, and handlers that stop when a preview starts.
+still, a script error that ends the code that would have replied, an undefined variable read in
+unscheduled code that raises no error, and handlers that stop when a preview starts.
 The design document's "What the engine does" lists what was measured. A test advances frames
 explicitly; nothing sleeps.
 
