@@ -3,7 +3,7 @@
   "alias": "delete-the-launch",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795905888081,
   "creator": "Alexander Terp",
   "description": "A launch killed while it waits for the game's process leaves its one-shot scheduled task registered. Deleting the task right after it is told to run would close that gap, if a task deleted before its action starts still runs. Check that on the real machine first.",
@@ -12,12 +12,13 @@
   "labels": [
     "security"
   ],
-  "position": "aH",
+  "position": "Zu",
   "provenance": "agent-approved",
   "title": "Delete the launch task before waiting for the game to appear",
   "type": "enhancement",
-  "updated_at_millis": 1795905888081,
+  "updated_at_millis": 1795907673628,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795905888081}
+    {"field":"column","value":"backlog-hi","at":1795905888081},
+    {"field":"column","value":"in-progress","at":1795907673628}
   ]
 }

@@ -3,18 +3,19 @@
   "alias": "confirm-another",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795907646000,
   "creator": "Alexander Terp",
   "description": "The first production run tried this once with a script reading an undefined variable, which raises no event at all, so it proved nothing. Repeat with a spawned script that raises a real ScriptError after the request returned.",
   "effort": "xs",
   "id": "a_386h2VQ4g",
-  "position": "aN",
+  "position": "Zv",
   "provenance": "agent-approved",
   "title": "Confirm another script's real errors stay out of an exec reply after the call completes",
   "type": "research",
-  "updated_at_millis": 1795907646000,
+  "updated_at_millis": 1795907673617,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795907646000}
+    {"field":"column","value":"backlog-hi","at":1795907646000},
+    {"field":"column","value":"in-progress","at":1795907673617}
   ]
 }
