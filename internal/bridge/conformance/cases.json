@@ -471,6 +471,30 @@
     }
   },
   {
+    "name": "a request right after the first status of a launch is rejected",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Start the game with a mission on the command line, and send exec as soon as status first answers.",
+      "observed": "Rejected with \"request requires a fresh hello on this connection\", and nothing ran. The editor was entered again between that status and the request, which clears the hello. The same request a second later completed."
+    }
+  },
+  {
+    "name": "the main menu answers differently before and after Eden",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read status at the main menu of a game started without a mission, and again at the main menu reached by closing Eden.",
+      "observed": "Started without a mission, with the menu's background scene: no pipe, and the client reported the bridge unavailable at once. After closing Eden: the pipe still accepted a connection and no reply came, so the client waited out its time limit. The main menu display stays loaded under Eden, so its load event does not fire again on the way back."
+    }
+  },
+  {
+    "name": "a new mission in Eden gets a new editor generation",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In Eden, run the new-mission action, confirm its dialog, and read status.",
+      "observed": "One OnMissionNew event fired, the editor generation rose by one, the game generation did not change, and the bridge kept answering."
+    }
+  },
+  {
     "name": "status reports paused while a state is loading",
     "probe": {
       "game_version": "2.22.154089",

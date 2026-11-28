@@ -73,7 +73,11 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	framesDone := make(chan struct{})
 	go func() {
 		defer close(framesDone)
-		for framesCtx.Err() == nil {
+		for frame := 1; framesCtx.Err() == nil; frame++ {
+			// As the real game does while it opens a mission.
+			if host.reentersEditor && (frame == 500 || frame == 1500) {
+				bridge.Enter(protocol.Eden)
+			}
 			bridge.Frame()
 			bridge.Clock.Advance(time.Millisecond)
 			time.Sleep(time.Millisecond)
@@ -139,12 +143,13 @@ func verdictSummary(t *testing.T, path string) string {
 }
 
 type fakeHost struct {
-	bridge      *bridgetest.Game
-	wrongNumber bool
-	root        string
-	now         time.Time
-	calls       strings.Builder
-	session     game.Session
+	bridge         *bridgetest.Game
+	wrongNumber    bool
+	reentersEditor bool
+	root           string
+	now            time.Time
+	calls          strings.Builder
+	session        game.Session
 
 	sessionErr, lockErr, registerErr, deleteErr, openErr error
 	noRegistry                                           bool
@@ -212,6 +217,8 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		h.openErr = game.ErrNotSameProcess
 	case "bridge silent":
 		h.bridge.Enter(protocol.Mode("main_menu"))
+	case "bridge reenters-editor":
+		h.reentersEditor = true
 	case "bridge wrong-number":
 		h.wrongNumber = true
 	default:

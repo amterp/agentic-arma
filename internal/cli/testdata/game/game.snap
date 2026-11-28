@@ -7,7 +7,7 @@ missions/fixture.VR
 game appears 42 1 2
 ### STDOUT ###
 Started the game.
-stage: bridge ready (mode eden, after 0.0 seconds)
+stage: bridge ready (mode eden, after 1.0 seconds)
 pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
@@ -60,7 +60,7 @@ my profile
 game appears 42 1 0
 ### STDOUT ###
 Started the game.
-stage: bridge ready (mode eden, after 0.0 seconds)
+stage: bridge ready (mode eden, after 1.0 seconds)
 pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
@@ -825,6 +825,31 @@ close result 0
 5
 
 ### TITLE ###
+launch waits until the game has stopped entering the editor
+### ARGS ###
+launch
+missions/fixture.VR
+### HOST ###
+game appears 42 1 0
+bridge reenters-editor
+### STDOUT ###
+Started the game.
+stage: bridge ready (mode eden, after 3.0 seconds)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
 launch reports a process whose bridge never answers
 ### ARGS ###
 launch
@@ -866,7 +891,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 24 passed, 0 failed, 0 not run, 37 not applicable
+cases: 24 passed, 0 failed, 0 not run, 40 not applicable
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -883,7 +908,7 @@ delete task aarma-close-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 61, pass 24, fail 0, not_run 0, not_applicable 37
+cases: 64, pass 24, fail 0, not_run 0, not_applicable 40
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -901,7 +926,7 @@ bridge wrong-number
 ### STDOUT ###
 Started the game (pid 42).
 verdict: fail
-cases: 23 passed, 1 failed, 0 not run, 37 not applicable
+cases: 23 passed, 1 failed, 0 not run, 40 not applicable
 failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
@@ -919,7 +944,7 @@ delete task aarma-close-id1
 ### VERDICT ###
 verdict: fail
 game: "Arma 3 fake"
-cases: 61, pass 23, fail 1, not_run 0, not_applicable 37
+cases: 64, pass 23, fail 1, not_run 0, not_applicable 40
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -939,12 +964,12 @@ desktop nobody
 ### STDOUT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+cases: 0 passed, 0 failed, 64 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+cases: 64, pass 0, fail 0, not_run 64, not_applicable 0
 ### EXIT ###
 3
 
@@ -959,12 +984,12 @@ desktop no-steam
 ### STDOUT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+cases: 0 passed, 0 failed, 64 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+cases: 64, pass 0, fail 0, not_run 64, not_applicable 0
 ### EXIT ###
 3
 
@@ -983,7 +1008,7 @@ bridge silent
 Started the game (pid 42).
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+cases: 0 passed, 0 failed, 64 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -1000,7 +1025,7 @@ delete task aarma-close-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+cases: 64, pass 0, fail 0, not_run 64, not_applicable 0
 ### EXIT ###
 3
 
@@ -1015,12 +1040,12 @@ game running 77 1
 ### STDOUT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+cases: 0 passed, 0 failed, 64 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+cases: 64, pass 0, fail 0, not_run 64, not_applicable 0
 ### EXIT ###
 3
 
@@ -1033,12 +1058,12 @@ game-suite
 game running 42 1
 ### STDOUT ###
 verdict: pass
-cases: 24 passed, 0 failed, 0 not run, 37 not applicable
+cases: 24 passed, 0 failed, 0 not run, 40 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 61, pass 24, fail 0, not_run 0, not_applicable 37
+cases: 64, pass 24, fail 0, not_run 0, not_applicable 40
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: main menu does not serve exec: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1051,12 +1076,12 @@ game-suite
 ### STDOUT ###
 verdict: could_not_run
 reason: <ROOT>/tools/missions/conformance.VR is not a mission: give a mission folder or its mission.sqm
-cases: 0 passed, 0 failed, 61 not run, 0 not applicable
+cases: 0 passed, 0 failed, 64 not run, 0 not applicable
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: <ROOT>/tools/missions/conformance.VR is not a mission: give a mission folder or its mission.sqm
-cases: 61, pass 0, fail 0, not_run 61, not_applicable 0
+cases: 64, pass 0, fail 0, not_run 64, not_applicable 0
 ### EXIT ###
 3
 

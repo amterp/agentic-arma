@@ -22,10 +22,17 @@ type LaunchOptions struct {
 	OwnProfile bool
 	Wait       time.Duration
 	TaskID     string
-	// BridgeReady asks the bridge in one process whether it answers, and
-	// describes what answered. Nil means the launch does not wait for it.
-	BridgeReady func(ctx context.Context, pid uint32) (string, error)
+	// BridgeReady asks the bridge in one process for its state. Nil means
+	// the launch does not wait for it.
+	BridgeReady func(ctx context.Context, pid uint32) (BridgeState, error)
 	BridgeWait  time.Duration
+}
+
+// BridgeState is what a bridge answered. Generation changes whenever the
+// game enters a state, which makes the bridge forget the request it was
+// about to serve.
+type BridgeState struct {
+	Mode, Generation string
 }
 
 type Launched struct {
@@ -36,8 +43,8 @@ type Launched struct {
 	Mods       []string
 	Mission    string
 	Warnings   []string
-	// Bridge describes the bridge once it answered; empty if it was not waited for.
-	Bridge       string
+	// Bridge is the state the bridge settled in; empty if it was not waited for.
+	Bridge       BridgeState
 	BridgeWaited time.Duration
 }
 
@@ -128,12 +135,22 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	if options.BridgeReady == nil || plan.Mission == "" {
 		return plan.Launched, nil
 	}
+	// Opening a mission enters the editor several times over its first
+	// frames, and each entry makes the bridge reject the request that
+	// follows a status. Ready means two answers in a row agree.
 	started := clock.Now()
-	var last error
+	last := errors.New("it never answered")
+	var previous BridgeState
 	for {
-		if plan.Bridge, last = options.BridgeReady(ctx, process.PID); last == nil {
-			plan.BridgeWaited = clock.Now().Sub(started)
+		state, err := options.BridgeReady(ctx, process.PID)
+		switch {
+		case err != nil:
+			last, previous = err, BridgeState{}
+		case state == previous:
+			plan.Bridge, plan.BridgeWaited = state, clock.Now().Sub(started)
 			return plan.Launched, nil
+		default:
+			last, previous = errors.New("it answered, and the game was still entering the editor"), state
 		}
 		if clock.Now().Sub(started) >= options.BridgeWait {
 			return plan.Launched, fmt.Errorf("%w within %s: %v. The game (pid %d) is still running; look at it at the desktop, or end it with `aarma stop`", ErrNoBridge, options.BridgeWait, last, process.PID)

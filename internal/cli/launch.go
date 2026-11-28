@@ -51,12 +51,12 @@ func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
 		Wait:       time.Duration(*flags.waitSeconds) * time.Second,
 		BridgeWait: time.Duration(*flags.bridgeWaitSeconds) * time.Second,
 		TaskID:     deps.NewID(),
-		BridgeReady: func(ctx context.Context, pid uint32) (string, error) {
+		BridgeReady: func(ctx context.Context, pid uint32) (game.BridgeState, error) {
 			status, err := bridge.Status(ctx, client.Target{PID: pid, Timeout: 2 * time.Second})
 			if err != nil {
-				return "", err
+				return game.BridgeState{}, err
 			}
-			return "mode " + string(status.Mode), nil
+			return game.BridgeState{Mode: string(status.Mode), Generation: status.Generation.Process + "/" + status.Generation.Session}, nil
 		},
 	}
 }
@@ -118,8 +118,8 @@ func launchStage(launched game.Launched, err error) string {
 	switch {
 	case err != nil:
 		return stageNoBridge
-	case launched.Bridge != "":
-		return fmt.Sprintf("%s (%s, after %.1f seconds)", stageReady, launched.Bridge, launched.BridgeWaited.Seconds())
+	case launched.Bridge != (game.BridgeState{}):
+		return fmt.Sprintf("%s (mode %s, after %.1f seconds)", stageReady, launched.Bridge.Mode, launched.BridgeWaited.Seconds())
 	}
 	return stageNoBridge + " (not waited for: the bridge does not serve at the main menu)"
 }
