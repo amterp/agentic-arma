@@ -55,3 +55,23 @@ Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
 1 of 1 matches shown.
 ### REQUESTS ###
 2
+
+### TITLE ###
+a truncated tar with a valid gzip checksum preserves the index
+### ARCHIVE ###
+truncated refresh
+### RUN wiki fetch ###
+### STDOUT ###
+Indexed 2 commands and 1 events from acemod/arma3-wiki 172ac2ac9c6c4cea695dfeda0d17353913bdd9d3 (2026-11-10).
+### RUN wiki fetch ###
+### STDERR ###
+aarma wiki: "read wiki archive: unexpected EOF"
+### EXIT ###
+1
+### RUN wiki search eraseNebula ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+{"kind":"command","name":"eraseNebula","argument_locality":"Unspecified","effect_locality":"Unspecified","syntax":[{"call":"eraseNebula","return_type":"Nothing"}]}
+1 of 1 matches shown.
+### REQUESTS ###
+2

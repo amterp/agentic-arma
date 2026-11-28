@@ -32,8 +32,7 @@ func TestWiki(t *testing.T) {
 
 func runWikiCase(t *testing.T, c *snap.Case) {
 	cache := t.TempDir()
-	fixture := buildWikiArchive(t, false)
-	invalid := buildWikiArchive(t, true)
+	fixture := buildWikiArchive(t, "")
 	requests := 0
 	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		requests++
@@ -42,8 +41,8 @@ func runWikiCase(t *testing.T, c *snap.Case) {
 			t.Fatalf("unexpected archive request %s %s", r.Method, r.URL)
 		}
 		archive := fixture
-		if c.Text("ARCHIVE") == "invalid refresh" && requests > 1 {
-			archive = invalid
+		if kind := c.Text("ARCHIVE"); requests > 1 && kind != "" {
+			archive = buildWikiArchive(t, kind)
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(bytes.NewReader(archive))}, nil
 	})}
@@ -65,7 +64,7 @@ type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-func buildWikiArchive(t *testing.T, invalid bool) []byte {
+func buildWikiArchive(t *testing.T, kind string) []byte {
 	t.Helper()
 	var buffer bytes.Buffer
 	compressed := gzip.NewWriter(&buffer)
@@ -109,23 +108,29 @@ syntax:
   - Colors applied to the sketch.
   effect: Global
 `)
-	add(root+"commands/eraseNebula.yml", `name: eraseNebula
-syntax:
-- call: Nular
-  params: []
-  ret: [Nothing, null]
-`)
 	add(root+"events/eden/NebulaPainted.yml", `id: NebulaPainted
 argument_loc: Local
 params:
 - name: canvas
   type: Object
 `)
-	if invalid {
-		add(root+"commands/broken.yml", "name: [unterminated")
-	}
-	if err := archive.Close(); err != nil {
-		t.Fatal(err)
+	if kind == "truncated refresh" {
+		if err := archive.Flush(); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		add(root+"commands/eraseNebula.yml", `name: eraseNebula
+syntax:
+- call: Nular
+  params: []
+  ret: [Nothing, null]
+`)
+		if kind == "invalid refresh" {
+			add(root+"commands/broken.yml", "name: [unterminated")
+		}
+		if err := archive.Close(); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := compressed.Close(); err != nil {
 		t.Fatal(err)

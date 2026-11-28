@@ -78,7 +78,7 @@ func readArchive(archive []byte) (Index, Counts, error) {
 	}
 	defer compressed.Close()
 	expanded := &io.LimitedReader{R: compressed, N: maxIndexBytes + 1}
-	input := tar.NewReader(expanded)
+	input := tar.NewReader(completeTar{Reader: expanded})
 	var index Index
 	var counts Counts
 	seen := make(map[string]bool)
@@ -140,6 +140,17 @@ func readArchive(archive []byte) (Index, Counts, error) {
 		return strings.Compare(recordKey(a), recordKey(b))
 	})
 	return index, counts, nil
+}
+
+type completeTar struct{ io.Reader }
+
+func (r completeTar) Read(p []byte) (int, error) {
+	// archive/tar accepts bare EOF between entries. Require the tar end blocks.
+	n, err := r.Reader.Read(p)
+	if err == io.EOF {
+		err = io.ErrUnexpectedEOF
+	}
+	return n, err
 }
 
 func readLimited(r io.Reader, max int64) ([]byte, error) {
