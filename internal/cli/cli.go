@@ -10,11 +10,13 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/check"
+	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/wiki"
 	"github.com/amterp/ra"
 )
 
 const name = "aarma"
+const exitFailed = 1
 const exitUsage = 2
 
 var parseMu sync.Mutex
@@ -25,6 +27,11 @@ type Dependencies struct {
 	HEMTT    check.Runner
 	Bridge   client.Client
 	Stdin    io.Reader
+	Game     game.Host
+	Clock    game.Clock
+	Env      func(string) string
+	// NewID returns a short random string, used to name one-shot scheduled tasks.
+	NewID func() string
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
@@ -33,6 +40,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	check := registerCheck(root, stdout)
 	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready.")
 	exec := registerLive(root, stdout, protocol.Exec, "Run SQF in Eden or single-player Arma 3.")
+	launch := registerLaunch(root, stdout)
+	stop := registerStop(root, stdout)
+	closeWindow := registerCloseWindow(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -55,6 +65,15 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *exec.used {
 		return exec.run(ctx, stdout, stderr, deps)
+	}
+	if *launch.used {
+		return launch.run(ctx, stdout, stderr, deps)
+	}
+	if *stop.used {
+		return stop.run(ctx, stdout, stderr, deps)
+	}
+	if *closeWindow.used {
+		return closeWindow.run(deps)
 	}
 	return 0
 }

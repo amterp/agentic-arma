@@ -1,0 +1,764 @@
+### TITLE ###
+launch opens a mission in Eden
+### ARGS ###
+launch
+missions/fixture.VR
+### HOST ###
+game appears 4242 1 2
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch without a mission keeps the main menu's scene
+### ARGS ###
+launch
+### HOST ###
+game appears 4242 1 0
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+mission: none (main menu)
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch takes the mission file, more mods and a profile directory
+### ARGS ###
+launch
+missions/fixture.VR/mission.sqm
+--mod
+mods/@one
+--mod
+mods/@two words é
+--profile-dir
+my profile
+### HOST ###
+game appears 4242 1 0
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma;<ROOT>/mods/@one;<ROOT>/mods/@two words é" -profiles="<ROOT>/my profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/my profile
+mods: <ROOT>/tools/@aarma
+      <ROOT>/mods/@one
+      <ROOT>/mods/@two words é
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma;<ROOT>/mods/@one;<ROOT>/mods/@two words é" -profiles="<ROOT>/my profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch with the player's own profile passes no profile argument
+### ARGS ###
+launch
+--own-profile
+### HOST ###
+game appears 4242 1 0
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma"
+mission: none (main menu)
+profile: the player's own
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch takes the game directory from the flag
+### ARGS ###
+launch
+--game-dir
+elsewhere
+### HOST ###
+game appears 4242 1 0
+game running 77 1
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/elsewhere/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+mission: none (main menu)
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/elsewhere/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/elsewhere
+delete task aarma-launch-id1
+
+### TITLE ###
+launch refuses own profile with a profile directory
+### ARGS ###
+launch
+--own-profile
+--profile-dir
+p
+### STDERR ###
+aarma launch: --own-profile and --profile-dir cannot be used together
+### EXIT ###
+2
+
+### TITLE ###
+launch refuses when nobody is logged on at the desktop
+### ARGS ###
+launch
+### HOST ###
+desktop nobody
+### STDERR ###
+aarma launch: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses when the desktop belongs to another user
+### ARGS ###
+launch
+### HOST ###
+desktop other-user
+### STDERR ###
+aarma launch: the desktop session belongs to another user (S-1-5-21-2000) and aarma is running as S-1-5-21-1000. The game can only be started in your own desktop session. Log on at the desktop as the user that runs aarma
+### EXIT ###
+1
+
+### TITLE ###
+launch says when the desktop session cannot be queried
+### ARGS ###
+launch
+### HOST ###
+desktop unknown
+### STDERR ###
+aarma launch: could not find out who is logged on at the desktop: access is denied. Nothing was started
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses when Steam is not running at the desktop
+### ARGS ###
+launch
+### HOST ###
+desktop no-steam
+### STDERR ###
+aarma launch: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses when a game is already running
+### ARGS ###
+launch
+### HOST ###
+game running 77 1
+### STDERR ###
+aarma launch: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
+### EXIT ###
+1
+
+### TITLE ###
+a same-named program elsewhere is not a running game
+### ARGS ###
+launch
+### HOST ###
+game elsewhere 77 1
+game appears 4242 1 0
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+mission: none (main menu)
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch refuses while another launch holds the lock
+### ARGS ###
+launch
+### HOST ###
+lock busy
+### STDERR ###
+aarma launch: another launch by this user is in progress, or the launch lock could not be taken: timed out waiting for it. Nothing was started
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a missing game directory
+### ARGS ###
+launch
+--game-dir
+nowhere
+### STDERR ###
+aarma launch: <ROOT>/nowhere/arma3_x64.exe is not there. Pass the Arma 3 install directory with --game-dir or set AARMA_GAME_DIR
+### EXIT ###
+1
+
+### TITLE ###
+launch says when the install directory is unknown
+### ARGS ###
+launch
+### HOST ###
+registry empty
+### STDERR ###
+aarma launch: could not find the Arma 3 install directory: no registry value. Pass --game-dir or set AARMA_GAME_DIR
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a missing bridge mod
+### ARGS ###
+launch
+--bridge-mod
+mods/@absent
+### STDERR ###
+aarma launch: the bridge mod directory <ROOT>/mods/@absent is not there. The game would start without the bridge. Pass --bridge-mod or set AARMA_BRIDGE_MOD
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a missing mod
+### ARGS ###
+launch
+--mod
+mods/@absent
+### STDERR ###
+aarma launch: the mod directory <ROOT>/mods/@absent is not there
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a mod path holding the game's separator
+### ARGS ###
+launch
+--mod
+mods/@semi;colon
+### STDERR ###
+aarma launch: the mod "<ROOT>/mods/@semi;colon" contains ';', which cannot be passed to the game safely. Move or rename it
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a profile path holding a percent sign
+### ARGS ###
+launch
+--profile-dir
+%TEMP%
+### STDERR ###
+aarma launch: the profile directory "<ROOT>/%TEMP%" contains '%', which cannot be passed to the game safely. Move or rename it
+### EXIT ###
+1
+
+### TITLE ###
+launch refuses a file that is not a mission
+### ARGS ###
+launch
+missions/fixture.VR/init.sqf
+### STDERR ###
+aarma launch: <ROOT>/missions/fixture.VR/init.sqf is not a mission: give a mission folder or its mission.sqm
+### EXIT ###
+1
+
+### TITLE ###
+launch does not replace a task of the same name
+### ARGS ###
+launch
+### HOST ###
+task exists
+### STDERR ###
+aarma launch: could not register and run the scheduled task "aarma-launch-id1" that starts the game: a scheduled task of that name already exists. Nothing was started
+### CALLS ###
+register task aarma-launch-id1: refused
+### EXIT ###
+1
+
+### TITLE ###
+launch reports a task it could not register
+### ARGS ###
+launch
+### HOST ###
+task refused
+### STDERR ###
+aarma launch: could not register and run the scheduled task "aarma-launch-id1" that starts the game: access is denied. Nothing was started
+### CALLS ###
+register task aarma-launch-id1: refused
+### EXIT ###
+1
+
+### TITLE ###
+launch is indeterminate when no process appears
+### ARGS ###
+launch
+--wait-seconds
+3
+### STDERR ###
+aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 3s. Check with `aarma stop` (it lists a running game) before launching again
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
+launch reports the action's exit code when it ended without a game
+### ARGS ###
+launch
+--wait-seconds
+2
+### HOST ###
+task exit-code 2
+### STDERR ###
+aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 2s; the task's action ended with code 2. Check with `aarma stop` (it lists a running game) before launching again
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
+a game in another session is not the one launched
+### ARGS ###
+launch
+--wait-seconds
+1
+### HOST ###
+game appears 4242 0 0
+### STDERR ###
+aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 1s. Check with `aarma stop` (it lists a running game) before launching again
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+### EXIT ###
+1
+
+### TITLE ###
+launch reports a task it could not delete
+### ARGS ###
+launch
+### HOST ###
+game appears 4242 1 0
+task undeletable
+### STDOUT ###
+Started the game.
+pid: 4242
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+mission: none (main menu)
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### STDERR ###
+aarma launch: warning: The scheduled task "aarma-launch-id1" could not be deleted: access is denied. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN aarma-launch-id1 /F
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1: refused
+
+### TITLE ###
+stop with nothing running succeeds
+### ARGS ###
+stop
+### STDOUT ###
+No game is running.
+
+### TITLE ###
+stop asks the game to close
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+### STDOUT ###
+The game closed when asked.
+pid: 77
+seconds: 2.5
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+
+### TITLE ###
+stop ends a game that ignores the request
+### ARGS ###
+stop
+--wait-seconds
+5
+### HOST ###
+game running 77 1
+game ignores-close
+### STDOUT ###
+The game was asked to close, did not, and its process was ended.
+pid: 77
+seconds: 7.5
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+end process 77
+
+### TITLE ###
+stop with no-kill leaves a game that ignores the request
+### ARGS ###
+stop
+--no-kill
+### HOST ###
+game running 77 1
+game ignores-close
+### STDERR ###
+aarma stop: the game (pid 77) was asked to close and is still running after 20s. It may be showing a dialog. Nothing was ended because of --no-kill
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### EXIT ###
+1
+
+### TITLE ###
+stop with kill does not ask
+### ARGS ###
+stop
+--kill
+### HOST ###
+game running 77 1
+### STDOUT ###
+The game's process was ended without asking it to close.
+pid: 77
+seconds: 2.5
+### CALLS ###
+end process 77
+
+### TITLE ###
+stop refuses kill with no-kill
+### ARGS ###
+stop
+--kill
+--no-kill
+### HOST ###
+game running 77 1
+### STDERR ###
+aarma stop: --kill and --no-kill cannot be used together
+### EXIT ###
+2
+
+### TITLE ###
+stop needs a pid when two games run
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+game running 78 1
+### STDERR ###
+aarma stop: more than one game is running: pid 77 (session 1), pid 78 (session 1). Name one with --pid
+### EXIT ###
+1
+
+### TITLE ###
+stop takes a pid
+### ARGS ###
+stop
+--pid
+78
+### HOST ###
+game running 77 1
+game running 78 1
+### STDOUT ###
+The game closed when asked.
+pid: 78
+seconds: 2.5
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 78 --created 178 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+
+### TITLE ###
+stop refuses a pid that is not the game
+### ARGS ###
+stop
+--pid
+500
+### HOST ###
+game running 77 1
+### STDERR ###
+aarma stop: pid 500 is not a game this command may stop: it must be <ROOT>/game/arma3_x64.exe running as the current user. Nothing was stopped
+### EXIT ###
+1
+
+### TITLE ###
+stop refuses a same-named program from another directory
+### ARGS ###
+stop
+--pid
+77
+### HOST ###
+game elsewhere 77 1
+### STDERR ###
+aarma stop: pid 77 is not a game this command may stop: it must be <ROOT>/game/arma3_x64.exe running as the current user. Nothing was stopped
+### EXIT ###
+1
+
+### TITLE ###
+stop does not touch a pid that was reused
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+game replaced
+### STDERR ###
+aarma stop: could not open the game's process (pid 77): the process is not the one that was listed. Nothing was stopped
+### EXIT ###
+1
+
+### TITLE ###
+stop does not end a game with no window on its own
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+close result 3
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: it has no window yet, or none that is visible. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### EXIT ###
+1
+
+### TITLE ###
+stop does not end a game when Windows refused the request
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+close result 4
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: Windows refused the close request. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### EXIT ###
+1
+
+### TITLE ###
+stop does not end a game the helper did not recognize
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+close result 5
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: its pid no longer names the same process. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### EXIT ###
+1
+
+### TITLE ###
+stop does not end a game when the request did not finish
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+close unfinished
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: the close request did not finish within 10s. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1
+### EXIT ###
+1
+
+### TITLE ###
+stop does not end a game it could not ask because nobody is at the desktop
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+desktop nobody
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: it runs in session 1, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### EXIT ###
+1
+
+### TITLE ###
+stop does not ask a game in a session without a desktop
+### ARGS ###
+stop
+### HOST ###
+game running 77 0
+### STDERR ###
+aarma stop: the game (pid 77) could not be asked to close: it runs in session 0, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+### EXIT ###
+1
+
+### TITLE ###
+stop reports a task it could not delete
+### ARGS ###
+stop
+### HOST ###
+game running 77 1
+task undeletable
+### STDOUT ###
+The game closed when asked.
+pid: 77
+seconds: 2.5
+### STDERR ###
+aarma stop: warning: The scheduled task "aarma-close-id1" could not be deleted: access is denied. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN aarma-close-id1 /F
+### CALLS ###
+register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/tools/aarma.exe
+  arguments: close-window --pid 77 --created 177 --image "<ROOT>/game/arma3_x64.exe"
+  directory: <ROOT>/tools
+delete task aarma-close-id1: refused
+
+### TITLE ###
+close-window passes the process identity and returns the result
+### ARGS ###
+close-window
+--pid
+77
+--created
+177
+--image
+C:\game\arma3_x64.exe
+### HOST ###
+close result 0
+### CALLS ###
+close main window of pid 77 created 177 image C:\game\arma3_x64.exe
+
+### TITLE ###
+close-window returns the refusal code
+### ARGS ###
+close-window
+--pid
+77
+--created
+177
+--image
+x
+### HOST ###
+close result 5
+### CALLS ###
+close main window of pid 77 created 177 image x
+### EXIT ###
+5
+
+### TITLE ###
+launch help
+### ARGS ###
+launch
+--help
+### STDOUT ###
+Start the game in the desktop session with the bridge mod loaded.
+
+Usage:
+  launch [mission] [OPTIONS]
+
+Arguments:
+      --mission str        (optional) Mission folder or mission.sqm to open in Eden. Without one the game starts at the main menu.
+      --game-dir str       (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
+      --bridge-mod str     (optional) The bridge mod's directory. Default: AARMA_BRIDGE_MOD, else @aarma beside this program.
+      --mod strs           (optional) A further mod directory to load. Repeatable. No other mod is loaded.
+      --profile-dir str    (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
+      --own-profile        Use the player's own profile and settings.
+      --wait-seconds int   How long to wait for the game's process to appear. Range: [1, 600] (default 30)
+
+Global options:
+  -h, --help   Print usage string.
+
+### TITLE ###
+stop help
+### ARGS ###
+stop
+--help
+### STDOUT ###
+Ask the game to close, and end its process if it does not.
+
+Usage:
+  stop [OPTIONS]
+
+Arguments:
+      --game-dir str       (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
+      --pid int            Which game to stop, when more than one is running. Range: [0, ) (default 0)
+      --wait-seconds int   How long to wait for the game to close before ending its process. Range: [1, 600] (default 20)
+      --kill               End the process without asking the game to close. Unsaved work is lost.
+      --no-kill            Never end the process: fail if the game does not close when asked.
+
+Global options:
+  -h, --help   Print usage string.

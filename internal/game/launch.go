@@ -1,0 +1,256 @@
+package game
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+const pollInterval = 500 * time.Millisecond
+
+type LaunchOptions struct {
+	Mission    string // a mission folder or its mission.sqm; empty for the main menu
+	GameDir    string
+	BridgeMod  string
+	Mods       []string
+	ProfileDir string
+	OwnProfile bool
+	Wait       time.Duration
+	TaskID     string
+}
+
+type Launched struct {
+	Process    Process
+	Executable string
+	Arguments  string
+	ProfileDir string // empty when the player's own profile is used
+	Mods       []string
+	Mission    string
+	Warnings   []string
+}
+
+// ErrIndeterminate means the task ran and no game process was seen in time.
+// The game may still be starting, so the caller must not simply retry.
+var ErrIndeterminate = errors.New("the game may or may not be starting")
+
+// ResolveExecutable finds the game's executable from the flag, or the
+// install directory the game recorded on this machine.
+func ResolveExecutable(host Host, gameDir string) (string, error) {
+	if gameDir == "" {
+		found, err := host.GameDir()
+		if err != nil {
+			return "", fmt.Errorf("could not find the Arma 3 install directory: %v. Pass --game-dir or set AARMA_GAME_DIR", err)
+		}
+		gameDir = found
+	}
+	executable, err := absolute(filepath.Join(gameDir, ExecutableName))
+	if err != nil {
+		return "", err
+	}
+	if !isFile(executable) {
+		return "", fmt.Errorf("%s is not there. Pass the Arma 3 install directory with --game-dir or set AARMA_GAME_DIR", executable)
+	}
+	return executable, checkPath("the game directory", executable)
+}
+
+func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) (Launched, error) {
+	plan, err := planLaunch(host, options)
+	if err != nil {
+		return Launched{}, err
+	}
+	unlock, err := host.Lock(ctx)
+	if err != nil {
+		return Launched{}, fmt.Errorf("another launch by this user is in progress, or the launch lock could not be taken: %v. Nothing was started", err)
+	}
+	defer unlock()
+
+	userSID, err := host.UserSID()
+	if err != nil {
+		return Launched{}, fmt.Errorf("could not read the current user's identity: %v. Nothing was started", err)
+	}
+	session, err := desktopSession(ctx, host, userSID)
+	if err != nil {
+		return Launched{}, err
+	}
+	if !session.SteamRunning {
+		return Launched{}, fmt.Errorf("Steam is not running in the desktop session (session %d). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again", session.ID)
+	}
+	running, err := host.Games(ctx, plan.Executable)
+	if err != nil {
+		return Launched{}, fmt.Errorf("could not list running games: %v. Nothing was started", err)
+	}
+	if len(running) > 0 {
+		return Launched{}, fmt.Errorf("a game is already running (pid %d, session %d). Use it, or end it with `aarma stop`", running[0].PID, running[0].Session)
+	}
+	if plan.ProfileDir != "" {
+		if err := os.MkdirAll(plan.ProfileDir, 0o700); err != nil {
+			return Launched{}, fmt.Errorf("could not create the profile directory: %v. Nothing was started", err)
+		}
+	}
+
+	name := "aarma-launch-" + options.TaskID
+	task, err := host.RunTask(ctx, name, taskDefinition(userSID, plan.Executable, plan.Arguments, filepath.Dir(plan.Executable)), session.ID)
+	if err != nil {
+		return Launched{}, fmt.Errorf("could not register and run the scheduled task %q that starts the game: %v. Nothing was started", name, err)
+	}
+	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, options.Wait)
+	actionCode, actionEnded, actionErr := task.ExitCode(ctx, 0)
+	if err := task.Delete(); err != nil {
+		plan.Warnings = append(plan.Warnings, fmt.Sprintf("The scheduled task %q could not be deleted: %v. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN %s /F", name, err, name))
+	}
+	if !appeared {
+		detail := fmt.Sprintf("no game process appeared within %s", options.Wait)
+		if waitErr != nil {
+			detail = fmt.Sprintf("watching for the game's process failed: %v", waitErr)
+		}
+		if actionErr == nil && actionEnded {
+			detail += fmt.Sprintf("; the task's action ended with code %d", actionCode)
+		}
+		return plan.Launched, fmt.Errorf("%w: the task that starts it ran, but %s. Check with `aarma stop` (it lists a running game) before launching again", ErrIndeterminate, detail)
+	}
+	plan.Process = process
+	return plan.Launched, nil
+}
+
+type launchPlan struct{ Launched }
+
+func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
+	var plan launchPlan
+	var err error
+	if plan.Executable, err = ResolveExecutable(host, options.GameDir); err != nil {
+		return plan, err
+	}
+	bridge := options.BridgeMod
+	if bridge == "" {
+		self, err := host.Executable()
+		if err != nil {
+			return plan, fmt.Errorf("could not find aarma's own location to look for the bridge mod: %v. Pass --bridge-mod", err)
+		}
+		bridge = filepath.Join(filepath.Dir(self), "@aarma")
+	}
+	for i, mod := range append([]string{bridge}, options.Mods...) {
+		what := "the mod"
+		if i == 0 {
+			what = "the bridge mod"
+		}
+		if mod, err = absolute(mod); err != nil {
+			return plan, err
+		}
+		if !isDir(mod) {
+			hint := ""
+			if i == 0 {
+				hint = ". The game would start without the bridge. Pass --bridge-mod or set AARMA_BRIDGE_MOD"
+			}
+			return plan, fmt.Errorf("%s directory %s is not there%s", what, mod, hint)
+		}
+		if err := checkPath(what, mod); err != nil {
+			return plan, err
+		}
+		plan.Mods = append(plan.Mods, mod)
+	}
+	if !options.OwnProfile {
+		profile := options.ProfileDir
+		if profile == "" {
+			local, err := host.LocalAppData()
+			if err != nil {
+				return plan, fmt.Errorf("could not find the local application data directory for the default profile: %v. Pass --profile-dir", err)
+			}
+			profile = filepath.Join(local, "aarma", "profile")
+		}
+		if plan.ProfileDir, err = absolute(profile); err != nil {
+			return plan, err
+		}
+		if err := checkPath("the profile directory", plan.ProfileDir); err != nil {
+			return plan, err
+		}
+	}
+	if options.Mission != "" {
+		mission, err := absolute(options.Mission)
+		if err != nil {
+			return plan, err
+		}
+		if isDir(mission) {
+			mission = filepath.Join(mission, "mission.sqm")
+		}
+		if filepath.Base(mission) != "mission.sqm" || !isFile(mission) {
+			return plan, fmt.Errorf("%s is not a mission: give a mission folder or its mission.sqm", mission)
+		}
+		if err := checkPath("the mission", mission); err != nil {
+			return plan, err
+		}
+		plan.Mission = mission
+	}
+
+	// -noPause keeps the mission running when the window is not in front.
+	arguments := []string{"-noPause", "-window", "-noSplash"}
+	if plan.Mission != "" {
+		// Only with a mission: without its background scene the main menu
+		// runs nothing per frame, and the bridge would never answer there.
+		arguments = append(arguments, "-skipIntro")
+	}
+	arguments = append(arguments, "-mod="+quoted(strings.Join(plan.Mods, ";")))
+	if plan.ProfileDir != "" {
+		arguments = append(arguments, "-profiles="+quoted(plan.ProfileDir))
+	}
+	if plan.Mission != "" {
+		arguments = append(arguments, quoted(plan.Mission))
+	}
+	plan.Arguments = strings.Join(arguments, " ")
+	return plan, nil
+}
+
+func desktopSession(ctx context.Context, host Host, userSID string) (Session, error) {
+	session, err := host.DesktopSession(ctx)
+	if err != nil {
+		return session, fmt.Errorf("could not find out who is logged on at the desktop: %v. Nothing was started", err)
+	}
+	if !session.LoggedOn {
+		return session, errors.New("nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again")
+	}
+	if session.UserSID != userSID {
+		return session, fmt.Errorf("the desktop session belongs to another user (%s) and aarma is running as %s. The game can only be started in your own desktop session. Log on at the desktop as the user that runs aarma", session.UserSID, userSID)
+	}
+	return session, nil
+}
+
+func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session uint32, limit time.Duration) (Process, bool, error) {
+	for waited := time.Duration(0); ; waited += pollInterval {
+		games, err := host.Games(ctx, executable)
+		if err != nil {
+			return Process{}, false, err
+		}
+		for _, game := range games {
+			if game.Session == session {
+				return game, true, nil
+			}
+		}
+		if waited >= limit {
+			return Process{}, false, nil
+		}
+		if err := clock.Sleep(ctx, pollInterval); err != nil {
+			return Process{}, false, err
+		}
+	}
+}
+
+func absolute(path string) (string, error) {
+	full, err := filepath.Abs(path)
+	if err != nil {
+		return "", fmt.Errorf("could not make %q an absolute path: %v", path, err)
+	}
+	return full, nil
+}
+
+func isFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
+}
