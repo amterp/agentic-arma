@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "launch-identifies",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795907645968,
+  "creator": "Alexander Terp",
+  "description": "launch takes the first matching game process that appears after its task ran. A game started by hand in that moment would be adopted, and game-suite would later stop it. Identify the process the task itself created.",
+  "effort": "s",
+  "id": "a_386h2SMk1",
+  "labels": [
+    "security"
+  ],
+  "position": "aL",
+  "provenance": "agent-approved",
+  "title": "launch identifies its game by the scheduled task's own process",
+  "type": "bug",
+  "updated_at_millis": 1795907645968,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795907645968}
+  ]
+}

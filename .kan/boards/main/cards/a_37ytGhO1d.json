@@ -32,6 +32,12 @@
       "body": "Launch slice landed: aarma launch and aarma stop, through a one-shot interactive scheduled task registered over COM (decisions game-start-stop and launch-defaults). Defaults are a clean game: bridge mod only, an isolated reused profile, no raw game arguments. Exercised by hand on the real machine from a WSL shell and an ssh login. When workspaces exist, launch should refuse a mission outside one. Next: the first production run of the extension and addon in the game.",
       "author": "Alexander Terp",
       "created_at_millis": 1795905888066
+    },
+    {
+      "id": "c_386h2NgEs",
+      "body": "First production run in the game done (game 2.22): launch, status, exec and stop work end to end from a WSL shell and an ssh login, and the addon, extension and wire protocol needed no change. launch now reports 'bridge ready' only after two agreeing status answers, because opening a mission enters the editor three times in its first frames; real launches are ready in about 18 s. Not checked in the game: standalone single-player, and polling after a missed wakeup. Remaining for the lap: workspace (in progress), save, preview, wait, screenshot, then the lap and its timings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795907645914
     }
   ],
   "created_at_millis": 1795889049835,
@@ -46,7 +52,7 @@
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795905888066,
+  "updated_at_millis": 1795907645914,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049835}
   ]

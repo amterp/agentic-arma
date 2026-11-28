@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "run-the-bridge-in-a",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795907645984,
+  "creator": "Alexander Terp",
+  "description": "Single-player mode outside an Eden preview has never run in the game: it is reached only from the main menu, where the bridge does not serve. Find a scriptable way from Eden or the command line into a single-player mission, or have a person start one, and run the conformance cases there.",
+  "effort": "s",
+  "id": "a_386h2U30K",
+  "position": "aM",
+  "provenance": "agent-approved",
+  "title": "Run the bridge in a standalone single-player mission",
+  "type": "research",
+  "updated_at_millis": 1795907645984,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795907645984}
+  ]
+}
