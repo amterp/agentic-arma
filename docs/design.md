@@ -1,7 +1,7 @@
 # Design
 
-Status: draft. The CLI provides reference lookup and mission lint. Settled decisions live in
-`.fencil/`.
+Status: draft. The CLI provides reference lookup, mission lint, bridge status, and SQF execution.
+Settled decisions live in `.fencil/`.
 
 ## Goal
 
@@ -269,6 +269,36 @@ because a typed write can be read back and checked, not because script is forbid
   SQF sides can disagree about what the addon supports.
 - The CLI and the addon exchange versions and capabilities when they connect, and refuse to
   work across a mismatch.
+
+## Bridge protocol
+
+The CLI connects to the game process over a pipe named for its Windows user SID and process ID.
+The server accepts one connection. Before sending a byte, the CLI checks the owner and server
+PID on the handle it opened. It opens the handle at identification level, which lets the server
+identify the client without using the client's token for access. See `bridge-pipe-identity`.
+
+Each frame carries a four-byte little-endian length followed by up to 256 KiB of UTF-8 JSON.
+The extension validates the frame and relays it without interpreting its fields. The callback
+wakes the addon. The addon reads the same mailbox from `EachFrame` when the wakeup is lost or
+refused. The extension includes a transport ticket and start and end flags with each chunk.
+It sizes each chunk to the actual output buffer and leaves complete UTF-8 characters in each
+chunk. The addon reassembles a request and claims its ticket once before executing it.
+
+The message schema lives in Go. It supplies the CLI names, request and reply structures, and
+the generated SQF protocol header and dispatch table. Game version 2.22.154089 round-tripped
+objects and quoted Unicode in Eden. Its native decoder returned nil for malformed text and
+top-level scalars. Its encoder rounded numbers to six significant digits and could silently
+turn an unsupported value nested in a collection into null. Messages use objects and string
+IDs and generations. An execution result carries its SQF type and text. The addon renders an
+integer as text for exact transfer and reserves nil for a nil result. See `bridge-wire`.
+
+`status` sends a read-only hello. For `exec`, the CLI uses the same connection and request ID
+to send one action with both generations from the hello reply. The CLI starts a monotonic
+deadline before connecting. It sends the remaining whole milliseconds after the hello. The
+addon measures elapsed game-clock time from the hello and accepts the action only before that
+budget expires. State changes invalidate the hello, and a connection closing clears its
+transport ticket. The DLL uses a 35-second connection limit. The CLI reports an action as
+indeterminate if delivery may have started and it cannot read a correlated result.
 
 ## How the mod is built
 
@@ -579,18 +609,10 @@ Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
   unproven for Steam. Asking the Steam client to start the game with the spike's arguments
   started nothing in 35 seconds, for a reason the spike could not see. It needs a person at the
   desktop to test.
-- **A program that takes the pipe's name first.** The extension refuses to start if its pipe
-  name already exists, but the spike's client sends to whatever answers at that name. A program
-  run by another account on the machine could create the pipe before the game does and receive
-  the CLI's requests. The CLI could check that the pipe's owner is its own user and open it so
-  that the server can identify but not impersonate it. Not built or tested.
-- **Connecting at the main menu.** A game started without a mission argument sits at the main
-  menu, where the bridge works only while the menu's background scene is running. How the CLI
-  takes such a game into Eden, or what it tells the agent when it cannot, is undecided.
+- **Connecting at the main menu.** The production addon serves supported game states only.
+  `status` reports the bridge unavailable at the main menu. How the CLI takes such a game
+  into Eden is undecided.
 - **How releases are built**, so a user can check that a binary matches a commit.
-- **The wire format.** One checked schema for operations, with shared test fixtures that both the
-  Go side and the SQF side must pass; the extension carries opaque bounded frames and does not
-  parse them. Whether generated types (protobuf) are worth adding is open.
 - **Mission files as text.** Placement goes through Eden first. Writing `mission.sqm` directly, or
   compiling it from a simpler checked format that agents write, is planned for after Eden-saved
   missions exist to learn the format from.

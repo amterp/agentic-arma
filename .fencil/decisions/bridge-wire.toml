@@ -1,0 +1,23 @@
+id = "bridge-wire"
+question = "How do the CLI and addon agree on bridge messages?"
+tags = ["bridge", "protocol"]
+paths = ["internal/bridge/protocol", "addons/main/protocol.hpp"]
+
+[[revisions]]
+id = "ia4t9mxt"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use versioned UTF-8 JSON objects and the game's native JSON conversion. Go defines the command,
+request, and reply. Generate the SQF field names, version, capabilities, and dispatch table from
+that definition. The DLL relays bounded frames without decoding their JSON.'''
+why = '''
+Protobuf tooling does not provide an SQF decoder. Native JSON keeps parsing in the engine and
+lets the Go package check the message shape. A probe in Eden on 2.22.154089 round-tripped quoted
+Unicode and confirmed the constraints in the conformance cases. The engine returns nil for
+malformed JSON and top-level scalars. Its output rounds numbers to six significant digits. IDs
+and generations are strings, and values carry an explicit SQF type and text.'''
+review = "The bridge's first wire format and schema source were selected during implementation."

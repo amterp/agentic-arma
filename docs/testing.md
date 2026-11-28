@@ -7,8 +7,11 @@ and the rules that keep it worth trusting.
 ## Local gate
 
 Run `./dev` from the repository root before committing. It builds all Go packages, runs `go vet`,
-and runs the test suite. On a fresh checkout, run `go mod download` to prime the Go module cache.
-The component tests use local fixtures and need no game or network.
+and runs the test suite. It checks the generated SQF protocol header, lints the addon with
+`hemtt check -e` when HEMTT is installed, and builds the Windows DLL when mingw-w64 is installed.
+The gate prints a skip for a missing tool. HEMTT may download its own reference data. On a fresh
+checkout, run `go mod download` to prime the Go module cache. The Go component tests use local
+fixtures and need no game or network.
 
 CLI tests run through the argument parser and compare stdout, stderr and the exit code against
 snapshots. To accept a changed snapshot, run `go test ./internal/cli -update=<file-name>` and
@@ -78,15 +81,30 @@ These tests cover the wire protocol, chunking, deadlines and stale-request rejec
 indeterminate-outcome rule, log cursors and error extraction, workspace copy, save verification
 and restore, and every command's output.
 
+For live commands the snapshots drive Ra through `cli.Run` with the real Go protocol and
+extension and an in-memory pipe. Tests create a fresh fake game and control both its frame
+delivery and the clock. The fake uses scripted evaluations with outputs the test can observe
+through another CLI command.
+
 ### Conformance cases
 
-A conformance case is a request and what must be true of the reply, written once as data. The
-component tests run every case against the fake game. The game suite runs the same cases against
-the real game. A case that passes on the fake and fails in the game means the fake is wrong, and
-the fix is to the fake first, then to whatever relied on it.
+[The conformance cases](../internal/bridge/conformance/cases.json) record an engine action or
+wire request and its expected result. The Go runner drives the fake game through the real
+extension for these cases. Wire cases can negotiate a hello, override a field in the action,
+change generation, reconnect, advance the clock, and check the resulting reply. The data also
+retains observations made with a spike or codec probe, with the game version and expected
+observation. The fake runner skips those observations until it models the corresponding
+behavior.
 
-This is the rule that stops the fast half from drifting into fiction. When the game surprises us,
-the surprise becomes a conformance case before it becomes a code change.
+Run `go test ./internal/bridge/conformance -v` to see the individual results. Reuse the wire
+cases against the production addon in the game. This is especially important for version,
+mode, deadline, connection, and generation checks, since the component suite executes a
+fake addon. When the game behaves differently, add the observation as a conformance case
+before changing the fake and the code that relies on it.
+
+On Windows, `go test ./internal/bridge/client -run TestWindowsPipe -v` exercises the real
+named pipe with no game. It covers same-user connection, owner mismatch, remote refusal,
+server collision, canceled reads, and reuse of the listener.
 
 ### Game suite
 

@@ -2,8 +2,8 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-The CLI can look up SQF commands and event handlers and check mission scripts. The live bridge is
-in development.
+The CLI can check the live bridge, run SQF, look up commands and event handlers, and check
+mission scripts. The first version of the production addon is ready for in-game verification.
 [docs/design.md](docs/design.md) describes how the parts fit together.
 
 The project has three parts:
@@ -15,6 +15,47 @@ The project has three parts:
   the game (the classes in your modset, terrain), and reviewed notes.
 
 It covers the Eden editor and single-player missions on Windows. Multiplayer is out of scope.
+
+## Live bridge
+
+Build the addon with HEMTT and put the 64-bit Windows extension at the root of the built mod.
+From a shell with Go, HEMTT, and mingw-w64 on its path, run:
+
+```sh
+hemtt dev
+scripts/build-extension .hemttout/dev
+GOOS=windows GOARCH=amd64 go build -o .hemttout/aarma.exe ./cmd/aarma
+```
+
+When building from WSL, copy `aarma_x64.dll` and `addons/aarma_main.pbo` from `.hemttout/dev` into
+a Windows folder, preserving that layout. Load the built mod in 64-bit Arma 3 with BattlEye
+disabled, then open a mission in Eden or single-player. Run the Windows CLI on the game machine
+from the desktop or an SSH login as the same Windows user.
+
+```sh
+aarma status
+aarma exec '1 + 1'
+aarma exec --timeout 8s --script=- < probe.sqf
+```
+
+Use `--pid` if more than one game is running. Both commands default to a five-second timeout and
+accept durations from 1 ms through 30 seconds. The complete request or reply fits in 256 KiB,
+including the JSON envelope. `status` reports the game mode, protocol version, capabilities, and
+game and editor generations after a reply from the addon.
+
+`exec` reports the output as an SQF type and string, or a JSON null for nil. The initial command
+can report `script_errors: "unavailable"`. A completed request and a nil result give no verdict
+about the scenario. Before any SQF runs, the addon can reject an expired request or one for an
+earlier editor session. If SQF may have run and its reply is lost, `aarma` reports
+`indeterminate` and the request ID. Check the game state before deciding whether to try again.
+
+| Exit code | Live command outcome |
+|---|---|
+| 0 | Bridge status confirmed or execution returned a result |
+| 1 | The addon rejected the request or observed a script error |
+| 2 | Invalid command arguments or script input |
+| 3 | Bridge unavailable, protocol mismatch, or reply too large to return |
+| 4 | Execution indeterminate |
 
 ## Command reference
 

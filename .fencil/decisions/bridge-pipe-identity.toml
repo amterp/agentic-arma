@@ -1,0 +1,22 @@
+id = "bridge-pipe-identity"
+question = "How does the CLI find the local game bridge and verify its owner?"
+tags = ["bridge", "security"]
+paths = ["internal/bridge/client/dial_windows.go", "internal/bridge/pipeserver", "internal/bridge/winio"]
+
+[[revisions]]
+id = "0wtaj712"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Name the local pipe for the Windows user SID and game process ID. Restrict it to one local
+instance owned by that user. The CLI verifies owner SID and server PID on the open handle before
+sending a request and selects identification-level impersonation when it opens the connection.'''
+why = '''
+Both sides can derive the address across a desktop and an SSH login without a daemon, a
+discovery file, or a per-launch secret. Checking the same handle used to send prevents a
+pipe owned by another local user from receiving a request even when it has the expected name.
+Identification-level impersonation lets the server identify the client without acting as it.'''
+review = "The endpoint naming scheme and handle checks were selected during implementation."
