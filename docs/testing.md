@@ -36,7 +36,7 @@ against the real game on a Windows machine. A shared set of cases keeps the fake
 | Component tests | every change, in CI and locally, in seconds | nothing | Does our code do what we intend, given the game behaves as we believe? |
 | Addon lint | every change | HEMTT | Is our own SQF free of the defects a linter can see? |
 | Conformance cases | both halves | fake game, or real game | Does the fake game behave like the real one? |
-| Game suite | before merging a change to the addon, extension or protocol; after each game update | Windows, Arma 3, a desktop session | Does it work in the game? |
+| Game suite | occasionally: at a milestone, after a game update, when the fake game is in doubt | Windows, Arma 3, a desktop session | Does the game still behave as the fake game says? |
 
 ### Component tests
 
@@ -72,15 +72,18 @@ the surprise becomes a conformance case before it becomes a code change.
 
 ### Game suite
 
-One command, run by an agent over ssh with nobody at the desk: start the game, wait for the
-bridge, run the conformance cases, run the scenario fixtures, collect a verdict file, stop the
-game. It includes the warm lap from the design (edit, save, preview, assert, return) as its first
-scenario, and reruns the probes attached to knowledge notes.
+The game suite is not a gate. Starting the game is slow and a real game is a flaky test subject,
+so everyday changes ship on the component tests alone. The game suite's job is to observe: it
+tells us how the game responds and what it offers, and what it finds goes into the fake game and
+the conformance cases, which is where the confidence for the next hundred changes comes from.
 
-It cannot run on hosted CI: it needs a licensed copy of the game and a graphics card. It runs on a
-contributor's Windows machine, and its verdict file is attached to the change. When the machine
-has no desktop session or Steam is not running, the suite says exactly that and exits; it never
-reports a pass it did not earn.
+It is one command an agent can run with nobody at the desk: start the game, wait for the bridge,
+run the conformance cases and the scenario fixtures, write a verdict file, stop the game. It is
+run when there is a reason: a milestone, a game update, a new kind of engine interaction, or a
+suspicion that the fake game has drifted. When the machine has no desktop session or Steam is not
+running, it says exactly that and exits; it never reports a pass it did not earn.
+
+It cannot run on hosted CI, which has neither the game nor a graphics card.
 
 ## Rules
 

@@ -297,8 +297,9 @@ lesson 3, and it is what "the scenario works" means in this project.
 ## Testing
 
 [testing.md](testing.md) describes the suite. In short: component tests run the real CLI and
-extension against a fake game in seconds; a real-game suite runs unattended on a Windows machine;
-and a shared set of conformance cases, run against both, keeps the fake game honest. Logic is kept
+extension against a fake game in seconds and are the gate for everyday changes; a real-game suite
+is run occasionally to observe how the game behaves; and a shared set of conformance cases, run
+against both, carries what it observes back into the fake game. Logic is kept
 out of SQF wherever it can live in Go, because SQF can only be tested in the game.
 
 ## Build order

@@ -17,3 +17,27 @@ drifts from the engine gives false confidence; running the same cases against th
 what detects drift. SQF cannot be executed outside the game, so every decision moved into Go is a
 decision the fast tests can check. The owner asked for automated testing from the first day and
 for it not to cost speed.'''
+
+[[revisions]]
+id = "uiy4tr16"
+base = "ahdolbz8"
+date = 2026-11-28
+recorded_by = "other"
+level = "shown"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Component tests run the real CLI and extension code against a fake game, and are the gate for everyday changes. A real-game suite is run occasionally, to observe how the game behaves; what it observes is carried into the fake game through conformance cases that run against both. Logic lives in Go, not SQF, wherever it can."
+why = '''
+Agents build most of the project, so the suite has to decide what ships without a person in the
+loop, and it has to be fast. A fake game makes most tests run in seconds anywhere, but a fake that
+drifts from the engine gives false confidence; running the same cases against the real game is
+what detects drift. SQF cannot be executed outside the game, so every decision moved into Go is a
+decision the fast tests can check. The owner asked for automated testing from the first day and
+for it not to cost speed.'''
+change = "The real-game suite is occasional and observational, not a regular gate, after the owner's feedback."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "I'm a little skeptical of the real game suite. That should certainly not become the regular thing that we run just because I think it'll be quite slow and potentially flaky. I do like the idea of having a fake game ... We need to observe and practice how the game responds to things and what API is offered, etc. And we can improve the fake game for integration testing purposes."
+  note = "Feedback on the first version of the testing document, which ran the real-game suite before merging any change to the addon, extension or protocol."
