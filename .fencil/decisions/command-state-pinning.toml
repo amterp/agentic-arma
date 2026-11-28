@@ -1,0 +1,19 @@
+id = "command-state-pinning"
+question = "How does a command that takes several steps avoid acting on a game state it did not choose?"
+tags = ["bridge", "protocol"]
+paths = ["internal/bridge/client", "internal/bridge/drive", "addons/main/functions/fn_admitPreview.sqf"]
+
+[[revisions]]
+id = "d647f928"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Each request is sent only if the hello taken just before it reports the same process, game generation, editor generation and mode as the state the command read; otherwise nothing is sent and the command says the game changed. The steps that end a preview also carry a serial the addon counts from Eden's preview event, and the addon rejects them for any other preview and for a mission not started from the editor. Once the game has acknowledged a request, a command that cannot confirm the effect exits 4 (indeterminate) and never sends it again. Save reports three facts apart: the game reported this save, the file was rewritten, the contents changed; a rewrite with identical bytes counts as saved, and a mission with no folder is refused.
+'''
+why = '''
+Every request takes a fresh hello, so without a pin a second request would bind to whatever state the game is in by then: a save could save a mission Eden opened after the file was read, and a close could close a later debriefing. Generations rise by varying amounts across a preview's transitions, so they cannot tie the steps of ending a preview together; a serial counted by the addon can. The save count is read inside the handler around the action, so it describes this save and not one made from the editor's menu a moment earlier. Reporting an unconfirmed effect as a failure would invite a retry of something that may have happened.
+'''
+review = "Adds a pin to the client and a preview serial to the protocol, and fixes what save and preview report; chosen during implementation after a plan review found the unpinned design unsafe."

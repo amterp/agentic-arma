@@ -65,7 +65,9 @@ still need a helper in the desktop session, and the first spike showed neither d
 - **Capturing a frame.** The engine's `screenshot` command writes a PNG of the rendered scene,
   without the editor's interface, under the profile directory within a second. It accepts a file
   name or a relative path below its own `Screenshots` folder and refuses absolute paths and `..`.
-  The CLI reads the file from disk.
+  The CLI reads the file from disk. `aarma screenshot` chooses the file name itself, so the file
+  cannot be one that was already there, and reports success only once a whole PNG is at that
+  path: the engine's command returns true even when it then writes nothing.
 
 `launch` builds every argument the game receives and prints them: `-noPause`, `-window`,
 `-noSplash`, the mods, the profile directory, and with a mission `-skipIntro` and the path to its
@@ -79,10 +81,19 @@ file, and some select multiplayer hosting. For a mission, `launch` requires an a
 workspace copy by default. `--workspace` names a workspace directly and `--allow-original-mission`
 permits an external mission path.
 
-When the task ran and no game process appeared within the wait, `launch` reports that the outcome
-is unknown, since the game may still be starting. It records the report directory and mission
-as soon as Windows accepts the start and adds the process identity when it appears. By default
-`log` reads the recorded report directory.
+`launch` takes as its game only the process the task started. Task Scheduler names that process
+when the task is told to run (measured: for a task with one action it is the action's own
+process, already started), and `launch` waits for that process ID to be listed as a game of this
+user in the desktop session. A game someone starts by hand in the same seconds is never adopted.
+The task is deleted as soon as it has been told to run, before the wait, so an interrupted
+`launch` leaves no task registered; a task deleted 38 ms after it was told to run still ran its
+action in both runs that tried it. When the scheduler names no process, or that process is not a
+running game within the wait, `launch` reports that the outcome is unknown and does not report a
+failure, since the game may still be starting.
+
+`launch` records the report directory and mission as soon as Windows accepts the start, and adds
+the process identity when the process appears. By default `log` reads the recorded report
+directory.
 
 With a mission, `launch` then waits for the bridge and names the stage it reached: `no process`,
 `process but no bridge`, or `bridge ready`. Ready means two `status` answers a second apart with
@@ -372,6 +383,28 @@ budget expires. State changes invalidate the hello, and a connection closing cle
 transport ticket. The DLL uses a 35-second connection limit. The CLI reports an action as
 indeterminate if delivery may have started and it cannot read a correlated result.
 
+Every operation after the hello is admitted the same way `exec` is, by one addon function, and
+then only in the game states its definition lists. A typed operation carries data and never
+script: `eden_mission`, `eden_save`, `eden_set_attribute`, `screenshot`, `preview_start`,
+`preview_state`, `mission_end` and `debriefing_close`. Each has a handler of a few lines that
+makes the engine calls and returns what the engine said; sequencing, polling, comparing and file
+checks are in Go. The protocol version is unchanged and so is the hello. The addon lists one
+capability per operation, and a command checks every capability it will need before its first
+write, so an older addon is named and nothing is sent to it.
+
+A reply to a typed operation is `completed` with every field of its type, or `rejected` with a
+reason and no other field. The client refuses a completed reply with a field missing, so a field
+the addon left out cannot be read as zero or false. Engine values in a reply are tagged
+(`["s", text]`, `["b", bool]`, `["n", decimal text]`, `["a", [...]]`, `["nil"]`, or
+`["other", type, text]`), with numbers as text at 20 decimals because the engine's encoder
+would round them. The CLI compares them as the 32-bit floats the engine holds.
+
+A command that takes more than one step sends each request only to the state it read. The
+client compares the process, both generations and the mode of the new hello with the ones the
+command chose, and sends nothing when they differ. The steps that end a preview also carry a
+serial the addon counts from Eden's own preview event, and are rejected for any other preview
+and for a mission that was not started from the editor.
+
 ## How the mod is built
 
 The addon follows the conventions Arma modders already use, so the repository reads as a normal
@@ -635,16 +668,45 @@ was needed. What the run added:
 - **Paused states answer.** The debriefing is paused throughout, and `status` and `exec` still
   answered. `status` also reported paused for a moment after entering Eden or a preview.
 - **The main menu.** A game started without a mission, with the menu's background scene, has no
-  pipe, and `status` says so at once. At the main menu reached by closing Eden the pipe still
-  accepts a connection and nothing answers, so `status` waits out its time limit: the menu's
-  display stays loaded under Eden and its load event, where the addon suspends, does not fire
-  again.
+  pipe, and `status` says so at once. At the main menu reached by closing Eden the pipe at first
+  still accepted a connection and nothing answered, so `status` waited out its time limit: the
+  menu's display stays loaded under Eden and its load event, where the addon suspends, does not
+  fire again. Eden's own display raises an unload event when the editor closes and at no point
+  of a preview, so the addon now stops its pipe server there, and `status` says unavailable at
+  once in both cases.
 
 Not checked: a mission started outside the editor, which is reached only from the main menu; the
 main menu without a background scene at startup; and delivery by polling after a missed wakeup,
-which the production build cannot be made to miss. Another script's errors after a completed
-call were tried once, with a spawned script reading an undefined variable, which raises no
-event at all, so that check showed nothing.
+which the production build cannot be made to miss.
+
+#### The lap's operations in the game
+
+The typed operations and their commands ran in game version 2.22.154089 on a copy of the fixture
+mission. The game suite passed with 54 cases run there. What the game showed:
+
+- **Saving.** A mission opened by its `mission.sqm` path from a folder outside the profile's
+  missions directory is saved back into that folder. The save action returned nothing, raised
+  Eden's mission-saved event inside the call, and opened no dialog. Only `mission.sqm` changed,
+  rewritten as text (the fixture is not binarized). `save` therefore counts that event in the
+  addon, reads the count just before and just after the action, and compares the file's size,
+  time and SHA-256 from before and after. It reports the three facts apart.
+- **Attributes.** The engine's write command returned true for every write tried: an attribute
+  that does not exist, a number written to a name (held as an empty string), a skill of 2 (held
+  as 1) and a rotation of 400 degrees (held as 39.99998855590820312500). A position of
+  4000.123456 was received and held as 4000.12353516. The read-back, not the return value, is
+  the evidence, which is what `edit` reports. An entity ID that names nothing reads as -1.
+- **Screenshots.** With a profile directory set, the file lands under
+  `Users/<profile name>/Screenshots` below it, as a whole PNG within three seconds. A name with a
+  subfolder works with either slash.
+- **A preview.** Ending a preview and closing its debriefing took 2.4 seconds, and starting one
+  2.1 to 2.6 seconds including the wait for the mission clock. Eden's preview event carries no
+  data the addon needs; the addon counts it.
+- **Another script's errors.** A spawned script that raised a real error, on the calling frame's
+  scheduler pass and one second later, left the `exec` that spawned it and every later `exec`
+  reporting none observed. The errors were in the game's log, where `log --errors` finds them.
+- **One lap** on the fixture, without the workspace steps: change an attribute, save, start a
+  preview, wait for a condition, capture a frame, end the preview and return to Eden took 6.9
+  seconds the first time after a launch and 6.4 the second. The launch before it took 18.2.
 
 ## Operations
 
@@ -664,6 +726,13 @@ First cut. Names are placeholders.
 | eden | `look` | Point the editor camera at an entity or position, capture, restore the camera |
 | eden | `sync`, `save`, `checkpoint`, `restore` | Bring edited script files into the workspace copy; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
+
+Built so far: `launch`, `stop`, `status`, `exec`, `wait`, `log`, `screenshot`, `save`, `preview`,
+and of `edit` one operation, which changes one attribute of an entity named by its Eden ID and
+returns what the engine received and holds. `wait` runs its condition again and again from the
+CLI and is not an operation of the bridge: a wait inside the addon would end at every change of
+game state, which is what most waits are for. Its condition therefore must change nothing, and
+one that is true for less than a poll interval can be missed.
 | test | `test` | Run a scenario test and return a verdict record |
 | knowledge | `wiki`, `classes`, `terrain`, `notes` | Look up reference, game data and notes |
 | offline | `check` | Run the offline checks on a mission folder |
@@ -732,9 +801,8 @@ Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
   started nothing in 35 seconds, for a reason the spike could not see. It needs a person at the
   desktop to test.
 - **Connecting at the main menu.** The production addon serves supported game states only.
-  `status` reports the bridge unavailable at the main menu of a game started there, and gets no
-  answer at the main menu reached by closing Eden. How the CLI takes such a game into Eden is
-  undecided, and so is whether the addon should close its pipe when Eden closes.
+  `status` reports the bridge unavailable at the main menu, however it was reached. How the CLI
+  takes such a game into Eden is undecided.
 - **A mission played outside the editor.** The bridge's single-player mode has not run in the
   game: nothing the bridge can do reaches it.
 - **How releases are built**, so a user can check that a binary matches a commit.

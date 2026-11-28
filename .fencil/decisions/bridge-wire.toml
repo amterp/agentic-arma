@@ -21,3 +21,20 @@ Unicode and confirmed the constraints in the conformance cases. The engine retur
 malformed JSON and top-level scalars. Its output rounds numbers to six significant digits. IDs
 and generations are strings, and values carry an explicit SQF type and text.'''
 review = "The bridge's first wire format and schema source were selected during implementation."
+
+[[revisions]]
+id = "8s9b03km"
+base = "ia4t9mxt"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use versioned UTF-8 JSON objects and the game's native JSON conversion. Go defines each operation: its name, capability, handler, the game states it is admitted in, and its request and reply. Generate the SQF field names, version, capabilities, messages and dispatch table from that definition. The DLL relays bounded frames without decoding their JSON. Every request after the hello embeds one action header (ID, both generations, remaining milliseconds) and is admitted by one addon function. A new operation is announced by a capability of its own in the hello; the version stays "1" and the hello's shape does not change. A reply to a typed operation is completed with every field of its type, or rejected or too large with a reason and no other field, and the client refuses anything else. Engine values in a typed reply are a tagged tree with numbers as decimal text.
+'''
+why = '''
+Protobuf tooling does not provide an SQF decoder. Native JSON keeps parsing in the engine and lets the Go package check the message shape. A probe in Eden on 2.22.154089 round-tripped quoted Unicode and confirmed the constraints in the conformance cases. The engine returns nil for malformed JSON and top-level scalars. Its output rounds numbers to six significant digits, so a number an operation reads back travels as text at 20 decimals and Go compares it as a 32-bit float. An existing client rejects unknown hello fields, so adding operations must not change the hello or the version; a capability per operation lets a command name what an older addon lacks before it writes anything. Requiring every field of a completed reply keeps a field the addon left out from reading as zero or false.
+'''
+change = "Typed operations were added beside exec. The answer now says how a new operation is announced, what a typed reply must carry, and how engine values cross the wire."
+review = "Extends the first wire format with typed operations, a capability rule and a value encoding, all chosen during implementation."

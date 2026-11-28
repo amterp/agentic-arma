@@ -1,0 +1,19 @@
+id = "suite-own-mission"
+question = "Which mission may the game suite change or save?"
+tags = ["testing", "bridge"]
+paths = ["internal/gamesuite", "internal/cli/gamesuite.go", "internal/bridge/conformance"]
+
+[[revisions]]
+id = "8kg1zei6"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Only a copy of the fixture mission that the run made in a new temporary directory, and only after Eden confirms it has that folder open. Cases marked as changing or saving the mission are not applicable when the suite is attached to a running game or given a mission by path. The copy is removed when the run ends.
+'''
+why = '''
+The suite can be pointed at any mission and any running game, and several operations now edit and save what Eden has open. A user's mission must never be edited or saved by a test run. Comparing the folder Eden reports with the copy as files, not as text, makes two spellings of one path agree.
+'''
+review = "A safety rule for the game suite chosen during implementation; a plan review raised the risk."

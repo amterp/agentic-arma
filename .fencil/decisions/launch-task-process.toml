@@ -1,0 +1,19 @@
+id = "launch-task-process"
+question = "Which process does launch take as the game it started, and when is the launch task deleted?"
+tags = ["security", "cli", "windows"]
+paths = ["internal/game/launch.go", "internal/game/tasks_windows.go"]
+
+[[revisions]]
+id = "uasx19c2"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Only the process Task Scheduler names for the task it was told to run, once that process ID is listed as a game of this user in the desktop session. A game that appears another way is never adopted. When the scheduler names no process, launch adopts none and reports the outcome as unknown. The task is deleted as soon as it has been told to run, before the wait for the game.
+'''
+why = '''
+Launch used to take the first matching process that appeared, so a game started by hand in the same seconds could be adopted, and later stopped, as launch's own. On Windows 11 the running task's EnginePID was the action's own process, already started when the run call returned, in each of three runs, and the game's process ID matched it in every launch since. A task deleted 38 ms after it was told to run still ran its action in both runs that tried it, so deleting first loses nothing and an interrupted launch leaves no task registered. The cost: the action's exit code is read once, at once, so a game that exits seconds later is reported only as not running.
+'''
+review = "Changes how launch identifies its game and when it deletes its task, from one machine's measurements; chosen during implementation."

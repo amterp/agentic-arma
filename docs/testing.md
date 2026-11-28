@@ -97,7 +97,10 @@ through another CLI command.
 [The conformance cases](../internal/bridge/conformance/cases.json) record an engine action or
 wire request and its expected result. Wire cases can negotiate a hello, override a field in the
 action, change generation, reconnect, let time pass, and check the resulting reply, including the
-byte offset of a script error. The data also retains observations made by hand or with a probe,
+byte offset of a script error. A wire case can also name a typed operation in place of `exec`,
+give its request fields, and check reply fields for a value, for one being greater than another,
+or for two differing; the reply is first decoded as the client decodes it, so a field the addon
+left out or added fails the case. The data also retains observations made by hand or with a probe,
 with the game version and what was seen. No runner executes an observation until it has been
 written as an engine or wire case.
 
@@ -141,13 +144,19 @@ scripts/build-windows <output-directory>
 
 The directory then holds `aarma.exe`, the mod as `@aarma` (the extension and the addon's PBO),
 and the fixture mission `missions/conformance.VR`. `launch` and `game-suite` look for the mod
-there by default, and `game-suite` opens that mission unless `--mission` names another. The suite
+there by default. Unless `--mission` names another mission, `game-suite` copies the fixture to a
+new temporary directory, opens the copy, and removes it afterward. Cases marked `mutates` change
+or save the open mission. They run only when the suite made the copy and Eden confirms it has
+that folder open; with `--mission` or `--attach` they are `not_applicable`, so the suite never
+edits or saves a mission it did not make. A case marked `fake_only` gives the reason it cannot be
+set up in the game and is `not_applicable` there. The suite
 loads only that mod and uses the CLI's own profile directory. Building into the same directory
 again replaces the fixture's files and leaves anything else saved beside them.
 
 The suite starts the game with `launch`'s code, so it refuses in the same words when nobody is
 logged on at the desktop, Steam is not running there, or a game is already running. It moves the
-game between the editor, a preview and the debriefing with `exec`, runs each case, and stops the
+game between the editor, a preview and the debriefing with the same typed operations and waits as
+`aarma preview` (`internal/bridge/drive`), runs each case, and stops the
 game it started, also when the bridge never answered. `--attach` runs the cases against a game
 that is already open in Eden and neither starts nor stops it.
 
