@@ -9,5 +9,6 @@ uiNamespace setVariable ["aarma_hello", [_response get AARMA_FIELD_ID, _connecti
 _response set [AARMA_FIELD_GAME_GENERATION, _process];
 _response set [AARMA_FIELD_EDITOR_GENERATION, _generation];
 _response set [AARMA_FIELD_MODE, _mode];
+_response set [AARMA_FIELD_PAUSED, isGamePaused];
 _response set [AARMA_FIELD_CAPABILITIES, AARMA_CAPABILITIES];
 [_ticket, _response] call (uiNamespace getVariable "aarma_fnc_reply");

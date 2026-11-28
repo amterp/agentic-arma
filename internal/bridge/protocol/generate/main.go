@@ -47,15 +47,10 @@ func render() []byte {
 		capabilities = append(capabilities, fmt.Sprintf("%q", op.Command))
 		handlers = append(handlers, fmt.Sprintf("[%q,%q]", op.Name, op.Handler))
 		fmt.Fprintf(&out, "#define AARMA_OP_%s %q\n", strings.ToUpper(op.Command), op.Name)
-		for _, typ := range []reflect.Type{op.Request, op.Reply} {
-			for _, field := range reflect.VisibleFields(typ) {
-				if tag, ok := field.Tag.Lookup("json"); ok {
-					name, _, _ := strings.Cut(tag, ",")
-					fields = append(fields, name)
-				}
-			}
-		}
+		fields = append(fields, jsonFields(op.Request)...)
+		fields = append(fields, jsonFields(op.Reply)...)
 	}
+	fields = append(fields, jsonFields(reflect.TypeFor[protocol.ScriptError]())...)
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))
 	fmt.Fprintf(&out, "#define AARMA_HANDLERS [%s]\n", strings.Join(handlers, ","))
 	slices.Sort(fields)
@@ -65,9 +60,20 @@ func render() []byte {
 	for _, value := range []protocol.Mode{protocol.Eden, protocol.Preview, protocol.SinglePlay, protocol.Debrief} {
 		fmt.Fprintf(&out, "#define AARMA_MODE_%s %q\n", strings.ToUpper(string(value)), value)
 	}
-	for _, value := range []string{protocol.Completed, protocol.Rejected, protocol.ResultTooLarge,
+	for _, value := range []string{protocol.Completed, protocol.Rejected, protocol.Aborted, protocol.ResultTooLarge,
 		protocol.ErrorsUnavailable, protocol.ErrorsObserved, protocol.NoErrorsObserved} {
 		fmt.Fprintf(&out, "#define AARMA_%s %q\n", strings.ToUpper(value), value)
 	}
 	return out.Bytes()
+}
+
+func jsonFields(typ reflect.Type) []string {
+	var fields []string
+	for _, field := range reflect.VisibleFields(typ) {
+		if tag, ok := field.Tag.Lookup("json"); ok {
+			name, _, _ := strings.Cut(tag, ",")
+			fields = append(fields, name)
+		}
+	}
+	return fields
 }

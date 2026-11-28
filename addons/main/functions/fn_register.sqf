@@ -7,6 +7,7 @@ uiNamespace setVariable ["aarma_registration", _registration];
 uiNamespace setVariable ["aarma_generation", (uiNamespace getVariable ["aarma_generation", 0]) + 1];
 uiNamespace setVariable ["aarma_hello", []];
 uiNamespace setVariable ["aarma_partial", []];
+uiNamespace setVariable ["aarma_errorHandler", false];
 
 if (isMultiplayer || {!hasInterface}) exitWith {
     [] call (uiNamespace getVariable "aarma_fnc_suspend");
@@ -16,6 +17,10 @@ if (_entry == "debriefing" && {!(uiNamespace getVariable ["aarma_debriefAllowed"
 addMissionEventHandler ["EachFrame", {
     if ((_thisArgs select 0) != (uiNamespace getVariable "aarma_registration")) exitWith {
         removeMissionEventHandler ["EachFrame", _thisEventHandler];
+    };
+    private _execution = uiNamespace getVariable ["aarma_execution", createHashMap];
+    if (count _execution > 0 && {diag_frameNo != (_execution get "frame")}) then {
+        [true] call (uiNamespace getVariable "aarma_fnc_finishExec");
     };
     [] call (uiNamespace getVariable "aarma_fnc_pump");
 }, [_registration]];
@@ -29,3 +34,12 @@ addMissionEventHandler ["ExtensionCallback", {
         [] call (uiNamespace getVariable "aarma_fnc_pump");
     };
 }, [_registration]];
+
+
+private _errorHandler = addMissionEventHandler ["ScriptError", {
+    if ((_thisArgs select 0) != (uiNamespace getVariable "aarma_registration")) exitWith {
+        removeMissionEventHandler ["ScriptError", _thisEventHandler];
+    };
+    _this call (uiNamespace getVariable "aarma_fnc_onScriptError");
+}, [_registration]];
+uiNamespace setVariable ["aarma_errorHandler", _errorHandler >= 0];

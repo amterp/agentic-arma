@@ -11,9 +11,9 @@
     }
   },
   {
-    "name": "callback while paused stays queued",
+    "name": "callback stays queued until a frame runs",
     "engine": {
-      "action": "pause_then_drain",
+      "action": "stop_frames_then_drain",
       "count": 100,
       "first_return": 99,
       "last_return": 0,
@@ -377,6 +377,61 @@
       "game_version": "2.22.154089",
       "input": "Encode objNull, code and a side at top level and then within an array next to nil.",
       "observed": "Top-level unsupported values raised ScriptError. Array members including nil encoded as null."
+    }
+  },
+  {
+    "name": "ordinary locals in caller SQF leave the bridge reply intact",
+    "wire": {
+      "script": "_response = 19; _ticket = \"client\"; _response",
+      "want_outcome": "completed",
+      "want_value": "19"
+    }
+  },
+  {
+    "name": "script error can abort without a return value",
+    "wire": {
+      "script": "1 + \"a\"",
+      "want_outcome": "aborted",
+      "want_errors": 1
+    }
+  },
+  {
+    "name": "undefined variable in unscheduled SQF can be silent",
+    "wire": {
+      "script": "_undefinedThing + 1",
+      "want_outcome": "completed"
+    }
+  },
+  {
+    "name": "nonfatal script error before return",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Evaluate [] select 5 and 1 / 0 separately.",
+      "observed": "One ScriptError each. Selection returned nil and division returned infinity. Code after the expression could run."
+    }
+  },
+  {
+    "name": "compile error duplicates the event",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Compile the expression 1 +* 2.",
+      "observed": "Two identical ScriptError events and a nil result."
+    }
+  },
+  {
+    "name": "no error attribution after return",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Spawn code with an undefined variable from a request.",
+      "observed": "The request returned first with no events. The handler then recorded one undefined-variable event."
+    }
+  },
+  {
+    "name": "unfocused game can pause simulation without stopping frames",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Cover or minimize the game at default settings, then repeat with -noPause.",
+      "observed": "The bridge answered throughout. At default settings a paused run reported isGamePaused true and mission time stopped. With -noPause it continued."
     }
   }
 ]

@@ -36,6 +36,11 @@ func NewLocal() Client {
 	return Client{Dial: DialLocal, Clock: systemClock{}, NewID: rand.Text}
 }
 
+const MinStatusTimeout = time.Millisecond
+const MinExecTimeout = 20 * time.Millisecond
+
+var ErrEncodedScriptSize = errors.New("SQF request exceeds the bridge frame limit after JSON encoding")
+
 type Target struct {
 	PID     uint32
 	Timeout time.Duration
@@ -54,15 +59,16 @@ type Indeterminate struct {
 func (e *Indeterminate) Error() string { return e.Err.Error() }
 func (e *Indeterminate) Unwrap() error { return e.Err }
 
-func ValidateTimeout(timeout time.Duration) error {
-	if timeout < time.Millisecond || timeout > time.Duration(protocol.MaxTimeoutMs)*time.Millisecond {
-		return fmt.Errorf("timeout must be between 1ms and %s", time.Duration(protocol.MaxTimeoutMs)*time.Millisecond)
+func ValidateTimeout(timeout, minimum time.Duration) error {
+	maximum := time.Duration(protocol.MaxTimeoutMs) * time.Millisecond
+	if timeout < minimum || timeout > maximum {
+		return fmt.Errorf("timeout must be between %s and %s", minimum, maximum)
 	}
 	return nil
 }
 
 func (c Client) Status(ctx context.Context, target Target) (Status, error) {
-	if err := ValidateTimeout(target.Timeout); err != nil {
+	if err := ValidateTimeout(target.Timeout, MinStatusTimeout); err != nil {
 		return Status{}, err
 	}
 	ctx, cancel := c.Clock.WithTimeout(ctx, target.Timeout)
@@ -77,7 +83,7 @@ func (c Client) Status(ctx context.Context, target Target) (Status, error) {
 }
 
 func (c Client) Exec(ctx context.Context, target Target, script string) (protocol.ExecReply, error) {
-	if err := ValidateTimeout(target.Timeout); err != nil {
+	if err := ValidateTimeout(target.Timeout, MinExecTimeout); err != nil {
 		return protocol.ExecReply{}, err
 	}
 	deadline := c.Clock.Now().Add(target.Timeout)
@@ -112,6 +118,9 @@ func (c Client) Exec(ctx context.Context, target Target, script string) (protoco
 		return protocol.ExecReply{}, err
 	}
 	if err := transport.ValidateBody(body); err != nil {
+		if errors.Is(err, transport.ErrFrameSize) {
+			return protocol.ExecReply{}, ErrEncodedScriptSize
+		}
 		return protocol.ExecReply{}, err
 	}
 	if err := ctx.Err(); err != nil {

@@ -38,21 +38,25 @@ aarma exec '1 + 1'
 aarma exec --timeout 8s --script=- < probe.sqf
 ```
 
-Use `--pid` if more than one game is running. Both commands default to a five-second timeout and
-accept durations from 1 ms through 30 seconds. The complete request or reply fits in 256 KiB,
-including the JSON envelope. `status` reports the game mode, protocol version, capabilities, and
-game and editor generations after a reply from the addon.
+Use `--pid` if more than one game is running. Both commands default to five seconds and accept a
+timeout of up to 30 seconds. The minimum is 1 ms for `status` and 20 ms for `exec`. The complete
+request or reply fits in 256 KiB, including the JSON envelope. `status` reports the game mode,
+whether the simulation is paused, protocol version, capabilities, and game and editor generations.
 
-`exec` reports the output as an SQF type and string, or a JSON null for nil. The initial command
-can report `script_errors: "unavailable"`. A completed request and a nil result give no verdict
-about the scenario. Before any SQF runs, the addon can reject an expired request or one for an
-earlier editor session. If SQF may have run and its reply is lost, `aarma` reports
-`indeterminate` and the request ID. Check the game state before deciding whether to try again.
+`exec` reports the SQF type and text, or a JSON null for nil, and the script errors the game reported
+during the call. An empty error list does not establish success. An undefined variable in unscheduled
+SQF can produce no error event. If the engine ends the request before it returns, the addon reports
+`aborted` on the next frame. Errors reported between the abort and that frame can be included.
+The response flags an error list that exceeded its size limit.
+
+Before any SQF runs, the addon can reject an expired request or one for an earlier editor session.
+If SQF may have run and its reply is lost, `aarma` reports `indeterminate` and the request ID. Check the
+game state before deciding whether to try again.
 
 | Exit code | Live command outcome |
 |---|---|
 | 0 | Bridge status confirmed or execution returned a result |
-| 1 | The addon rejected the request or observed a script error |
+| 1 | The addon rejected the request, execution aborted, or the game reported a script error |
 | 2 | Invalid command arguments or script input |
 | 3 | Bridge unavailable, protocol mismatch, or reply too large to return |
 | 4 | Execution indeterminate |

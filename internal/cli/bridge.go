@@ -42,12 +42,14 @@ func registerLive(root *ra.Cmd, stdout io.Writer, op protocol.Operation, descrip
 
 func (c liveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
 	op := "status"
+	minTimeout := client.MinStatusTimeout
 	if c.script != nil {
 		op = "exec"
+		minTimeout = client.MinExecTimeout
 	}
 	duration, err := time.ParseDuration(*c.timeout)
 	if err == nil {
-		err = client.ValidateTimeout(duration)
+		err = client.ValidateTimeout(duration, minTimeout)
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "%s %s: invalid --timeout: %q\n", name, op, err.Error())
@@ -75,6 +77,10 @@ func (c liveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	reply, err := bridge.Exec(ctx, target, script)
 	if err != nil {
+		if errors.Is(err, client.ErrEncodedScriptSize) {
+			fmt.Fprintf(stderr, "%s %s: %q\n", name, op, err.Error())
+			return exitUsage
+		}
 		var unknown *client.Indeterminate
 		if errors.As(err, &unknown) {
 			outcome := struct {
@@ -89,17 +95,37 @@ func (c liveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		}
 		return liveError(stderr, op, err)
 	}
-	if err := json.NewEncoder(stdout).Encode(reply); err != nil {
+	if err := json.NewEncoder(stdout).Encode(displayExec(reply)); err != nil {
 		fmt.Fprintf(stderr, "%s exec: could not display result for request %q: %q\n", name, reply.ID, err.Error())
 		return exitIncomplete
 	}
-	if reply.Outcome == protocol.Rejected || reply.ScriptError == protocol.ErrorsObserved {
+	if reply.Outcome == protocol.Rejected || reply.Outcome == protocol.Aborted || reply.ScriptError == protocol.ErrorsObserved {
 		return 1
 	}
 	if reply.Outcome == protocol.ResultTooLarge {
 		return exitIncomplete
 	}
 	return 0
+}
+
+type execOutput struct {
+	protocol.ExecReply
+	Errors    []protocol.ScriptError `json:"errors"`
+	ErrorNote string                 `json:"error_note,omitempty"`
+}
+
+func displayExec(reply protocol.ExecReply) execOutput {
+	output := execOutput{ExecReply: reply, Errors: reply.Errors}
+	if output.Errors == nil {
+		output.Errors = []protocol.ScriptError{}
+	}
+	switch {
+	case reply.Outcome == protocol.Aborted:
+		output.ErrorNote = "The abort error window extends to the next frame and may include unrelated errors. An empty error list does not establish success."
+	case reply.Outcome != protocol.Rejected && len(reply.Errors) == 0:
+		output.ErrorNote = "An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."
+	}
+	return output
 }
 
 func liveError(stderr io.Writer, op string, err error) int {

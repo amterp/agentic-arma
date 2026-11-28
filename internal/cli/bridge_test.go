@@ -10,6 +10,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/cli"
 	snap "github.com/amterp/go-snap"
 )
@@ -35,8 +36,12 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 	changes := 0
 	game.Evaluate = func(script string) bridgetest.Result {
 		switch script {
-		case "nil":
+		case "nil", "_undefinedThing + 1", "_undefinedThing + 1\n":
 			return bridgetest.Result{Type: "nil"}
+		case `1 + "a"`, "1 + \"a\"\n":
+			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{
+				{Message: "Generic error in expression", File: "", Line: "1", Position: "2"},
+			}}
 		case "change":
 			changes++
 			return bridgetest.Result{LoseReply: true}
@@ -56,12 +61,18 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 	for _, step := range c.Steps() {
 		stepCount++
 		var stdout, stderr bytes.Buffer
-		deps := cli.Dependencies{Bridge: game.Client(), Stdin: strings.NewReader(c.Text("STDIN"))}
+		stdin := c.Text("STDIN")
+		if scene == "encoded script too large" {
+			stdin = strings.Repeat(`"`, transport.MaxBodyBytes/2+1)
+		}
+		deps := cli.Dependencies{Bridge: game.Client(), Stdin: strings.NewReader(stdin)}
 		switch scene {
 		case "wrong version":
 			game.Version = "99"
 		case "unsupported mode":
 			game.Enter(protocol.Mode("main_menu"))
+		case "paused simulation":
+			game.Paused = true
 		case "busy":
 			conn, _, err := game.Dial(t.Context(), 0)
 			if err != nil {
@@ -84,6 +95,14 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 				game.Clock.Advance(990 * time.Millisecond)
 			case "lost callback":
 				game.DropCallbacks()
+			case "abort":
+				game.Frame()
+				synctest.Wait()
+				select {
+				case <-done:
+					t.Fatal("an aborted execution replied before the next frame")
+				default:
+				}
 			}
 		}
 		for range 4 {

@@ -2,7 +2,7 @@
 status verifies the addon and reports its generations
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec"]}
+{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec"],"paused":false}
 
 ### TITLE ###
 exec reads SQF from stdin and polling survives a lost wakeup
@@ -12,19 +12,19 @@ lost callback
 "日😀" + "quoted"
 ### RUN exec -- - ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"STRING","value":"\"日😀\" + \"quoted\"","script_errors":"unavailable"}
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"STRING","value":"\"日😀\" + \"quoted\"","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
-completed nil explicitly carries an unavailable error signal
+completed nil says an empty error list does not establish success
 ### RUN exec nil ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"unavailable"}
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
 a reply exceeding the frame limit still reports that SQF ran
 ### RUN exec huge ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"result_too_large","sqf_type":"STRING","value":null,"script_errors":"unavailable","message":"result exceeds the bridge frame limit"}
+{"version":"1","operation":"exec","id":"request-1","outcome":"result_too_large","sqf_type":"STRING","value":null,"script_errors":"none_observed","message":"result exceeds the bridge frame limit","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 ### EXIT ###
 3
 
@@ -64,12 +64,12 @@ a request sent to an old editor session is rejected
 change state
 ### RUN exec change ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request requires a fresh hello on this connection"}
+{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request requires a fresh hello on this connection","errors":[]}
 ### EXIT ###
 1
 ### RUN exec changes ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"unavailable"}
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
 an expired request is rejected as soon as frames resume
@@ -77,12 +77,12 @@ an expired request is rejected as soon as frames resume
 expired before action
 ### RUN exec --timeout 1s change ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request deadline elapsed or invalid"}
+{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request deadline elapsed or invalid","errors":[]}
 ### EXIT ###
 1
 ### RUN exec changes ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"unavailable"}
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
 a lost result leaves the change indeterminate and it runs once
@@ -93,12 +93,58 @@ a lost result leaves the change indeterminate and it runs once
 4
 ### RUN exec changes ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"1","script_errors":"unavailable"}
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"1","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
 timeout needs a unit
 ### RUN status --timeout 5 ###
 ### STDERR ###
 aarma status: invalid --timeout: "time: missing unit in duration \"5\""
+### EXIT ###
+2
+
+### TITLE ###
+an abort waits for the next frame and reports its bounded error window
+### SCENE ###
+abort
+### STDIN ###
+1 + "a"
+### RUN exec --script=- ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"aborted","value":null,"script_errors":"observed","errors":[{"message":"Generic error in expression","file":"","line":"1","position":"2"}],"error_note":"The abort error window extends to the next frame and may include unrelated errors. An empty error list does not establish success."}
+### EXIT ###
+1
+
+### TITLE ###
+an undefined variable can produce no script error
+### STDIN ###
+_undefinedThing + 1
+### RUN exec --script=- ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
+
+### TITLE ###
+status answers while the simulation is paused
+### SCENE ###
+paused simulation
+### RUN status ###
+### STDOUT ###
+{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec"],"paused":true}
+
+### TITLE ###
+encoded input over the frame limit is a usage error
+### SCENE ###
+encoded script too large
+### RUN exec --script=- ###
+### STDERR ###
+aarma exec: "SQF request exceeds the bridge frame limit after JSON encoding"
+### EXIT ###
+2
+
+### TITLE ###
+exec rejects a timeout below its clock margin
+### RUN exec --timeout 16ms nil ###
+### STDERR ###
+aarma exec: invalid --timeout: "timeout must be between 20ms and 30s"
 ### EXIT ###
 2

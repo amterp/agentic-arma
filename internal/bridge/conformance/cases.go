@@ -39,6 +39,7 @@ type WireCase struct {
 	AdvanceMs        int            `json:"advance_ms,omitempty"`
 	Enter            protocol.Mode  `json:"enter,omitempty"`
 	WantOutcome      string         `json:"want_outcome,omitempty"`
+	WantErrors       int            `json:"want_errors,omitempty"`
 	WantMessage      string         `json:"want_message,omitempty"`
 	WantValue        *string        `json:"want_value,omitempty"`
 }

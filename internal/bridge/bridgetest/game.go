@@ -21,12 +21,13 @@ const CallbackSlots = 100
 const PID = 42
 
 type Game struct {
-	Clock       *Clock
-	Extension   *transport.Extension
-	OutputBytes int
-	Version     string
-	Paused      bool
-	Evaluate    func(string) Result
+	Clock         *Clock
+	Extension     *transport.Extension
+	OutputBytes   int
+	Version       string
+	Paused        bool
+	FramesStopped bool
+	Evaluate      func(string) Result
 
 	mu        sync.Mutex
 	busy      bool
@@ -39,13 +40,15 @@ type Game struct {
 	sequence   int
 	hello      negotiation
 	partial    assembly
+	aborted    func()
 }
 
 type Result struct {
-	Type        string
-	Value       *string
-	ScriptError string
-	LoseReply   bool
+	Type      string
+	Value     *string
+	LoseReply bool
+	Aborted   bool
+	Errors    []protocol.ScriptError
 }
 
 type negotiation struct {
@@ -154,7 +157,7 @@ func (g *Game) DropCallbacks() {
 }
 
 func (g *Game) Frame() {
-	if g.Paused {
+	if g.FramesStopped {
 		return
 	}
 	g.mu.Lock()
@@ -166,6 +169,10 @@ func (g *Game) Frame() {
 	g.mu.Unlock()
 	if !g.mode.Supported() {
 		return
+	}
+	if g.aborted != nil {
+		g.aborted()
+		g.aborted = nil
 	}
 	for range delivered {
 		g.pump()
@@ -207,7 +214,7 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	}
 	response := protocol.Header{Version: g.Version, Operation: header.Operation, ID: header.ID}
 	if header.Operation == protocol.Status.Name {
-		reply := protocol.HelloReply{Header: response, Mode: g.mode, Capabilities: []string{}}
+		reply := protocol.HelloReply{Header: response, Mode: g.mode, Capabilities: []string{}, Paused: g.Paused}
 		if header.Version == g.Version {
 			g.hello = negotiation{header.ID, connection, g.Clock.Now()}
 			reply.Generation = g.generation
@@ -242,9 +249,14 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 		return
 	}
 	reply := protocol.ExecReply{Header: response, Outcome: protocol.Completed,
-		SQFType: result.Type, Value: result.Value, ScriptError: result.ScriptError}
-	if reply.ScriptError == "" {
-		reply.ScriptError = protocol.ErrorsUnavailable
+		SQFType: result.Type, Value: result.Value, ScriptError: protocol.NoErrorsObserved, Errors: result.Errors}
+	if len(reply.Errors) > 0 {
+		reply.ScriptError = protocol.ErrorsObserved
+	}
+	if result.Aborted {
+		reply.Outcome = protocol.Aborted
+		g.aborted = func() { g.reply(ticket, reply) }
+		return
 	}
 	g.reply(ticket, reply)
 }

@@ -82,6 +82,7 @@ type HelloReply struct {
 	Generation
 	Mode         Mode     `json:"mode"`
 	Capabilities []string `json:"capabilities"`
+	Paused       bool     `json:"paused"`
 }
 
 type ExecRequest struct {
@@ -93,36 +94,61 @@ type ExecRequest struct {
 
 const Completed = "completed"
 const Rejected = "rejected"
+const Aborted = "aborted"
 const ResultTooLarge = "result_too_large"
 const ErrorsUnavailable = "unavailable"
 const ErrorsObserved = "observed"
 const NoErrorsObserved = "none_observed"
 
+type ScriptError struct {
+	Message  string `json:"message"`
+	File     string `json:"file"`
+	Line     string `json:"line"`
+	Position string `json:"position"`
+}
+
 type ExecReply struct {
 	Header
-	Outcome     string  `json:"outcome"`
-	SQFType     string  `json:"sqf_type,omitempty"`
-	Value       *string `json:"value"`
-	ScriptError string  `json:"script_errors,omitempty"`
-	Message     string  `json:"message,omitempty"`
+	Outcome         string        `json:"outcome"`
+	SQFType         string        `json:"sqf_type,omitempty"`
+	Value           *string       `json:"value"`
+	ScriptError     string        `json:"script_errors,omitempty"`
+	Errors          []ScriptError `json:"errors,omitempty"`
+	ErrorsTruncated bool          `json:"errors_truncated,omitempty"`
+	Message         string        `json:"message,omitempty"`
 }
 
 func (r ExecReply) Validate() error {
-	switch r.Outcome {
-	case Rejected:
-		if r.Message != "" && r.Value == nil && r.SQFType == "" && r.ScriptError == "" {
+	invalid := errors.New("bridge reply has an invalid execution result")
+	if r.Outcome == Rejected {
+		if r.Message != "" && r.Value == nil && r.SQFType == "" && r.ScriptError == "" && len(r.Errors) == 0 {
 			return nil
 		}
-	case Completed, ResultTooLarge:
-		switch r.ScriptError {
-		case ErrorsUnavailable, ErrorsObserved, NoErrorsObserved:
-			if r.Outcome == Completed && r.SQFType != "" && (r.SQFType == "nil") == (r.Value == nil) ||
-				r.Outcome == ResultTooLarge && r.Value == nil {
-				return nil
-			}
+		return invalid
+	}
+	switch r.ScriptError {
+	case ErrorsObserved:
+		if len(r.Errors) == 0 && !r.ErrorsTruncated {
+			return invalid
+		}
+	case ErrorsUnavailable, NoErrorsObserved:
+		if len(r.Errors) != 0 || r.ErrorsTruncated {
+			return invalid
+		}
+	default:
+		return invalid
+	}
+	switch r.Outcome {
+	case Completed:
+		if r.SQFType != "" && (r.SQFType == "nil") == (r.Value == nil) {
+			return nil
+		}
+	case Aborted, ResultTooLarge:
+		if r.Value == nil {
+			return nil
 		}
 	}
-	return errors.New("bridge reply has an invalid execution result")
+	return invalid
 }
 
 func Decode[T any](body []byte) (T, error) {

@@ -21,6 +21,8 @@ class CfgFunctions {
             class dispatch {};
             class hello {};
             class execute {};
+            class onScriptError {};
+            class finishExec {};
             class reply {};
         };
     };

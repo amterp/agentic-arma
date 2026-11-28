@@ -43,7 +43,7 @@ func TestConformance(t *testing.T) {
 func runEngineCase(t *testing.T, game *bridgetest.Game, c conformance.EngineCase) {
 	t.Helper()
 	switch c.Action {
-	case "fill_and_drain", "pause_then_drain", "lose_on_entry":
+	case "fill_and_drain", "stop_frames_then_drain", "lose_on_entry":
 		for i := range c.Count {
 			if got, want := game.QueueCallback(), c.FirstReturn-i; got != want {
 				t.Fatalf("callback %d returned %d, want %d", i, got, want)
@@ -55,13 +55,13 @@ func runEngineCase(t *testing.T, game *bridgetest.Game, c conformance.EngineCase
 		if c.Overflow < 0 && game.QueueCallback() != c.Overflow {
 			t.Fatal("full callback queue accepted another callback")
 		}
-		if c.Action == "pause_then_drain" {
-			game.Paused = true
+		if c.Action == "stop_frames_then_drain" {
+			game.FramesStopped = true
 			game.Frame()
 			if game.DeliveredCallbacks() != 0 || game.QueueCallback() != c.Overflow {
-				t.Fatal("a paused game drained its callback queue")
+				t.Fatal("the game drained callbacks without a frame")
 			}
-			game.Paused = false
+			game.FramesStopped = false
 		}
 		if c.Action == "lose_on_entry" {
 			game.Enter(protocol.Mode("loading"))
@@ -123,12 +123,19 @@ func runWireCase(t *testing.T, game *bridgetest.Game, c conformance.WireCase) {
 		script = strconv.Quote(strings.Repeat(script, c.LiteralCopies))
 	}
 	game.Evaluate = func(got string) bridgetest.Result {
-		if got != script || c.WantOutcome != protocol.Completed {
+		if got != script || (c.WantOutcome != protocol.Completed && c.WantOutcome != protocol.Aborted) {
 			t.Fatalf("unexpected execution of %d script bytes", len(got))
 		}
 		switch got {
-		case "nil":
+		case "nil", "_undefinedThing + 1":
 			return bridgetest.Result{Type: "nil"}
+		case `1 + "a"`:
+			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{
+				{Message: "Generic error in expression", File: "", Line: "1", Position: "2"},
+			}}
+		case `_response = 19; _ticket = "client"; _response`:
+			value := "19"
+			return bridgetest.Result{Type: "SCALAR", Value: &value}
 		case "1234567":
 			return bridgetest.Result{Type: "SCALAR", Value: &got}
 		default:
@@ -191,6 +198,9 @@ func runWireCase(t *testing.T, game *bridgetest.Game, c conformance.WireCase) {
 	result, err := protocol.Decode[protocol.ExecReply](reply)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(result.Errors) != c.WantErrors {
+		t.Fatalf("got %d errors, want %d", len(result.Errors), c.WantErrors)
 	}
 	if result.Outcome != c.WantOutcome || result.Message != c.WantMessage {
 		t.Fatalf("got outcome %q, message %q", result.Outcome, result.Message)

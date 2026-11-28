@@ -1,0 +1,23 @@
+id = "bridge-exec-errors"
+question = "Which script errors belong in an exec reply?"
+tags = ["bridge", "protocol"]
+paths = ["addons/main/functions/fn_execute.sqf", "addons/main/functions/fn_onScriptError.sqf", "addons/main/functions/fn_finishExec.sqf", "internal/bridge/protocol"]
+
+[[revisions]]
+id = "t9jnhzsm"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Collect bounded ScriptError events while the unscheduled request call is active. Report
+message, file, line and position. Report an interrupted call as aborted on the next frame
+and mark its longer attribution window. An empty list does not establish success.'''
+why = '''
+Arma 3 2.22.154089 delivered errors in called code before that code returned. In the spike,
+none of 3,843 errors in other scripts arrived inside 400 completed request calls. Some
+errors ended the calling script, so the next frame replies if the call left its active
+marker set. That window could include unrelated errors. An undefined variable in
+unscheduled code returned no error event or log line in the cases tried.'''
+review = "The execution result contract follows the measured ScriptError behavior."

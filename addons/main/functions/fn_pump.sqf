@@ -29,6 +29,8 @@ if (uiNamespace getVariable ["aarma_process", ""] == "" && {diag_tickTime >= uiN
 };
 if (uiNamespace getVariable ["aarma_process", ""] == "") exitWith {};
 
+if (count (uiNamespace getVariable ["aarma_execution", createHashMap]) > 0) exitWith {};
+
 for "_chunkIndex" from 1 to 4 do {
     private _reply = "aarma" callExtension ["poll", []];
     private _chunk = _reply select 0;

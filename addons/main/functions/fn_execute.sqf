@@ -27,7 +27,7 @@ private _reject = call {
         {_budgetMs != floor _budgetMs} || {_elapsed_s < 0} || {_elapsed_s + _margin_s >= _budgetMs / 1000}) exitWith {
         "request deadline elapsed or invalid"
     };
-    if (isNil "_script" || {!(_script isEqualType "")} || {_script == ""} || {_mode != call (uiNamespace getVariable "aarma_fnc_mode")}) exitWith {
+    if (canSuspend || {isNil "_script"} || {!(_script isEqualType "")} || {_script == ""} || {_mode != call (uiNamespace getVariable "aarma_fnc_mode")}) exitWith {
         "invalid script or unsupported game state"
     };
     ""
@@ -42,18 +42,17 @@ if (_reject != "") exitWith {
 private _claim = "aarma" callExtension ["claim", [_ticket]];
 if ((_claim select 1) != 0 || {(_claim select 2) != 0}) exitWith {};
 
-private _result = [] call compile _script;
-private _type = "nil";
-if (!isNil "_result") then {
-    _type = typeName _result;
-    private _text = str _result;
-    if (_result isEqualType 0 && {finite _result} && {_result == floor _result}) then {
-        _text = _result toFixed 0;
-    };
-    _response set [AARMA_FIELD_VALUE, _text];
-};
+uiNamespace setVariable ["aarma_execution", createHashMapFromArray [
+    ["ticket", _ticket], ["response", _response], ["frame", diag_frameNo], ["errors", []],
+    ["truncated", false], ["errorHandler", uiNamespace getVariable ["aarma_errorHandler", false]]
+]];
 
-_response set [AARMA_FIELD_OUTCOME, AARMA_COMPLETED];
-_response set [AARMA_FIELD_SQF_TYPE, _type];
-_response set [AARMA_FIELD_SCRIPT_ERRORS, AARMA_UNAVAILABLE];
-[_ticket, _response] call (uiNamespace getVariable "aarma_fnc_reply");
+_script call {
+    privateAll;
+    private _result = [] call compile _this;
+    if (isNil "_result") then {
+        [false] call (uiNamespace getVariable "aarma_fnc_finishExec");
+    } else {
+        [false, _result] call (uiNamespace getVariable "aarma_fnc_finishExec");
+    };
+};
