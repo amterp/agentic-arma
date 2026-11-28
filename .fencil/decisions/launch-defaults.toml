@@ -1,0 +1,15 @@
+id = "launch-defaults"
+question = "Which mods, profile and game arguments does `aarma launch` use?"
+tags = ["cli"]
+paths = ["internal/game/launch.go", "internal/cli/launch.go"]
+
+[[revisions]]
+id = "t5h14npv"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "By default only the bridge mod loads and the game uses a profile directory of the CLI's own, kept between launches. --mod adds mods, --profile-dir moves the profile and --own-profile uses the player's. The CLI builds every argument (-noPause, -window, -noSplash, the mods, the profile, and with a mission -skipIntro and its mission.sqm); raw game arguments cannot be passed, and a path containing ';', '\"' or '%' is refused."
+why = "A test run needs a clean, repeatable game and must not change the player's settings, while a scenario author needs their own mods, so the clean case is the default and the author opts in. A raw-argument flag cannot be made safe by forbidding some arguments: the game reads more from a file with -par, and others select multiplayer hosting, which the project rules out. Typed flags are added as needs appear. The refused characters are the game's mod separator, the quote that ends an argument, and the sign Task Scheduler expands in an action."
+review = "A product choice about what a scenario author gets by default; made without the owner."

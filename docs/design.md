@@ -58,17 +58,36 @@ still need a helper in the desktop session, and the first spike showed neither d
   restarted in that session with none left at the desktop, so the CLI never does this. It
   registers a one-shot interactive scheduled task, runs it and removes it. Windows runs such a
   task in the logged-on user's session, with no stored password, and the game gets a window.
-  Someone must be logged on at the desktop with Steam running.
+  Someone must be logged on at the desktop with Steam running, and `launch` refuses with a
+  message of its own for each case when nobody is, when another user is, or when Steam is not
+  running there. It also refuses while a game of this user is running. `launch` uses the task
+  when run at the desktop too, so there is one way to start the game and it is the tested one.
 - **Capturing a frame.** The engine's `screenshot` command writes a PNG of the rendered scene,
   without the editor's interface, under the profile directory within a second. It accepts a file
   name or a relative path below its own `Screenshots` folder and refuses absolute paths and `..`.
   The CLI reads the file from disk.
 
+`launch` builds every argument the game receives and prints them: `-noPause`, `-window`,
+`-noSplash`, the mods, the profile directory, and with a mission `-skipIntro` and the path to its
+`mission.sqm`, which opens it in Eden. Without a mission the game stops at the main menu, and
+`-skipIntro` is left out because the main menu runs nothing per frame without its background
+scene. By default the only mod is the bridge and the profile directory is the CLI's own, kept
+between launches, so a run is repeatable and the player's settings are untouched; `--mod` adds
+mods and `--own-profile` uses the player's profile. The game's raw arguments cannot be passed
+through. A list of forbidden ones would not hold: the game can read further arguments from a
+file, and some select multiplayer hosting. `launch` does not yet check that the mission is a
+workspace copy, because the commands that make workspaces do not exist.
+
+When the task ran and no game process appeared within the wait, `launch` reports that the outcome
+is unknown and does not report a failure, since the game may still be starting.
+
 Stopping has the same constraint as starting. Asking the game's window to close ends the game
-normally, about five seconds after the CLI's request in the spike, three of which were the
-spike's own wait. Only a process in the desktop session can ask, so the CLI sends that request
-through the same kind of task. Killing the process worked from the services session and is the
-fallback.
+normally, 4.4 seconds after `stop` began in the one timed run. Only a process in the desktop
+session can ask, so `stop` sends that request through the same kind of task, whose action is the
+CLI's own executable. If the request was posted and the game is still running after the wait,
+`stop` ends the process, which works from the services session. If the request could not be made
+at all, `stop` fails and names `--kill`: a game that was never asked may hold unsaved editor
+work, and discarding it is the user's call.
 
 ### 2. Offline checks
 
@@ -201,7 +220,24 @@ the rules below prevent is reach from anywhere else.
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
-- The live commands start and stop the game and read its log. A screenshot is of the game's own
+- To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, runs
+  it once in the session of the user logged on at the desktop, and deletes it. The task is
+  registered under a random name and never replaces an existing task. It has no trigger and one
+  action: `arma3_x64.exe` in the game directory, with the arguments `launch` built and prints.
+  It runs as the logged-on user, without elevation, and stores no password. The game directory
+  comes from `--game-dir`, `AARMA_GAME_DIR` or the path the game recorded in the registry, and
+  the CLI does not verify that the file found there is the game.
+- To stop the game, `stop` registers a task of the same kind whose one action is the CLI's own
+  executable with its `close-window` command. That command posts one close request to the main
+  window of one process, after checking the process's image path, owner and creation time.
+- `stop` ends a process only when its image is the game's executable in the game directory and
+  its owner is the current user, through a handle on which both were checked, and only after a
+  posted close request went unanswered or the user passed `--kill`.
+- `launch` and `stop` start no other program and cannot pass the game an argument given as raw
+  text. `launch` writes nothing but the game's profile directory, which it creates if missing.
+  If a task cannot be deleted, the command names it and how to remove it; with no trigger it
+  does not run again.
+- The other live commands read the game's log. A screenshot is of the game's own
   frame or window, never the desktop. `check` runs user-installed HEMTT on a temporary copy to
   convert binarized mission files and lint scripts.
 - The project never updates itself or downloads code (`no-background-fetch`). The addon has no
@@ -532,7 +568,7 @@ First cut. Names are placeholders.
 
 | Toolset | Operation | Purpose |
 |---|---|---|
-| core | `launch`, `stop`, `status` | Start the game into Eden or a mission, stop it, report what is running and whether the bridge is ready |
+| core | `launch`, `stop`, `status` | Start the game at the main menu or with a mission open in Eden, stop it, report what is running and whether the bridge is ready |
 | core | `exec` | Run SQF; return value, logged errors, optional check |
 | core | `wait` | Block until an SQF condition holds or a time limit passes |
 | core | `log` | Read or search the game log from a cursor; list script errors since a point, which is where errors raised after an `exec` replied are found |
