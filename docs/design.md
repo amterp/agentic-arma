@@ -69,9 +69,23 @@ no findings. And each rule has a fixture mission that fails in the game in the w
 check that reports errors which are not errors teaches agents to ignore it, so a rule that cannot
 pass both tests is left out.
 
-HEMTT is built for mods. Whether it lints a plain mission folder correctly is not yet known, and
-its undefined-variable rule may misfire on globals that a mission defines in `mission.sqm` init
-fields. Both need a test before we depend on it.
+HEMTT is built for mods and refuses a bare mission folder, but a first test shows it lints one
+when the folder is wrapped in a generated stub project (a `.hemtt/project.toml`, a `$PBOPREFIX$`
+and a minimal `config.cpp`). On one fixture mission with HEMTT 1.23.1 on macOS:
+
+- All six seeded defects were reported: a wrong argument type, a `format` argument count, an
+  unknown event handler name, an undefined local variable, a command missing its argument and a
+  misspelled command. The last two surface as "syntax could not be parsed", and a parse error
+  hides every other finding in the same file until it is fixed.
+- A correct script that sets a global variable after a spawned block reads it produced no
+  findings with default lints. The opt-in lints added one style suggestion, so they stay off.
+- A run took under a second.
+- `hemtt utils config derapify` converts a binarized `mission.sqm` saved by Eden back to text,
+  so missions can be read offline however they were saved.
+
+One fixture is not the corpus test above, and none of this checked the script that lives inside
+`mission.sqm` as init fields and trigger expressions. That script would have to be extracted
+before it can be linted.
 
 ### 3. Knowledge base
 
@@ -260,7 +274,6 @@ lesson 3, and it is what "the scenario works" means in this project.
      screenshot is captured with no helper process in the desktop session.
    - Whether the `ScriptError` event reports errors in Eden and in a preview, tested with one
      real error and one legitimate `nil`.
-   - Whether HEMTT lints a mission folder without false findings.
 1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission: change an
    attribute, read it back, save, preview that exact revision, check one named condition and its
    log range, and return to the editor without restarting the game. Repeat it, and record cold

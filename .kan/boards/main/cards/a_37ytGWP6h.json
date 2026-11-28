@@ -3,7 +3,15 @@
   "alias": "spike-does-hemtt",
   "alias_explicit": false,
   "area": "offline",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_380miuIBc",
+      "body": "Result (HEMTT 1.23.1, macOS arm64, one fixture mission): HEMTT refuses a bare mission folder ('.hemtt/project.toml not found') but lints it when wrapped in a stub project: project.toml with name, prefix and a [version] table including git_hash = 0, a $PBOPREFIX$ of '\u003cprefix\u003e\\addons\\\u003cname\u003e', and a minimal config.cpp. All six seeded defects were reported: L-S12 wrong argument type, L-S08 format argument count, L-S02UE unknown event handler, L-S13 undefined local, and SPE2 parse errors for a command missing its argument and for a misspelled command. A parse error hides the file's other findings until fixed. A correct script using a global before its assignment in file order produced no findings with default lints; --pedantic added one style suggestion (L-S35), so pedantic stays off. A run takes under a second. Also: 'hemtt utils config derapify' converts binarized Eden mission.sqm files to text. Not covered: a real corpus of working missions, and script embedded in mission.sqm. Recorded in docs/design.md.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795893564808
+    }
+  ],
   "created_at_millis": 1795889049726,
   "creator": "Alexander Terp",
   "description": "HEMTT is built for mods. Find out whether its SQF lints run correctly on a mission folder (possibly wrapped in a stub project), which rules produce findings on missions known to work, and whether the undefined-variable rule misfires on globals defined in mission.sqm init fields. Output: the list of rules safe to enable, or a finding that HEMTT is unsuitable and why. Needs no running game.",
@@ -13,9 +21,10 @@
   "provenance": "approved",
   "title": "Spike: does HEMTT lint a plain mission folder without false findings",
   "type": "research",
-  "updated_at_millis": 1795889144395,
+  "updated_at_millis": 1795893564853,
   "history": [
     {"field":"column","value":"next","at":1795889049726},
-    {"field":"column","value":"in-progress","at":1795889144395}
+    {"field":"column","value":"in-progress","at":1795889144395},
+    {"field":"column","value":"review","at":1795893564853}
   ]
 }

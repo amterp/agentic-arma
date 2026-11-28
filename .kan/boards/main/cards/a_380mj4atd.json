@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "offline-sqf-lint",
+  "alias_explicit": false,
+  "area": "offline",
+  "column": "backlog-hi",
+  "created_at_millis": 1795893564902,
+  "creator": "Alexander Terp",
+  "description": "The check command copies or links a mission folder into a generated stub HEMTT project, runs hemtt check with default lints, and maps findings back to the mission's own paths. Includes extracting script from mission.sqm init fields and trigger expressions so it is linted too, and the corpus test from docs/design.md before any rule is enabled by default. HEMTT is an external tool the user installs; the command reports clearly when it is missing.",
+  "effort": "m",
+  "id": "a_380mj4atd",
+  "position": "a7",
+  "provenance": "approved",
+  "title": "Offline SQF lint: wrap a mission in a stub project and run HEMTT",
+  "type": "feature",
+  "updated_at_millis": 1795893564902,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795893564902}
+  ]
+}
