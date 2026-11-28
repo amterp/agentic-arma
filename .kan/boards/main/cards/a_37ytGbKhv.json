@@ -3,18 +3,31 @@
   "alias": "fetch-and-index-the",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_383kdkXyt",
+      "body": "Built: 'aarma wiki fetch' downloads one pinned commit of acemod/arma3-wiki over HTTPS into the user cache and builds a versioned index; 'aarma wiki search \u003cname\u003e' reads only that index. An exact name returns every syntax variant with argument and return types and locality; a partial name returns a page of names. Checked against a real fetch: 2,697 commands and 313 events. To check: the verbs and output format, the pin (a user cannot fetch another commit yet), and decisions go-cli and wiki-index, both marked for owner review. Labeled security because it adds the project's one network fetch.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795900634568
+    }
+  ],
   "created_at_millis": 1795889049776,
   "creator": "Alexander Terp",
   "description": "A command the user runs that downloads the acemod/arma3-wiki dataset to a local cache and builds a searchable index of commands and event handlers: syntax, argument and return types, locality. Nothing fetched is committed (decision wiki-fetched-not-shipped). Depends on nothing else and can start at once.",
   "effort": "m",
   "id": "a_37ytGbKhv",
-  "position": "a2",
+  "labels": [
+    "security"
+  ],
+  "position": "Zz",
   "provenance": "approved",
   "title": "Fetch and index the script command reference",
   "type": "feature",
-  "updated_at_millis": 1795889049776,
+  "updated_at_millis": 1795900634589,
   "history": [
-    {"field":"column","value":"next","at":1795889049776}
+    {"field":"column","value":"next","at":1795889049776},
+    {"field":"column","value":"in-progress","at":1795898554076},
+    {"field":"column","value":"review","at":1795900634589}
   ]
 }

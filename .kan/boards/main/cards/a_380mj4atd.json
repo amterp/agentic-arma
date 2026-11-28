@@ -3,18 +3,37 @@
   "alias": "offline-sqf-lint",
   "alias_explicit": false,
   "area": "offline",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_383IXxTAE",
+      "body": "Owner ruled 2026-11-28: check runs stock HEMTT as it is, on Windows and Linux, and HEMTT may download its own reference data. The no-background-fetch decision covers this project's code, not tools the user installs. Carries the security label because check makes HEMTT a second program the CLI starts, which amends the design's Trust section.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795899554657
+    },
+    {
+      "id": "c_383kdlwRg",
+      "body": "Built: 'aarma check \u003cmission\u003e' copies the mission into a temporary stub project, extracts init fields and trigger expressions from a text or binarized mission.sqm, runs HEMTT, and maps findings back to mission paths and Eden fields. No rule is admitted by default yet, so plain check reports incomplete (exit 3) and --all-lints runs HEMTT's non-pedantic defaults; --corpus runs them over a directory of missions. Stock HEMTT 1.23.1 found all seeded defects in the fixtures, in files and in embedded fields. To check: the amended Trust wording in docs/design.md, the exit codes (0 clean, 1 findings, 2 usage, 3 incomplete), and decision mission-lint-admission. Real lint ran on Linux only: HEMTT is not installed on the Windows side.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795900634579
+    }
+  ],
   "created_at_millis": 1795893564902,
   "creator": "Alexander Terp",
   "description": "The check command copies or links a mission folder into a generated stub HEMTT project, runs hemtt check with default lints, and maps findings back to the mission's own paths. Includes extracting script from mission.sqm init fields and trigger expressions so it is linted too, and the corpus test from docs/design.md before any rule is enabled by default. HEMTT is an external tool the user installs; the command reports clearly when it is missing.",
   "effort": "m",
   "id": "a_380mj4atd",
-  "position": "a7",
+  "labels": [
+    "security"
+  ],
+  "position": "Zy",
   "provenance": "approved",
   "title": "Offline SQF lint: wrap a mission in a stub project and run HEMTT",
   "type": "feature",
-  "updated_at_millis": 1795893564902,
+  "updated_at_millis": 1795900634600,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795893564902}
+    {"field":"column","value":"backlog-hi","at":1795893564902},
+    {"field":"column","value":"in-progress","at":1795898554089},
+    {"field":"column","value":"review","at":1795900634600}
   ]
 }
