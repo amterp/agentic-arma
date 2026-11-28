@@ -220,12 +220,17 @@ because a typed write can be read back and checked, not because script is forbid
   they match. A write that cannot be read back says so.
 - Spatial facts are returned as coordinates, with the coordinate frame named: above terrain, above
   sea level, or above the surface under the object.
-- `exec` returns the value, the script errors the game logged while it ran, and optionally the
-  result of a separate check expression, so a `nil` cannot pass for success. Errors are matched
-  to a request by a marker and a log range, which is attribution, not proof: a mission's own
-  scripts can log inside the same range. The result says so, and a test passes only on an explicit
-  assertion, never on the absence of errors. Whether the game's `ScriptError` event gives a
-  tighter signal is a spike.
+- `exec` returns the value, the script errors raised while the request's code ran, whether an
+  error ended that code before it returned, and optionally the result of a separate check
+  expression, so a `nil` cannot pass for success. The addon collects the errors from the game's
+  `ScriptError` event between starting the request's code and its return. In the spike that
+  window held the request's own errors and no other script's, in every case tried; "Script
+  errors" under "What the engine does" has the cases and the reasoning.
+- An empty error list is not success, and the result says so. Two kinds of failure never appear
+  in it: an undefined variable in the request's own code raises no event and logs nothing, and
+  an error in code the request leaves running, such as a spawned script or an event handler,
+  arrives after the reply. The second kind is read with `log`, unattributed. A test passes only
+  on an explicit assertion, never on the absence of errors.
 - Every request carries an ID, the game-process and editor-session generation it was written for,
   and a deadline. The addon checks all three at the moment it would act and drops a request that
   fails any. Queues and message sizes are bounded.
@@ -344,6 +349,123 @@ marked yes.
 | Debriefing, after `endMission` in a preview | the debriefing display's `onLoad` | Yes, once added again there. Without that the bridge stayed silent and callbacks queued |
 | Eden again, after closing the debriefing display from SQF | `Cfg3DEN` `onMissionPreviewEnd` | Yes |
 
+#### Script errors
+
+A second spike added a `ScriptError` mission event handler beside the other two and sent about
+fifty requests that fail or return `nil` in different ways, most of them once, in Eden. A short
+set was repeated in a preview, the debriefing and Eden again.
+
+What the handler receives. Six arguments: the error message, the script's file, the line, a
+number that matched the character position of the failing command, the source text of the script
+the error is in, and the call stack. For code compiled from a string the file is empty and the
+source text is the whole string. The stack lists each caller's file, line and local variables,
+so it grows with the request: a 51 KB request produced a stack argument of 265,000 characters.
+The addon keeps the message, file, line and position and does not copy the stack.
+
+When it arrives. For an error in code the request called, the handler ran before the failing
+`call` returned: in the game's log its line sits between the engine's own error lines and the
+line the addon writes after the call. For code the request left running it arrives when that
+code fails: the same frame for a `spawn`, the next frame for an `EachFrame` handler, a second
+later for a spawned script that waits a second. Every handler added in the current state fires,
+so three registrations meant three events per error.
+
+| The request's code | Event | The log | What the code returned |
+|---|---|---|---|
+| `1 / 0` | `Zero divisor` | the same error | `inf`, and the statements after it ran |
+| `[] select 5` | `0 elements provided, 6 expected` | the same | `nil`, and the statements after it ran |
+| `1 + "a"`, an uncaught `throw`, `fromJSON 5` | one event | the same | nothing: the error ended the request's code and the addon function that called it, so no reply was sent |
+| Text that does not compile, as the request itself or passed to `compile` | two events with the same message | two copies of the error | `nil` when called |
+| `_undefined + 1`, and an undefined global | **none** | **nothing** | `nil` |
+| `[] spawn { _undefined + 1 }` | `Undefined variable in expression`, after the request returned | the same | the request's own value |
+| `[] spawn { 1 / 0 }`, an `EachFrame` handler that fails | one event, after the request returned | the same | the request's own value |
+| `[] select 5; 1 / 0` in one scope | one event, for the first error only | one error | the last statement's value |
+| The same two errors in separate `call { }` blocks, or one error on each of three loop passes | one event each | one error each | the last statement's value |
+| `try { [] select 5; "x" } catch { ... }` | one event; the `catch` block did not run | the same | `"x"` |
+| `try { throw "boom" } catch { ... }` | none | nothing | the `catch` block's value |
+| `isNil { [] select 5 }` | one event | the same | `true`, as for `isNil { nil }` |
+| `nil`, `hint "x"`, `if (false) then { 1 }` | none | nothing | `nil` |
+
+Which signals tell an error from a legitimate `nil`. Only the event and the log did. The return
+of `call compile` is `nil` for `[] select 5`, for text that does not compile and for a
+legitimate `nil` alike. Wrapping in `isNil` gives `true` for all three. `try` and `catch` see
+only what a script throws, not the engine's errors. None of them, and neither the event nor the
+log, shows an undefined variable in unscheduled code, which is the environment a request runs
+in.
+
+Attributing an error to a request. The addon notes the number of events before it calls the
+request's code and after. The spike ran this beside a spawned script raising an error every
+20 ms, and again beside an `EachFrame` handler raising one every frame. Each time, 100 requests
+that raise no error each counted none and 100 that raise one each counted one, half over each
+delivery path. That is 400 requests and 3,843 errors from the other scripts, none of which was
+recorded while a request ran. The likely
+reason is that a request runs unscheduled, inside one frame, and the engine runs nothing else
+until it returns; the spike observed the result and did not test the reason further. A
+request's code that itself runs long enough to span frames was not tried.
+
+The game's log gave the same separation on the same requests when the addon wrote a line before
+and after the call: no error from the other scripts fell between a request's two lines. A log
+range taken by time from outside the game cannot do this, because the other scripts' errors
+were written in the same second. The event is preferred to the bracketed log because it needs
+no parsing and no file read; the log's text carries one thing the event lacks, a printed excerpt
+of the code around the error.
+
+Errors that arrive after the request returned have no request to belong to. Their source-text
+argument was the whole text of the request that compiled the code, in the six cases tried,
+including a function stored by the request and called a second later. That could match them to
+a request, but text passed to `compile` inside a request reports only its own text, so the match
+is not reliable and `exec` does not use it.
+
+An error that ends the script. Some errors ended not only the request's code but the addon
+function running it, so the line that sends the reply never ran and the client timed
+out. The spike's fix is the one the addon uses: mark the request as running before the call,
+clear the mark after, and when a frame starts with the mark still set, reply that the request
+was aborted, with the errors recorded for it. The spike could not tell beforehand which errors
+end the script: a wrong argument type did for `+`, `find` and `fromJSON`, and did not for
+`toJSON`.
+
+Per state. The event fired in Eden before any preview, in a preview, in the debriefing and in
+Eden afterward, with the same results for the four cases repeated there. In each state only the
+handlers added on entering it fired, so the `ScriptError` handler is added on every entry in the
+table above, like the other two. This was one pass through the states.
+
+#### A window that is not in front, and a paused game
+
+The bridge kept answering in every case tried. Two launches with default options and one with
+`-noPause` each took the foreground away from the game, in Eden and in a preview, with a topmost
+window from another process, and then minimized the game's window. The numbers are from one
+pass of each; an earlier pass of each counted polls and agrees with them except as noted below.
+The frame rate in front was 118 in these launches and about 350 in two earlier ones, for a
+reason the spike did not look into.
+
+| | Frames a second | `isGamePaused` | Mission `time` | Round trip, median of 9 |
+|---|---|---|---|---|
+| In front | 116 to 118 | false | advances | 6 to 7 ms |
+| Covered or minimized, default options | 19 | true | stands still | 9 to 11 ms |
+| Covered or minimized, `-noPause` | 58 or 59 | false | advances | 8 to 10 ms |
+
+- Both delivery paths answered throughout, the once-a-second callback kept arriving, and
+  everything returned to the first row when the window was restored.
+- So a game that is not in front, started without `-noPause`, answers the bridge but does not
+  run the mission. A scenario test waiting on something the mission does would time out. The
+  launcher passes `-noPause`, and `status` reports `isGamePaused` so that a game started another
+  way explains itself.
+- The pause menu does the same with the game in front. Opened in a preview, it left frames at
+  118 a second and the bridge answering, while mission `time` stood still and a spawned
+  `sleep 1` had not returned after four seconds. A spawned `uiSleep 1` had. Both finished once
+  the menu closed. So the addon's own waiting never uses `sleep`.
+- With default options, a `screenshot` taken about four seconds after minimizing returned `true`
+  and wrote no file, in all four cases; one taken eight seconds later wrote a file, and the one
+  opened showed the scene. With `-noPause`, in the pass checked, both were written. So the
+  capture command confirms that the file appeared and never trusts the command's `true`.
+- `isGameFocused` is not a measure of who holds the foreground. In the first default pass,
+  another program held the foreground from the start, the game in Eden reported itself focused
+  and ran at full speed, and covering it changed nothing. Minimizing it paused it as in the
+  table.
+
+Not tried: a person switching windows with the keyboard, an exclusive full-screen display mode
+(the spike ran with a fresh profile's display settings), a locked desktop, and a display that
+has gone to sleep.
+
 A series of requests drove the whole loop with nobody at the keyboard: start a preview from
 Eden, end the mission, close the debriefing, and, back in the editor, start a second preview.
 Starting the game with a `mission.sqm` path as an argument opens that mission in Eden. The first
@@ -399,8 +521,12 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
    - Done: the CLI, run from an ssh login, starts the game with a window through a one-shot
      interactive scheduled task, and a frame is captured with the engine's `screenshot` command.
      "Live bridge" has both.
-   - Whether the `ScriptError` event reports errors in Eden and in a preview, tested with one
-     real error and one legitimate `nil`.
+   - Done: the `ScriptError` event reports the errors of a request's own code before that code
+     returns, in Eden, a preview and the debriefing, and tells them apart from other scripts'
+     errors and from a legitimate `nil`. It does not report an undefined variable in unscheduled
+     code. "Script errors" has the cases.
+   - Done: a game whose window is covered or minimized keeps answering the bridge, and stops
+     running the mission unless it was started with `-noPause`.
 1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission: change an
    attribute, read it back, save, preview that exact revision, check one named condition and its
    log range, and return to the editor without restarting the game. Repeat it, and record cold
@@ -418,10 +544,12 @@ Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
 
 ## Open questions
 
-- **A game window that is not in front.** If the game stops running frames when its window
-  loses focus, the bridge goes silent with it. The spike opened another program's window in the
-  desktop session and the game still reported itself focused, so this is untested, as is whether
-  the `-noPause` option prevents it.
+- **A desktop nobody is looking at.** A covered or minimized game answered the bridge, but a
+  locked desktop, a sleeping display and an exclusive full-screen mode were not tried, and
+  those are the states an unattended machine is in.
+- **An undefined variable in a request.** Nothing the spike tried reports it: no event, no log
+  line, and the value is `nil`. Whether a lint of the request's text before it is sent would
+  catch it is not examined.
 - **A game the user started from Steam.** The rule that the game can be started any way is
   unproven for Steam. Asking the Steam client to start the game with the spike's arguments
   started nothing in 35 seconds, for a reason the spike could not see. It needs a person at the
