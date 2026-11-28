@@ -125,6 +125,9 @@ func (s Store) lock(name string) (*lockedWorkspace, error) {
 	lock, err := localstate.OpenLock(root, ".lock")
 	if err != nil {
 		root.Close()
+		if errors.Is(err, localstate.ErrLocked) {
+			return nil, fmt.Errorf("another aarma command is using workspace %q. Retry after it finishes", name)
+		}
 		return nil, fmt.Errorf("lock workspace %q: %w", name, err)
 	}
 	w := &lockedWorkspace{root: root, lock: lock, name: name}

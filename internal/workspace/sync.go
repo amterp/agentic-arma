@@ -2,6 +2,7 @@ package workspace
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -32,7 +33,7 @@ func (w *lockedWorkspace) recoverSync() error {
 		case !active.IsDir():
 			return fmt.Errorf("%q must be an ordinary directory", mission)
 		default:
-			if err := w.root.RemoveAll(backup); err != nil {
+			if err := w.root.Rename(backup, ".sync-recovered-"+rand.Text()); err != nil {
 				return err
 			}
 		}
@@ -69,71 +70,92 @@ func (s Store) Sync(ctx context.Context, name, sourcePath string, requested []st
 		return Mission{}, err
 	}
 
-	mission, stage, backup := w.syncPaths()
-	revision, changed, err := w.stageSync(ctx, source, paths, mission, stage)
+	mission, stage, _ := w.syncPaths()
+	previous, revision, err := w.stageSync(ctx, source, paths, mission, stage)
 	if err != nil {
 		_ = w.root.RemoveAll(stage)
 		return Mission{}, err
 	}
 	defer w.root.RemoveAll(stage)
 	updated := Mission{w.name, filepath.Join(workspacePath, mission, missionFile), revision}
-	if !changed {
+	if previous == revision {
 		return updated, nil
 	}
-	if err := ctx.Err(); err != nil {
+	if err := w.publishSync(ctx, previous); err != nil {
 		return Mission{}, err
 	}
-	if err := w.root.Rename(mission, backup); err != nil {
-		return Mission{}, fmt.Errorf("retain previous mission before sync: %w", err)
-	}
-	if err := w.root.Rename(stage, mission); err != nil {
-		if recoverErr := w.recoverSync(); recoverErr != nil {
-			return Mission{}, fmt.Errorf("publish sync: %w; could not restore previous mission: %v", err, recoverErr)
-		}
-		return Mission{}, fmt.Errorf("publish sync: %w", err)
-	}
-	// A later operation can remove the backup if Windows still has it open.
-	_ = w.root.RemoveAll(backup)
 	return updated, nil
 }
 
-func (w *lockedWorkspace) stageSync(ctx context.Context, source *os.Root, scripts []string, mission, stage string) (string, bool, error) {
+func (w *lockedWorkspace) publishSync(ctx context.Context, previousSHA256 string) error {
+	mission, stage, backup := w.syncPaths()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := w.root.Rename(mission, backup); err != nil {
+		return fmt.Errorf("retain previous mission before sync: %w", err)
+	}
+	err := w.verifyPreviousMission(ctx, backup, previousSHA256)
+	if err == nil {
+		err = w.root.Rename(stage, mission)
+	}
+	if err != nil {
+		if recoverErr := w.recoverSync(); recoverErr != nil {
+			return fmt.Errorf("publish sync: %w; could not restore previous mission: %v", err, recoverErr)
+		}
+		return fmt.Errorf("publish sync: %w", err)
+	}
+	// A later operation can preserve the backup if Windows still has it open.
+	_ = w.root.RemoveAll(backup)
+	return nil
+}
+
+func (w *lockedWorkspace) verifyPreviousMission(ctx context.Context, backup, expectedSHA256 string) error {
+	previous, err := checkedDir(w.root, backup)
+	if err != nil {
+		return err
+	}
+	defer previous.Close()
+	digest, err := visitContents(ctx, previous, nil)
+	if err != nil {
+		return err
+	}
+	if digest != expectedSHA256 {
+		return errors.New("active mission changed while staging sync")
+	}
+	return nil
+}
+
+func (w *lockedWorkspace) stageSync(ctx context.Context, source *os.Root, scripts []string, mission, stage string) (string, string, error) {
 	active, err := checkedDir(w.root, mission)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	defer active.Close()
 	if err := requireMission(active); err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	if len(scripts) == 0 {
 		digest, err := visitContents(ctx, active, nil)
-		return digest, false, err
+		return digest, digest, err
 	}
 	before, err := copyTo(ctx, active, w.root, stage)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	staged, err := checkedDir(w.root, stage)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
 	defer staged.Close()
 	for _, script := range scripts {
 		if err := copyScript(ctx, source, staged, script); err != nil {
-			return "", false, fmt.Errorf("stage %q: %w", script, err)
+			return "", "", fmt.Errorf("stage %q: %w", script, err)
 		}
 	}
 	after, err := visitContents(ctx, staged, nil)
 	if err != nil {
-		return "", false, err
+		return "", "", err
 	}
-	current, err := visitContents(ctx, active, nil)
-	if err != nil {
-		return "", false, err
-	}
-	if before != current {
-		return "", false, errors.New("active mission changed while staging sync")
-	}
-	return after, before != after, nil
+	return before, after, nil
 }

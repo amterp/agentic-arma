@@ -302,7 +302,11 @@ because a typed write can be read back and checked, not because script is forbid
 
 - The agent never edits the user's mission in place. Work happens in a workspace directory on the
   Windows side holding a full copy of the mission, and script files edited elsewhere enter that
-  copy through an explicit sync step, so the revision under test is always known.
+  copy through an explicit sync step. The CLI stages each batch before switching folders at the
+  active mission path. It verifies the previous folder before publishing and restores it if the
+  files changed during staging. If a command is interrupted after publishing, the next workspace
+  command keeps the previous folder for recovery. The SHA-256 digest covers paths, entry types,
+  and file contents. The game reads the mission after the batch completes.
 - `save` runs only while Eden is in editing mode, and confirms the game reported a completed save
   and that the file on disk changed, before a checkpoint or preview may use it.
 - `checkpoint` copies the mission files on disk and records their digest. The workspace package
