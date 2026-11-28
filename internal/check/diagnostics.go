@@ -18,6 +18,7 @@ type Finding struct {
 	Field      string
 	FieldLine  int
 	Incomplete bool
+	Structural bool
 }
 
 var (

@@ -1,0 +1,2 @@
+version = 54;
+class Mission { addons[] = { "fixtures" "more", 0 1 }; };

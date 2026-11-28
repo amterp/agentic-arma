@@ -130,10 +130,21 @@ and a minimal `config.cpp`). On one fixture mission with HEMTT 1.23.1 on macOS:
 - `hemtt utils config derapify` converts a binarized `mission.sqm` saved by Eden back to text,
   so missions can be read offline however they were saved.
 
-One fixture is not the corpus test above, and none of this checked the script that lives inside
-`mission.sqm` as init fields and trigger expressions. The `check` command now extracts
-that script and reports its field and source line where available. `--corpus` runs the defaults
-against a directory of missions. Rules stay opt-in until they pass the admission tests.
+`aarma check --all-lints` runs the candidate structural rules and HEMTT's non-pedantic lints.
+`--corpus` runs the same checks on every mission below a directory. The default command reports
+an incomplete check until a rule passes both admission tests.
+
+The structural check parses textual or converted `mission.sqm` and optional `description.ext`.
+It checks nested Eden entity IDs for duplicates and bounds. The upper bound comes from
+`ItemIDProvider.nextID` when present. It also checks explicit mission-relative `.sqf` paths on
+functions declared in `description.ext`. Config directives make structural coverage incomplete.
+The command extracts embedded init and trigger scripts for HEMTT and reports the field and source
+line where available. For converted binary files, it reports the field without a text line.
+
+The classname check needs a lookup for placeable classes from the loaded modset and a fingerprint
+to detect a stale catalog. The command reports that the rule was skipped until that catalog exists.
+SQF can define variables and create markers at runtime, so an absent editor declaration provides
+insufficient evidence for a finding.
 
 ### 3. Knowledge base
 

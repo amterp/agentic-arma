@@ -15,8 +15,8 @@ import (
 )
 
 const (
-	maxMissionBytes = 32 << 20
-	projectTOML     = `name = "Mission check"
+	maxConfigBytes = 32 << 20
+	projectTOML    = `name = "Mission check"
 prefix = "aarma"
 [version]
 major = 0
@@ -70,56 +70,78 @@ func Mission(ctx context.Context, runner Runner, mission string) (Report, error)
 			return Report{}, err
 		}
 	}
-	sqm, files, err := copyMission(mission, source)
+	inputs, err := copyMission(mission, source)
 	if err != nil {
 		return Report{}, err
 	}
-	sqm, binary, err := textMission(ctx, runner, project, sqm)
+	sqm, binary, err := textMission(ctx, runner, project, inputs.sqm)
 	if err != nil {
 		return Report{}, err
 	}
-	embedded, err := extractScripts(sqm)
+	report := Report{}
+	if inputs.description != nil {
+		description, problem := parseConfig(inputs.description)
+		if problem != nil {
+			report.Findings = append(report.Findings, configFinding(descriptionExt, problem, false))
+		} else {
+			report.Findings = append(report.Findings, checkFunctionFiles(description, inputs.files)...)
+		}
+	}
+	config, problem := parseConfig(sqm)
+	if problem != nil {
+		report.Findings = append(report.Findings, configFinding(missionSQM, problem, binary))
+		return report, nil
+	}
+	report.Findings = append(report.Findings, checkEntityIDs(config, binary)...)
+	embedded, err := extractScripts(config)
 	if err != nil {
-		return Report{}, err
+		return report, err
 	}
 	fields, err := writeScripts(source, embedded, binary)
 	if err != nil {
-		return Report{}, err
+		return report, err
 	}
 	result, err := runner.Run(ctx, project, "check", "--no-color")
 	if err != nil {
-		return Report{}, err
+		return report, err
 	}
 	findings := readFindings(project, result, fields, binary)
 	if result.ExitCode != 0 && len(findings) == 0 {
-		return Report{}, fmt.Errorf("HEMTT check exited %d without a readable diagnostic", result.ExitCode)
+		return report, fmt.Errorf("HEMTT check exited %d without a readable diagnostic", result.ExitCode)
 	}
 	count := 0
 	if match := compiledFiles.FindStringSubmatch(result.Stdout); match != nil {
 		count, _ = strconv.Atoi(match[1])
 	}
-	if count != files+len(fields) {
+	if count != inputs.sqfFiles+len(fields) {
 		findings = append(findings, Finding{
 			Code: "HEMTT", Severity: "error", Incomplete: true,
-			Message: fmt.Sprintf("HEMTT accounted for %d of %d staged SQF inputs", count, files+len(fields)),
+			Message: fmt.Sprintf("HEMTT accounted for %d of %d staged SQF inputs", count, inputs.sqfFiles+len(fields)),
 		})
 	}
 	dataset := "revision not reported by HEMTT"
 	if strings.Contains(result.Stdout, "falling back to bundled version") {
 		dataset = "bundled with HEMTT"
 	}
-	return Report{Files: files, Fields: len(fields), Findings: findings, Dataset: dataset}, nil
+	report.Files, report.Fields, report.Dataset = inputs.sqfFiles, len(fields), dataset
+	report.Findings = append(report.Findings, findings...)
+	return report, nil
 }
 
-func copyMission(mission, dest string) ([]byte, int, error) {
+type missionInputs struct {
+	sqm, description []byte
+	sqfFiles         int
+	files            map[string]bool
+}
+
+func copyMission(mission, dest string) (missionInputs, error) {
 	root, err := os.OpenRoot(mission)
 	if err != nil {
-		return nil, 0, err
+		return missionInputs{}, err
 	}
 	defer root.Close()
-	var sqm []byte
+	inputs := missionInputs{files: make(map[string]bool)}
 	var found bool
-	var files int
 	err = fs.WalkDir(root.FS(), ".", func(rel string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -151,34 +173,47 @@ func copyMission(mission, dest string) ([]byte, int, error) {
 			return err
 		}
 		defer input.Close()
-		if strings.EqualFold(rel, "mission.sqm") {
+		content := io.Reader(input)
+		file := strings.ToLower(rel)
+		inputs.files[file] = true
+		switch file {
+		case missionSQM:
 			if found {
 				return fmt.Errorf("mission contains more than one mission.sqm")
 			}
 			found = true
-			sqm, err = readMissionData(input)
+			inputs.sqm, err = readConfigData(input, missionSQM)
 			return err
+		case descriptionExt:
+			if inputs.description != nil {
+				return fmt.Errorf("mission contains more than one description.ext")
+			}
+			inputs.description, err = readConfigData(input, descriptionExt)
+			if err != nil {
+				return err
+			}
+			content = bytes.NewReader(inputs.description)
 		}
-		if strings.EqualFold(filepath.Ext(rel), ".sqf") {
-			files++
+		if filepath.Ext(file) == ".sqf" {
+			inputs.sqfFiles++
 		}
 		output, err := os.OpenFile(filepath.Join(dest, local), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		if err != nil {
 			return err
 		}
-		_, copyErr := io.Copy(output, input)
+		_, copyErr := io.Copy(output, content)
 		return errors.Join(copyErr, output.Close())
 	})
 	if err == nil && !found {
 		err = fmt.Errorf("mission folder is missing mission.sqm")
 	}
-	return sqm, files, err
+	return inputs, err
 }
 
-func readMissionData(input io.Reader) ([]byte, error) {
-	data, err := io.ReadAll(io.LimitReader(input, maxMissionBytes+1))
-	if err == nil && len(data) > maxMissionBytes {
-		return nil, fmt.Errorf("mission.sqm exceeds %d bytes", maxMissionBytes)
+func readConfigData(input io.Reader, name string) ([]byte, error) {
+	data, err := io.ReadAll(io.LimitReader(input, maxConfigBytes+1))
+	if err == nil && len(data) > maxConfigBytes {
+		return nil, fmt.Errorf("%s exceeds %d bytes", name, maxConfigBytes)
 	}
 	return data, err
 }
@@ -203,7 +238,7 @@ func textMission(ctx context.Context, runner Runner, project string, data []byte
 		return nil, true, fmt.Errorf("HEMTT did not write converted mission.sqm: %w", err)
 	}
 	defer file.Close()
-	text, err := readMissionData(file)
+	text, err := readConfigData(file, missionSQM)
 	return text, true, err
 }
 

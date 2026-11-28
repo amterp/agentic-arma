@@ -1,0 +1,14 @@
+class CfgFunctions
+{
+    class Fixture
+    {
+        class Interface
+        {
+            class notice
+            {
+                file = "scripts\notice.sqf";
+                preInit = 1;
+            };
+        };
+    };
+};

@@ -1,0 +1,33 @@
+version = 54;
+class EditorData
+{
+    class ItemIDProvider { nextID = 4; };
+    class MarkerIDProvider { nextID = 1; };
+};
+class Mission
+{
+    class Entities
+    {
+        items = 1;
+        class Item0
+        {
+            id = 0;
+            dataType = "Group";
+            class Entities
+            {
+                items = 1;
+                class Item0
+                {
+                    id = 3;
+                    dataType = "Marker";
+                    position[] = { 1.25e+2, -.5, 0 };
+                    class Attributes { name = "courtyard"; };
+                };
+            };
+        };
+    };
+    class Connections
+    {
+        class Item0 { id = 0; };
+    };
+};

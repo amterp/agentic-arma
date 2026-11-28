@@ -7,7 +7,7 @@ Usage:
   aarma [subcommand] [OPTIONS]
 
 Commands:
-  check        Check SQF files and embedded scripts in an Arma 3 mission folder.
+  check        Check mission structure and SQF scripts in an Arma 3 mission folder.
   checkpoint   Copy or list saved workspace mission files.
   exec         Run SQF in Eden or single-player Arma 3.
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.

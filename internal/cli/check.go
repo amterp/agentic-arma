@@ -24,20 +24,20 @@ type checkCommand struct {
 }
 
 func registerCheck(root *ra.Cmd, stdout io.Writer) checkCommand {
-	cmd := newCommand("check", "Check SQF files and embedded scripts in an Arma 3 mission folder.", stdout)
+	cmd := newCommand("check", "Check mission structure and SQF scripts in an Arma 3 mission folder.", stdout)
 	return checkCommand{
 		used: must(root.RegisterCmd(cmd)),
 		path: must(ra.NewString("path").SetUsage("Mission folder or corpus root.").Register(cmd)),
 		allLints: must(ra.NewBool("all-lints").
-			SetUsage("Run HEMTT's default rules, including rules awaiting admission.").Register(cmd)),
+			SetUsage("Run structural rules and HEMTT lints awaiting admission.").Register(cmd)),
 		corpus: must(ra.NewBool("corpus").
-			SetUsage("Run HEMTT's default rules on every mission below the path.").Register(cmd)),
+			SetUsage("Run opt-in checks on every mission below the path.").Register(cmd)),
 	}
 }
 
 func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, runner check.Runner) int {
 	if !*command.allLints && !*command.corpus && len(admittedLints) == 0 {
-		fmt.Fprintln(stderr, "No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run HEMTT's default rules.")
+		fmt.Fprintln(stderr, "No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run opt-in checks.")
 		return exitIncomplete
 	}
 	paths := []string{*command.path}
@@ -56,8 +56,10 @@ func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, r
 		return exitIncomplete
 	}
 	fmt.Fprintf(stdout, "HEMTT %q\n", version)
-	if *command.allLints || *command.corpus {
-		fmt.Fprintln(stdout, "Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.")
+	all := *command.allLints || *command.corpus
+	if all {
+		fmt.Fprintln(stdout, "Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.")
+		fmt.Fprintln(stdout, "Classname check skipped. No game classname catalog is available.")
 	}
 	summary := checkSummary{codes: make(map[string]int), datasets: make(map[string]bool)}
 	for _, mission := range paths {
@@ -67,11 +69,15 @@ func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, r
 		}
 		summary.missions++
 		report, err := check.Mission(ctx, runner, mission)
-		if err != nil {
+		missionLabel := missionName(*command.path, mission, *command.corpus)
+		incomplete := summary.addFindings(stdout, report.Findings, all, missionLabel)
+		if err != nil || incomplete {
 			summary.incomplete++
+		}
+		if err != nil {
 			if summary.shown < maxShownFindings {
 				if *command.corpus {
-					fmt.Fprintf(stderr, "%s check: %q: %q\n", name, missionName(*command.path, mission, true), err.Error())
+					fmt.Fprintf(stderr, "%s check: %q: %q\n", name, missionLabel, err.Error())
 				} else {
 					fmt.Fprintf(stderr, "%s check: %q\n", name, err.Error())
 				}
@@ -81,10 +87,8 @@ func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, r
 		}
 		summary.files += report.Files
 		summary.fields += report.Fields
-		summary.datasets[report.Dataset] = true
-		if summary.addFindings(stdout, report.Findings, *command.allLints || *command.corpus,
-			missionName(*command.path, mission, *command.corpus)) {
-			summary.incomplete++
+		if report.Dataset != "" {
+			summary.datasets[report.Dataset] = true
 		}
 	}
 	return summary.print(stdout, *command.corpus)
@@ -128,15 +132,16 @@ func printFinding(out io.Writer, mission string, finding check.Finding, code str
 	if finding.Incomplete {
 		fmt.Fprint(out, "Incomplete ")
 	}
-	fmt.Fprintf(out, "HEMTT data %s %s", finding.Severity, code)
-	if finding.Field != "" {
-		fmt.Fprintf(out, " %q", finding.File)
-		if finding.FieldLine > 0 {
-			fmt.Fprintf(out, ":%d", finding.FieldLine)
+	if finding.Structural {
+		fmt.Fprintf(out, "Mission data %s %s %q", finding.Severity, code, finding.File)
+		if finding.Line > 0 {
+			fmt.Fprintf(out, ":%d", finding.Line)
 		}
-		fmt.Fprintf(out, " field %q (script %d:%d)", finding.Field, finding.Line, finding.Column)
-	} else if finding.File != "" {
-		fmt.Fprintf(out, " %q:%d:%d", finding.File, finding.Line, finding.Column)
+		if finding.Field != "" {
+			fmt.Fprintf(out, " field %q", finding.Field)
+		}
+	} else {
+		printHEMTTLocation(out, finding, code)
 	}
 	message := finding.Message
 	if len(message) > 1024 {
@@ -147,6 +152,19 @@ func printFinding(out io.Writer, mission string, finding check.Finding, code str
 		message = message[:end] + "..."
 	}
 	fmt.Fprintf(out, " %q\n", message)
+}
+
+func printHEMTTLocation(out io.Writer, finding check.Finding, code string) {
+	fmt.Fprintf(out, "HEMTT data %s %s", finding.Severity, code)
+	if finding.Field != "" {
+		fmt.Fprintf(out, " %q", finding.File)
+		if finding.FieldLine > 0 {
+			fmt.Fprintf(out, ":%d", finding.FieldLine)
+		}
+		fmt.Fprintf(out, " field %q (script %d:%d)", finding.Field, finding.Line, finding.Column)
+	} else if finding.File != "" {
+		fmt.Fprintf(out, " %q:%d:%d", finding.File, finding.Line, finding.Column)
+	}
 }
 
 func missionName(root, path string, corpus bool) string {

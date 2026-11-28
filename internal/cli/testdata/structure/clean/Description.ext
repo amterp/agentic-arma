@@ -1,0 +1,17 @@
+captionDuration = (8+2)/3 + sin(pi);
+class CfgFunctions
+{
+    class Fixture
+    {
+        class Interface
+        {
+            class caption { file = "scripts\caption.sqf"; };
+            class external { file = "\optional_addon\caption.sqf"; };
+        };
+        class Optional
+        {
+            requiredAddons[] = {"Fixture_Optional"};
+            class panel { file = "scripts\optional.sqf"; };
+        };
+    };
+};

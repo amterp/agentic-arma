@@ -106,11 +106,16 @@ func runCheckCase(t *testing.T, c *snap.Case) {
 			if kind != "binary" {
 				t.Fatal("text input sent to derapify")
 			}
-			if err := os.WriteFile(filepath.Join(dir, args[4]), []byte(`class Mission { init="hint _unbound;"; };`), 0o600); err != nil {
+			text := `class EditorData { class ItemIDProvider { nextID=1; }; };
+class Mission { init="hint _unbound;"; class Entities { class Item0 { id=1; }; }; };`
+			if err := os.WriteFile(filepath.Join(dir, args[4]), []byte(text), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			return check.ProcessResult{}, nil
 		case "check":
+			if kind == "structure malformed" || kind == "directive" {
+				t.Fatal("HEMTT check ran after mission.sqm parsing failed")
+			}
 			return fakeCheck(t, dir, kind), nil
 		default:
 			t.Fatalf("unexpected HEMTT arguments %v", args)
@@ -142,15 +147,18 @@ func fakeCheck(t *testing.T, dir, kind string) check.ProcessResult {
 				"\n  ┌─ addons/mission/source/init.sqf:2:1\n",
 		}
 	}
-	if kind == "directive" {
-		return check.ProcessResult{Stdout: "INFO Compiled 0 sqf files\n"}
-	}
 	if kind == "binary" {
 		return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n", Stderr: `help[L-S13]: Undefined variable
   ┌─ addons/mission/source/aarma-field-00001.sqf:1:6
 `}
 	}
 	source := filepath.Join(dir, "addons", "mission", "source")
+	if strings.HasPrefix(kind, "structure") {
+		if _, err := os.Stat(filepath.Join(source, "scripts", "Caption.sqf")); err == nil {
+			return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n"}
+		}
+		return check.ProcessResult{Stdout: "INFO Compiled 0 sqf files\n"}
+	}
 	if kind == "nested" {
 		for _, staged := range []string{"bad.sqf", "child/bad.sqf"} {
 			if _, err := os.Stat(filepath.Join(source, filepath.FromSlash(staged))); err == nil {

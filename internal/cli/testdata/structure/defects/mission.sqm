@@ -1,0 +1,23 @@
+version = 54;
+class EditorData
+{
+    class ItemIDProvider { nextID = 3; };
+};
+class Mission
+{
+    class Entities
+    {
+        items = 3;
+        class Item0
+        {
+            id = 0;
+            dataType = "Group";
+            class Entities
+            {
+                class Item0 { dataType = "Object"; id = 0; };
+            };
+        };
+        class Item1 { dataType = "Marker"; id = 3; };
+        class Item2 { dataType = "Object"; id = -1; };
+    };
+};

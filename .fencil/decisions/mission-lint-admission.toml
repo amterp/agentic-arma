@@ -13,3 +13,22 @@ reversibility = "two-way"
 answer = "The default check reports admitted rules. A rule is admitted after it finds no defects in working missions that exercise it and reports a seeded defect that fails in the game. The initial admitted set is empty, so default check reports an incomplete result. All-lints and corpus runs use HEMTT's non-pedantic defaults explicitly."
 why = "A finding from a working mission can teach agents to ignore the tool. A clean result is meaningful only when the tool checks an admitted rule. Parse and preprocessing errors block coverage and are reported as incomplete checks."
 review = "Review the default result and the explicit rule evaluation commands."
+
+[[revisions]]
+id = "entvd8ux"
+base = "9bilznh2"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The default check reports admitted rules. Admit a rule after it finds no defects in working
+missions that exercise it and reports a seeded defect that fails in the game. The admitted set
+starts empty, so the default reports an incomplete result. All-lints and corpus runs evaluate
+the candidate structural rules and HEMTT's non-pedantic lints. The classname check is skipped
+until a game catalog is available.
+'''
+why = "A finding from a working mission can teach agents to ignore the tool. A clean result is meaningful only when the tool checks an admitted rule. Parse and preprocessing errors block coverage and are reported as incomplete checks."
+change = "Apply the admission tests to opt-in mission structure rules as well as SQF lints."
+review = "Review the extension of the admission tests and opt-in commands to structural rules."

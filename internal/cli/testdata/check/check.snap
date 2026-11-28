@@ -6,7 +6,7 @@ testdata/missions/clean
 ### HEMTT ###
 unused
 ### STDERR ###
-No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run HEMTT's default rules.
+No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run opt-in checks.
 ### EXIT ###
 3
 
@@ -19,7 +19,8 @@ testdata/missions/clean
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
 Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
@@ -33,7 +34,8 @@ testdata/missions
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
 "defects" HEMTT data warning L-S12 "type.sqf":1:1 "Invalid argument type"
 "defects" Incomplete HEMTT data error SPE2 "mission.sqm":19 field "Mission.Entities.Item1.Attributes.condition" (script 1:14) "SQF syntax could not be parsed"
 HEMTT reference data: revision not reported by HEMTT.
@@ -54,11 +56,13 @@ binary
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+Mission data error S-ID-RANGE "mission.sqm" field "Mission.Entities.Item0.id" "entity ID 1 is outside [0, 1)"
 HEMTT data help L-S13 "mission.sqm" field "Mission.init" (script 1:6) "Undefined variable"
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 0. Embedded fields staged: 1.
-Lint findings: 1. Blocking diagnostics: 0. Incomplete missions: 0.
+Lint findings: 2. Blocking diagnostics: 0. Incomplete missions: 0.
 ### EXIT ###
 1
 
@@ -88,7 +92,8 @@ crash
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
 Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
 ### STDERR ###
@@ -107,7 +112,8 @@ invalid text
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
 HEMTT data warning L-S12 "init.sqf":2:1 "..."
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
@@ -126,11 +132,11 @@ directive
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+Incomplete Mission data error S-CONFIG-PREPROCESSING "mission.sqm":1 "uses a config directive"
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
-Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
-### STDERR ###
-aarma check: "mission.sqm:1 uses a config directive that may change embedded scripts"
+Lint findings: 0. Blocking diagnostics: 1. Incomplete missions: 1.
 ### EXIT ###
 3
 
@@ -145,7 +151,8 @@ nested
 ### STDOUT ###
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
-Running HEMTT's non-pedantic rules. These rules are awaiting in-game and corpus verification.
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
 "child" HEMTT data help L-S13 "bad.sqf":1:6 "Undefined variable"
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 2. SQF files staged: 1. Embedded fields staged: 0.
@@ -153,3 +160,114 @@ Lint findings: 1. Blocking diagnostics: 0. Incomplete missions: 0.
 L-S13 1
 ### EXIT ###
 1
+
+### TITLE ###
+structural rules allow a clean mission
+### ARGS ###
+check
+--all-lints
+testdata/structure/clean
+### HEMTT ###
+structure clean
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 1. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+
+### TITLE ###
+structural rules locate duplicate and out-of-range IDs and an absent function file
+### ARGS ###
+check
+--all-lints
+testdata/structure/defects
+### HEMTT ###
+structure
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+Mission data error S-SCRIPT-MISSING "description.ext":9 field "CfgFunctions.Fixture.Interface.notice.file" "mission script scripts\\notice.sqf is missing"
+Mission data error S-ID-DUPLICATE "mission.sqm":17 field "Mission.Entities.Item0.Entities.Item0.id" "entity ID 0 is already used by Mission.Entities.Item0.id"
+Mission data error S-ID-RANGE "mission.sqm":20 field "Mission.Entities.Item1.id" "entity ID 3 is outside [0, 3)"
+Mission data error S-ID-RANGE "mission.sqm":21 field "Mission.Entities.Item2.id" "entity ID -1 is outside [0, 3)"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 4. Blocking diagnostics: 0. Incomplete missions: 0.
+### EXIT ###
+1
+
+### TITLE ###
+malformed config files both report where parsing stopped
+### ARGS ###
+check
+--all-lints
+testdata/structure/malformed
+### HEMTT ###
+structure malformed
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+Incomplete Mission data error S-CONFIG-SYNTAX "description.ext":1 "expected a property value"
+Incomplete Mission data error S-CONFIG-SYNTAX "mission.sqm":2 "expected a comma or closing brace in the array"
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 2. Incomplete missions: 1.
+### EXIT ###
+3
+
+### TITLE ###
+description preprocessing blocks structural coverage
+### ARGS ###
+check
+--all-lints
+testdata/structure/preprocessing
+### HEMTT ###
+structure
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+Incomplete Mission data error S-CONFIG-PREPROCESSING "description.ext":1 "uses a config directive"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 1. Incomplete missions: 1.
+### EXIT ###
+3
+
+### TITLE ###
+corpus totals include structural rules and count an incomplete mission once
+### ARGS ###
+check
+--corpus
+testdata/structure
+### HEMTT ###
+structure corpus
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Classname check skipped. No game classname catalog is available.
+"defects" Mission data error S-SCRIPT-MISSING "description.ext":9 field "CfgFunctions.Fixture.Interface.notice.file" "mission script scripts\\notice.sqf is missing"
+"defects" Mission data error S-ID-DUPLICATE "mission.sqm":17 field "Mission.Entities.Item0.Entities.Item0.id" "entity ID 0 is already used by Mission.Entities.Item0.id"
+"defects" Mission data error S-ID-RANGE "mission.sqm":20 field "Mission.Entities.Item1.id" "entity ID 3 is outside [0, 3)"
+"defects" Mission data error S-ID-RANGE "mission.sqm":21 field "Mission.Entities.Item2.id" "entity ID -1 is outside [0, 3)"
+"malformed" Incomplete Mission data error S-CONFIG-SYNTAX "description.ext":1 "expected a property value"
+"malformed" Incomplete Mission data error S-CONFIG-SYNTAX "mission.sqm":2 "expected a comma or closing brace in the array"
+"preprocessing" Incomplete Mission data error S-CONFIG-PREPROCESSING "description.ext":1 "uses a config directive"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 4. SQF files staged: 1. Embedded fields staged: 0.
+Lint findings: 4. Blocking diagnostics: 3. Incomplete missions: 2.
+S-CONFIG-PREPROCESSING 1
+S-CONFIG-SYNTAX 2
+S-ID-DUPLICATE 1
+S-ID-RANGE 2
+S-SCRIPT-MISSING 1
+### EXIT ###
+3
