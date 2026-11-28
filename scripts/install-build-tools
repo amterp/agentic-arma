@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bin_dir=${1:?Usage: scripts/install-build-tools <bin-directory>}
+# shellcheck source=scripts/build-toolchain
+source "$(dirname "$0")/build-toolchain"
+
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends "${mingw_packages[@]}"
+mkdir -p "$bin_dir"
+download=$(mktemp)
+trap 'rm -f -- "$download"' EXIT
+curl --fail --silent --show-error --location --proto '=https' \
+    "https://github.com/BrettMayson/HEMTT/releases/download/v$hemtt_version/linux-x64" \
+    --output "$download"
+printf '%s  %s\n' "$hemtt_sha256" "$download" | sha256sum --check
+install -m 0755 "$download" "$bin_dir/hemtt"

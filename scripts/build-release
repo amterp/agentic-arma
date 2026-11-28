@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 022
+
+fail() {
+    printf 'build-release: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ $# == 2 ]] || fail "Usage: scripts/build-release <tag> <output-directory>"
+tag=$1
+[[ $tag =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || fail "Expected a tag like v0.1.0."
+output=$(realpath -m -- "$2")
+cd "$(dirname "$0")/.."
+
+commit=$(git rev-parse --verify "refs/tags/$tag^{commit}") || fail "Tag $tag is missing locally."
+[[ $commit == "$(git rev-parse HEAD)" ]] || fail "Check out $tag before building."
+git diff --quiet HEAD -- || fail "Check out $tag with no tracked changes before building."
+commit_time=$(git show -s --format=%ct "$commit")
+version=$tag+$commit
+
+source ./scripts/build-toolchain
+export LC_ALL=C TZ=UTC GOENV=off GOTOOLCHAIN=local GOWORK=off GOAMD64=v1
+export SOURCE_DATE_EPOCH="$commit_time"
+unset GOEXPERIMENT CGO_CFLAGS CGO_CPPFLAGS CGO_CXXFLAGS CGO_FFLAGS CGO_LDFLAGS
+unset TAR_OPTIONS GZIP
+go_version=$(awk '$1 == "go" { print $2 }' go.mod)
+[[ $(go version) == "go version go$go_version linux/amd64" ]] ||
+    fail "Put Go $go_version for Linux amd64 on PATH."
+for pin in "${mingw_packages[@]}"; do
+    installed=$(dpkg-query -W -f='${Version}' "${pin%=*}" 2>/dev/null) || installed=
+    [[ $installed == "${pin#*=}" ]] || fail "Install $pin with scripts/install-build-tools."
+done
+hemtt=$(type -P hemtt) || fail "Put HEMTT $hemtt_version on PATH."
+hemtt=$(realpath -- "$hemtt")
+printf '%s  %s\n' "$hemtt_sha256" "$hemtt" | sha256sum --check --status ||
+    fail "HEMTT on PATH must match the pinned SHA-256 in scripts/build-toolchain."
+if unshare -n --map-current-user true 2>/dev/null; then
+    offline=(unshare -n --map-current-user)
+else
+    offline=(sudo /usr/bin/unshare -n -- /usr/bin/setpriv
+        --reuid "$(id -u)" --regid "$(id -g)" --clear-groups --no-new-privs --)
+fi
+
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir -p "$scratch/source" "$scratch/linux" "$scratch/windows/@aarma/addons" "$scratch/assets"
+git archive "$commit" | tar -x -C "$scratch/source"
+cd "$scratch/source"
+
+export GOFLAGS="-mod=readonly -ldflags=-X=github.com/amterp/agentic-arma/internal/buildversion.Value=$version"
+export GOARCH=amd64 CGO_ENABLED=0 CC=/usr/bin/x86_64-w64-mingw32-gcc-win32
+GOOS=linux scripts/go-build -o "$scratch/linux/aarma" ./cmd/aarma
+GOOS=windows scripts/go-build -o "$scratch/windows/aarma.exe" ./cmd/aarma
+scripts/build-extension "$scratch/windows/@aarma"
+mv "$scratch/windows/@aarma/aarma_x64.h" "$scratch/"
+
+printf '\n[properties]\nversion = "%s"\ngit = "%s"\n' "$version" "$commit" >> .hemtt/project.toml
+# A fresh data directory and an offline build make HEMTT use its bundled SQF reference.
+"${offline[@]}" /usr/bin/env CI=1 LC_ALL=C TZ=UTC SOURCE_DATE_EPOCH="$commit_time" TMPDIR="$scratch" \
+    XDG_DATA_HOME="$scratch/hemtt-data" XDG_CACHE_HOME="$scratch/hemtt-cache" \
+    XDG_CONFIG_HOME="$scratch/hemtt-config" "$hemtt" build
+cp .hemttout/build/addons/aarma_main.pbo "$scratch/windows/@aarma/addons/"
+
+go_module_licenses() {
+    go list -buildvcs=false -deps \
+        -f '{{with .Module}}{{if not .Main}}{{printf "%s@%s\t%s" .Path .Version .Dir}}{{end}}{{end}}' "$@"
+}
+
+copy_licenses() {
+    local destination=$1 module_id module_dir file license_dir
+    local -a licenses
+    mkdir -p "$destination/licenses/go"
+    cp LICENSE "$destination/"
+    cp "$(go env GOROOT)"/{LICENSE,PATENTS} "$destination/licenses/go/"
+    while IFS=$'\t' read -r module_id module_dir; do
+        [[ -n $module_id ]] || continue
+        license_dir="$destination/licenses/$module_id"
+        licenses=()
+        for file in "$module_dir"/{LICENSE,LICENCE,COPYING,NOTICE,PATENTS}{,.*}; do
+            [[ -f $file ]] && licenses+=("$file")
+        done
+        (( ${#licenses[@]} > 0 )) || fail "No license files found for $module_id."
+        mkdir -p "$license_dir"
+        cp -L "${licenses[@]}" "$license_dir/"
+    done
+}
+
+GOOS=linux go_module_licenses ./cmd/aarma | sort -u > "$scratch/linux-modules"
+{
+    GOOS=windows go_module_licenses ./cmd/aarma
+    GOOS=windows CGO_ENABLED=1 go_module_licenses ./cmd/aarma-extension
+} | sort -u > "$scratch/windows-modules"
+copy_licenses "$scratch/linux" < "$scratch/linux-modules"
+copy_licenses "$scratch/windows" < "$scratch/windows-modules"
+cp /usr/share/doc/mingw-w64-x86-64-dev/copyright "$scratch/windows/licenses/mingw-w64"
+cp /usr/share/doc/gcc-mingw-w64-x86-64-win32-runtime/copyright "$scratch/windows/licenses/gcc-runtime"
+
+for os in linux windows; do
+    printf '%s\n' "$version" > "$scratch/$os/VERSION"
+    tar --sort=name --format=ustar --mtime="@$commit_time" --owner=0 --group=0 --numeric-owner \
+        --mode='a=rX,u+w' -I 'gzip -n' -cf "$scratch/assets/aarma-$tag-$os-amd64.tar.gz" \
+        -C "$scratch/$os" .
+done
+cd "$scratch/assets"
+sha256sum ./*.tar.gz > SHA256SUMS
+mkdir -p "$output"
+cp ./*.tar.gz SHA256SUMS "$output/"
+printf 'Built %s in %s\n' "$version" "$output"

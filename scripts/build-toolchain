@@ -1,0 +1,10 @@
+mingw_packages=(
+    binutils-mingw-w64-x86-64=2.41.90.20240122-1ubuntu1+11.4
+    gcc-mingw-w64-base=13.2.0-6ubuntu1+26.1
+    gcc-mingw-w64-x86-64-win32=13.2.0-6ubuntu1+26.1
+    gcc-mingw-w64-x86-64-win32-runtime=13.2.0-6ubuntu1+26.1
+    mingw-w64-common=11.0.1-3build1
+    mingw-w64-x86-64-dev=11.0.1-3build1
+)
+hemtt_version=1.23.1
+hemtt_sha256=fff5546fa8bf187b27fe6667958fe23b5c40f13ece5e3013a8c537d4f882d5d6
