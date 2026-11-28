@@ -6,18 +6,27 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_387haJUa4",
+      "body": "Started on the Go side ahead of the lap: the test file format, the runner and the verdict record, tested against the fake game. The run in the real game waits for preview, wait and screenshot to land.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795910050236
+    }
+  ],
   "created_at_millis": 1795889049945,
   "creator": "Alexander Terp",
   "description": "A test file beside the mission: setup script, named assertions each with an SQF condition and a time limit, optional camera captures. The test operation loads the mission and returns, per assertion, whether it passed, when, and the log range and captures as evidence.",
   "effort": "l",
   "id": "a_37ytGsSUP",
-  "position": "a3",
+  "position": "Zr",
   "provenance": "approved",
   "title": "Scenario tests: named assertions with time limits and a verdict record",
   "type": "feature",
-  "updated_at_millis": 1795889049945,
+  "updated_at_millis": 1795910050236,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889049945}
+    {"field":"column","value":"backlog-hi","at":1795889049945},
+    {"field":"column","value":"in-progress","at":1795910050224}
   ]
 }
