@@ -20,6 +20,12 @@
       "body": "Being built in slices. First slice (with the test harness card): wire protocol, production extension and addon, status and exec against the fake game. Then: running it in the real game with launch and stop; then the lap itself (workspace, save, preview, log, wait).",
       "author": "Alexander Terp",
       "created_at_millis": 1795902610813
+    },
+    {
+      "id": "c_385dh4Quz",
+      "body": "First slice landed: wire protocol (JSON via the engine's fromJSON and toJSON, decisions bridge-wire, bridge-pipe-identity, bridge-exec-errors), production extension and addon, aarma status and aarma exec, all against the fake game. The addon has been built and linted but never run in the game. Next: launch and stop (in progress), then the first production run in the game.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795905134100
     }
   ],
   "created_at_millis": 1795889049835,
@@ -34,7 +40,7 @@
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795902610813,
+  "updated_at_millis": 1795905134100,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049835}
   ]

@@ -6,13 +6,19 @@
   "blocked_by": [
     "a_37ytGMHFu"
   ],
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_383yyyqov",
       "body": "From the extension spike: the fake game's reply buffer is 20,480 bytes (the engine passes the size on each call), the callback queue holds 100 and returns free slots 99..0 then -1, an accepted callback can be lost when no handler exists during a state change, and handlers are per game state. The spike's report lists 25 observations as 'request, and what was true of the reply'; docs/design.md 'What the engine does' has them in prose.",
       "author": "Alexander Terp",
       "created_at_millis": 1795901185882
+    },
+    {
+      "id": "c_385dgzSYn",
+      "body": "Built: the component tests run the real CLI, protocol and extension transport in one process against a fake game with an in-memory pipe and a manual clock. The conformance corpus (internal/bridge/conformance/cases.json) holds 26 cases the fake runs and 26 observations that need a probe in the real game. Gate takes about 3 seconds.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795905134054
     }
   ],
   "created_at_millis": 1795894085878,
@@ -20,13 +26,14 @@
   "description": "The foundation every later change is tested on (docs/testing.md). A fake game that drives the extension's entry points as the engine does, delivers callbacks frame by frame under the engine's limits, and answers requests as the addon would; an in-memory pipe; an injected clock; a small DSL so a test reads as the command run and what came out. Model only the engine behavior the first commands need. Includes the conformance-case format and a runner for the fake. Built together with the first command, not ahead of it.",
   "effort": "l",
   "id": "a_3810HLoJK",
-  "position": "Zx",
+  "position": "Zu",
   "provenance": "approved",
   "title": "Test harness: fake game, in-memory pipe and a test DSL",
   "type": "feature",
-  "updated_at_millis": 1795902610802,
+  "updated_at_millis": 1795905134078,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795894085878},
-    {"field":"column","value":"in-progress","at":1795902610802}
+    {"field":"column","value":"in-progress","at":1795902610802},
+    {"field":"column","value":"review","at":1795905134078}
   ]
 }
