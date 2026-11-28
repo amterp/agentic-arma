@@ -7,6 +7,14 @@
     "a_37ytGMHFu"
   ],
   "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_383yyyqov",
+      "body": "From the extension spike: the fake game's reply buffer is 20,480 bytes (the engine passes the size on each call), the callback queue holds 100 and returns free slots 99..0 then -1, an accepted callback can be lost when no handler exists during a state change, and handlers are per game state. The spike's report lists 25 observations as 'request, and what was true of the reply'; docs/design.md 'What the engine does' has them in prose.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795901185882
+    }
+  ],
   "created_at_millis": 1795894085878,
   "creator": "Alexander Terp",
   "description": "The foundation every later change is tested on (docs/testing.md). A fake game that drives the extension's entry points as the engine does, delivers callbacks frame by frame under the engine's limits, and answers requests as the addon would; an in-memory pipe; an injected clock; a small DSL so a test reads as the command run and what came out. Model only the engine behavior the first commands need. Includes the conformance-case format and a runner for the fake. Built together with the first command, not ahead of it.",
@@ -16,7 +24,7 @@
   "provenance": "approved",
   "title": "Test harness: fake game, in-memory pipe and a test DSL",
   "type": "feature",
-  "updated_at_millis": 1795894085878,
+  "updated_at_millis": 1795901185883,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795894085878}
   ]

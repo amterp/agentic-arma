@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "find-out-whether-the",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795901185909,
+  "creator": "Alexander Terp",
+  "description": "If the game stops running frames when its window is not in front, the bridge stops with it. The extension spike could not move focus away from the game. Test with another window in front, with and without the -noPause option, and record the result as a conformance case.",
+  "effort": "s",
+  "id": "a_383yz0iM6",
+  "labels": [
+    "manual-verify"
+  ],
+  "position": "aD",
+  "provenance": "ai-proposed",
+  "title": "Find out whether the bridge goes silent when the game window loses focus",
+  "type": "research",
+  "updated_at_millis": 1795901185909,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795901185909}
+  ]
+}

@@ -3,13 +3,19 @@
   "alias": "spike-a-go-extension",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_380tpjGze",
       "body": "Research notes for this spike. Go precedents: OCAP2/extension (MIT) builds a c-shared DLL in an x1unix/go-mingw container; indig0fox/a3go warns that building with cgo and GCC directly on Windows can crash the game on load. A Go DLL cannot be unloaded (golang issue 11100): pin it and recover from panics in every export and goroutine. Engine limits: 10,240-byte reply buffer, calls over 1000 ms log an error, up to 100 callbacks per frame. Unconfirmed and to test here: whether the ExtensionCallback mission event fires in Eden with no mission running and survives a preview round trip; fallback is polling from EachFrame. Exports to provide: RVExtension, RVExtensionArgs, RVExtensionVersion, RVExtensionRegisterCallback.",
       "author": "Alexander Terp",
       "created_at_millis": 1795893838119
+    },
+    {
+      "id": "c_383yyvwYy",
+      "body": "Result (game 2.22, Go 1.27, mingw GCC 13): Go works and is recorded as decision extension-language, marked for owner review. The DLL loaded in 13 launches, a request round-tripped in about 3 ms by callback and by EachFrame polling, a recovered panic left the game running, and every graceful exit was clean. The user-restricted pipe refused paths through the network redirector and accepted a client from an ssh login. Both no-daemon unknowns are settled without a helper: the game is started from a login with no desktop through a one-shot interactive scheduled task, and the engine's screenshot command captures a frame. Differences from the design: the reply buffer is 20,480 bytes, handlers must be added again on each game state (the debriefing only through its display's onLoad), and a callback the engine accepted can be lost during a state change. A plain launch from a login with no desktop hung the game and restarted Steam in the services session, so the CLI must never do that. Not answered: a game started from Steam (needs a person), and what happens when the window loses focus. Findings are in docs/design.md, 'What the engine does'; the code is in spikes/bridge.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795901185852
     }
   ],
   "created_at_millis": 1795889049621,
@@ -21,13 +27,14 @@
     "security",
     "manual-verify"
   ],
-  "position": "a0",
+  "position": "Zx",
   "provenance": "approved",
   "title": "Spike: a Go extension DLL round-trips a request from ssh",
   "type": "research",
-  "updated_at_millis": 1795898554063,
+  "updated_at_millis": 1795901185862,
   "history": [
     {"field":"column","value":"next","at":1795889049621},
-    {"field":"column","value":"in-progress","at":1795898554063}
+    {"field":"column","value":"in-progress","at":1795898554063},
+    {"field":"column","value":"review","at":1795901185862}
   ]
 }

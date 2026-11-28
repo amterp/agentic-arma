@@ -1,0 +1,26 @@
+{
+  "_v": 4,
+  "alias": "the-cli-checks-who",
+  "alias_explicit": false,
+  "area": "bridge",
+  "blocked_by": [
+    "a_37ytGhO1d"
+  ],
+  "column": "backlog-hi",
+  "created_at_millis": 1795901185896,
+  "creator": "Alexander Terp",
+  "description": "The extension refuses to start if its pipe name exists, but a client sends to whatever answers at that name. A program run by another account on the machine could create the name before the game does and receive the CLI's requests. The CLI should verify the pipe's owner is its own user and open the pipe so the server can identify but not impersonate it. Found in review of the extension spike; listed in docs/design.md under open questions.",
+  "effort": "s",
+  "id": "a_383yyzzJa",
+  "labels": [
+    "security"
+  ],
+  "position": "aC",
+  "provenance": "ai-proposed",
+  "title": "The CLI checks who owns the pipe before sending a request",
+  "type": "feature",
+  "updated_at_millis": 1795901185896,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795901185896}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "confirm-a-game",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795901185922,
+  "creator": "Alexander Terp",
+  "description": "The design says the game can be started any way the user likes, including from Steam. The extension spike could not start it through the Steam client: the request started nothing in 35 seconds. A person starts the game from Steam with the bridge mod loaded and runs one request against it.",
+  "effort": "xs",
+  "id": "a_383yz2YG2",
+  "labels": [
+    "manual-verify"
+  ],
+  "position": "aE",
+  "provenance": "ai-proposed",
+  "title": "Confirm a game started from Steam accepts a CLI connection",
+  "type": "research",
+  "updated_at_millis": 1795901185922,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795901185922}
+  ]
+}
