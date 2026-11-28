@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -37,6 +38,18 @@ func registerGameSuite(root *ra.Cmd, stdout io.Writer) gameSuiteCommand {
 	}
 }
 
+func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (game.Launched, error) {
+	options := command.options(deps)
+	if options.Mission = *command.mission; options.Mission == "" {
+		self, err := deps.Game.Executable()
+		if err != nil {
+			return game.Launched{}, fmt.Errorf("could not find this program's location to look for the fixture mission: %v. Pass --mission", err)
+		}
+		options.Mission = filepath.Join(filepath.Dir(self), "missions", "conformance.VR")
+	}
+	return game.Launch(ctx, deps.Game, deps.Clock, options)
+}
+
 func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
 	if *command.pid != 0 && !*command.attach {
 		fmt.Fprintf(stderr, "%s game-suite: --pid needs --attach\n", name)
@@ -53,16 +66,7 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 	if *command.attach {
 		report = gamesuite.Run(ctx, suite)
 	} else {
-		options := command.options(deps)
-		if options.Mission = *command.mission; options.Mission == "" {
-			self, err := deps.Game.Executable()
-			if err != nil {
-				fmt.Fprintf(stderr, "%s game-suite: could not find this program's location to look for the fixture mission: %v. Pass --mission\n", name, err)
-				return exitFailed
-			}
-			options.Mission = filepath.Join(filepath.Dir(self), "missions", "conformance.VR")
-		}
-		launched, err := game.Launch(ctx, deps.Game, deps.Clock, options)
+		launched, err := command.launch(ctx, deps)
 		for _, warning := range launched.Warnings {
 			fmt.Fprintf(stderr, "%s game-suite: warning: %s\n", name, warning)
 		}
@@ -71,7 +75,11 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 			fmt.Fprintf(stdout, "Started the game (pid %d).\n", launched.Process.PID)
 		}
 		if err != nil {
-			report = gamesuite.CouldNotRun(err.Error(), deps.Clock.Now())
+			reason := err.Error()
+			if errors.Is(err, game.ErrIndeterminate) {
+				reason += ". The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run"
+			}
+			report = gamesuite.CouldNotRun(reason, deps.Clock.Now())
 		} else {
 			suite.PID = launched.Process.PID
 			report = gamesuite.Run(ctx, suite)
@@ -106,10 +114,12 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 	}
 
 	if started != nil {
-		// Only the game this run started, by its pid.
-		stopped, err := game.Stop(ctx, deps.Game, deps.Clock, game.StopOptions{
+		// Only the process this run started: a later one that reused its pid
+		// is someone else's. An interrupted run still stops its game.
+		stopped, err := game.Stop(context.WithoutCancel(ctx), deps.Game, deps.Clock, game.StopOptions{
 			GameDir: filepath.Dir(started.Executable), PID: started.Process.PID,
-			Wait: stopWait, TaskID: deps.NewID(),
+			CreatedTicks: started.Process.CreatedTicks,
+			Wait:         stopWait, TaskID: deps.NewID(),
 		})
 		for _, warning := range stopped.Warnings {
 			fmt.Fprintf(stderr, "%s game-suite: warning: %s\n", name, warning)
@@ -118,7 +128,11 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 			fmt.Fprintf(stderr, "%s game-suite: the game this run started was not stopped: %v\n", name, err)
 			return max(code, exitFailed)
 		}
-		fmt.Fprintf(stdout, "Stopped the game (pid %d).\n", started.Process.PID)
+		if stopped.Running {
+			fmt.Fprintf(stdout, "Stopped the game (pid %d).\n", started.Process.PID)
+		} else {
+			fmt.Fprintf(stdout, "The game (pid %d) had already exited.\n", started.Process.PID)
+		}
 	}
 	return code
 }

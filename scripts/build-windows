@@ -21,6 +21,12 @@ printf '%s\n' 'Building the addon with HEMTT. HEMTT may download its own referen
 CI=1 hemtt build
 mkdir -p "$output/@aarma/addons" "$output/missions"
 cp .hemttout/build/addons/aarma_main.pbo "$output/@aarma/addons/aarma_main.pbo"
-rm -rf "$output/missions/conformance.VR"
-cp -R fixtures/missions/conformance.VR "$output/missions/conformance.VR"
+fixture=$output/missions/conformance.VR
+if [ "$fixture" -ef fixtures/missions/conformance.VR ]; then
+  printf '%s\n' "The output directory is this repository's fixtures directory. Choose another." >&2
+  exit 1
+fi
+# Only the fixture's own files are replaced; anything else saved there stays.
+mkdir -p "$fixture"
+cp -R fixtures/missions/conformance.VR/. "$fixture/"
 printf '%s\n' "Built $output"

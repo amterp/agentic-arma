@@ -81,7 +81,9 @@ func (s *gameSubject) Enter(ctx context.Context, mode protocol.Mode) error {
 		case protocol.Debrief:
 			step = `(findDisplay 50) closeDisplay 1`
 		default:
-			return cannotEnter(mode, fmt.Sprintf("the game is in mode %q, which the suite cannot leave", status.Mode))
+			// Not ErrCannotEnter: the case could have run, and the game
+			// was somewhere the suite did not put it.
+			return fmt.Errorf("the game is in mode %q, which the suite cannot leave to reach %s", status.Mode, mode)
 		}
 		if _, err := s.exec(ctx, step); err != nil {
 			return fmt.Errorf("leaving %s for %s: %w", status.Mode, mode, err)
@@ -98,7 +100,9 @@ func (s *gameSubject) Enter(ctx context.Context, mode protocol.Mode) error {
 }
 
 func (s *gameSubject) await(ctx context.Context, what string, done func() bool) error {
-	for waited := time.Duration(0); waited < transitionLimit; waited += pollInterval {
+	// By the clock, because a probe that gets no answer takes far longer
+	// than the pause between probes.
+	for started := s.Now(); s.Now().Sub(started) < transitionLimit; {
 		if done() {
 			return nil
 		}

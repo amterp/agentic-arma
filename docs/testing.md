@@ -140,8 +140,10 @@ scripts/build-windows <output-directory>
 ```
 
 The directory then holds `aarma.exe`, the mod as `@aarma` (the extension and the addon's PBO),
-and the fixture mission `missions/conformance.VR`, which is where `launch` and `game-suite` look
-by default. The suite loads only that mod and uses the CLI's own profile directory.
+and the fixture mission `missions/conformance.VR`. `launch` and `game-suite` look for the mod
+there by default, and `game-suite` opens that mission unless `--mission` names another. The suite
+loads only that mod and uses the CLI's own profile directory. Building into the same directory
+again replaces the fixture's files and leaves anything else saved beside them.
 
 The suite starts the game with `launch`'s code, so it refuses in the same words when nobody is
 logged on at the desktop, Steam is not running there, or a game is already running. It moves the
@@ -164,7 +166,7 @@ in every outcome and lists every case:
 |---|---|---|
 | `pass` | 0 | At least one case passed, none failed, and none that could run was skipped. |
 | `fail` | 1 | At least one case failed. |
-| `incomplete` | 3 | Nothing failed, and a case that could run did not. |
+| `incomplete` | 3 | Nothing failed, and a case that could run did not, or no case passed. |
 | `could_not_run` | 3 | The game or its bridge never came up. `reason` says why. |
 
 A case that passes on the fake and fails in the game means the fake is wrong: fix the fake first,

@@ -583,7 +583,7 @@ ones. The rule was not looked for.
 The production extension and addon first ran in game version 2.22.154089, started by `launch`
 with only the bridge mod and the fixture mission. `status` reported a compatible addon in Eden,
 and `launch`, `status`, `exec` and `stop` worked end to end, from a shell and from an ssh login.
-The game suite ran the 24 wire cases that can be driven there, and all passed: malformed and
+The game suite ran the 25 wire cases that can be driven there, and all passed: malformed and
 wrong-version requests, a request bound to its hello, connection and generations, an expired and
 a negative budget, a 60,000-byte literal with Unicode split across engine buffers, and exec in
 Eden, a preview and the debriefing. No change to the addon, the extension or the wire protocol

@@ -159,13 +159,16 @@ func verdictSummary(t *testing.T, path string) string {
 }
 
 type fakeHost struct {
-	bridge         *bridgetest.Game
-	wrongNumber    bool
-	reentersEditor bool
-	root           string
-	now            time.Time
-	calls          strings.Builder
-	session        game.Session
+	bridge      *bridgetest.Game
+	wrongNumber bool
+	// pidReused: once the suite is running, the game exits and another
+	// process takes its pid.
+	pidReused, suiteRunning bool
+	reentersEditor          bool
+	root                    string
+	now                     time.Time
+	calls                   strings.Builder
+	session                 game.Session
 
 	sessionErr, lockErr, registerErr, deleteErr, openErr error
 	noRegistry                                           bool
@@ -235,6 +238,8 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		h.bridge.Enter(protocol.Mode("main_menu"))
 	case "bridge reenters-editor":
 		h.reentersEditor = true
+	case "game pid-reused":
+		h.pidReused = true
 	case "bridge wrong-number":
 		h.wrongNumber = true
 	default:
@@ -259,6 +264,7 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case script == "time > 0":
 		return value("BOOL", "true")
 	case strings.Contains(script, "productVersion"):
+		h.suiteRunning = true
 		return value("STRING", `"Arma 3 fake"`)
 	case script == "1234567" && h.wrongNumber:
 		return value("SCALAR", "1.23457e+06")
@@ -281,7 +287,11 @@ func (h *fakeHost) Processes(context.Context) ([]game.Process, error) {
 	if h.taskRan && h.appears != nil {
 		h.gamesCalls++
 		if h.gamesCalls > h.appearsAfter {
-			found = append(found, *h.appears)
+			appeared := *h.appears
+			if h.pidReused && h.suiteRunning {
+				appeared.CreatedTicks++
+			}
+			found = append(found, appeared)
 		}
 	}
 	return found, nil

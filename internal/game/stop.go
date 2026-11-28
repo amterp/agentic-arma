@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -15,10 +16,13 @@ const endWaitLimit = 10 * time.Second
 type StopOptions struct {
 	GameDir string
 	PID     uint32 // 0: the only running game
-	Wait    time.Duration
-	Kill    bool // end the process without asking its window to close
-	NoKill  bool // never end the process
-	TaskID  string
+	// CreatedTicks, when not 0, names one process for good: a later
+	// process that reused the pid is not the game to stop.
+	CreatedTicks uint64
+	Wait         time.Duration
+	Kill         bool // end the process without asking its window to close
+	NoKill       bool // never end the process
+	TaskID       string
 }
 
 type Stopped struct {
@@ -40,6 +44,14 @@ func Stop(ctx context.Context, host Host, clock Clock, options StopOptions) (Sto
 	games, err := runningGames(ctx, host, executable)
 	if err != nil {
 		return Stopped{}, fmt.Errorf("could not list running games: %v. Nothing was stopped", err)
+	}
+	if options.CreatedTicks != 0 {
+		games = slices.DeleteFunc(games, func(game Process) bool {
+			return game.PID != options.PID || game.CreatedTicks != options.CreatedTicks
+		})
+		if len(games) == 0 {
+			return Stopped{}, nil
+		}
 	}
 	game, found, err := pick(games, options.PID, executable)
 	if err != nil || !found {

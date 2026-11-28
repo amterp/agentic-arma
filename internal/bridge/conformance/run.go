@@ -62,7 +62,12 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 	if err != nil {
 		return fmt.Errorf("connect: %w", err)
 	}
-	defer func() { _ = conn.Close() }()
+	// conn changes when the case reconnects, and a failed reconnect leaves none.
+	defer func() {
+		if conn != nil {
+			_ = conn.Close()
+		}
+	}()
 
 	header := protocol.NewHeader(protocol.Status, helloID)
 	helloBody, err := json.Marshal(protocol.HelloRequest{Header: header})
@@ -83,6 +88,7 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 	if c.SecondConnection {
 		_ = conn.Close()
 		if conn, err = subject.Dial(ctx); err != nil {
+			conn = nil
 			return fmt.Errorf("second connection: %w", err)
 		}
 	}
@@ -138,14 +144,31 @@ func RunWire(ctx context.Context, subject Subject, c WireCase) error {
 	if err != nil {
 		return fmt.Errorf("decode reply %s: %w", clip(reply), err)
 	}
+	// A reply the client would refuse is not a pass, whatever it carries.
+	var sent protocol.Header
+	if err := json.Unmarshal(body, &sent); err != nil {
+		return fmt.Errorf("the case sent a body with no header and expects a full reply: %w", err)
+	}
+	sent.Version = protocol.Version
+	if err := result.Header.Check(sent); err != nil {
+		return fmt.Errorf("%w: %s", err, clip(reply))
+	}
+	if err := result.Validate(); err != nil {
+		return fmt.Errorf("%w: %s", err, clip(reply))
+	}
 	if len(result.Errors) != c.WantErrors {
 		return fmt.Errorf("got %d script errors, want %d: %s", len(result.Errors), c.WantErrors, clip(reply))
 	}
 	if result.Outcome != c.WantOutcome || result.Message != c.WantMessage {
 		return fmt.Errorf("got outcome %q and message %q, want %q and %q", result.Outcome, result.Message, c.WantOutcome, c.WantMessage)
 	}
-	if c.WantPositionBytes != "" && result.Errors[0].PositionBytes != c.WantPositionBytes {
-		return fmt.Errorf("the first script error is at byte %s, want %s", result.Errors[0].PositionBytes, c.WantPositionBytes)
+	for _, scriptError := range result.Errors {
+		if c.WantPositionBytes != "" && scriptError.PositionBytes != c.WantPositionBytes {
+			return fmt.Errorf("a script error is at byte %s, want %s", scriptError.PositionBytes, c.WantPositionBytes)
+		}
+		if c.WantErrorMessage != "" && scriptError.Message != c.WantErrorMessage {
+			return fmt.Errorf("a script error says %q, want %q", scriptError.Message, c.WantErrorMessage)
+		}
 	}
 	want := c.WantValue
 	if c.LiteralCopies > 0 {

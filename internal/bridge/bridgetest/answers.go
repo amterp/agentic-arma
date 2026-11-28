@@ -13,6 +13,9 @@ func EngineAnswer(script string) Result {
 		return Result{Aborted: true, Errors: scriptErrors("Generic error in expression", "2")}
 	case "[] select 5":
 		return Result{Type: "nil", Errors: scriptErrors("0 elements provided, 6 expected", "3")}
+	case "1 / 0":
+		value := "inf"
+		return Result{Type: "NaN", Value: &value, Errors: scriptErrors("Zero divisor", "2")}
 	case `call compile "1 +"`:
 		// The engine raises a compile error twice.
 		return Result{Type: "nil", Errors: append(scriptErrors("Invalid number in expression", "3"),

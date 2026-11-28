@@ -408,7 +408,19 @@
       "script": "[] select 5",
       "want_outcome": "completed",
       "want_errors": 1,
-      "want_position_bytes": "3"
+      "want_position_bytes": "3",
+      "want_error_message": "0 elements provided, 6 expected"
+    }
+  },
+  {
+    "name": "dividing by zero returns a value and an error",
+    "wire": {
+      "script": "1 / 0",
+      "want_outcome": "completed",
+      "want_errors": 1,
+      "want_position_bytes": "2",
+      "want_error_message": "Zero divisor",
+      "want_value": "inf"
     }
   },
   {
@@ -417,7 +429,8 @@
       "script": "\"ascii\" + 1",
       "want_outcome": "aborted",
       "want_errors": 1,
-      "want_position_bytes": "8"
+      "want_position_bytes": "8",
+      "want_error_message": "Generic error in expression"
     }
   },
   {
@@ -426,7 +439,8 @@
       "script": "\"日本語\" + 1",
       "want_outcome": "aborted",
       "want_errors": 1,
-      "want_position_bytes": "12"
+      "want_position_bytes": "12",
+      "want_error_message": "Generic error in expression"
     }
   },
   {
@@ -451,7 +465,8 @@
       "script": "throw \"boom\"",
       "want_outcome": "aborted",
       "want_errors": 1,
-      "want_position_bytes": "0"
+      "want_position_bytes": "0",
+      "want_error_message": "Unhandled exception: \"boom\""
     }
   },
   {
@@ -516,7 +531,8 @@
       "script": "call compile \"1 +\"",
       "want_outcome": "completed",
       "want_errors": 2,
-      "want_position_bytes": "3"
+      "want_position_bytes": "3",
+      "want_error_message": "Invalid number in expression"
     }
   },
   {
