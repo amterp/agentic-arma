@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 	"unsafe"
@@ -131,29 +130,26 @@ func eachProcess(visit func(*windows.ProcessEntry32)) error {
 	return nil
 }
 
-func (host windowsHost) Games(_ context.Context, image string) ([]Process, error) {
-	userSID, err := host.UserSID()
-	if err != nil {
-		return nil, err
-	}
-	var games []Process
-	err = eachProcess(func(entry *windows.ProcessEntry32) {
-		if !strings.EqualFold(windows.UTF16ToString(entry.ExeFile[:]), filepath.Base(image)) {
+func (windowsHost) Processes(_ context.Context, executableName string) ([]Process, error) {
+	var found []Process
+	err := eachProcess(func(entry *windows.ProcessEntry32) {
+		if !strings.EqualFold(windows.UTF16ToString(entry.ExeFile[:]), executableName) {
 			return
 		}
-		// A process that cannot be opened or read belongs to someone else
-		// or has just exited; either way it is not this user's game.
 		handle, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, entry.ProcessID)
 		if err != nil {
 			return
 		}
 		defer windows.CloseHandle(handle)
 		process, err := describe(handle, entry.ProcessID)
-		if err == nil && sameFile(process.Image, image) && ownedBy(handle, userSID) {
-			games = append(games, process)
+		if err != nil {
+			return
+		}
+		if process.OwnerSID, err = ownerSID(handle); err == nil {
+			found = append(found, process)
 		}
 	})
-	return games, err
+	return found, err
 }
 
 func describe(handle windows.Handle, pid uint32) (Process, error) {
@@ -172,18 +168,22 @@ func describe(handle windows.Handle, pid uint32) (Process, error) {
 	return process, windows.ProcessIdToSessionId(pid, &process.Session)
 }
 
-func sameFile(a, b string) bool {
-	return strings.EqualFold(filepath.Clean(a), filepath.Clean(b))
-}
-
-func ownedBy(handle windows.Handle, userSID string) bool {
+func ownerSID(handle windows.Handle) (string, error) {
 	var token windows.Token
 	if err := windows.OpenProcessToken(handle, windows.TOKEN_QUERY, &token); err != nil {
-		return false
+		return "", err
 	}
 	defer token.Close()
 	user, err := token.GetTokenUser()
-	return err == nil && user.User.Sid.String() == userSID
+	if err != nil {
+		return "", err
+	}
+	return user.User.Sid.String(), nil
+}
+
+func ownedBy(handle windows.Handle, userSID string) bool {
+	owner, err := ownerSID(handle)
+	return err == nil && owner == userSID
 }
 
 // openVerified opens the pid and checks it is still the listed process.

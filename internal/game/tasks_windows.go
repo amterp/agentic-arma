@@ -32,7 +32,11 @@ const (
 func withRootFolder(use func(folder *ole.IDispatch) error) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err != nil {
+	// S_FALSE means the thread already had COM started; it still counts
+	// as a start that must be balanced.
+	const sFalse = 1
+	var already *ole.OleError
+	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err != nil && !(errors.As(err, &already) && already.Code() == sFalse) {
 		return fmt.Errorf("starting COM: %w", err)
 	}
 	defer ole.CoUninitialize()
@@ -82,7 +86,10 @@ func (windowsHost) RunTask(_ context.Context, name, definition string, session u
 			return fmt.Errorf("registering: %w", comError(err))
 		}
 		defer registered.Clear()
-		if _, err := oleutil.CallMethod(registered.ToIDispatch(), "RunEx", nil, taskRunUseSessionID, int(session), ""); err != nil {
+		running, err := oleutil.CallMethod(registered.ToIDispatch(), "RunEx", nil, taskRunUseSessionID, int(session), "")
+		if err == nil {
+			_ = running.Clear()
+		} else {
 			err = fmt.Errorf("running: %w", comError(err))
 			if _, deleteErr := oleutil.CallMethod(folder, "DeleteTask", name, 0); deleteErr != nil {
 				err = fmt.Errorf("%w; the task is still registered, remove it with: schtasks /Delete /TN %s /F", err, name)

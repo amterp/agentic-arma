@@ -37,13 +37,3 @@ func TestTaskDefinition(t *testing.T) {
 		t.Fatalf("task definition changed:\n%s", got)
 	}
 }
-
-func TestQuotedDropsTrailingBackslashes(t *testing.T) {
-	// A backslash before the closing quote would escape it on a Windows
-	// command line and run the next argument into this one.
-	for value, want := range map[string]string{`C:\a b`: `"C:\a b"`, `C:\a b\`: `"C:\a b"`, `C:\a\\`: `"C:\a"`} {
-		if got := quoted(value); got != want {
-			t.Errorf("quoted(%q) = %s, want %s", value, got, want)
-		}
-	}
-}

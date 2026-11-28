@@ -6,6 +6,8 @@ package game
 import (
 	"context"
 	"errors"
+	"os"
+	"strings"
 	"time"
 )
 
@@ -33,6 +35,7 @@ type Process struct {
 	Session      uint32
 	CreatedTicks uint64 // Windows FILETIME: 100 ns intervals since 1601
 	Image        string
+	OwnerSID     string
 }
 
 // Handle holds one process open, so that checking, waiting and ending all
@@ -63,8 +66,9 @@ type Host interface {
 	Lock(ctx context.Context) (unlock func(), err error)
 	UserSID() (string, error)
 	DesktopSession(ctx context.Context) (Session, error)
-	// Games lists processes of the current user whose image is exactly this file.
-	Games(ctx context.Context, image string) ([]Process, error)
+	// Processes lists the running processes whose executable has this file
+	// name, leaving out any it cannot read the image or owner of.
+	Processes(ctx context.Context, executableName string) ([]Process, error)
 	// Open fails with ErrNotSameProcess unless the pid still names that process.
 	Open(process Process) (Handle, error)
 	// RunTask registers a new task from its XML definition and runs it once
@@ -81,4 +85,43 @@ type Host interface {
 type Clock struct {
 	Sleep func(ctx context.Context, d time.Duration) error
 	Now   func() time.Time
+}
+
+// runningGames lists the processes that are the game: the image is the same
+// file as the executable, and the owner is the current user. A program of
+// the same name elsewhere, or another user's game, is not it.
+func runningGames(ctx context.Context, host Host, executable string) ([]Process, error) {
+	userSID, err := host.UserSID()
+	if err != nil {
+		return nil, err
+	}
+	candidates, err := host.Processes(ctx, ExecutableName)
+	if err != nil {
+		return nil, err
+	}
+	var games []Process
+	for _, candidate := range candidates {
+		if candidate.OwnerSID == userSID && sameFile(candidate.Image, executable) {
+			games = append(games, candidate)
+		}
+	}
+	return games, nil
+}
+
+// sameFile asks the filesystem, because comparing names would have to guess
+// whether each directory on the path is case-sensitive.
+func sameFile(a, b string) bool {
+	first, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	second, err := os.Stat(b)
+	return err == nil && os.SameFile(first, second)
+}
+
+// IsGameImage reports whether a path's file name is the game executable's.
+// It accepts either separator so the answer is the same on any system.
+func IsGameImage(image string) bool {
+	name := image[strings.LastIndexAny(image, `\/`)+1:]
+	return strings.EqualFold(name, ExecutableName)
 }

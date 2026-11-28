@@ -82,7 +82,7 @@ When the task ran and no game process appeared within the wait, `launch` reports
 is unknown and does not report a failure, since the game may still be starting.
 
 Stopping has the same constraint as starting. Asking the game's window to close ends the game
-normally, 4.4 seconds after `stop` began in the one timed run. Only a process in the desktop
+normally, 4.4 and 4.6 seconds after `stop` began in the two timed runs. Only a process in the desktop
 session can ask, so `stop` sends that request through the same kind of task, whose action is the
 CLI's own executable. If the request was posted and the game is still running after the wait,
 `stop` ends the process, which works from the services session. If the request could not be made
@@ -220,23 +220,31 @@ the rules below prevent is reach from anywhere else.
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
-- To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, runs
-  it once in the session of the user logged on at the desktop, and deletes it. The task is
-  registered under a random name and never replaces an existing task. It has no trigger and one
-  action: `arma3_x64.exe` in the game directory, with the arguments `launch` built and prints.
-  It runs as the logged-on user, without elevation, and stores no password. The game directory
-  comes from `--game-dir`, `AARMA_GAME_DIR` or the path the game recorded in the registry, and
-  the CLI does not verify that the file found there is the game.
-- To stop the game, `stop` registers a task of the same kind whose one action is the CLI's own
-  executable with its `close-window` command. That command posts one close request to the main
-  window of one process, after checking the process's image path, owner and creation time.
-- `stop` ends a process only when its image is the game's executable in the game directory and
-  its owner is the current user, through a handle on which both were checked, and only after a
-  posted close request went unanswered or the user passed `--kill`.
+- To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, asks
+  Task Scheduler to run it once in the session of the user logged on at the desktop, and then
+  deletes it. The task is registered under a random name and never replaces an existing task. It
+  has no trigger and one action: `arma3_x64.exe` in the game directory, with the arguments
+  `launch` built and prints. It is registered to run as the logged-on user with the least
+  privileges Windows offers that user, and stores no password. Windows ignores that run level
+  for the built-in Administrator account and when User Account Control is off. The game
+  directory comes from `--game-dir`, `AARMA_GAME_DIR` or the path the game recorded in the
+  registry, and the CLI does not verify that the file found there is the game.
+- To ask the game to close, `stop` registers a task of the same kind whose one action is the
+  CLI's own executable with its `close-window` command. That command takes a process's pid,
+  image path and creation time, checks that the process matches them and belongs to the current
+  user, and posts one close request to the first visible top-level window of that process that
+  no other window owns. It refuses an image whose file name is not `arma3_x64.exe`, so run
+  directly it can ask only a program of that name, run by the current user, to close.
+- `stop` ends a process only when its image is the same file as the game's executable in the
+  game directory and its owner is the current user, through a handle on which both were
+  checked, and only when the process is still running after a posted close request and the
+  wait, or when the user passed `--kill`. With `--kill` no task is registered.
 - `launch` and `stop` start no other program and cannot pass the game an argument given as raw
-  text. `launch` writes nothing but the game's profile directory, which it creates if missing.
-  If a task cannot be deleted, the command names it and how to remove it; with no trigger it
-  does not run again.
+  text. Beyond the task, `launch` creates the game's profile directory and its parents if they
+  are missing.
+- A task is left registered if deleting it fails or the command is interrupted before it does.
+  The command names a task it failed to delete and how to remove it. A leftover task has no
+  trigger, so nothing runs it unless someone starts it by hand.
 - The other live commands read the game's log. A screenshot is of the game's own
   frame or window, never the desktop. `check` runs user-installed HEMTT on a temporary copy to
   convert binarized mission files and lint scripts.

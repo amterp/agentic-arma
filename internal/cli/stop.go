@@ -4,11 +4,15 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"math"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/ra"
 )
+
+// A larger number would wrap to another pid when narrowed to Windows' 32 bits.
+const maxPID = math.MaxUint32
 
 type stopCommand struct {
 	used, kill, noKill *bool
@@ -21,7 +25,7 @@ func registerStop(root *ra.Cmd, stdout io.Writer) stopCommand {
 	return stopCommand{
 		used:    must(root.RegisterCmd(cmd)),
 		gameDir: must(gameDirFlag().Register(cmd)),
-		pid: must(ra.NewInt("pid").SetFlagOnly(true).SetOptional(true).SetDefault(0).SetMin(0, true).
+		pid: must(ra.NewInt("pid").SetFlagOnly(true).SetOptional(true).SetDefault(0).SetMin(0, true).SetMax(maxPID, true).
 			SetUsage("Which game to stop, when more than one is running.").Register(cmd)),
 		waitSeconds: must(ra.NewInt("wait-seconds").SetFlagOnly(true).SetOptional(true).SetDefault(20).
 			SetMin(1, true).SetMax(600, true).SetUsage("How long to wait for the game to close before ending its process.").Register(cmd)),
@@ -78,13 +82,16 @@ func registerCloseWindow(root *ra.Cmd, stdout io.Writer) closeWindowCommand {
 	cmd := newCommand("close-window", "Internal: post a close request to the game's main window.", stdout).SetHidden(true)
 	return closeWindowCommand{
 		used:    must(root.RegisterCmd(cmd)),
-		pid:     must(ra.NewInt("pid").SetFlagOnly(true).SetMin(1, true).Register(cmd)),
+		pid:     must(ra.NewInt("pid").SetFlagOnly(true).SetMin(1, true).SetMax(maxPID, true).Register(cmd)),
 		created: must(ra.NewInt("created").SetFlagOnly(true).SetMin(1, true).Register(cmd)),
 		image:   must(ra.NewString("image").SetFlagOnly(true).Register(cmd)),
 	}
 }
 
 func (command closeWindowCommand) run(deps Dependencies) int {
+	if !game.IsGameImage(*command.image) {
+		return game.CloseWrongProcess
+	}
 	return deps.Game.CloseMainWindow(game.Process{
 		PID: uint32(*command.pid), CreatedTicks: uint64(*command.created), Image: *command.image,
 	})

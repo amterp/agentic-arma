@@ -332,7 +332,7 @@ launch
 --wait-seconds
 3
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 3s. Check with `aarma stop` (it lists a running game) before launching again
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 3s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -353,7 +353,7 @@ launch
 ### HOST ###
 task exit-code 2
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 2s; the task's action ended with code 2. Check with `aarma stop` (it lists a running game) before launching again
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 2s; the task's action ended with code 2. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -374,7 +374,7 @@ launch
 ### HOST ###
 game appears 4242 0 0
 ### STDERR ###
-aarma launch: the game may or may not be starting: the task that starts it ran, but no game process appeared within 1s. Check with `aarma stop` (it lists a running game) before launching again
+aarma launch: the game may or may not be starting: the task that starts it was told to run, but no game process appeared within 1s. Look at the desktop, or the process list for arma3_x64.exe. Running launch again is safe: it refuses while a game of this user is running
 executable: <ROOT>/game/arma3_x64.exe
 arguments: -noPause -window -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile"
 ### CALLS ###
@@ -580,7 +580,7 @@ stop
 game running 77 1
 close result 3
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: it has no window yet, or none that is visible. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: it has no window yet, or none that is visible. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### CALLS ###
 register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
@@ -598,7 +598,7 @@ stop
 game running 77 1
 close result 4
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: Windows refused the close request. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: Windows refused the close request. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### CALLS ###
 register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
@@ -616,7 +616,7 @@ stop
 game running 77 1
 close result 5
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: its pid no longer names the same process. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: its pid no longer names the same process. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### CALLS ###
 register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
@@ -634,7 +634,7 @@ stop
 game running 77 1
 close unfinished
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: the close request did not finish within 10s. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: the close request did not finish within 10s. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### CALLS ###
 register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
@@ -652,7 +652,7 @@ stop
 game running 77 1
 desktop nobody
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: it runs in session 1, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: it runs in session 1, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### EXIT ###
 1
 
@@ -663,7 +663,7 @@ stop
 ### HOST ###
 game running 77 0
 ### STDERR ###
-aarma stop: the game (pid 77) could not be asked to close: it runs in session 0, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`
+aarma stop: the game (pid 77) could not be asked to close: it runs in session 0, which is not a desktop session this user is logged on to. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill
 ### EXIT ###
 1
 
@@ -711,11 +711,11 @@ close-window
 --created
 177
 --image
-x
+C:\game\arma3_x64.exe
 ### HOST ###
 close result 5
 ### CALLS ###
-close main window of pid 77 created 177 image x
+close main window of pid 77 created 177 image C:\game\arma3_x64.exe
 ### EXIT ###
 5
 
@@ -755,10 +755,60 @@ Usage:
 
 Arguments:
       --game-dir str       (optional) The Arma 3 install directory. Default: AARMA_GAME_DIR, else the one the game recorded on this machine.
-      --pid int            Which game to stop, when more than one is running. Range: [0, ) (default 0)
+      --pid int            Which game to stop, when more than one is running. Range: [0, 4294967295] (default 0)
       --wait-seconds int   How long to wait for the game to close before ending its process. Range: [1, 600] (default 20)
       --kill               End the process without asking the game to close. Unsaved work is lost.
       --no-kill            Never end the process: fail if the game does not close when asked.
 
 Global options:
   -h, --help   Print usage string.
+
+### TITLE ###
+stop refuses a pid too large to be one
+### ARGS ###
+stop
+--kill
+--pid
+4294967373
+### HOST ###
+game running 77 1
+### STDERR ###
+aarma: 'pid' value 4294967373 is > maximum 4294967295
+### EXIT ###
+2
+
+### TITLE ###
+launch refuses a drive root as the profile directory
+### ARGS ###
+launch
+--profile-dir
+/
+### STDERR ###
+aarma launch: the profile directory "/" is the root of a drive, which cannot be passed to the game safely. Use a directory below it
+### EXIT ###
+1
+
+### TITLE ###
+another user's game is not this user's to stop
+### ARGS ###
+stop
+--kill
+### HOST ###
+game other-user 77 1
+### STDOUT ###
+No game is running.
+
+### TITLE ###
+close-window refuses an image that is not the game's executable
+### ARGS ###
+close-window
+--pid
+77
+--created
+177
+--image
+C:\Windows\explorer.exe
+### HOST ###
+close result 0
+### EXIT ###
+5

@@ -79,7 +79,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	if !session.SteamRunning {
 		return Launched{}, fmt.Errorf("Steam is not running in the desktop session (session %d). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again", session.ID)
 	}
-	running, err := host.Games(ctx, plan.Executable)
+	running, err := runningGames(ctx, host, plan.Executable)
 	if err != nil {
 		return Launched{}, fmt.Errorf("could not list running games: %v. Nothing was started", err)
 	}
@@ -110,7 +110,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		if actionErr == nil && actionEnded {
 			detail += fmt.Sprintf("; the task's action ended with code %d", actionCode)
 		}
-		return plan.Launched, fmt.Errorf("%w: the task that starts it ran, but %s. Check with `aarma stop` (it lists a running game) before launching again", ErrIndeterminate, detail)
+		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, but %s. Look at the desktop, or the process list for %s. Running launch again is safe: it refuses while a game of this user is running", ErrIndeterminate, detail, ExecutableName)
 	}
 	plan.Process = process
 	return plan.Launched, nil
@@ -219,7 +219,7 @@ func desktopSession(ctx context.Context, host Host, userSID string) (Session, er
 
 func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session uint32, limit time.Duration) (Process, bool, error) {
 	for waited := time.Duration(0); ; waited += pollInterval {
-		games, err := host.Games(ctx, executable)
+		games, err := runningGames(ctx, host, executable)
 		if err != nil {
 			return Process{}, false, err
 		}

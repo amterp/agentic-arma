@@ -37,7 +37,7 @@ func Stop(ctx context.Context, host Host, clock Clock, options StopOptions) (Sto
 	if err != nil {
 		return Stopped{}, err
 	}
-	games, err := host.Games(ctx, executable)
+	games, err := runningGames(ctx, host, executable)
 	if err != nil {
 		return Stopped{}, fmt.Errorf("could not list running games: %v. Nothing was stopped", err)
 	}
@@ -109,7 +109,7 @@ func pick(games []Process, pid uint32, executable string) (Process, bool, error)
 // that was never asked could discard unsaved work, and that is the user's call.
 func requestClose(ctx context.Context, host Host, game Process, taskID string, result *Stopped) error {
 	cannot := func(why string) error {
-		return fmt.Errorf("the game (pid %d) could not be asked to close: %s. It is still running. To end it without asking, which discards unsaved work, run `aarma stop --kill`", game.PID, why)
+		return fmt.Errorf("the game (pid %d) could not be asked to close: %s. It is still running. To end it without asking, which discards unsaved work, run the same command again with --kill", game.PID, why)
 	}
 	userSID, err := host.UserSID()
 	if err != nil {

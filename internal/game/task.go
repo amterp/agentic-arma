@@ -13,17 +13,20 @@ import (
 const forbiddenInPaths = `;"%`
 
 func checkPath(what, path string) error {
+	// A backslash before the closing quote would escape it on a Windows
+	// command line. An absolute, cleaned path ends in one only at a root.
+	if strings.HasSuffix(path, `\`) || strings.HasSuffix(path, "/") {
+		return fmt.Errorf("%s %q is the root of a drive, which cannot be passed to the game safely. Use a directory below it", what, path)
+	}
 	if i := strings.IndexAny(path, forbiddenInPaths); i >= 0 {
 		return fmt.Errorf("%s %q contains %q, which cannot be passed to the game safely. Move or rename it", what, path, path[i])
 	}
 	return nil
 }
 
-// quoted wraps a value for a Windows command line. Callers have already
-// refused quotes; a trailing backslash would escape the closing quote.
-func quoted(value string) string {
-	return `"` + strings.TrimRight(value, `\`) + `"`
-}
+// quoted wraps a value for a Windows command line. It is only correct for
+// values checkPath accepted.
+func quoted(value string) string { return `"` + value + `"` }
 
 // taskDefinition is a Task Scheduler 1.2 task with no trigger and one
 // action, run as the given user in their own logon session without

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -52,6 +53,13 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	host := &fakeHost{root: root, session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
 	for _, line := range c.List("HOST") {
 		host.script(t, strings.Fields(line))
+	}
+	if host.appears != nil {
+		gameDir := "game"
+		if args := c.List("ARGS"); slices.Contains(args, "--game-dir") {
+			gameDir = args[slices.Index(args, "--game-dir")+1]
+		}
+		host.appears.Image = filepath.Join(root, gameDir, game.ExecutableName)
 	}
 	deps := cli.Dependencies{
 		Game: host,
@@ -111,12 +119,18 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		h.noRegistry = true
 	case "lock busy":
 		h.lockErr = errors.New("timed out waiting for it")
-	case "game running", "game elsewhere":
-		dir := map[string]string{"running": "game", "elsewhere": "elsewhere"}[words[1]]
-		h.games = append(h.games, game.Process{PID: number(2), Session: number(3), CreatedTicks: 100 + uint64(number(2)),
-			Image: filepath.Join(h.root, dir, game.ExecutableName)})
+	case "game running", "game elsewhere", "game other-user":
+		process := game.Process{PID: number(2), Session: number(3), CreatedTicks: 100 + uint64(number(2)),
+			Image: filepath.Join(h.root, "game", game.ExecutableName), OwnerSID: "S-1-5-21-1000"}
+		switch words[1] {
+		case "elsewhere":
+			process.Image = filepath.Join(h.root, "elsewhere", game.ExecutableName)
+		case "other-user":
+			process.OwnerSID = "S-1-5-21-2000"
+		}
+		h.games = append(h.games, process)
 	case "game appears":
-		h.appears = &game.Process{PID: number(2), Session: number(3), CreatedTicks: 900, Image: filepath.Join(h.root, "game", game.ExecutableName)}
+		h.appears = &game.Process{PID: number(2), Session: number(3), CreatedTicks: 900, OwnerSID: "S-1-5-21-1000"}
 		h.appearsAfter = int(number(4))
 	case "task exists":
 		h.registerErr = game.ErrTaskExists
@@ -150,19 +164,12 @@ func (h *fakeHost) DesktopSession(context.Context) (game.Session, error) {
 	return h.session, h.sessionErr
 }
 
-func (h *fakeHost) Games(_ context.Context, image string) ([]game.Process, error) {
-	var found []game.Process
-	for _, process := range h.games {
-		if process.Image == image {
-			found = append(found, process)
-		}
-	}
+func (h *fakeHost) Processes(_ context.Context, _ string) ([]game.Process, error) {
+	found := append([]game.Process(nil), h.games...)
 	if h.taskRan && h.appears != nil {
 		h.gamesCalls++
 		if h.gamesCalls > h.appearsAfter {
-			started := *h.appears
-			started.Image = image
-			found = append(found, started)
+			found = append(found, *h.appears)
 		}
 	}
 	return found, nil
