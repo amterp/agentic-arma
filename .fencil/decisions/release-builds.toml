@@ -1,0 +1,25 @@
+id = "release-builds"
+question = "How can a user check that a release binary matches its tagged source?"
+tags = ["build", "release"]
+paths = [".github/workflows/release.yml", "scripts/build-release", "scripts/build-toolchain", "docs/releases.md"]
+
+[[revisions]]
+id = "12unf3bi"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+A pushed vX.Y.Z tag triggers GitHub Actions to build and publish Windows amd64 CLI, DLL and PBO
+files and the Linux amd64 CLI. The release has SHA-256 checksums beside the archives. Both
+CLIs, the DLL and the PBO carry one build version that names the tag and full commit.
+The build uses pinned Go, MinGW-w64 and HEMTT, with HEMTT's bundled SQF reference. Anyone
+can run the same build script against the tag and compare the resulting archives or payloads.
+'''
+why = '''
+The extension runs as native code inside the game. A checksum detects a changed download,
+and an independent build checks the connection to source. Building from the tag in Actions
+also removes manual uploads from the release process.
+'''
+review = "Review the stamped build, checksum verification, and tag-driven publication process."

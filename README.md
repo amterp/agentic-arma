@@ -16,21 +16,22 @@ The project has three parts:
 
 It covers the Eden editor and single-player missions on Windows. Multiplayer is out of scope.
 
+Get the Windows bridge and CLI or the Linux CLI from [GitHub Releases](https://github.com/amterp/agentic-arma/releases).
+See [release verification](docs/releases.md) to check a download or rebuild it from its tag.
+
 ## Live bridge
 
-Build the addon with HEMTT and put the 64-bit Windows extension at the root of the built mod.
-From a shell with Go, HEMTT, and mingw-w64 on its path, run:
+Extract the Windows release into a directory and keep `@aarma` beside `aarma.exe`. To build
+the same layout for development, run this from Linux or WSL with Go, HEMTT, and MinGW-w64 on
+`PATH`:
 
 ```sh
-hemtt dev
-scripts/build-extension .hemttout/dev
-GOOS=windows GOARCH=amd64 go build -o .hemttout/aarma.exe ./cmd/aarma
+scripts/build-windows <output-directory>
 ```
 
-When building from WSL, copy `aarma_x64.dll` and `addons/aarma_main.pbo` from `.hemttout/dev` into
-a Windows folder, preserving that layout. Load the built mod in 64-bit Arma 3 with BattlEye
-disabled, then open a mission in Eden or single-player. Run the Windows CLI on the game machine
-from the desktop or an SSH login as the same Windows user.
+Put the output on the Windows disk when building from WSL. Load the built mod in 64-bit Arma 3 with
+BattlEye disabled, then open a mission in Eden or single-player. Run the Windows CLI on the game
+machine from the desktop or an SSH login as the same Windows user.
 
 ```sh
 aarma status
