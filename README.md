@@ -47,9 +47,9 @@ HEMTT version and shows diagnostics at the mission paths or embedded fields they
 
 Without a flag, `check` only runs rules that pass the project's admission tests. No rules have
 qualified yet. `--all-lints` and `--corpus` run HEMTT's non-pedantic rules so their results can be
-examined. A parse error, a tool error, or a config directive in `mission.sqm` reports an incomplete
-check. Exit codes are 0 for a clean run, 1 for findings, 2 for invalid arguments, and 3 for an
-incomplete check.
+examined. `check` reports an incomplete result if parsing fails, a tool fails, or preprocessing
+could change an embedded script. Exit codes are 0 for a clean run, 1 for findings, 2 for invalid
+arguments, and 3 for an incomplete check.
 
 ## Prior art
 

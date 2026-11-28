@@ -3,6 +3,7 @@ package cli_test
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -22,6 +23,63 @@ func TestCheck(t *testing.T) {
 		Run:     runCheckCase,
 	}
 	snap.Run(t, "testdata/check", &suite)
+}
+
+func TestEmbeddedPreprocessing(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		script  string
+		problem string
+		binary  bool
+	}{
+		{"line comment", `hint "Ready"; // a note`, "a line comment", false},
+		{"block comment", `hint /* a note */ "Ready";`, "a block comment", false},
+		{"indented directive on the next line", "hint 'Ready';\n  #define CAPTION 'Done'\nhint CAPTION;", "a preprocessor directive", false},
+		{"built-in macro", `hint str __LINE__;`, "the preprocessor macro __LINE__", false},
+		{"built-in macro in single quotes", `hint '__LINE__';`, "the preprocessor macro __LINE__", false},
+		{"converted field", `hint "Ready"; // a note`, "a line comment", true},
+		{"quoted markers and hash select", `hint "Read ""http://example.invalid/*tag*/#frag"" __LINE__"; hint 'It''s http://example.invalid/*tag*/#frag'; hint (["Ready"] # 0);`, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mission := t.TempDir()
+			text := `class Mission { init = "` + strings.ReplaceAll(tc.script, `"`, `""`) + `"; };`
+			data := text
+			if tc.binary {
+				data = "\x00raPfixture"
+			}
+			if err := os.WriteFile(filepath.Join(mission, "mission.sqm"), []byte(data), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			runner := runnerFunc(func(_ context.Context, dir string, args ...string) (check.ProcessResult, error) {
+				switch args[0] {
+				case "--version":
+					return check.ProcessResult{Stdout: "hemtt fixture-version\n"}, nil
+				case "utils":
+					return check.ProcessResult{}, os.WriteFile(filepath.Join(dir, args[4]), []byte(text), 0o600)
+				case "check":
+					return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n"}, nil
+				default:
+					t.Fatalf("unexpected HEMTT arguments %v", args)
+					return check.ProcessResult{}, nil
+				}
+			})
+			var stdout, stderr bytes.Buffer
+			status := cli.Run(t.Context(), []string{"check", "--all-lints", mission}, &stdout, &stderr, cli.Dependencies{HEMTT: runner})
+			wantStatus, wantStderr := 0, ""
+			if tc.problem != "" {
+				location := "mission.sqm:1"
+				if tc.binary {
+					location = "mission.sqm"
+				}
+				wantStatus = 3
+				message := fmt.Sprintf(`%s field "Mission.init" contains %s. HEMTT preprocesses field text before linting`, location, tc.problem)
+				wantStderr = fmt.Sprintf("aarma check: %q\n", message)
+			}
+			if status != wantStatus || stderr.String() != wantStderr {
+				t.Fatalf("exit %d, want %d\nstderr: %q\nwant:   %q\n%s", status, wantStatus, stderr.String(), wantStderr, stdout.String())
+			}
+		})
+	}
 }
 
 func runCheckCase(t *testing.T, c *snap.Case) {

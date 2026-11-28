@@ -82,7 +82,7 @@ func Mission(ctx context.Context, runner Runner, mission string) (Report, error)
 	if err != nil {
 		return Report{}, err
 	}
-	fields, err := writeScripts(source, embedded)
+	fields, err := writeScripts(source, embedded, binary)
 	if err != nil {
 		return Report{}, err
 	}
@@ -207,9 +207,16 @@ func textMission(ctx context.Context, runner Runner, project string, data []byte
 	return text, true, err
 }
 
-func writeScripts(source string, scripts []embeddedScript) (map[string]embeddedScript, error) {
+func writeScripts(source string, scripts []embeddedScript, binary bool) (map[string]embeddedScript, error) {
 	files := make(map[string]embeddedScript, len(scripts))
 	for i, script := range scripts {
+		if problem := embeddedPreprocessing(script.code); problem != "" {
+			location := "mission.sqm"
+			if !binary {
+				location = fmt.Sprintf("mission.sqm:%d", script.line)
+			}
+			return nil, fmt.Errorf("%s field %q contains %s. HEMTT preprocesses field text before linting", location, script.field, problem)
+		}
 		name := fmt.Sprintf("aarma-field-%05d.sqf", i+1)
 		file, err := os.OpenFile(filepath.Join(source, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		if err != nil {
