@@ -409,11 +409,12 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
    rest. The recovery rules are in place from its first commit.
 2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
-4. **Knowledge**: wiki fetcher and index, class and terrain dumps, notes with probes.
-5. **Offline checks**, each admitted by the corpus test.
+4. **Knowledge**: class and terrain dumps, notes with probes. The command-reference fetcher and
+   its index are built.
+5. **Offline checks**, each admitted by the corpus test. The SQF lint is built with no rule
+   admitted yet; the structural check of the mission files is not.
 
-Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them. The command-reference
-fetcher depends on nothing and can start at once.
+Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
 
 ## Open questions
 
