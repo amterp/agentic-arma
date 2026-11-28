@@ -6,18 +6,19 @@
   "blocked_by": [
     "a_37ytGMHFu"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795889049679,
   "creator": "Alexander Terp",
   "description": "Errors are currently matched to a request by log range, which cannot tell a request's own error from one a mission script logged at the same time. Test whether the ScriptError mission event gives a tighter signal: raise one real error and one legitimate nil result, in Eden and in a preview, and record what each path reports.",
   "effort": "s",
   "id": "a_37ytGR7fH",
-  "position": "a0",
+  "position": "Zy",
   "provenance": "approved",
   "title": "Spike: does the ScriptError event report errors in Eden and in preview",
   "type": "research",
-  "updated_at_millis": 1795889049679,
+  "updated_at_millis": 1795902610791,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889049679}
+    {"field":"column","value":"backlog-hi","at":1795889049679},
+    {"field":"column","value":"in-progress","at":1795902610791}
   ]
 }

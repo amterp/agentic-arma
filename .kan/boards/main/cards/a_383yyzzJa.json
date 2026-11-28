@@ -6,7 +6,15 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_384a38kTN",
+      "body": "Agent-approved: it finishes what the owner asked for in the Trust rule that the pipe is restricted to the current Windows user. It overturns no decision, adds no interface, format or dependency, and changes nothing outside the repo. Built with the pipe client in the bridge's first slice.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795902610740
+    }
+  ],
   "created_at_millis": 1795901185896,
   "creator": "Alexander Terp",
   "description": "The extension refuses to start if its pipe name exists, but a client sends to whatever answers at that name. A program run by another account on the machine could create the name before the game does and receive the CLI's requests. The CLI should verify the pipe's owner is its own user and open the pipe so the server can identify but not impersonate it. Found in review of the extension spike; listed in docs/design.md under open questions.",
@@ -15,12 +23,13 @@
   "labels": [
     "security"
   ],
-  "position": "aC",
-  "provenance": "ai-proposed",
+  "position": "a0",
+  "provenance": "agent-approved",
   "title": "The CLI checks who owns the pipe before sending a request",
   "type": "feature",
-  "updated_at_millis": 1795901185896,
+  "updated_at_millis": 1795902610771,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795901185896}
+    {"field":"column","value":"backlog-hi","at":1795901185896},
+    {"field":"column","value":"in-progress","at":1795902610771}
   ]
 }

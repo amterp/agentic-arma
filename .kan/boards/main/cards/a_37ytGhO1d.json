@@ -14,6 +14,12 @@
       "body": "From the extension spike, for whoever builds this: (1) the addon adds its handlers on every state entry, including a display onLoad hook on the debriefing, or the lap goes silent after the first preview ends; (2) launch starts the game only through the interactive scheduled task, and refuses any other route from a login with no desktop; registering a task is more than the Trust section's 'starts the game' says, so the wording needs the owner's eye; (3) a game at the main menu without its background scene runs no script, so launch opens a mission in Eden directly and status says so when it finds a game it cannot reach; (4) do3DENAction \"MissionPreview\" started a preview where \"MissionPreviewSP\" did nothing; (5) an accepted callback can be lost in a state change, so every request keeps its deadline and indeterminate outcome.",
       "author": "Alexander Terp",
       "created_at_millis": 1795901185872
+    },
+    {
+      "id": "c_384a3Fv0f",
+      "body": "Being built in slices. First slice (with the test harness card): wire protocol, production extension and addon, status and exec against the fake game. Then: running it in the real game with launch and stop; then the lap itself (workspace, save, preview, log, wait).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795902610813
     }
   ],
   "created_at_millis": 1795889049835,
@@ -28,7 +34,7 @@
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795901185872,
+  "updated_at_millis": 1795902610813,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049835}
   ]
