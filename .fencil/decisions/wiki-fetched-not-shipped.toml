@@ -21,3 +21,26 @@ within those terms.'''
   date = 2026-11-28
   quote = "agreed with doing the fetcher approach for the wiki."
   note = "Reply to the proposal that the public project include a fetcher that builds the wiki index locally instead of the wiki content, because of the wiki's license."
+
+[[revisions]]
+id = "f7bxx8r6"
+base = "2ijatufd"
+date = 2026-11-28
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "other"
+reversibility = "one-way"
+reversal = "Content committed to a public repository stays in its history and in clones."
+answer = "No. The repository ships a fetcher that builds a local index on the user's machine. Wiki text and datasets derived from it are never committed."
+why = '''
+The wiki's terms allow personal, non-commercial use, which does not cover redistributing it in a
+public repository under an open-source license. Fetching on the user's machine keeps each user
+within those terms.'''
+change = "The owner chose the fetcher over shipping a snapshot."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "fetcher only"
+  note = "Asked to choose between two options after reading the wiki's terms: (1) fetcher only, so the repository stays under one open-source license and contains no wiki content, or (2) ship a snapshot of the command data in a separate folder under a non-commercial license."
+  consents_to = "f7bxx8r6"
