@@ -1,0 +1,19 @@
+### TITLE ###
+no arguments show help
+### STDOUT ###
+Tools for building and checking single-player Arma 3 scenarios.
+
+Usage:
+  aarma [OPTIONS]
+
+Global options:
+  -h, --help   Print usage string.
+
+### TITLE ###
+unknown command returns a usage error
+### ARGS ###
+invented-command
+### STDERR ###
+aarma: Too many positional arguments. Unused: [invented-command]
+### EXIT ###
+2

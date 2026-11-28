@@ -4,6 +4,16 @@ The project is built mostly by agents, so the tests decide what ships. A change 
 suite says so, not when a person has looked at it. This document says what the suite is made of
 and the rules that keep it worth trusting.
 
+## Local gate
+
+Run `./dev` from the repository root before committing. It builds all Go packages, runs `go vet`,
+and runs the test suite. On a fresh checkout, run `go mod download` to prime the Go module cache.
+The component tests use local fixtures and need no game or network.
+
+CLI tests run through the argument parser and compare stdout, stderr and the exit code against
+snapshots. To accept a changed snapshot, run `go test ./internal/cli -update=<file-name>` and
+review the diff.
+
 ## Speed comes first
 
 The suite exists so that changes ship quickly without a person checking them. A test earns its

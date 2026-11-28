@@ -1,0 +1,15 @@
+id = "go-cli"
+question = "How is the command-line program built and tested?"
+tags = ["cli", "go", "testing"]
+paths = ["go.mod", "cmd/aarma", "internal/cli", "dev"]
+
+[[revisions]]
+id = "dwld1t8s"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "One root Go module builds the aarma binary. Ra parses arguments and go-snap checks command output. The dev script builds, vets and tests the module."
+why = "One binary gives offline checks, reference lookup and future live commands a common entry point. Tests call that entry point in process, control its external dependencies and check its output without launching the game."
+review = "The module layout, temporary binary name and dependencies are foundation choices for owner review."
