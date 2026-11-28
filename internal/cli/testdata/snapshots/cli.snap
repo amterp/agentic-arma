@@ -4,7 +4,10 @@ no arguments show help
 Tools for building and checking single-player Arma 3 scenarios.
 
 Usage:
-  aarma [OPTIONS]
+  aarma [subcommand] [OPTIONS]
+
+Commands:
+  wiki   Read the local SQF command and event reference.
 
 Global options:
   -h, --help   Print usage string.

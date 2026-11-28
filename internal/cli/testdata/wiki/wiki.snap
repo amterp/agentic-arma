@@ -1,0 +1,57 @@
+### TITLE ###
+lookup on a cold cache names the explicit fetch command
+### RUN wiki search paintNebula ###
+### STDERR ###
+aarma wiki: local index unavailable. Run `aarma wiki fetch`.
+### EXIT ###
+1
+
+### TITLE ###
+pinned fetch, exact syntax, events and paged name matches
+### RUN wiki fetch ###
+### STDOUT ###
+Indexed 2 commands and 1 events from acemod/arma3-wiki 172ac2ac9c6c4cea695dfeda0d17353913bdd9d3 (2026-11-10).
+### RUN wiki search TINTnebula --kind command ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+{"kind":"command","name":"paintNebula","aliases":["tintNebula"],"description":"Invented description.\nInvented second line.","argument_locality":"Global","effect_locality":"Local","syntax":[{"call":"paintNebula cloud","parameters":[{"name":"cloud","type":"Object"}],"return_type":"Boolean","return_description":"Whether the sketch changed."},{"call":"cloud paintNebula [red, green]","parameters":[{"name":"cloud","type":"Object"},{"name":"red","type":"Number"},{"name":"green","type":"Number","optional":true,"default":"0"}],"return_type":{"ArrayUnsized":{"typ":"Number"}},"return_description":"Colors applied to the sketch.","effect_locality":"Global"}]}
+1 of 1 matches shown.
+### RUN wiki search NebulaPainted --kind event ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+{"kind":"event","name":"NebulaPainted","namespace":"eden","argument_locality":"Local","effect_locality":"Unspecified","parameters":[{"name":"canvas","type":"Object"}]}
+1 of 1 matches shown.
+### RUN wiki search nebula --limit 2 ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+command "eraseNebula"
+event "NebulaPainted" ("eden")
+2 of 3 matches shown.
+Next page: --offset 2
+### RUN wiki search nebula --limit 2 --offset 2 ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+command "paintNebula"
+1 of 3 matches shown.
+### REQUESTS ###
+1
+
+### TITLE ###
+failed refresh preserves the previous index
+### ARCHIVE ###
+invalid refresh
+### RUN wiki fetch ###
+### STDOUT ###
+Indexed 2 commands and 1 events from acemod/arma3-wiki 172ac2ac9c6c4cea695dfeda0d17353913bdd9d3 (2026-11-10).
+### RUN wiki fetch ###
+### STDERR ###
+aarma wiki: "read wiki archive: parse wiki record \"arma3-wiki-172ac2ac9c6c4cea695dfeda0d17353913bdd9d3/commands/broken.yml\": yaml: line 1: did not find expected ',' or ']'"
+### EXIT ###
+1
+### RUN wiki search eraseNebula ###
+### STDOUT ###
+Wiki data (172ac2ac9c6c4cea695dfeda0d17353913bdd9d3, 2026-11-10)
+{"kind":"command","name":"eraseNebula","argument_locality":"Unspecified","effect_locality":"Unspecified","syntax":[{"call":"eraseNebula","return_type":"Nothing"}]}
+1 of 1 matches shown.
+### REQUESTS ###
+2

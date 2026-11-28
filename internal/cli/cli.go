@@ -7,6 +7,8 @@ import (
 	"io"
 	"sync"
 
+	"github.com/amterp/agentic-arma/internal/wiki"
+
 	"github.com/amterp/ra"
 )
 
@@ -15,15 +17,27 @@ const exitUsage = 2
 
 var parseMu sync.Mutex
 
-func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+type Dependencies struct {
+	HTTP     wiki.Downloader
+	CacheDir func() (string, error)
+}
+
+func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
 	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios.", stdout)
+	wiki := registerWiki(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
 	err := parse(root, args)
-	if err != nil && !errors.Is(err, ra.HelpInvokedErr) {
+	if errors.Is(err, ra.HelpInvokedErr) {
+		return 0
+	}
+	if err != nil {
 		fmt.Fprintf(stderr, "%s: %v\n", name, err)
 		return exitUsage
+	}
+	if *wiki.used {
+		return wiki.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }
@@ -41,4 +55,11 @@ func parse(cmd *ra.Cmd, args []string) error {
 	parseMu.Lock()
 	defer parseMu.Unlock()
 	return cmd.ParseOrError(args)
+}
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
 }

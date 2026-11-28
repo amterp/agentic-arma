@@ -2,8 +2,8 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-Status: design stage. Nothing here runs yet. [docs/design.md](docs/design.md) describes what is
-planned and why.
+The CLI can look up SQF commands and event handlers. The live bridge is in development.
+[docs/design.md](docs/design.md) describes how the parts fit together.
 
 The project has three parts:
 
@@ -14,6 +14,20 @@ The project has three parts:
   the game (the classes in your modset, terrain), and reviewed notes.
 
 It covers the Eden editor and single-player missions on Windows. Multiplayer is out of scope.
+
+## Command reference
+
+Install `aarma` with `go install ./cmd/aarma` from the repository root. Then run:
+
+```sh
+aarma wiki fetch
+aarma wiki search select
+aarma wiki search Frame --kind event --limit 5
+```
+
+`fetch` downloads a pinned revision of the [ACE command dataset](https://github.com/acemod/arma3-wiki)
+and prints its commit and date. `search` reads the local cache. An exact match includes every syntax
+variant, argument and return type, and locality. A partial name shows a page of matching names.
 
 ## Prior art
 

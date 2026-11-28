@@ -5,6 +5,7 @@ go 1.25.6
 require (
 	github.com/amterp/go-snap v0.1.2
 	github.com/amterp/ra v0.11.0
+	go.yaml.in/yaml/v3 v3.0.6
 )
 
 require (

@@ -1,0 +1,15 @@
+id = "wiki-index"
+question = "How do users fetch and query the SQF reference?"
+tags = ["knowledge", "cli", "security"]
+paths = ["internal/wiki", "internal/cli/wiki.go"]
+
+[[revisions]]
+id = "kbuoa7lu"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "The wiki fetch command downloads one pinned data revision and builds a versioned index in the user cache. The wiki search command reads that index. Exact names show complete syntax and types, and partial names show paged matches."
+why = "The pin makes the fetched data reproducible across users of the same binary. Local lookup works offline and keeps upstream content out of the repository. Separate verbs keep download behavior explicit."
+review = "The fixed source revision, local cache and search commands are new choices for owner review."
