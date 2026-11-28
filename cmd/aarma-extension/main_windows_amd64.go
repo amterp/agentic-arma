@@ -15,6 +15,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/pipeserver"
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
+	"github.com/amterp/agentic-arma/internal/buildversion"
 )
 
 var extension = transport.NewExtension(rand.Text(), context.WithTimeout, wake)
@@ -67,7 +68,7 @@ func stop() {
 //export RVExtensionVersion
 func RVExtensionVersion(output *C.char, outputBytes C.int) {
 	defer func() { _ = recover() }()
-	writeOutput(output, outputBytes, "aarma")
+	writeOutput(output, outputBytes, "aarma "+buildversion.Value)
 }
 
 //export RVExtensionRegisterCallback

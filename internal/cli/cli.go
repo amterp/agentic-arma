@@ -9,6 +9,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/buildversion"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/wiki"
@@ -37,6 +38,8 @@ type Dependencies struct {
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
 	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios.", stdout)
+	version := must(ra.NewBool("version").SetFlagOnly(true).
+		SetUsage("Print the build version.").Register(root))
 	wiki := registerWiki(root, stdout)
 	check := registerCheck(root, stdout)
 	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready.")
@@ -65,6 +68,10 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	if err != nil {
 		fmt.Fprintf(stderr, "%s: %v\n", name, err)
 		return exitUsage
+	}
+	if *version {
+		fmt.Fprintln(stdout, name, buildversion.Value)
+		return 0
 	}
 	if *wiki.used {
 		return wiki.run(ctx, stdout, stderr, deps)

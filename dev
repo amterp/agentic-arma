@@ -7,7 +7,7 @@ case "$#:${1:-}" in
 esac
 
 cd "$(dirname "$0")"
-go build ./...
+scripts/go-build ./...
 go vet ./...
 go test ./...
 go run ./internal/bridge/protocol/generate -check
@@ -29,7 +29,7 @@ if command -v "${CC:-x86_64-w64-mingw32-gcc}" >/dev/null 2>&1; then
         go list -deps -f '{{if and .Module .Module.Main}}{{.ImportPath}} {{join .Imports " "}}{{end}}' \
         ./cmd/aarma-extension)
     if printf '%s\n' "$deps" | awk '
-        NF && ($1 !~ /\/(cmd\/aarma-extension|internal\/bridge\/(transport|winio|pipeserver))$/ ||
+        NF && ($1 !~ /\/(cmd\/aarma-extension|internal\/buildversion|internal\/bridge\/(transport|winio|pipeserver))$/ ||
                $0 ~ / (net(\/[^ ]*)?|os(\/exec)?)( |$)/) { print; found = 1 }
         END { exit !found }
     '; then

@@ -15,7 +15,7 @@ mkdir -p "$output"
 output=$(cd "$output" && pwd)
 cd "$(dirname "$0")/.."
 
-GOOS=windows GOARCH=amd64 go build -o "$output/aarma.exe" ./cmd/aarma
+GOOS=windows GOARCH=amd64 scripts/go-build -o "$output/aarma.exe" ./cmd/aarma
 scripts/build-extension "$output/@aarma"
 printf '%s\n' 'Building the addon with HEMTT. HEMTT may download its own reference data.'
 CI=1 hemtt build

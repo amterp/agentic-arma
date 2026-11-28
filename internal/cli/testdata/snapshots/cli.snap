@@ -25,8 +25,18 @@ Commands:
   wiki         Read the local SQF command and event reference.
   workspace    Create and list copies of missions for Eden.
 
+Arguments:
+      --version   Print the build version.
+
 Global options:
   -h, --help   Print usage string.
+
+### TITLE ###
+version reports the development build
+### ARGS ###
+--version
+### STDOUT ###
+aarma dev
 
 ### TITLE ###
 unknown command returns a usage error
