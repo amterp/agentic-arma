@@ -1,0 +1,12 @@
+name = "agentic-arma"
+prefix = "aarma"
+mainprefix = "z"
+
+[version]
+major = 0
+minor = 1
+patch = 0
+git_hash = 0
+
+[hemtt.check]
+pdrive = "ignore"

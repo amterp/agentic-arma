@@ -5,3 +5,30 @@ cd "$(dirname "$0")"
 go build ./...
 go vet ./...
 go test ./...
+go run ./internal/bridge/protocol/generate -check
+
+if command -v hemtt >/dev/null 2>&1; then
+    printf '%s\n' 'Checking addon with HEMTT. HEMTT may download its own reference data.'
+    CI=1 hemtt check -e
+else
+    printf '%s\n' 'Skipped addon lint: hemtt is unavailable.'
+fi
+
+if command -v "${CC:-x86_64-w64-mingw32-gcc}" >/dev/null 2>&1; then
+    out_dir=.hemttout/extension-check
+    deps=$(GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC="${CC:-x86_64-w64-mingw32-gcc}" \
+        go list -deps -f '{{if and .Module .Module.Main}}{{.ImportPath}} {{join .Imports " "}}{{end}}' \
+        ./cmd/aarma-extension)
+    if printf '%s\n' "$deps" | awk '
+        NF && ($1 !~ /\/(cmd\/aarma-extension|internal\/bridge\/(transport|winio|pipeserver))$/ ||
+               $0 ~ / (net(\/[^ ]*)?|os(\/exec)?)( |$)/) { print; found = 1 }
+        END { exit !found }
+    '; then
+        printf '%s\n' 'The DLL imports dependencies outside its transport boundary.' >&2
+        exit 1
+    fi
+    scripts/build-extension "$out_dir"
+    printf '%s\n' 'Built the Windows extension.'
+else
+    printf '%s\n' 'Skipped Windows extension build: a mingw-w64 compiler is unavailable.'
+fi

@@ -1,0 +1,9 @@
+if (uiNamespace getVariable ["aarma_process", ""] != "") then {
+    "aarma" callExtension ["stop", []];
+};
+uiNamespace setVariable ["aarma_process", ""];
+uiNamespace setVariable ["aarma_mode", ""];
+uiNamespace setVariable ["aarma_partial", []];
+uiNamespace setVariable ["aarma_hello", []];
+uiNamespace setVariable ["aarma_debriefAllowed", false];
+uiNamespace setVariable ["aarma_nextStart_s", 0];

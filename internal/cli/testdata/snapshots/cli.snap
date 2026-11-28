@@ -7,8 +7,10 @@ Usage:
   aarma [subcommand] [OPTIONS]
 
 Commands:
-  check   Check SQF files and embedded scripts in an Arma 3 mission folder.
-  wiki    Read the local SQF command and event reference.
+  check    Check SQF files and embedded scripts in an Arma 3 mission folder.
+  exec     Run SQF in Eden or single-player Arma 3.
+  status   Check whether the live Arma 3 bridge is ready.
+  wiki     Read the local SQF command and event reference.
 
 Global options:
   -h, --help   Print usage string.

@@ -15,6 +15,7 @@ func main() {
 		HTTP:     &http.Client{Timeout: 30 * time.Second},
 		CacheDir: os.UserCacheDir,
 		HEMTT:    check.HEMTT{},
+		Stdin:    os.Stdin,
 	}
 	os.Exit(cli.Run(context.Background(), os.Args[1:], os.Stdout, os.Stderr, deps))
 }

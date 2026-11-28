@@ -1,0 +1,382 @@
+[
+  {
+    "name": "callback queue fills and drains in one frame",
+    "engine": {
+      "action": "fill_and_drain",
+      "count": 100,
+      "first_return": 99,
+      "last_return": 0,
+      "overflow": -1,
+      "delivered": 100
+    }
+  },
+  {
+    "name": "callback while paused stays queued",
+    "engine": {
+      "action": "pause_then_drain",
+      "count": 100,
+      "first_return": 99,
+      "last_return": 0,
+      "overflow": -1,
+      "delivered": 100
+    }
+  },
+  {
+    "name": "callback accepted during a transition can be lost",
+    "engine": {
+      "action": "lose_on_entry",
+      "count": 1,
+      "first_return": 99,
+      "last_return": 99,
+      "overflow": 0,
+      "delivered": 0
+    }
+  },
+  {
+    "name": "poll obeys the engine output buffer",
+    "engine": {
+      "action": "chunk_buffer",
+      "output_bytes": 20480
+    }
+  },
+  {
+    "name": "quoted extension argument preserves Unicode and double quotes",
+    "engine": {
+      "action": "argument_quoting"
+    }
+  },
+  {
+    "name": "exec literal with Unicode spans more than one buffer",
+    "wire": {
+      "mode": "eden",
+      "script": "日😀",
+      "literal_copies": 12500,
+      "want_outcome": "completed"
+    }
+  },
+  {
+    "name": "single player supports exec",
+    "wire": {
+      "mode": "single_player",
+      "script": "1234567",
+      "want_outcome": "completed",
+      "want_value": "1234567"
+    }
+  },
+  {
+    "name": "preview supports exec",
+    "wire": {
+      "mode": "preview",
+      "script": "nil",
+      "want_outcome": "completed"
+    }
+  },
+  {
+    "name": "debrief keeps the single player bridge reachable",
+    "wire": {
+      "mode": "debriefing",
+      "script": "nil",
+      "want_outcome": "completed"
+    }
+  },
+  {
+    "name": "malformed JSON gets an empty object reply",
+    "wire": {
+      "body": "{\"version\":",
+      "want_outcome": "empty_reply"
+    }
+  },
+  {
+    "name": "a top-level scalar gets an empty object reply",
+    "wire": {
+      "body": "\"exec\"",
+      "want_outcome": "empty_reply"
+    }
+  },
+  {
+    "name": "a null request ID is invalid",
+    "wire": {
+      "override": {
+        "id": null
+      },
+      "want_outcome": "empty_reply"
+    }
+  },
+  {
+    "name": "wrong version is rejected",
+    "wire": {
+      "override": {
+        "version": "100"
+      },
+      "want_outcome": "rejected",
+      "want_message": "unsupported operation or protocol version"
+    }
+  },
+  {
+    "name": "unknown operation is rejected",
+    "wire": {
+      "override": {
+        "operation": "unknown"
+      },
+      "want_outcome": "rejected",
+      "want_message": "unsupported operation or protocol version"
+    }
+  },
+  {
+    "name": "request ID is bound to its hello",
+    "wire": {
+      "override": {
+        "id": "different"
+      },
+      "want_outcome": "rejected",
+      "want_message": "request requires a fresh hello on this connection"
+    }
+  },
+  {
+    "name": "hello expires with its pipe connection",
+    "wire": {
+      "second_connection": true,
+      "want_outcome": "rejected",
+      "want_message": "request requires a fresh hello on this connection"
+    }
+  },
+  {
+    "name": "stale game generation is rejected",
+    "wire": {
+      "override": {
+        "game_generation": "previous"
+      },
+      "want_outcome": "rejected",
+      "want_message": "game or editor generation changed"
+    }
+  },
+  {
+    "name": "stale same-mode editor generation is rejected",
+    "wire": {
+      "override": {
+        "editor_generation": "previous"
+      },
+      "want_outcome": "rejected",
+      "want_message": "game or editor generation changed"
+    }
+  },
+  {
+    "name": "switching to preview clears the Eden hello",
+    "wire": {
+      "enter": "preview",
+      "want_outcome": "rejected",
+      "want_message": "request requires a fresh hello on this connection"
+    }
+  },
+  {
+    "name": "expired budget rejects the action",
+    "wire": {
+      "override": {
+        "remaining_ms": 100
+      },
+      "advance_ms": 100,
+      "want_outcome": "rejected",
+      "want_message": "request deadline elapsed or invalid"
+    }
+  },
+  {
+    "name": "negative budget rejects the action",
+    "wire": {
+      "override": {
+        "remaining_ms": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "request deadline elapsed or invalid"
+    }
+  },
+  {
+    "name": "main menu does not serve exec",
+    "wire": {
+      "enter": "main_menu",
+      "want_outcome": "no_reply"
+    }
+  },
+  {
+    "name": "multiplayer does not serve exec",
+    "wire": {
+      "enter": "multiplayer",
+      "want_outcome": "no_reply"
+    }
+  },
+  {
+    "name": "reply buffer ceiling",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Invoke an extension that tries to return exactly 20479 bytes, then one byte more.",
+      "observed": "The capacity was 20480 bytes. The engine returned at most 20479 bytes, with the extension's return code."
+    }
+  },
+  {
+    "name": "fast extension call",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Have an extension entry point take 900 ms.",
+      "observed": "The result arrived intact with engine code 0 and no warning in the game log."
+    }
+  },
+  {
+    "name": "slow extension call",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Have an extension entry point take 1100 ms, then 3000 ms.",
+      "observed": "The result arrived intact with engine code 301 and a warning in the game log."
+    }
+  },
+  {
+    "name": "extension argument count limit",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Call the array form with 2048 then 2049 arguments.",
+      "observed": "2048 reached the extension. At 2049 the engine returned code 201."
+    }
+  },
+  {
+    "name": "array-form input byte length",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Send one 10 MB string argument in the array form.",
+      "observed": "The extension measured the full argument length."
+    }
+  },
+  {
+    "name": "plain-form input byte length",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Send 1 MB then 10 MB in the plain form.",
+      "observed": "1 MB arrived whole. The 10 MB function text was empty at the extension."
+    }
+  },
+  {
+    "name": "missing extension",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Call a missing extension in plain and array forms.",
+      "observed": "The plain result was empty. The array form returned engine code 404."
+    }
+  },
+  {
+    "name": "argument number formatting",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Send 1000000 as a numeric extension argument.",
+      "observed": "The integer parser rejected the engine's scientific-notation text."
+    }
+  },
+  {
+    "name": "engine callback retry",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Fill the 100-slot queue, then retry a refused callback after the queue drains.",
+      "observed": "The callback was delivered on the retry."
+    }
+  },
+  {
+    "name": "engine callback payload byte length",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Send 10 MB in the data argument of the callback.",
+      "observed": "The callback handler measured the full length."
+    }
+  },
+  {
+    "name": "state entry replaces handlers",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Watch the handlers across Eden, preview, and debriefing after ending a mission.",
+      "observed": "The previous handler stopped. Registering a new handler on entry restored delivery."
+    }
+  },
+  {
+    "name": "handlers do not run before frames start",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Register a handler at preStart and at the main menu with no background scene.",
+      "observed": "Neither received events while its state had no frames."
+    }
+  },
+  {
+    "name": "preview transition",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Start a preview from Eden using the MissionPreview action.",
+      "observed": "The request replied nil before preInit reported is3DENPreview true."
+    }
+  },
+  {
+    "name": "debrief transition",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "End a preview using endMission.",
+      "observed": "Display 50 opened while is3DENPreview remained true."
+    }
+  },
+  {
+    "name": "return from debrief",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Close display 50 after a preview.",
+      "observed": "onMissionPreviewEnd fired and is3DEN was true again."
+    }
+  },
+  {
+    "name": "screenshot availability",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Request a screenshot with a file name, an absolute path, and a parent path.",
+      "observed": "The file name was present under the game's screenshots directory within one second. The two paths returned false and wrote nothing."
+    }
+  },
+  {
+    "name": "recovered extension panic",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Trigger a deliberate panic in an extension with recovery at the export.",
+      "observed": "The call returned and later calls worked."
+    }
+  },
+  {
+    "name": "JSON top-level values",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Decode 1, true, \"text\", null, [1] and {}.",
+      "observed": "Only the array and object decoded. The scalars returned nil with no ScriptError."
+    }
+  },
+  {
+    "name": "JSON malformed inputs",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Decode strings with an unclosed array or object, trailing text, a trailing comma, single-quoted keys, or only whitespace.",
+      "observed": "Each decode returned nil and emitted no ScriptError."
+    }
+  },
+  {
+    "name": "JSON scalar precision",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Encode [1234567] and decode [16777217].",
+      "observed": "The encoding was [1.23457e+06]. The decoded number was 16777216."
+    }
+  },
+  {
+    "name": "JSON quoted Unicode",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Round-trip a string with a quote, backslash, newline, ä, 日, and 😀 inside an array.",
+      "observed": "The UTF-16 code units compared equal after decoding."
+    }
+  },
+  {
+    "name": "JSON nil and unsupported values",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Encode objNull, code and a side at top level and then within an array next to nil.",
+      "observed": "Top-level unsupported values raised ScriptError. Array members including nil encoded as null."
+    }
+  }
+]

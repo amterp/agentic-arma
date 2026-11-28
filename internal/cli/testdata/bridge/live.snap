@@ -1,0 +1,104 @@
+### TITLE ###
+status verifies the addon and reports its generations
+### RUN status ###
+### STDOUT ###
+{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec"]}
+
+### TITLE ###
+exec reads SQF from stdin and polling survives a lost wakeup
+### SCENE ###
+lost callback
+### STDIN ###
+"日😀" + "quoted"
+### RUN exec -- - ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"STRING","value":"\"日😀\" + \"quoted\"","script_errors":"unavailable"}
+
+### TITLE ###
+completed nil explicitly carries an unavailable error signal
+### RUN exec nil ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"unavailable"}
+
+### TITLE ###
+a reply exceeding the frame limit still reports that SQF ran
+### RUN exec huge ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"result_too_large","sqf_type":"STRING","value":null,"script_errors":"unavailable","message":"result exceeds the bridge frame limit"}
+### EXIT ###
+3
+
+### TITLE ###
+version mismatch prevents execution
+### SCENE ###
+wrong version
+### RUN exec change ###
+### STDERR ###
+aarma exec: "bridge protocol mismatch: client \"1\", addon \"99\""
+### EXIT ###
+3
+
+### TITLE ###
+a main menu with no handler cannot report readiness
+### SCENE ###
+unsupported mode
+### RUN status --timeout 1s ###
+### STDERR ###
+aarma status: "read bridge hello: context canceled"
+### EXIT ###
+3
+
+### TITLE ###
+a busy pipe never admits another client
+### SCENE ###
+busy
+### RUN exec change ###
+### STDERR ###
+aarma exec: "game bridge is busy"
+### EXIT ###
+3
+
+### TITLE ###
+a request sent to an old editor session is rejected
+### SCENE ###
+change state
+### RUN exec change ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request requires a fresh hello on this connection"}
+### EXIT ###
+1
+### RUN exec changes ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"unavailable"}
+
+### TITLE ###
+an expired request is rejected as soon as frames resume
+### SCENE ###
+expired before action
+### RUN exec --timeout 1s change ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"rejected","value":null,"message":"request deadline elapsed or invalid"}
+### EXIT ###
+1
+### RUN exec changes ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"0","script_errors":"unavailable"}
+
+### TITLE ###
+a lost result leaves the change indeterminate and it runs once
+### RUN exec --timeout 1s change ###
+### STDOUT ###
+{"id":"request-1","outcome":"indeterminate","message":"read exec reply: context canceled"}
+### EXIT ###
+4
+### RUN exec changes ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-2","outcome":"completed","sqf_type":"SCALAR","value":"1","script_errors":"unavailable"}
+
+### TITLE ###
+timeout needs a unit
+### RUN status --timeout 5 ###
+### STDERR ###
+aarma status: invalid --timeout: "time: missing unit in duration \"5\""
+### EXIT ###
+2

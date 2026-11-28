@@ -1,0 +1,288 @@
+// Package bridgetest builds the real transport with a fake game and in-memory pipe.
+package bridgetest
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/bridge/transport"
+)
+
+const EngineOutputBytes = 20_480
+const CallbackSlots = 100
+const PID = 42
+
+type Game struct {
+	Clock       *Clock
+	Extension   *transport.Extension
+	OutputBytes int
+	Version     string
+	Paused      bool
+	Evaluate    func(string) Result
+
+	mu        sync.Mutex
+	busy      bool
+	queue     int
+	delivered int
+	nextID    int
+
+	mode       protocol.Mode
+	generation protocol.Generation
+	sequence   int
+	hello      negotiation
+	partial    assembly
+}
+
+type Result struct {
+	Type        string
+	Value       *string
+	ScriptError string
+	LoseReply   bool
+}
+
+type negotiation struct {
+	id, connection string
+	started        time.Time
+}
+
+type assembly struct {
+	ticket, connection string
+	body               string
+}
+
+func NewGame() *Game {
+	clock := NewClock()
+	g := &Game{Clock: clock, OutputBytes: EngineOutputBytes, Version: protocol.Version}
+	g.Extension = transport.NewExtension("game-1", clock.WithTimeout, func() { g.QueueCallback() })
+	g.Enter(protocol.Eden)
+	return g
+}
+
+func (g *Game) Client() client.Client {
+	return client.Client{Dial: g.Dial, Clock: g.Clock, NewID: func() string {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		g.nextID++
+		return "request-" + strconv.Itoa(g.nextID)
+	}}
+}
+
+func (g *Game) Dial(ctx context.Context, pid uint32) (transport.Conn, uint32, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, 0, err
+	}
+	if pid != 0 && pid != PID {
+		return nil, 0, client.ErrUnavailable
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.busy {
+		return nil, 0, client.ErrBusy
+	}
+	g.busy = true
+	left, right := net.Pipe()
+	go func() {
+		g.Extension.Serve(context.Background(), memoryPipe{left})
+		g.mu.Lock()
+		g.busy = false
+		g.mu.Unlock()
+	}()
+	return memoryPipe{right}, PID, nil
+}
+
+type memoryPipe struct{ net.Conn }
+
+func (p memoryPipe) ReadContext(ctx context.Context, b []byte) (int, error) {
+	return p.io(ctx, func() (int, error) { return p.Read(b) })
+}
+
+func (p memoryPipe) WriteContext(ctx context.Context, b []byte) (int, error) {
+	return p.io(ctx, func() (int, error) { return p.Write(b) })
+}
+
+func (p memoryPipe) io(ctx context.Context, op func() (int, error)) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	stop := context.AfterFunc(ctx, func() { _ = p.Close() })
+	defer stop()
+	n, err := op()
+	if ctx.Err() != nil {
+		return n, ctx.Err()
+	}
+	return n, err
+}
+
+func (g *Game) Enter(mode protocol.Mode) {
+	g.mode = mode
+	g.sequence++
+	g.generation = protocol.Generation{
+		Process: g.Extension.Generation(), Session: strconv.Itoa(g.sequence),
+	}
+	g.hello = negotiation{}
+	g.partial = assembly{}
+}
+
+func (g *Game) QueueCallback() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.queue == CallbackSlots {
+		return -1
+	}
+	g.queue++
+	return CallbackSlots - g.queue
+}
+
+func (g *Game) DeliveredCallbacks() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.delivered
+}
+
+func (g *Game) DropCallbacks() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.queue = 0
+}
+
+func (g *Game) Frame() {
+	if g.Paused {
+		return
+	}
+	g.mu.Lock()
+	delivered := g.queue
+	g.queue = 0
+	if g.mode.Supported() {
+		g.delivered += delivered
+	}
+	g.mu.Unlock()
+	if !g.mode.Supported() {
+		return
+	}
+	for range delivered {
+		g.pump()
+	}
+	g.pump()
+}
+
+func (g *Game) pump() {
+	for range 4 {
+		chunk, ok := g.Extension.Call("poll", nil, g.OutputBytes)
+		if !ok || chunk == "" {
+			return
+		}
+		parts := strings.SplitN(chunk, ":", 4)
+		if len(parts) != 4 || len(parts[2]) != 2 {
+			panic("invalid extension chunk")
+		}
+		ticket, connection, flags, piece := parts[0], parts[1], parts[2], parts[3]
+		if flags[0] == '1' {
+			g.partial = assembly{ticket: ticket, connection: connection}
+		}
+		if ticket != g.partial.ticket || connection != g.partial.connection {
+			continue
+		}
+		g.partial.body += piece
+		if flags[1] == '1' {
+			body := g.partial.body
+			g.partial = assembly{}
+			g.dispatch(ticket, connection, []byte(body))
+		}
+	}
+}
+
+func (g *Game) dispatch(ticket, connection string, body []byte) {
+	var header protocol.Header
+	if err := json.Unmarshal(body, &header); err != nil || header.ID == "" || len(header.ID) > 64 || body[0] != '{' {
+		g.reply(ticket, struct{}{})
+		return
+	}
+	response := protocol.Header{Version: g.Version, Operation: header.Operation, ID: header.ID}
+	if header.Operation == protocol.Status.Name {
+		reply := protocol.HelloReply{Header: response, Mode: g.mode, Capabilities: []string{}}
+		if header.Version == g.Version {
+			g.hello = negotiation{header.ID, connection, g.Clock.Now()}
+			reply.Generation = g.generation
+			reply.Capabilities = []string{protocol.Status.Command, protocol.Exec.Command}
+		}
+		g.reply(ticket, reply)
+		return
+	}
+	if header.Version != g.Version || header.Operation != protocol.Exec.Name {
+		g.reply(ticket, protocol.ExecReply{Header: response, Outcome: protocol.Rejected,
+			Message: "unsupported operation or protocol version"})
+		return
+	}
+	request, err := protocol.Decode[protocol.ExecRequest](body)
+	hello := g.hello
+	g.hello = negotiation{}
+	if err == nil {
+		err = g.admit(hello, connection, request)
+	}
+	if err != nil {
+		g.reply(ticket, protocol.ExecReply{Header: response, Outcome: protocol.Rejected, Message: err.Error()})
+		return
+	}
+	if _, ok := g.Extension.Call("claim", []string{ticket}, g.OutputBytes); !ok {
+		return
+	}
+	if g.Evaluate == nil {
+		panic("fake game evaluated an unexpected script")
+	}
+	result := g.Evaluate(request.Script)
+	if result.LoseReply {
+		return
+	}
+	reply := protocol.ExecReply{Header: response, Outcome: protocol.Completed,
+		SQFType: result.Type, Value: result.Value, ScriptError: result.ScriptError}
+	if reply.ScriptError == "" {
+		reply.ScriptError = protocol.ErrorsUnavailable
+	}
+	g.reply(ticket, reply)
+}
+
+func (g *Game) admit(hello negotiation, connection string, request protocol.ExecRequest) error {
+	switch {
+	case hello.id != request.ID || hello.connection != connection:
+		return errors.New("request requires a fresh hello on this connection")
+	case request.Generation != g.generation:
+		return errors.New("game or editor generation changed")
+	case request.RemainingMs < 1 || request.RemainingMs > protocol.MaxTimeoutMs ||
+		g.Clock.Now().Sub(hello.started)+16*time.Millisecond >= time.Duration(request.RemainingMs)*time.Millisecond:
+		return errors.New("request deadline elapsed or invalid")
+	case request.Script == "":
+		return errors.New("invalid script or unsupported game state")
+	}
+	return nil
+}
+
+func (g *Game) reply(ticket string, v any) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		panic(err)
+	}
+	if len(body) > transport.MaxBodyBytes {
+		reply := v.(protocol.ExecReply)
+		reply.Outcome = protocol.ResultTooLarge
+		reply.Message = "result exceeds the bridge frame limit"
+		reply.Value = nil
+		body, err = json.Marshal(reply)
+		if err != nil {
+			panic(err)
+		}
+	}
+	quoted := `"` + strings.ReplaceAll(string(body), `"`, `""`) + `"`
+	unquoted, ok := transport.UnquoteArgument(quoted)
+	if !ok {
+		panic("could not decode fake engine argument")
+	}
+	g.Extension.Call("reply", []string{ticket, unquoted}, g.OutputBytes)
+}

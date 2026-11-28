@@ -7,6 +7,8 @@ import (
 	"io"
 	"sync"
 
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/wiki"
 	"github.com/amterp/ra"
@@ -21,12 +23,16 @@ type Dependencies struct {
 	HTTP     wiki.Downloader
 	CacheDir func() (string, error)
 	HEMTT    check.Runner
+	Bridge   client.Client
+	Stdin    io.Reader
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
 	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios.", stdout)
 	wiki := registerWiki(root, stdout)
 	check := registerCheck(root, stdout)
+	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready.")
+	exec := registerLive(root, stdout, protocol.Exec, "Run SQF in Eden or single-player Arma 3.")
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -43,6 +49,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *check.used {
 		return check.run(ctx, stdout, stderr, deps.HEMTT)
+	}
+	if *status.used {
+		return status.run(ctx, stdout, stderr, deps)
+	}
+	if *exec.used {
+		return exec.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }
