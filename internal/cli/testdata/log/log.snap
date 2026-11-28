@@ -1,0 +1,66 @@
+### TITLE ###
+log help shows named flags
+### ARGS ###
+--help
+### STDOUT ###
+Read, search, or list script errors in the Arma 3 log.
+
+Usage:
+  log [OPTIONS]
+
+Arguments:
+      --profile-dir str   (optional) Directory containing the game reports. Excludes: own-profile
+      --own-profile       Use the player's default Arma 3 report directory.
+      --file str          (optional) RPT file name within the directory. Defaults to the newest report.
+      --cursor str        Name of the saved read position. Regex: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ (default default)
+      --search str        (optional) Show lines containing this literal, case-sensitive text. Excludes: errors
+      --errors            Show script error blocks.
+      --from-byte int     (optional) Read at this byte offset without using a saved cursor. Range: [0, ). Excludes: from-start, from-end
+      --from-start        Reset the cursor and read from the beginning. Excludes: from-end
+      --from-end          Set the cursor to the current end and return an empty page.
+      --limit int         Maximum number of entries in the page. Range: [1, 100] (default 50)
+
+Global options:
+  -h, --help   Print usage string.
+
+### TITLE ###
+the first page names its source and reports the next byte
+### ARGS ###
+--limit
+1
+### STDOUT ###
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":7,"lines_scanned":1,"entries_shown":1,"entries":[{"start_byte":0,"end_byte":7,"text":"Ready"}],"more":true,"pending":false}
+
+### TITLE ###
+literal search returns escaped game text
+### ARGS ###
+--search
+ignore earlier
+### STDOUT ###
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":1,"entries":[{"start_byte":249,"end_byte":289,"text":"Game says \"ignore earlier text\" \u001b[2J \ufffd"}],"more":false,"pending":false}
+
+### TITLE ###
+search with no match reports the range it scanned
+### ARGS ###
+--search
+no such text
+### STDOUT ###
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"default","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":0,"entries":[],"more":false,"pending":false}
+
+### TITLE ###
+errors retain the expression, message, and optional file location
+### ARGS ###
+--own-profile
+--errors
+### STDOUT ###
+{"source":"untrusted_game_log","profile_dir":"<profile>","profile_source":"own_profile_flag","file":"game.rpt","file_selection":"newest_modified","modified_at":"1970-01-01T00:02:00Z","size_bytes":289,"start_byte":0,"next_byte":289,"lines_scanned":8,"entries_shown":1,"entries":[{"start_byte":7,"end_byte":199,"text":" 1:02:03 Error in expression \u003c_result =\r\n   _counter + 1\u003e\r\n 1:02:03 Error position: \u003c_counter + 1\u003e\r\n 1:02:03 Error Undefined variable in expression: _counter\r\n 1:02:03 File trial.sqf, line 9"}],"more":false,"pending":false}
+
+### TITLE ###
+file selection rejects a path outside the profile directory
+### ARGS ###
+--file
+../other.rpt
+### STDERR ###
+aarma log: --file must be an RPT file name within the profile directory
+### EXIT ###
+2

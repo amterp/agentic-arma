@@ -1,0 +1,24 @@
+id = "log-profile"
+question = "Which directory does aarma log use to find a game report?"
+tags = ["cli", "logs"]
+paths = ["internal/cli/log.go", "internal/gamelog"]
+
+[[revisions]]
+id = "9z68bpd9"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use the same default profile directory and overrides as aarma launch. Resolve an explicit
+profile directory first, the player's default Arma 3 directory for --own-profile, or the
+CLI-managed profile directory otherwise. Select the newest regular report by modification
+time unless the caller names an RPT in that directory.
+'''
+why = '''
+The default follows a conventional CLI launch and the overrides handle manual launches and
+archived reports. The report is available directly from disk after the game exits. Launch
+profile discovery can follow once the launcher records what it started.
+'''
+review = "Review how the CLI chooses a report for both managed and manual launches."

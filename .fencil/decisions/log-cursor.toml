@@ -1,0 +1,24 @@
+id = "log-cursor"
+question = "How does aarma log keep its position across commands?"
+tags = ["cli", "logs", "recovery"]
+paths = ["internal/gamelog", "internal/cli/log.go"]
+
+[[revisions]]
+id = "lib1nklu"
+date = 2026-11-28
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The CLI saves a versioned byte cursor per profile directory, file selector, and cursor name.
+A saved cursor advances after a successful page write. Plain reads, searches, and error views
+share its position. An explicit byte read leaves the saved cursor alone. On rotation, the new
+report starts at zero and the page identifies the unread range of the old report if it remains.
+'''
+why = '''
+A scenario can mark the end of the report, run a check, and then inspect the errors in that
+range without keeping the CLI or game alive. Separate cursor names let callers read
+independently. Byte ranges let a caller page a fixed report without changing its saved position.
+'''
+review = "Review the public cursor behavior before callers start relying on it."

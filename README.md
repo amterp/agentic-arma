@@ -62,6 +62,36 @@ game state before deciding whether to try again.
 | 3 | Bridge unavailable, protocol mismatch, or reply too large to return |
 | 4 | Execution indeterminate |
 
+### Read the game log
+
+`aarma log` reads the newest RPT by modification time, even after the game exits. It uses
+`%LOCALAPPDATA%\aarma\profile` by default. Use `--own-profile` for `%LOCALAPPDATA%\Arma 3`, or
+`--profile-dir` for a custom launch or an archived report. Use `--file` to select a specific RPT by
+name within that directory.
+
+```sh
+aarma log --search "Warning:"
+aarma log --cursor scenario --from-end
+# After running the scenario:
+aarma log --cursor scenario --errors
+aarma log --file example.rpt --from-byte 0
+```
+
+Each call returns one JSON page labeled `untrusted_game_log`. The page names the report, the
+selection rule, the byte range, and how many lines were scanned. Repeat the command while `more`
+is true. A `pending` page is waiting for the game to finish writing a line or an error block.
+The page reports bytes omitted when a record is too large to display. The error view groups
+recognized script errors and reports them without assigning them to an `exec` request.
+
+The CLI saves the read position per profile, file selector, and named cursor in its user cache.
+Plain reads, search, and the error view advance the same cursor. Use separate cursor names for
+independent reads. `--from-start` resets a cursor and `--from-byte` reads without advancing one.
+When a newer report replaces the current one, the page gives the old file name, its saved offset,
+and any unread bytes still available. Use `--file` with `--from-byte` to read that range.
+
+Exit code 0 means the log page was read, including pages with script errors, 2 means invalid
+arguments, and 3 means the read or cursor update could not complete.
+
 ## Command reference
 
 Install `aarma` with `go install ./cmd/aarma` from the repository root. Fetch the data once and

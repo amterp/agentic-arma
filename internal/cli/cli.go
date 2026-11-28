@@ -31,7 +31,8 @@ type Dependencies struct {
 	Clock    game.Clock
 	Env      func(string) string
 	// NewID returns a short random string, used to name one-shot scheduled tasks.
-	NewID func() string
+	NewID         func() string
+	LogProfileDir func(ownProfile bool) (string, error)
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
@@ -43,6 +44,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	launch := registerLaunch(root, stdout)
 	stop := registerStop(root, stdout)
 	closeWindow := registerCloseWindow(root, stdout)
+	log := registerLog(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -74,6 +76,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *closeWindow.used {
 		return closeWindow.run(deps)
+	}
+	if *log.used {
+		return log.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }
