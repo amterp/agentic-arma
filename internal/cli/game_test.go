@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -101,7 +102,22 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	}
 	var stdout, stderr bytes.Buffer
 	code := cli.Run(t.Context(), c.List("ARGS"), &stdout, &stderr, deps)
-	clean := func(s string) string { return strings.ReplaceAll(s, root, "<ROOT>") }
+	// Snapshots hold one spelling of a path for every system: below the
+	// test's directory the separator is "/", and a drive's root is "/".
+	// A message that quotes a path doubles its backslashes.
+	clean := func(s string) string {
+		for _, separator := range []string{`\\`, `\`} {
+			spelled := strings.ReplaceAll(root, `\`, separator)
+			below := regexp.MustCompile(regexp.QuoteMeta(spelled) + `[^\s"';,]*`)
+			s = below.ReplaceAllStringFunc(s, func(path string) string {
+				return "<ROOT>" + strings.ReplaceAll(strings.TrimPrefix(path, spelled), separator, "/")
+			})
+		}
+		if volume := filepath.VolumeName(root); volume != "" {
+			s = strings.ReplaceAll(s, strconv.Quote(volume+`\`), `"/"`)
+		}
+		return s
+	}
 	c.Out("STDOUT", clean(stdout.String()))
 	c.Out("STDERR", clean(stderr.String()))
 	c.Out("CALLS", clean(host.calls.String()))
