@@ -3,13 +3,19 @@
   "alias": "authoring-guidelines",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_386S0BBzR",
       "body": "Decided under the owner's instruction of 2026-11-28 that he makes only high-level calls here: the bar is the card's own recommendation. A note is accepted only with a probe (an SQF snippet and the result it should produce) or a cited source, and states the game version it was checked on. Nothing is added automatically from agent sessions (decision authored-knowledge stands).",
       "author": "Alexander Terp",
       "created_at_millis": 1795907067955
+    },
+    {
+      "id": "c_387OxZO4F",
+      "body": "Built: docs/knowledge-notes.md (acceptance criteria, schema, review checklist), notes as versioned JSON embedded in the binary (decision knowledge-note-format), 'aarma notes search' and 'aarma notes probe', and four seed notes from this project's own measurements, two with SQF probes. Probes pass against the fake game; a run against the real game is still to come and will be reported here.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795909334297
     }
   ],
   "created_at_millis": 1795889050107,
@@ -17,13 +23,14 @@
   "description": "Write the guidelines an authored note must follow (decision authored-knowledge): what qualifies as a note, the required fields (claim, game version checked, date), how a probe is written, and how a note is reviewed. Then the note format and a command that reruns every probe through the bridge. The owner reviews the guidelines draft before notes are accepted. Question for the owner: is the draft's bar for accepting a note the one you want? Recommendation: accept a note only with a probe or a cited source.",
   "effort": "m",
   "id": "a_37ytH8dsa",
-  "position": "Zy",
+  "position": "Zr",
   "provenance": "agent-approved",
   "title": "Authoring guidelines for knowledge notes, and notes with probes",
   "type": "feature",
-  "updated_at_millis": 1795907067966,
+  "updated_at_millis": 1795909334309,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889050107},
-    {"field":"column","value":"in-progress","at":1795907067966}
+    {"field":"column","value":"in-progress","at":1795907067966},
+    {"field":"column","value":"review","at":1795909334309}
   ]
 }
