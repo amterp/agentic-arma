@@ -1,0 +1,26 @@
+#!/bin/sh
+# Builds what `aarma launch` needs on the Windows machine, in the layout its
+# defaults expect: aarma.exe, the bridge mod beside it as @aarma, and the
+# fixture mission the game suite opens.
+set -eu
+
+output=${1:?usage: scripts/build-windows <output-directory>}
+for tool in hemtt "${CC:-x86_64-w64-mingw32-gcc}"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        printf '%s\n' "scripts/build-windows needs $tool on the PATH." >&2
+        exit 1
+    fi
+done
+mkdir -p "$output"
+output=$(cd "$output" && pwd)
+cd "$(dirname "$0")/.."
+
+GOOS=windows GOARCH=amd64 go build -o "$output/aarma.exe" ./cmd/aarma
+scripts/build-extension "$output/@aarma"
+printf '%s\n' 'Building the addon with HEMTT. HEMTT may download its own reference data.'
+CI=1 hemtt build
+mkdir -p "$output/@aarma/addons" "$output/missions"
+cp .hemttout/build/addons/aarma_main.pbo "$output/@aarma/addons/aarma_main.pbo"
+rm -rf "$output/missions/conformance.VR"
+cp -R fixtures/missions/conformance.VR "$output/missions/conformance.VR"
+printf '%s\n' "Built $output"
