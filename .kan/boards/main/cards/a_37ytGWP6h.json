@@ -3,18 +3,19 @@
   "alias": "spike-does-hemtt",
   "alias_explicit": false,
   "area": "offline",
-  "column": "next",
+  "column": "in-progress",
   "created_at_millis": 1795889049726,
   "creator": "Alexander Terp",
   "description": "HEMTT is built for mods. Find out whether its SQF lints run correctly on a mission folder (possibly wrapped in a stub project), which rules produce findings on missions known to work, and whether the undefined-variable rule misfires on globals defined in mission.sqm init fields. Output: the list of rules safe to enable, or a finding that HEMTT is unsuitable and why. Needs no running game.",
   "effort": "s",
   "id": "a_37ytGWP6h",
-  "position": "a1",
+  "position": "a0",
   "provenance": "approved",
   "title": "Spike: does HEMTT lint a plain mission folder without false findings",
   "type": "research",
-  "updated_at_millis": 1795889049726,
+  "updated_at_millis": 1795889144395,
   "history": [
-    {"field":"column","value":"next","at":1795889049726}
+    {"field":"column","value":"next","at":1795889049726},
+    {"field":"column","value":"in-progress","at":1795889144395}
   ]
 }

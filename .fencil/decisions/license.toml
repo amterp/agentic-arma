@@ -1,0 +1,22 @@
+id = "license"
+question = "Which license does the project use?"
+tags = ["licensing"]
+
+[[revisions]]
+id = "92e8w1k1"
+date = 2026-11-28
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "Apache License 2.0."
+why = '''
+The owner's choice. It permits the same uses as MIT and adds an explicit patent grant. MIT-licensed
+code, such as the two licensed prior-art bridges, can be included in an Apache-2.0 project provided
+its copyright and license notice stay with it.'''
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "Apache 2.0 for our license"
+  note = "Asked which license the public repository should use, with MIT as the recommendation."

@@ -23,5 +23,9 @@ This project builds on ideas from
 [diaverso/Arma3-Eden-Editor-MCP-Server](https://github.com/diaverso/Arma3-Eden-Editor-MCP-Server).
 The design document says what was learned from each.
 
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
+
 Arma 3 is a trademark of Bohemia Interactive. This project is not affiliated with or endorsed by
 Bohemia Interactive.

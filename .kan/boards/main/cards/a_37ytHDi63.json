@@ -3,21 +3,27 @@
   "alias": "choose-the-license",
   "alias_explicit": false,
   "area": "meta",
-  "column": "backlog-hi",
+  "column": "done",
+  "comments": [
+    {
+      "id": "c_37yw4khWN",
+      "body": "The owner chose Apache 2.0. LICENSE added; recorded as Fencil decision license.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795889157742
+    }
+  ],
   "created_at_millis": 1795889050160,
   "creator": "Alexander Terp",
   "description": "The repository is public and needs a license before its first push. Question for the owner: MIT? Recommendation: MIT, matching the two licensed bridges whose code may be borrowed.",
   "effort": "xs",
   "id": "a_37ytHDi63",
-  "labels": [
-    "needs-decision"
-  ],
-  "position": "a7",
-  "provenance": "endorsed",
+  "position": "a0",
+  "provenance": "approved",
   "title": "Choose the license",
   "type": "chore",
-  "updated_at_millis": 1795889050160,
+  "updated_at_millis": 1795889157794,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889050160}
+    {"field":"column","value":"backlog-hi","at":1795889050160},
+    {"field":"column","value":"done","at":1795889157794}
   ]
 }

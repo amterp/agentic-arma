@@ -288,7 +288,6 @@ fetcher depends on nothing and can start at once.
   Rust with [arma-rs](https://github.com/BrettMayson/arma-rs), or a few hundred lines of C++.
   The extension is the piece that runs inside the game, so the test is which option is smallest
   to review and loads and shuts down cleanly. Undecided until the spike.
-- **License.** Proposed: MIT, matching the two licensed bridges we may borrow from.
 - **How releases are built**, so a user can check that a binary matches a commit.
 - **The wire format.** One checked schema for operations, with shared test fixtures that both the
   Go side and the SQF side must pass; the extension carries opaque bounded frames and does not

@@ -36,5 +36,6 @@ A change that touches any of these carries the `security` label on its card.
 
 ## Third-party code
 
-Code from another project may be borrowed only when its license allows it and someone has read
-what is being copied. Record the source and license beside the copy.
+This project is licensed under Apache 2.0. Code from another project may be borrowed only when
+its license is compatible (MIT is), and someone has read what is being copied. Keep the original
+copyright and license notice with the copy and record where it came from.
