@@ -7,9 +7,12 @@ and the rules that keep it worth trusting.
 ## Local gate
 
 Run `./dev` from the repository root before committing. It is a [Rad](https://amterp.dev/rad/)
-script, so `rad` must be on `PATH`; `scripts/build-toolchain` names the version CI installs with
-`go install`. On Windows, run it from Git Bash after `export SHELL`, because its commands are
-written for `sh`. It builds all Go packages, runs `go vet`, and runs the test suite. It checks the generated SQF protocol header, lints the addon with
+script, so `rad` must be on `PATH`. Install the version CI uses, pinned in
+`scripts/build-toolchain`, with the Go below:
+`(. scripts/build-toolchain && go install "github.com/amterp/rad@$rad_version")`, then put
+`$(go env GOPATH)/bin` on `PATH`. On Windows, run the gate from Git Bash after `export SHELL`,
+because its commands are written for `sh`. The gate builds all Go packages, runs `go vet`, and
+runs the test suite. It checks the generated SQF protocol header, lints the addon with
 `hemtt check -e` when HEMTT is installed, and builds the Windows DLL when mingw-w64 is installed.
 The gate requires the exact Go version in `go.mod` on `PATH` and disables automatic toolchain
 downloads. Install that version from [Go downloads](https://go.dev/dl/) and put its `bin` directory

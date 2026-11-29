@@ -16,7 +16,8 @@ Run `aarma guide` for the scenario workflow. Both archives include `skills/aarma
 To load it automatically for Arma 3 scenario work, copy the `aarma` skill directory into a
 skills directory your harness scans, and put the matching `aarma` executable on its `PATH`.
 Use `aarma.exe` on the Windows game machine for live commands and their workspaces. The Linux
-binary can show the guide and run offline checks on files it can read.
+binary can show the guide and run offline checks on files it can read. `aarma check` on either
+needs [HEMTT](https://hemtt.dev/installation/) on `PATH`; the archives do not include it.
 
 ## Check the download
 
