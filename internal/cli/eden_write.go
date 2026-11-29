@@ -66,7 +66,9 @@ type edenWriteEvidence struct {
 	protocol.EdenCounts
 }
 
-func writeEvidence(counts protocol.EdenCounts, known, match bool, kind string, expectedDelta int) edenWriteEvidence {
+// writeEvidence reports whether any kind's count moved by other than what
+// the write was expected to bring, kind by kind.
+func writeEvidence(counts protocol.EdenCounts, known, match bool, expected map[string]int) edenWriteEvidence {
 	evidence := edenWriteEvidence{EdenCounts: counts, Outcome: "measured", Match: match}
 	for _, name := range protocol.EdenKinds {
 		if name == "" {
@@ -77,11 +79,7 @@ func writeEvidence(counts protocol.EdenCounts, known, match bool, kind string, e
 		if !hasBefore || !hasAfter || before < 0 || after < 0 {
 			known = false
 		}
-		want := 0
-		if name == kind {
-			want = expectedDelta
-		}
-		evidence.OtherEntityCountChanges = evidence.OtherEntityCountChanges || after-before != want
+		evidence.OtherEntityCountChanges = evidence.OtherEntityCountChanges || after-before != expected[name]
 	}
 	if !known {
 		evidence.Outcome, evidence.Match = "indeterminate", false
@@ -180,11 +178,16 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 			}
 		}
 	}
-	expectedDelta := 0
+	brought := map[string]int{}
 	if output.CreatedID != nil {
-		expectedDelta = 1
+		brought[asked.Kind] = 1
 	}
-	output.edenWriteEvidence = writeEvidence(reply.EdenCounts, known, match, asked.Kind, expectedDelta)
+	// A unit placed alone brings a group of its own; a vehicle brings none.
+	if c.groupID == nil && output.Held != nil && protocol.ValidEdenID(reply.Entities[0].GroupID) &&
+		reply.CountsAfter["group"]-reply.CountsBefore["group"] == 1 {
+		brought["group"] = 1
+	}
+	output.edenWriteEvidence = writeEvidence(reply.EdenCounts, known, match, brought)
 	return finishEdenWrite(stdout, stderr, c.name, output, output.edenWriteEvidence)
 }
 
@@ -241,7 +244,7 @@ func (c deleteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps D
 	}
 	known := reply.SourceGroup != nil && (reply.FoundBefore == (reply.Kind != "")) &&
 		slices.Contains(protocol.EdenKinds, reply.Kind)
-	evidence := writeEvidence(reply.EdenCounts, known, match, reply.Kind, expectedDelta)
+	evidence := writeEvidence(reply.EdenCounts, known, match, map[string]int{reply.Kind: expectedDelta})
 	output := struct {
 		edenWriteEvidence
 		EntityID     int            `json:"entity_id"`
@@ -303,7 +306,7 @@ func (c groupCommand) run(ctx context.Context, stdout, stderr io.Writer, deps De
 		units = append(units, member)
 		match = match && unit.Found && unit.GroupID == *c.groupID
 	}
-	evidence := writeEvidence(reply.EdenCounts, known, match, "", 0)
+	evidence := writeEvidence(reply.EdenCounts, known, match, nil)
 	output := struct {
 		edenWriteEvidence
 		GroupID      int            `json:"group_id"`

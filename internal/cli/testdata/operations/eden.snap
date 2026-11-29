@@ -208,3 +208,14 @@ an inclusive scene area accepts an exact decimal copied from scene output
 {"entities":[{"entity_id":1,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4000.1235,4000,0],"group_id":0}],"next_after_id":null}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+place expects the group a lone soldier brings, and none for a vehicle
+### RUN place B_Soldier_F [4250,4210,0] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"B_Soldier_F","position_atl_m":[4250,4210,0]},"created_id":9,"held":{"entity_id":9,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4250,4210,0],"group_id":8},"position_delta_m":[0,0,0]}
+### RUN place C_Offroad_01_F [4250,4220,0] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":5,"logic":0,"marker":0,"object":6,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"C_Offroad_01_F","position_atl_m":[4250,4220,0]},"created_id":10,"held":{"entity_id":10,"kind":"object","layer_id":-1,"name":"","class_name":"C_Offroad_01_F","position_atl_m":[4250,4220,0]},"position_delta_m":[0,0,0]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
