@@ -3,19 +3,28 @@
   "alias": "reproducible-release",
   "alias_explicit": false,
   "area": "meta",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_3887shpIP",
+      "body": "Built (decision release-builds): scripts/build-release \u003ctag\u003e \u003cdir\u003e makes a Windows archive (aarma.exe and @aarma) and a Linux archive plus SHA256SUMS from the tagged commit with pinned Go, MinGW-w64 and HEMTT; two builds in different checkouts with different Git line-ending and Go settings gave identical archives. A workflow runs the same script on a v* tag push and publishes a draft it then promotes; only the publishing job can write. aarma --version, the extension and the PBO report one string naming the tag and commit. GitHub attestations deferred. Before the first release: add a ruleset on v* tags that forbids moving or deleting them (the repository has none), and a real tagged run must confirm the hosted setup, artifact transfer and publication.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795911061070
+    }
+  ],
   "created_at_millis": 1795889050213,
   "creator": "Alexander Terp",
   "description": "Decide how releases of the daemon, extension and addon are built and published so a user can verify a binary matches a tagged commit: pinned toolchain, checksums, and build-from-source instructions.",
   "effort": "m",
   "id": "a_37ytHJTSJ",
-  "position": "Zs",
+  "position": "Zl",
   "provenance": "ai-proposed",
   "title": "Reproducible release builds a user can check against a commit",
   "type": "chore",
-  "updated_at_millis": 1795909366029,
+  "updated_at_millis": 1795911061082,
   "history": [
     {"field":"column","value":"backlog-lo","at":1795889050213},
-    {"field":"column","value":"in-progress","at":1795909366029}
+    {"field":"column","value":"in-progress","at":1795909366029},
+    {"field":"column","value":"review","at":1795911061082}
   ]
 }

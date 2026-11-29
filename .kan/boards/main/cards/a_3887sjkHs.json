@@ -1,0 +1,22 @@
+{
+  "_v": 4,
+  "alias": "cut-the-first",
+  "alias_explicit": false,
+  "area": "meta",
+  "column": "backlog-lo",
+  "created_at_millis": 1795911061101,
+  "creator": "Alexander Terp",
+  "description": "Add a repository ruleset on v* tags that forbids changing or deleting them with no bypass, then push the first version tag and confirm the hosted run builds, transfers and publishes the two archives and SHA256SUMS, and that a local scripts/build-release of the same tag gives the same bytes. The owner decides when and which version.",
+  "id": "a_3887sjkHs",
+  "labels": [
+    "manual-verify"
+  ],
+  "position": "a0",
+  "provenance": "ai-proposed",
+  "title": "Cut the first release",
+  "type": "chore",
+  "updated_at_millis": 1795911061101,
+  "history": [
+    {"field":"column","value":"backlog-lo","at":1795911061101}
+  ]
+}
