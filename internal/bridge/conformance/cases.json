@@ -6321,5 +6321,29 @@
       "want_message": "invalid arguments",
       "own_mission": true
     }
+  },
+  {
+    "name": "the player's death opens a screen a few seconds later",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Preview a one-soldier mission with no respawn settings, run player setDamage 1, and read alive player and findDisplay 58 every tenth of a second.",
+      "observed": "alive player was false at once. Display 58 was absent 3.51 seconds of mission time after the death and present at 3.65, as a child of the mission display 46. It held the title YOU DIED and the buttons RESTART and END. Mission time kept advancing, is3DENPreview stayed true and the bridge kept answering in preview mode."
+    }
+  },
+  {
+    "name": "endMission does not end a mission while the player's death screen is open",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "With display 58 open after the player's death in a preview, call endMission \"END1\" and watch for 20 seconds. In other previews call it 0.6 and 2.3 seconds after the death, before the display opens.",
+      "observed": "With the display open the call returned and nothing changed: no debriefing, the display stayed, mission time advanced. Called before the display opened, it ended the mission as usual: the debriefing came and closed, and the editor was back 2.4 seconds after the request."
+    }
+  },
+  {
+    "name": "closing the player's death screen returns a preview to the editor",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "With display 58 open after the player's death in a preview, run (findDisplay 58) closeDisplay 2, once in a fresh preview and once after an endMission that had done nothing.",
+      "observed": "Both times the game was in the editor within 2 seconds, with no debriefing display in between, the same game generation and a later editor generation. The next preview started normally."
+    }
   }
 ]
