@@ -495,13 +495,20 @@ func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client
 // up; with settle, and in that moment, it asks again until the driver's
 // deadline.
 func endingOf(ctx context.Context, d drive.Driver, owned drive.Owned, settle bool) (drive.Ending, error) {
+	var arrived *drive.Ending
 	for {
 		seen, err := d.EndingOf(ctx, owned)
 		arriving := err == nil && seen.Ended && !seen.Failed && seen.Mode == protocol.Preview
-		if !arriving && (err == nil || !settle) {
-			return seen, err
+		if arriving {
+			arrived = &seen
 		}
-		if d.Deadline.Sub(d.Now()) <= testEndingPoll || d.Sleep(ctx, testEndingPoll) != nil {
+		// An ending already seen stays seen, whatever a later read says
+		// while the game changes state.
+		waiting := arriving || (err != nil && (settle || arrived != nil))
+		if !waiting || d.Deadline.Sub(d.Now()) <= testEndingPoll || d.Sleep(ctx, testEndingPoll) != nil {
+			if err != nil && arrived != nil {
+				return *arrived, nil
+			}
 			return seen, err
 		}
 	}

@@ -154,6 +154,24 @@ type run struct {
 	// waited is set once a read has waited out a game between states, so
 	// the wait is not paid twice.
 	waited bool
+	// heldSamples are a round's answers, counted only once a later read
+	// finds the mission was still running after them.
+	heldSamples []heldSample
+}
+
+type heldSample struct {
+	assertion     *pending
+	reply         protocol.ExecReply
+	before, after float64
+}
+
+func (r *run) countHeldSamples() {
+	for _, held := range r.heldSamples {
+		if !held.assertion.decided {
+			r.sample(held.assertion, held.reply, held.before, held.after)
+		}
+	}
+	r.heldSamples = nil
 }
 
 // observedEnding is an ending the game reported. The mission ended no
@@ -210,9 +228,10 @@ func (r *run) look(settle bool) {
 		r.notEndedAt, r.playerKilled = max(r.notEndedAt, at), seen.PlayerKilled
 	case seen.Failed:
 		earliest := min(r.notEndedAt, at)
-		// A failed mission's clock stops at the failure unless the player
-		// had died, so a clock that stands still is the time it failed.
-		if again, err := r.Ending(context.WithoutCancel(r.ctx), false); err == nil && again.Failed && again.MissionTimeS == seen.MissionTimeS {
+		// A failed mission's clock stops at the failure, and the game
+		// reports itself paused, unless the player had died. Only then
+		// is the clock's reading the time it failed.
+		if again, err := r.Ending(context.WithoutCancel(r.ctx), false); !r.playerKilled && seen.Paused && err == nil && again.Failed && again.Paused && again.MissionTimeS == seen.MissionTimeS {
 			earliest = at
 		}
 		r.ending = &observedEnding{seen.Name, true, earliest, at, seen.Mode}
@@ -272,14 +291,16 @@ func judgeEnding(want AssertedEnding, limit float64, e observedEnding, start flo
 func (r *run) settleEnding() {
 	e := r.ending
 	at := e.latest - r.start
-	for _, assertion := range r.pending {
-		// A completed mission's clock stops at its ending, which bounds an
-		// answer whose closing clock read was lost.
-		if unplaced := assertion.unplaced; unplaced != nil && !assertion.decided && !e.failed {
-			assertion.unplaced = nil
-			r.sample(assertion, unplaced.reply, unplaced.before, at)
+	// The mission answers scripts for a while after it ends, with its state
+	// no longer the running mission's, so answers taken since the last read
+	// that found it running are on neither side of the ending. A false one
+	// is dropped; a true one is kept as an answer that cannot be placed.
+	for _, held := range r.heldSamples {
+		if isTrue, _ := drive.Condition(held.reply); isTrue && !held.assertion.decided {
+			held.assertion.unplaced = &unplaced{held.reply, held.before}
 		}
 	}
+	r.heldSamples = nil
 	if asserted := r.endingAssertion(); asserted != nil && !asserted.decided {
 		result, detail := judgeEnding(*asserted.Ending, asserted.LimitSimSeconds, *e, r.start)
 		r.decide(asserted, result, at, detail)
@@ -299,6 +320,8 @@ func (r *run) closeUntilEnding(at float64) {
 			continue
 		}
 		switch {
+		case assertion.unplaced != nil:
+			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the condition was seen true in an answer taken as the mission ended, which cannot be placed before or after the ending. It was false at each of %d usable samples before that.", assertion.Evaluations))
 		case asserted.Result != Pass:
 			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the mission did not end as the assertion %q requires, so there is no ending to hold until. It was false at each of %d usable samples.", asserted.Name, assertion.Evaluations))
 		case assertion.cleanInWindow == 0:
@@ -467,6 +490,7 @@ func (r *run) stopped(stop string) string {
 		r.settleEnding()
 		stop = r.endingReason()
 	}
+	r.countHeldSamples()
 	if r.undecided() == 0 {
 		return ""
 	}
@@ -498,6 +522,10 @@ func (r *run) round(acceleration float64) string {
 	r.look(false)
 	if r.ending != nil {
 		return r.endingReason()
+	}
+	r.countHeldSamples()
+	if r.undecided() == 0 {
+		return ""
 	}
 	if asserted := r.endingAssertion(); asserted != nil && !asserted.decided {
 		if running := r.notEndedAt - r.start; running >= asserted.LimitSimSeconds+clockMarginSeconds {
@@ -547,7 +575,7 @@ func (r *run) round(acceleration float64) string {
 			assertion.unplaced = &unplaced{reply, before - r.start}
 			return stop
 		}
-		r.sample(assertion, reply, before-r.start, after-r.start)
+		r.heldSamples = append(r.heldSamples, heldSample{assertion, reply, before - r.start, after - r.start})
 		before = after
 	}
 	return ""

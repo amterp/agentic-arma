@@ -52,7 +52,7 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 1.858,
+    "judging": 2.112,
     "preview_end": 0.513
   },
   "judging": {
@@ -62,7 +62,7 @@ verdict file: convoy.verdict.json
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 8,
+    "poll_rounds": 9,
     "samples_lost": 0
   },
   "assertions": [
@@ -73,7 +73,7 @@ verdict file: convoy.verdict.json
       "result": "pass",
       "detail": "Seen true at 1.847 sim seconds, within the limit of 3.",
       "decided_at_sim_seconds": 1.847,
-      "decided_at_wall_seconds": 1.847,
+      "decided_at_wall_seconds": 2.101,
       "evaluations": 8,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
@@ -857,12 +857,12 @@ verdict file: convoy.verdict.json
   "game_version": "Arma 3 fake",
   "protocol_version": "1",
   "started_at": "2000-01-01T00:00:00Z",
-  "ended_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:01Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.024,
+    "judging": 0.278,
     "preview_end": 0.513
   },
   "judging": {
@@ -872,7 +872,7 @@ verdict file: convoy.verdict.json
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 1,
+    "poll_rounds": 2,
     "samples_lost": 0
   },
   "assertions": [
@@ -883,7 +883,7 @@ verdict file: convoy.verdict.json
       "result": "pass",
       "detail": "Seen true at 0.013 sim seconds, within the limit of 2.",
       "decided_at_sim_seconds": 0.013,
-      "decided_at_wall_seconds": 0.013,
+      "decided_at_wall_seconds": 0.267,
       "evaluations": 1,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.013,
@@ -1534,7 +1534,7 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.81,
+    "judging": 1.064,
     "preview_end": 0.513
   },
   "judging": {
@@ -1544,7 +1544,7 @@ verdict file: convoy.verdict.json
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 4,
+    "poll_rounds": 5,
     "samples_lost": 0
   },
   "assertions": [
@@ -1555,7 +1555,7 @@ verdict file: convoy.verdict.json
       "result": "pass",
       "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
       "decided_at_sim_seconds": 0.799,
-      "decided_at_wall_seconds": 0.799,
+      "decided_at_wall_seconds": 1.053,
       "evaluations": 4,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
@@ -1638,7 +1638,7 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 1.858,
+    "judging": 2.112,
     "preview_end": 0.513
   },
   "judging": {
@@ -1648,7 +1648,7 @@ verdict file: convoy.verdict.json
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 8,
+    "poll_rounds": 9,
     "samples_lost": 0
   },
   "assertions": [
@@ -1659,7 +1659,7 @@ verdict file: convoy.verdict.json
       "result": "pass",
       "detail": "Seen true at 1.847 sim seconds, within the limit of 3.",
       "decided_at_sim_seconds": 1.847,
-      "decided_at_wall_seconds": 1.847,
+      "decided_at_wall_seconds": 2.101,
       "evaluations": 8,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
@@ -1885,7 +1885,7 @@ HEMTT may download its own reference data.
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.812,
+    "judging": 1.066,
     "preview_end": 0.513
   },
   "judging": {
@@ -1895,7 +1895,7 @@ HEMTT may download its own reference data.
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 4,
+    "poll_rounds": 5,
     "samples_lost": 0
   },
   "setup": {
@@ -1909,7 +1909,7 @@ HEMTT may download its own reference data.
       "result": "pass",
       "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
       "decided_at_sim_seconds": 0.799,
-      "decided_at_wall_seconds": 0.799,
+      "decided_at_wall_seconds": 1.053,
       "evaluations": 4,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
@@ -2198,7 +2198,7 @@ aarma test: the preview this run started was not confirmed ended: the game chang
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.81,
+    "judging": 1.064,
     "preview_end": 0.004
   },
   "judging": {
@@ -2208,7 +2208,7 @@ aarma test: the preview this run started was not confirmed ended: the game chang
       "at_start": 1,
       "at_end": 1
     },
-    "poll_rounds": 4,
+    "poll_rounds": 5,
     "samples_lost": 0
   },
   "assertions": [
@@ -2219,7 +2219,7 @@ aarma test: the preview this run started was not confirmed ended: the game chang
       "result": "pass",
       "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
       "decided_at_sim_seconds": 0.799,
-      "decided_at_wall_seconds": 0.799,
+      "decided_at_wall_seconds": 1.053,
       "evaluations": 4,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,

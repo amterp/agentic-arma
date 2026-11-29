@@ -149,8 +149,12 @@ hold until.
 | It ended, and the readings cannot say on which side of the limit | `unjudged` |
 | How the mission ended could not be read, or judging stopped first for another reason | `unjudged` |
 
-Nothing is evaluated after the mission ends: mission state changes there (`alive player` is false
-in a debriefing), so a sample taken then says nothing about the mission while it ran. Every other
+No sample taken after the mission ends is used: mission state changes there (`alive player` is
+false in a debriefing), so such a sample says nothing about the mission while it ran. The game
+goes on answering scripts for a while after an ending, so the command counts a round's samples
+only once its next reading finds the mission still running. Samples from the last round before
+an ending are therefore dropped, and a `false_until_ending` condition seen true in that round is
+`unjudged`: it turned true before or after the ending, and which is not known. Every other
 assertion still undecided when the mission ends is `unjudged`, and its `detail` names the ending
 and when it came. Give such an assertion a limit shorter than the time to the ending, or make it
 `false_until_ending`.

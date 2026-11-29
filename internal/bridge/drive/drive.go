@@ -527,6 +527,8 @@ type Ending struct {
 	Mode protocol.Mode
 	// PlayerKilled is set while the mission runs on after the player's death.
 	PlayerKilled bool
+	// Paused is whether the game said its simulation was paused.
+	Paused bool
 }
 
 // EndingUnknown means the game could not say how the caller's preview
@@ -561,7 +563,7 @@ func (d Driver) EndingOf(ctx context.Context, owned Owned) (Ending, error) {
 	if err != nil {
 		return Ending{}, err
 	}
-	ending := Ending{Mode: status.Mode, MissionTimeS: reply.MissionTimeS}
+	ending := Ending{Mode: status.Mode, MissionTimeS: reply.MissionTimeS, Paused: status.Paused}
 	if reply.EndedSerial == owned.Serial && reply.EndedRequestID == owned.RequestID {
 		ending.Ended, ending.Name, ending.MissionTimeS = true, reply.EndedEndType, reply.EndedTimeS
 		return ending, nil
