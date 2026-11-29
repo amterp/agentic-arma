@@ -245,12 +245,11 @@ scripts/check-recipes <output-directory>/aarma.exe [id ...]
 `--offline` validates and lints every recipe's test and checks its files inside the mission
 `workspace new` writes, without the game. The second form does that first and stops there on a
 finding. It then makes one workspace on VR, launches it once, and for each recipe restores the
-empty mission, syncs the recipe's files, runs its test, and reads the log for script
-errors, from a mark it takes before the test to the log's end. The verdict's own log range would
-not do: it starts once the mission is running, after `init.sqf`. A recipe passes on a `pass`
-verdict with no logged error. Before the first recipe the script runs a mission whose `init.sqf`
-has an error and stops unless the same reading finds it. The restore means no
-recipe sees another's files.
+empty mission, syncs the recipe's files and runs its test. A recipe passes on a `pass` verdict
+whose `log.script_errors` has a count of 0 and is complete; that range starts before the preview
+does, so it covers `init.sqf`. Before the first recipe the script tests a mission whose
+`init.sqf` has an error and stops unless that verdict counts it. The restore means no recipe
+sees another's files.
 
 A recipe that ends its own mission is marked `ends_mission` and runs last. A test cannot watch a
 mission end from inside it, so such a test ends with one assertion that can never be decided.

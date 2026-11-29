@@ -96,8 +96,8 @@ Three rules make a passing test mean something:
   assert the earlier state with `false_for_sim_seconds`. Judging ends as soon as every assertion
   is decided, so a condition that was true from the start proves nothing.
 - A script error in `init.sqf`, a spawned block or an event handler reaches only the game's
-  log, and the test still passes. `scripts/check-recipes` reads the log range of each verdict and
-  fails the recipe on any error.
+  log, and the test still passes. The verdict counts the errors logged during the run in
+  `log.script_errors`, and `scripts/check-recipes` fails the recipe on any.
 
 A recipe starts `unproven`. Run `scripts/check-recipes` in the game
 ([procedure](testing.md#recipes)). For each recipe that passes with no logged error, set `proof`
