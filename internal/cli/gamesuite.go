@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
@@ -92,16 +93,27 @@ func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (
 	return launched, own, err
 }
 
-// removeLinks takes the run's junctions out of the profile's missions
-// folder, leaving the folders they point to alone.
-func (w suiteWorkspace) removeLinks(deps Dependencies, profileDir string) {
-	links, err := filepath.Glob(filepath.Join(profileDir, "Users", "*", "missions", linkPrefix+suiteWorkspaceName+"-*"))
-	if err != nil {
-		return
+// cleanUp removes the run's junctions from the profile's missions folders,
+// leaving the folders they point to alone, and then its scratch directory.
+func (w suiteWorkspace) cleanUp(deps Dependencies, profileDir string) {
+	// A link is the run's own if it leads to one of the run's copies. The
+	// folders are compared by identity: a junction's target is not something
+	// every path function resolves.
+	var copies []string
+	copiesDir := filepath.Join(w.rootDir, "ws-"+suiteWorkspaceName, "copies")
+	if entries, err := os.ReadDir(copiesDir); err == nil {
+		for _, entry := range entries {
+			copies = append(copies, filepath.Join(copiesDir, entry.Name(), "conformance.VR"))
+		}
 	}
-	for _, link := range links {
-		_ = deps.Files.orDefault().Unlink(link)
+	if users, err := os.ReadDir(filepath.Join(profileDir, "Users")); err == nil && profileDir != "" {
+		for _, user := range users {
+			unlinkOthers(deps.Files.orDefault(), filepath.Join(profileDir, "Users", user.Name(), "missions"), "", func(link string) bool {
+				return slices.ContainsFunc(copies, func(dir string) bool { return sameDir(link, dir) })
+			})
+		}
 	}
+	_ = os.RemoveAll(w.scratchDir)
 }
 
 func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
@@ -117,17 +129,23 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 
 	var report gamesuite.Report
 	var started *game.Launched
+	gameGone := false
 	lap := gamesuite.LapNotApplicable("runs only in a game this run started on a workspace of its own, and this run used --attach or --mission")
 	if *command.attach {
 		report = gamesuite.Run(ctx, suite)
 	} else {
 		launched, own, err := command.launch(ctx, deps)
 		if own != nil {
-			// After the game has stopped: it holds every mission file it read.
+			// Only once no game can be using the files: one that holds some
+			// of them open would still let the others be deleted under it.
 			defer func() {
-				own.removeLinks(deps, launched.ProfileDir)
-				_ = os.RemoveAll(own.scratchDir)
+				if gameGone {
+					own.cleanUp(deps, launched.ProfileDir)
+				} else {
+					fmt.Fprintf(stderr, "%s game-suite: the run's mission copies are kept at %s because a game may still have them open. Remove the folder once no game is running\n", name, own.scratchDir)
+				}
 			}()
+			gameGone = launched.Process.PID == 0 && !errors.Is(err, game.ErrIndeterminate)
 		}
 		for _, warning := range launched.Warnings {
 			fmt.Fprintf(stderr, "%s game-suite: warning: %s\n", name, warning)
@@ -207,6 +225,7 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 			fmt.Fprintf(stderr, "%s game-suite: the game this run started was not stopped: %v\n", name, err)
 			return max(code, exitFailed)
 		}
+		gameGone = true
 		if stopped.Running {
 			fmt.Fprintf(stdout, "Stopped the game (pid %d).\n", started.Process.PID)
 		} else {

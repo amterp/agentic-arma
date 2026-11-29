@@ -1940,5 +1940,18 @@
       "input": "Cfg3DEN event handlers counting each event while: set3DENAttribute, create3DENEntity, delete3DENEntities, undo, redo, set3DENMissionAttributes, a save, a preview started and ended.",
       "observed": "An attribute change raised entity-attribute-changed and history-change; undo raised undo and redo raised redo, with no history-change; a mission attribute raised mission-attribute-changed; a save raised only mission-save. Starting a preview raised before-mission-preview, one history-change, then mission-preview. Ending it raised editable-entity-removed and editable-entity-added for the entities though nothing had changed, so those two events cannot count as changes."
     }
+  },
+  {
+    "name": "eden_open_mission expecting an earlier save count is rejected",
+    "wire": {
+      "operation": "eden_open_mission",
+      "fields": {
+        "scenario": "missions\\aarma-no-such-mission.VR",
+        "expect_save_count": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
   }
 ]

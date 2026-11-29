@@ -60,19 +60,65 @@ func registerWorkspaceFlags(cmd *ra.Cmd) workspaceFlags {
 	}
 }
 
-// sameMission reports whether the folder the game names holds the given
+// sameMission reports whether the folder the game names is the folder of the
 // mission file. The game lower-cases paths and may name the folder through
 // a junction, so the files are compared, never the spellings.
 func sameMission(reportedDir, missionPath string) bool {
 	if reportedDir == "" {
 		return false
 	}
-	reported, err := os.Stat(filepath.Join(reportedDir, filepath.Base(missionPath)))
+	return sameDir(reportedDir, filepath.Dir(missionPath))
+}
+
+// sameDir compares two folders by identity. Comparing a file inside them
+// would not do: two folders can share one file through a hard link.
+func sameDir(a, b string) bool {
+	first, err := os.Stat(a)
 	if err != nil {
 		return false
 	}
-	mission, err := os.Stat(missionPath)
-	return err == nil && os.SameFile(reported, mission)
+	second, err := os.Stat(b)
+	return err == nil && first.IsDir() && os.SameFile(first, second)
+}
+
+// unlinkOthers removes the links in a missions folder that lead into one of
+// the given folders, except keep. A link is judged by where it leads, never
+// by its name: another workspace's name can begin with this one's.
+func unlinkOthers(files FileSystem, missionsDir, keep string, owned func(target string) bool) {
+	entries, err := os.ReadDir(missionsDir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		link := filepath.Join(missionsDir, entry.Name())
+		if link != keep && strings.HasPrefix(entry.Name(), linkPrefix) && owned(link) {
+			_ = files.Unlink(link)
+		}
+	}
+}
+
+// launchedProfile is the profile directory of the running game, if launch
+// started that very process with a profile directory aarma chose.
+func launchedProfile(ctx context.Context, deps Dependencies, pid uint32) string {
+	local, err := deps.appData()
+	if err != nil || deps.Game == nil {
+		return ""
+	}
+	record, err := readLaunchRecord(local)
+	if err != nil || record == nil || record.State != launchStarted || record.PID != pid || !record.ManagedProfile {
+		return ""
+	}
+	processes, err := deps.Game.Processes(ctx)
+	if err != nil {
+		return ""
+	}
+	for _, process := range processes {
+		// A later process can reuse the pid; its creation time differs.
+		if process.PID == pid && process.CreatedTicks == record.CreatedFiletime100ns {
+			return record.ReportDir
+		}
+	}
+	return ""
 }
 
 // held is a workspace's selected mission while Eden has it open. The
@@ -190,17 +236,15 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if !holdsWorkspace {
 		return untouched("the game has %q open, which is no copy of workspace %q. Stop the game, or open the workspace with `launch --workspace`", state.MissionDir, candidate.Workspace)
 	}
+	if err := candidate.SourceUnchanged(ctx); err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
 	if state.ChangeSerial != state.CleanSerial && !o.discardUnsaved {
 		return untouched("Eden holds changes it has not saved, and opening the new copy would drop them. Run `save` first, or pass --discard-unsaved")
 	}
-	local, err := o.deps.appData()
-	if err != nil {
-		return &workspace.NotOpened{Err: err}
-	}
-	record, err := readLaunchRecord(local)
-	profile := ""
-	if err == nil && record != nil && record.State == launchStarted && record.PID == status.PID && !record.OwnProfile {
-		profile = filepath.Join(record.ReportDir, "Users", state.ProfileName)
+	profile := launchedProfile(ctx, o.deps, status.PID)
+	if profile != "" {
+		profile = filepath.Join(profile, "Users", state.ProfileName)
 	}
 	if info, statErr := os.Stat(profile); profile == "" || statErr != nil || !info.IsDir() {
 		return untouched("this game was not started by `launch` with a profile directory of aarma's own, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`")
@@ -217,7 +261,11 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 		return &workspace.NotOpened{Err: err}
 	}
 	scenario := `missions\` + linkName
-	opened, _, err := d.Expecting(state).OpenMission(ctx, status, scenario)
+	// A save after this point would stay behind in the copy Eden leaves,
+	// so the open also names the save count it was written for.
+	guarded := d.Expecting(state)
+	guarded.Expect.SaveCount = &state.SaveCount
+	opened, _, err := guarded.OpenMission(ctx, status, scenario)
 	var lost *client.Indeterminate
 	var unconfirmed *drive.Unconfirmed
 	if err != nil && !errors.As(err, &lost) && !errors.As(err, &unconfirmed) {
@@ -232,13 +280,14 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	}
 	o.scenario, o.loadedByEden = scenario, d.Now()
 	// Links to copies Eden no longer has open only clutter its mission list.
-	if stale, err := filepath.Glob(filepath.Join(missions, linkPrefix+candidate.Workspace+"-*")); err == nil {
-		for _, other := range stale {
-			if other != link {
-				_ = files.Unlink(other)
+	unlinkOthers(files, missions, link, func(other string) bool {
+		for _, mission := range candidate.Copies {
+			if sameDir(other, filepath.Dir(mission)) {
+				return true
 			}
 		}
-	}
+		return false
+	})
 	return nil
 }
 

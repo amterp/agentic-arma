@@ -47,6 +47,7 @@
 #define AARMA_FIELD_EXPECT_CHANGE_SERIAL "expect_change_serial"
 #define AARMA_FIELD_EXPECT_LOAD_SERIAL "expect_load_serial"
 #define AARMA_FIELD_EXPECT_MISSION_DIR "expect_mission_dir"
+#define AARMA_FIELD_EXPECT_SAVE_COUNT "expect_save_count"
 #define AARMA_FIELD_FILE "file"
 #define AARMA_FIELD_FILE_NAME "file_name"
 #define AARMA_FIELD_FOUND "found"

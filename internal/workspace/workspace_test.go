@@ -130,6 +130,37 @@ func TestSyncMakesANewCopyAndLeavesTheOpenOneAlone(t *testing.T) {
 	assertActive(t, store, synced)
 }
 
+// An editor save that lands while the new copy is being made would be left
+// behind in the old copy, so the caller can check for one before it asks
+// the editor to open the new copy.
+func TestSyncNoticesASaveMadeWhileTheCopyWasStaged(t *testing.T) {
+	store, source, scripts := fixture(t)
+	original, err := store.Create(t.Context(), "mission", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = store.Sync(t.Context(), "mission", scripts, nil, func(ctx context.Context, candidate workspace.Candidate) error {
+		if err := candidate.SourceUnchanged(ctx); err != nil {
+			t.Fatalf("nothing changed yet: %v", err)
+		}
+		if err := os.WriteFile(original.MissionPath, []byte("saved by the editor"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := candidate.SourceUnchanged(ctx); err != nil {
+			return &workspace.NotOpened{Err: err}
+		}
+		return nil
+	})
+	if err == nil {
+		t.Fatal("selected a copy made before the editor's save")
+	}
+	if active, err := store.Active(t.Context(), "mission"); err != nil || active.MissionPath != original.MissionPath {
+		t.Fatalf("the workspace moved off the saved copy: %+v, %v", active.Mission, err)
+	} else {
+		active.Close()
+	}
+}
+
 func TestWorkspaceRejectsLinksAndCancellation(t *testing.T) {
 	store, source, _ := fixture(t)
 	canceled, cancel := context.WithCancel(t.Context())

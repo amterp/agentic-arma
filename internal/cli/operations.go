@@ -242,14 +242,16 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
+	var saving *held
 	if *c.workspace != "" {
 		selected, guarded, err := c.hold(ctx, deps, d, status, false, protocol.EdenSave)
 		if err != nil {
 			return c.fail(stdout, stderr, err)
 		}
-		// Released before the digest below is taken again.
-		selected.Close()
-		d = guarded
+		// Held to the end, so the revision printed is of the copy this
+		// command saved and not of one selected meanwhile.
+		defer selected.Close()
+		d, saving = guarded, &selected
 	}
 	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
 		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }, protocol.EdenSave)
@@ -327,12 +329,12 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		output.Message = fmt.Sprintf("The game ran the save action and did not report a completed save: its count of completed saves was %d before the action and %d after it.", saved.SaveCountBefore, saved.SaveCountAfter)
 	}
 	if *c.workspace != "" && output.Outcome == "saved" {
-		revision, err := c.revision(ctx, deps)
+		revision, err := saving.Revision(ctx)
 		if err != nil {
 			output.Message = "The mission was saved, and the workspace's revision could not be read afterward: " + err.Error()
 			code = exitIncomplete
 		}
-		output.Workspace, output.RevisionSHA256 = revision.Workspace, revision.RevisionSHA256
+		output.Workspace, output.RevisionSHA256 = saving.Workspace, revision
 	}
 	if !printJSON(stdout, stderr, "save", output) {
 		return exitIncomplete

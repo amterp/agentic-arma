@@ -118,6 +118,7 @@ type Expect struct {
 	MissionDir   *string `json:"expect_mission_dir,omitempty"`
 	LoadSerial   *int    `json:"expect_load_serial,omitempty"`
 	ChangeSerial *int    `json:"expect_change_serial,omitempty"`
+	SaveCount    *int    `json:"expect_save_count,omitempty"`
 }
 
 // StateChanged is the rejection for a request whose Expect did not hold.

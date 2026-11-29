@@ -32,9 +32,10 @@ type launchRecord struct {
 	Mission              string    `json:"mission,omitempty"`
 	Workspace            string    `json:"workspace,omitempty"`
 	RevisionSHA256       string    `json:"revision_sha256,omitempty"`
-	// OwnProfile marks a game running on the player's own profile, whose
-	// folders aarma reads and never adds to.
-	OwnProfile bool `json:"own_profile,omitempty"`
+	// ManagedProfile marks a game launched with a profile directory aarma
+	// chose. Only such a profile's folders are ever added to; a record
+	// without the mark, as older ones are, does not allow it.
+	ManagedProfile bool `json:"managed_profile,omitempty"`
 }
 
 func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launched, selected workspace.Mission) error {
@@ -54,7 +55,7 @@ func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launche
 		Version: launchRecordVersion, State: launchIndeterminate, RequestedAt: requestedAt.UTC(),
 		ReportDir: reportDir, Mission: started.Mission,
 		Workspace: selected.Workspace, RevisionSHA256: selected.RevisionSHA256,
-		OwnProfile: started.ProfileDir == "",
+		ManagedProfile: started.ProfileDir != "",
 	}
 	if started.Process.PID != 0 {
 		record.State, record.PID, record.CreatedFiletime100ns = launchStarted, started.Process.PID, started.Process.CreatedTicks

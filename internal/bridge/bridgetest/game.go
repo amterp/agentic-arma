@@ -333,7 +333,8 @@ func (g *Game) admit(hello negotiation, connection string, request protocol.Acti
 		return errors.New(protocol.WrongMode)
 	case request.Expect.MissionDir != nil && *request.Expect.MissionDir != g.Eden.MissionDir,
 		request.Expect.LoadSerial != nil && *request.Expect.LoadSerial != g.Eden.loadSerial,
-		request.Expect.ChangeSerial != nil && *request.Expect.ChangeSerial != g.Eden.changeSerial:
+		request.Expect.ChangeSerial != nil && *request.Expect.ChangeSerial != g.Eden.changeSerial,
+		request.Expect.SaveCount != nil && *request.Expect.SaveCount != g.Eden.saves:
 		return errors.New(protocol.StateChanged)
 	}
 	return nil

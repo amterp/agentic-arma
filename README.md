@@ -77,10 +77,16 @@ to use a different directory. The commands print the mission path and a SHA-256 
 files in it. Use `aarma workspace list` and `aarma checkpoint list demo` to find copies. A
 checkpoint captures what Eden already saved to disk.
 
-Sync installs one batch at the workspace mission's existing path. Omit the file names to install
-every supported script and include file under the source directory. The batch leaves
-`mission.sqm` and files absent from the batch in place. Finish sync before asking Eden to save or
-preview. Source trees must contain ordinary local files and Windows-safe paths.
+Sync makes a new copy of the workspace's mission with one batch of script files installed, and
+selects it: the mission path it prints is a new one, and the earlier copy stays as it was. Omit
+the file names to install every supported script and include file under the source directory.
+`mission.sqm` and files absent from the batch are carried over. Beside a running game, sync has
+Eden open the new copy, which costs one mission load and drops unsaved edits, so run `aarma save`
+first: sync refuses while Eden holds unsaved changes. Source trees must contain ordinary local
+files and Windows-safe paths.
+
+`aarma restore demo baseline` makes a checkpoint the workspace's mission again the same way.
+[The warm lap](docs/lap.md) walks through the whole loop and what each step costs.
 
 `aarma launch` opens a workspace by name or by its active mission path. To look at a mission
 outside the workspace root, pass `--allow-original-mission` with its path.

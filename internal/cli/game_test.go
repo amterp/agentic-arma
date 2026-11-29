@@ -124,6 +124,9 @@ func runGameCase(t *testing.T, c *snap.Case) {
 		}
 		return scratchName.ReplaceAllString(s, "aarma-suite-N")
 	}
+	if left, _ := filepath.Glob(filepath.Join(root, "local", "aarma", "profile", "Users", "*", "missions", "*")); len(left) != 0 && code == 0 {
+		t.Errorf("the run left links in the profile's missions folder: %v", left)
+	}
 	c.Out("STDOUT", clean(stdout.String()))
 	c.Out("STDERR", clean(stderr.String()))
 	c.Out("CALLS", clean(host.calls.String()))

@@ -16,6 +16,10 @@ type Candidate struct {
 	// candidate's included, so a caller can tell whether the editor has
 	// one of this workspace's missions open.
 	Copies []string
+	// SourceUnchanged fails if the files the candidate was staged from no
+	// longer digest as they did then. Called after reading the editor's
+	// state, it catches a save the editor made while the copy was staged.
+	SourceUnchanged func(context.Context) error
 }
 
 // Open has the editor open a candidate and returns nil once it holds it,
@@ -142,7 +146,14 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 		discard()
 		return Mission{}, err
 	}
-	if err := open(ctx, Candidate{candidate, copies}); err != nil {
+	sourceUnchanged := func(ctx context.Context) error {
+		now, err := visitContents(ctx, source, nil)
+		if err == nil && now != copied {
+			err = errors.New("the mission changed on disk while its new copy was being made, as it does when Eden saves. Run the command again")
+		}
+		return err
+	}
+	if err := open(ctx, Candidate{candidate, copies, sourceUnchanged}); err != nil {
 		var untouched *NotOpened
 		if errors.As(err, &untouched) {
 			discard()

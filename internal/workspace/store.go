@@ -76,6 +76,17 @@ type ActiveMission struct {
 
 func (m ActiveMission) Close() { m.workspace.Close() }
 
+// Revision digests the selected mission's files as they are now, while
+// the workspace stays locked against a change of selection.
+func (m ActiveMission) Revision(ctx context.Context) (string, error) {
+	dir, err := checkedDir(m.workspace.root, m.workspace.missionDir())
+	if err != nil {
+		return "", err
+	}
+	defer dir.Close()
+	return visitContents(ctx, dir, nil)
+}
+
 func copyPath(id string) string { return filepath.Join("copies", "copy-"+id) }
 
 func (w *lockedWorkspace) missionDir() string {
