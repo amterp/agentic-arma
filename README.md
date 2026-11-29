@@ -106,7 +106,7 @@ aarma scene --kind object --limit 8
 aarma scene --kind object --after-id 9 --layer-id 2 --name lookout
 aarma place Land_HelipadEmpty_F '[4200,4200,0]'
 aarma group 0 3 5
-aarma waypoint add 0 MOVE '[4250,4200,0]'
+aarma waypoint add 0 Move '[4250,4200,0]'
 aarma waypoint list 0
 aarma delete 9
 ```
@@ -121,7 +121,11 @@ order.
 
 Positions are `[east, north, height above terrain]` in meters. A scene row whose entity has no
 position returns JSON null. `place` takes an object class by default. Use `--kind` for a trigger,
-logic, or marker. Vehicles are placed empty. Placing a unit can also create a group.
+logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
+type is found whatever its case and reads back as the game spells it, such as `Move`.
+
+Add `--workspace <name>` to `place`, `delete`, `group` or `waypoint add`, and the game refuses
+the write unless Eden still has that workspace's selected mission open.
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes
 the position difference in meters. Compare the before and after counts to see added or removed

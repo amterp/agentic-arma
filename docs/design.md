@@ -749,12 +749,32 @@ mission. The game suite passed with 54 cases run there. What the game showed:
 - **Knowing Eden has unsaved changes.** The addon counts Eden's own events. An attribute change,
   an undo, a redo and a mission attribute change each raise one; a save raises only the save
   event. A preview raises one history change as it starts, which the addon leaves out. Ending a
-  preview re-adds every entity, so entity added and removed events are not counted.
+  preview re-adds every entity, so entity added and removed events are not counted. On the frame
+  a preview ends Eden also reports a new parent for each waypoint, which the addon leaves out
+  too; it counts a parent change at any other time.
+- **Eden entities.** `scene`, `place`, `delete`, `group` and `waypoint` ran on a copy of the
+  fixture, whose terrain is flat at 5 meters above sea level.
+  - Eden lists triggers and logic apart from objects, a marker as its name and a waypoint as a
+    group and an index. The handlers read each kind from the list Eden keeps it in.
+  - The position attribute holds height above terrain for objects, triggers, logic and waypoints,
+    and height above sea level for markers and comments, which the read handler converts. A
+    created entity read back exactly the position asked for. A soldier loaded from a mission file
+    at y 4000 on the ground read back y 3999.95 and height -0.00143909.
+  - A new entity's ID resolved in the script that created it, and a deleted one read as -1 in the
+    script that deleted it. One undo restored the entity under its old ID in its old group.
+  - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
+    another group removed the emptied group.
+  - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).
+    A type that does not exist created nothing. In a preview each group's route began with one
+    more waypoint at its leader, ahead of those Eden held.
+  - Each write raised the addon's change count: by 1 for a placement, a deletion and an undo, 2
+    for a waypoint and 3 for regrouping one unit. A rejected write left it alone. Every write and
+    `scene` were rejected during a preview.
 - **A binarized save.** With "binarize the scenario file" set, the save wrote `mission.sqm` in
   the binary form. `save` reported its three facts as before, the workspace's revision changed,
   a preview of it was confirmed, a restore of its checkpoint opened in Eden, and `aarma check`
   read it.
-- **The whole lap**, with the workspace steps, took 7.3 to 8.3 seconds in a running game.
+- **The whole lap**, with the workspace steps, took 7.3 to 8.5 seconds in a running game.
   [The warm lap](lap.md) has every step.
 - **One lap** on the fixture, without the workspace steps: change an attribute, save, start a
   preview, wait for a condition, capture a frame, end the preview and return to Eden took 6.9
@@ -846,7 +866,7 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission. Done:
    change an attribute, read it back, save, sync a script, preview that exact revision, check
    one named condition and its log range, take a screenshot, and return to the editor without
-   restarting the game, twice. A lap in a running game takes 7.3 to 8.3 seconds, which is fast
+   restarting the game, twice. A lap in a running game takes 7.3 to 8.5 seconds, which is fast
    enough to be worth the rest; [The warm lap](lap.md) has the steps and the timings. The game
    suite repeats it.
 2. **Eden**: the full read, place, edit, group and waypoint operations.

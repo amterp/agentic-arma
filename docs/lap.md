@@ -5,7 +5,7 @@ bring in edited scripts, preview exactly that revision, check one condition and 
 take a screenshot, and return to the editor. It runs without restarting the game. This page
 records what the lap is, how long each step took in the game, and whether that is fast enough.
 
-**It is fast enough.** A lap in a running game took 7.3 to 8.3 seconds. Restarting the game for
+**It is fast enough.** A lap in a running game took 7.3 to 8.5 seconds. Restarting the game for
 every lap would add about 24 seconds: 20 to start it and 4.5 to 5 to stop it. Of a lap,
 about 7 are three waits on the engine that the lap cannot shorten: Eden reopening the mission after a
 sync, the preview starting, and the preview ending. The commands themselves, the workspace's
@@ -21,6 +21,9 @@ Each step is one `aarma` command. `<ws>` is a workspace made with `aarma workspa
 | Mark the log | `log --from-end` | Where this lap's log lines begin |
 | Edit | `edit <entity> <attribute> <value> --workspace <ws>` | The engine holds the value it was given |
 | Read back | `exec` | The same, read a second time |
+| Place | `place <class> <position> --workspace <ws>` | Eden holds the new entity where it was asked to |
+| Group | `group <group> <unit> --workspace <ws>` | The unit is in the group |
+| Waypoint | `waypoint add <group> <type> <position> --workspace <ws>` | The group's route has the waypoint |
 | Save | `save --workspace <ws>` | The game reported the save, the file changed, and the workspace's new revision |
 | Sync | `sync <ws> <scripts folder>` | A new copy with the scripts is open in Eden and selected |
 | Checkpoint | `checkpoint create <ws> <name>` | A copy of the revision to return to |
@@ -74,6 +77,12 @@ The second table is the same lap as `aarma game-suite` runs it, inside one proce
 
 Preview start varied most, from 2.1 to 3.1 seconds, and was not reliably slower on a first lap.
 
+The suite's lap has since gained the place, group and waypoint steps, which the tables above do
+not include. Its condition now also requires the placed unit in the fixture unit's group and the
+new waypoint on that group's route in the preview. In two runs with them, a lap took 7.4 to 8.5
+seconds; place (with naming the unit) took 39 to 48 milliseconds, and group and waypoint 33 to 41
+each.
+
 ## What limits it
 
 - **A sync costs two seconds because Eden reopens the mission.** The game refuses to let any
@@ -89,11 +98,15 @@ Preview start varied most, from 2.1 to 3.1 seconds, and was not reliably slower 
 - **The mission's name changes when Eden reopens it.** Eden opens the new copy through a link in
   the profile's missions folder, and `missionName` is that link's name from then on. A script
   that depends on `missionName` sees a different value after each sync.
+- **The log trails the mission.** The game writes its log some time after the script that logged.
+  Once, a line was missing when the condition it accompanied already held, and was in the file
+  two seconds later. A lap that reads the log right after `wait` should retry for a few seconds.
 - **The timings are for a tiny mission.** Preview start and Eden's reopen both load the mission,
   so both will grow with it. They have not been measured on a large one.
 
 ## Repeating it
 
 `aarma game-suite` runs the lap twice on a workspace it makes from the fixture, then restores the
-first lap's checkpoint, and records each step's result and time under `lap` in its verdict file.
+first lap's checkpoint and checks that Eden holds the first lap's placed unit and not the
+second's. It records each step's result and time under `lap` in its verdict file.
 A failed step fails the verdict. The times are recorded and never judged.
