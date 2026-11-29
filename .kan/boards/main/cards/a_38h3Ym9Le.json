@@ -1,0 +1,31 @@
+{
+  "_v": 4,
+  "alias": "kokoro-fails-on",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38h3gGTgB",
+      "body": "agent-approved: fixes a defect in the voice build the owner asked for; overturns nothing; changes a pinned download within the decision already made (the same release, another build); spends nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795994314408
+    }
+  ],
+  "created_at_millis": 1795994309766,
+  "creator": "Alexander Terp",
+  "description": "Found in the fifth-revision trial: sherpa-onnx 2.0.3 shared build's sherpa-onnx-offline-tts.exe loads C:\\Windows\\System32\\onnxruntime.dll (1.17.1, Windows ML) instead of its own 1.28.2 beside it, then fails with 'The requested API version [28] is not available' and an access violation. Every Windows voice line fails; Kokoro was proven on Linux only. Fix in progress: pin the static build.",
+  "effort": "s",
+  "id": "a_38h3Ym9Le",
+  "labels": [
+    "security"
+  ],
+  "position": "Zq",
+  "provenance": "agent-approved",
+  "title": "Kokoro fails on Windows 11: the engine loads System32's onnxruntime.dll",
+  "type": "bug",
+  "updated_at_millis": 1795994314408,
+  "history": [
+    {"field":"column","value":"in-progress","at":1795994309766}
+  ]
+}
