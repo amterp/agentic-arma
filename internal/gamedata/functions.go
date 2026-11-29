@@ -50,18 +50,19 @@ type Functions struct {
 func leadingComment(source string) (comment string, found, whole bool) {
 	text := strings.TrimLeft(strings.TrimPrefix(source, "\ufeff"), " \t\r\n")
 	if strings.HasPrefix(text, "/*") {
-		end := strings.Index(text, "*/")
+		end := strings.Index(text[2:], "*/")
 		if end < 0 {
 			return text, true, false
 		}
-		return text[:end+2], true, true
+		return text[:end+4], true, true
 	}
 	lines := strings.Split(text, "\n")
 	count := 0
 	for count < len(lines) && strings.HasPrefix(strings.TrimLeft(lines[count], " \t"), "//") {
 		count++
 	}
-	return strings.TrimRight(strings.Join(lines[:count], "\n"), "\r"), count > 0, count < len(lines)
+	// Code or a blank line after the comment shows where it ends.
+	return strings.TrimRight(strings.Join(lines[:count], "\n"), "\r"), count > 0, strings.TrimSpace(strings.Join(lines[count:], "")) != "" || count+1 < len(lines)
 }
 
 func functionOf(row protocol.FunctionRow) Function {

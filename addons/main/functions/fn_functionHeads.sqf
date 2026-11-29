@@ -31,6 +31,13 @@ private _held = {
 private _names = ["BIS_functions_list"] call _held;
 if !(_names isEqualType []) then { _names = [] };
 
+// Paths and addon prefixes are compared in one spelling: lower case, parts
+// joined by backslashes, no leading separator.
+private _parts = {
+    params ["_path"];
+    (toLower _path) splitString "\/"
+};
+
 // Whether each loaded addon ships with the game: it is in no mod, or in a
 // mod the engine marks official. Two addons can share a prefix, and one of
 // them from elsewhere makes the prefix not the game's.
@@ -39,17 +46,20 @@ private _shipped = createHashMap;
 {
     _x params ["_addonPrefix", "", "", "_modIndex"];
     private _fromGame = _modIndex < 0 || {_modIndex < count _mods && {(_mods select _modIndex) select 3}};
-    private _key = toLower _addonPrefix;
+    private _key = (([_addonPrefix] call _parts) joinString "\") + "\";
     _shipped set [_key, _fromGame && {_shipped getOrDefault [_key, true]}];
 } forEach allAddonsInfo;
 
+// The path to open for a function's file, or "" when it must not be read.
 // A file is read only when it lies inside an addon and every addon it lies
 // inside ships with the game. With file patching on, a loose file can
-// stand in for an addon's, so nothing is read.
-private _shipsWithGame = {
+// stand in for an addon's, so nothing is read. The path returned starts at
+// the root of the addons: a relative one is looked for in the open
+// mission's folder first.
+private _shippedFile = {
     params ["_path"];
-    if (isFilePatchingEnabled || {".." in _path} || {":" in _path}) exitWith {false};
-    private _parts = (toLower _path) splitString "\/";
+    if (isFilePatchingEnabled || {".." in _path} || {":" in _path}) exitWith {""};
+    private _names = [_path] call _parts;
     private _folder = "";
     private _inside = false;
     private _ours = true;
@@ -60,8 +70,8 @@ private _shipsWithGame = {
             _inside = true;
             _ours = _ours && {_fromGame};
         };
-    } forEach (_parts select [0, (count _parts - 1) max 0]);
-    _inside && {_ours}
+    } forEach (_names select [0, (count _names - 1) max 0]);
+    if (_inside && {_ours}) then {"\" + (_names joinString "\")} else {""}
 };
 
 // Texts are counted and cut by character.
@@ -87,11 +97,12 @@ while {!_stop && {_next + 1 < _count}} do {
                 {count (_record select 0) <= AARMA_MAX_FUNCTION_PATH}) then {
                 _path = _record select 0;
             };
-            private _read = _path != "" && {[_path] call _shipsWithGame};
+            private _file = if (_path == "") then {""} else {[_path] call _shippedFile};
+            private _read = _file != "";
             private _head = "";
             private _sourceChars = 0;
             if (_read) then {
-                private _source = loadFile _path;
+                private _source = loadFile _file;
                 _sourceChars = count _source;
                 _head = _source select [0, _headChars];
             };

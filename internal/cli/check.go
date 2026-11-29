@@ -52,16 +52,15 @@ func (command checkCommand) classCatalog(ctx context.Context, stdout io.Writer, 
 		fmt.Fprintf(stdout, "Class names were not checked: %s.\n", reason)
 		return nil
 	}
-	stale := source.ComparedWithGame == gamedata.Differs || source.ComparedWithGame == gamedata.Unverified
-	if stale && *command.modset == "" {
+	// A game that could not be asked may have other mods loaded, and the
+	// dump read was then only the newest.
+	known := source.ComparedWithGame == gamedata.Match || source.ComparedWithGame == gamedata.NoGameRunning
+	if !known && *command.modset == "" {
 		fmt.Fprintf(stdout, "Class names were not checked: the classes dump is not known to be of the running game's modset (%s): %s. To check against this dump anyway, pass --modset %.12s.\n",
 			source, source.ComparisonDetail, source.ModsetFingerprint)
 		return nil
 	}
 	fmt.Fprintf(stdout, "Class names are checked against the classes dump (%s).\n", source)
-	if source.ComparedWithGame == gamedata.Unavailable {
-		fmt.Fprintf(stdout, "The dump could not be compared with the running game: %s.\n", source.ComparisonDetail)
-	}
 	fmt.Fprintf(stdout, "The class name rule covers %s.\n", check.ClassNameCoverage)
 	return classes
 }

@@ -46,7 +46,7 @@ type runningGame struct {
 
 func askGame(ctx context.Context, deps Dependencies, d drive.Driver) (runningGame, client.Status) {
 	status, err := d.Status(ctx)
-	if errors.Is(err, gameproc.ErrNoGame) {
+	if errors.Is(err, gameproc.ErrNoGame) || errors.Is(err, client.ErrNotGameMachine) {
 		return runningGame{state: gamedata.NoGameRunning}, status
 	}
 	if err != nil {
@@ -92,7 +92,9 @@ type dumpSource struct {
 	ComparisonDetail   string `json:"comparison_detail,omitempty"`
 }
 
-func describeSource(source gamedata.Source, running runningGame) dumpSource {
+// describeSource relates a dump to the running game. dump is the kind
+// `aarma dump` takes, for the advice to make it again.
+func describeSource(source gamedata.Source, running runningGame, dump string) dumpSource {
 	described := dumpSource{GameVersion: source.GameVersion, Language: source.Identity.Language,
 		ModsetFingerprint: source.ModsetFingerprint, DumpedAt: source.DumpedAt,
 		ComparedWithGame: running.state, ComparisonDetail: running.detail}
@@ -101,7 +103,7 @@ func describeSource(source gamedata.Source, running runningGame) dumpSource {
 		switch described.ComparedWithGame {
 		case gamedata.Differs:
 			described.RunningFingerprint = running.fingerprint()
-			described.ComparisonDetail = "the running game has another build, language or set of mods; run `aarma dump classes` for it"
+			described.ComparisonDetail = "the running game has another build, language or set of mods; run `" + name + " dump " + dump + "` for it"
 		case gamedata.Unverified:
 			described.ComparisonDetail = "the game gives no hash for " + strings.Join(running.identity.Unverified(), ", ") + ", so a change to it would not show"
 		}
@@ -125,7 +127,7 @@ func loadClasses(ctx context.Context, deps Dependencies, modset string) (*gameda
 	if err != nil {
 		return nil, dumpSource{}, err
 	}
-	return classes, describeSource(classes.Source, running), nil
+	return classes, describeSource(classes.Source, running, "classes"), nil
 }
 
 func noDump(stderr io.Writer, command string, err error) int {
@@ -551,7 +553,7 @@ func (c terrainCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		}
 		return noDump(stderr, "terrain", err)
 	}
-	source := describeSource(terrain.Source, running)
+	source := describeSource(terrain.Source, running, "terrain")
 	if running.identity != nil && !strings.EqualFold(running.info.WorldName, terrain.World) {
 		source.ComparedWithGame = gamedata.OtherWorld
 		source.RunningFingerprint = ""
@@ -620,7 +622,7 @@ func (c functionsCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 		Matches    []gamedata.Function `json:"matches"`
 		Total      int                 `json:"total"`
 		NextOffset *int                `json:"next_offset"`
-	}{Source: describeSource(functions.Source, running), Note: functionsNote, Asked: asked, Matches: []gamedata.Function{}}
+	}{Source: describeSource(functions.Source, running, "functions"), Note: functionsNote, Asked: asked, Matches: []gamedata.Function{}}
 	if exact, found := functions.Lookup(asked); found {
 		output.Function = &exact
 	}

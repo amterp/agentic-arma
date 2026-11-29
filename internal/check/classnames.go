@@ -60,7 +60,8 @@ func checkClassNames(body *config, binary bool, classes ClassCatalog) []Finding 
 			return
 		}
 		// An area marker's type is its shape, which is not a config class.
-		if dataType == "marker" && entity.unique("markerType").name.kind != endToken {
+		markerType := entity.unique("markerType")
+		if dataType == "marker" && markerType.name.kind != endToken && !strings.EqualFold(markerType.value.text, "ICON") {
 			return
 		}
 		if !classes.Exists(root, class.value.text) {

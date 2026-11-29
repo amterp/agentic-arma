@@ -175,25 +175,28 @@ func TestSavingAgainReplacesTheDumpAndPrefersTheRunningModset(t *testing.T) {
 
 func TestDumpFunctionsKeepsTheLeadingCommentAndNoCode(t *testing.T) {
 	rows := []protocol.FunctionRow{
-		{Index: 0, Name: "ZED_fnc_block", Read: true, Head: "\n/* about\n   this */\nparams [\"_a\"];", SourceChars: 30},
+		{Index: 0, Name: "ZED_fnc_block", Read: true, Head: "\n/*/ about\n   this */\nparams [\"_a\"];", SourceChars: 31},
 		{Index: 1, Name: "ZED_fnc_lines", Read: true, Head: "// one\r\n// two\r\nhint \"x\";", SourceChars: 25},
 		{Index: 2, Name: "ZED_fnc_none", Read: true, Head: "params [\"_a\"]; /* later */", SourceChars: 26},
 		{Index: 3, Name: "ZED_fnc_long", Read: true, Cut: true, Head: "/* goes on", SourceChars: 9000},
 		{Index: 4, Name: "ZED_fnc_linesLong", Read: true, Cut: true, Head: "// goes on", SourceChars: 9000},
 		{Index: 5, Name: "ZED_fnc_mod", Path: `\zed\fn_mod.sqf`},
 		{Index: 6, Name: "ZED_fnc_open", Read: true, Head: "/* never closed", SourceChars: 15},
+		{Index: 7, Name: "ZED_fnc_linesCutAtNewline", Read: true, Cut: true, Head: "// goes on\n", SourceChars: 9000},
+		{Index: 8, Name: "ZED_fnc_linesThenBlank", Read: true, Cut: true, Head: "// done\n\n", SourceChars: 9000},
 	}
 	dump, err := gamedata.DumpFunctions(t.Context(), func(_ context.Context, request protocol.FunctionHeadsRequest) (protocol.FunctionHeadsReply, error) {
-		return protocol.FunctionHeadsReply{Rows: rows, NextIndex: 6, EntryCount: 7}, nil
+		return protocol.FunctionHeadsReply{Rows: rows, NextIndex: 8, EntryCount: 9}, nil
 	}, gamedata.NewSource(identity(), time.Unix(1, 0)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := map[string][2]string{
-		"ZED_fnc_block": {gamedata.HeaderPresent, "/* about\n   this */"}, "ZED_fnc_lines": {gamedata.HeaderPresent, "// one\r\n// two"},
+		"ZED_fnc_block": {gamedata.HeaderPresent, "/*/ about\n   this */"}, "ZED_fnc_lines": {gamedata.HeaderPresent, "// one\r\n// two"},
 		"ZED_fnc_none": {gamedata.HeaderAbsent, ""}, "ZED_fnc_long": {gamedata.HeaderCut, "/* goes on"},
 		"ZED_fnc_linesLong": {gamedata.HeaderCut, "// goes on"}, "ZED_fnc_mod": {gamedata.HeaderNotRead, ""},
-		"ZED_fnc_open": {gamedata.HeaderPresent, "/* never closed"},
+		"ZED_fnc_open":              {gamedata.HeaderPresent, "/* never closed"},
+		"ZED_fnc_linesCutAtNewline": {gamedata.HeaderCut, "// goes on"}, "ZED_fnc_linesThenBlank": {gamedata.HeaderPresent, "// done"},
 	}
 	for _, function := range dump.Functions {
 		if got := [2]string{function.HeaderState, function.Header}; got != want[function.Name] {

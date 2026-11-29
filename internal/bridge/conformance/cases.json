@@ -2925,6 +2925,26 @@
     }
   },
   {
+    "name": "a function whose file ships with the game is read from the start of its file",
+    "wire": {
+      "operation": "function_heads",
+      "fields": {
+        "prefix": "BIS_fnc_findSafePos",
+        "after_index": -1,
+        "limit": 1,
+        "budget_ms": 20,
+        "head_chars": 2
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "rows.0.name": "BIS_fnc_findSafePos",
+        "rows.0.read": true,
+        "rows.0.head": "/*",
+        "rows.0.cut": true
+      }
+    }
+  },
+  {
     "name": "a function name prefix matches whatever its case",
     "wire": {
       "operation": "function_heads",
@@ -3068,6 +3088,14 @@
       "game_version": "2.22.154089",
       "input": "Call the functions library's list and each function's record in the interface namespace, match each record's file path against the prefixes allAddonsInfo reports, and read 200 of the files with loadFile.",
       "observed": "The list and each record are code that returns the value. The list held 1,811 names, 40 of them the bridge's own at the time. Every path but three lay inside one loaded addon's prefix: 1,300 in addons that belong to no mod, 40 in the bridge's mod, the rest in mods the engine marks official. The three were bare file names. configSourceModList named the bridge's mod for 2 of its 40 function classes, so it does not tell them apart. Each of 200 files read in at most 1 ms, the longest 79,000 characters, and 173 began with a block comment."
+    }
+  },
+  {
+    "name": "a relative file path is looked for in the open mission first",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Open a mission whose folder holds a file at the relative path the functions library records for a game function, and read that path with loadFile, once as recorded and once with a backslash in front.",
+      "observed": "The functions library recorded the path without a leading backslash. loadFile of that path returned the mission's file. With a backslash in front it returned the game's own file, 4,935 characters beginning with a block comment. File patching was off."
     }
   }
 ]

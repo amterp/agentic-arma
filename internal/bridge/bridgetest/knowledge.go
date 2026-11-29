@@ -215,6 +215,9 @@ func newFunctions() []Function {
 			Source: "/*\n\tDescription:\n\tAn invented function.\n*/\nparams [\"_a\"];\n_a"},
 		{Name: ConformanceFunction, Path: `\z\aarma\addons\main\functions\fn_hello.sqf`, Source: "never read"},
 		{Name: "ZED_fnc_second", Path: `a3\zed_f\fn_second.sqf`, ShipsWithGame: true, Source: "params [\"_b\"];\n_b"},
+		// The one game function the cases ask for by name, with invented text.
+		{Name: "BIS_fnc_findSafePos", Path: `A3\functions_f\misc\fn_findSafePos.sqf`, ShipsWithGame: true,
+			Source: "/*\n\tAn invented header.\n*/\n[]"},
 	}
 }
 

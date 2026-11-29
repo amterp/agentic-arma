@@ -163,12 +163,13 @@ The rule says nothing when the dump cannot answer for the mission, and the run i
 (exit 3) while every other rule still reports:
 
 - No classes dump is on the machine.
-- A game is running and its modset fingerprint differs from the dump's, or one of its mods has no
-  hash. `--modset` names a dump to use whatever is running.
+- A game is running and its modset fingerprint differs from the dump's, one of its mods has no
+  hash, or it could not be asked. `--modset` names a dump to use whatever is running.
 - The mission's `addons[]` lists an addon the dumped modset does not define (`S-CLASS-MODSET`):
   the mission was saved with other mods, where a missing class proves nothing.
 
-With no game running the rule runs and the output says the dump was not compared. The rule is a
+With no game running, as on a machine that is not the game's, the rule runs and the output says
+the dump was not compared. The rule is a
 candidate like the others; admitting it needs the corpus test and a fixture that fails in the game.
 
 SQF can define variables and create markers at runtime, so an absent editor declaration provides
@@ -244,10 +245,13 @@ editor hides it". A dump is made only by that command (`no-background-fetch`).
   addon and every addon it lies inside ships with the game: one in no mod, or in a mod the engine
   marks official. A mod's, a mission's or a profile's function is listed by name and path with
   `not_read`. Nothing is read while file patching is on, since a loose file can then stand in for
-  an addon's. The client sends no path: it can only page the game's list.
+  an addon's. The file is opened by a path that starts at the root of the addons, because a
+  relative one is looked for in the open mission's folder first. The client sends no path: it can
+  only page the game's list.
 - **Game text is data.** Display names, place names and function headers come from the game and
   its mods. The commands print them
-  as JSON strings under a note that says so, cut at 256 characters with the cut marked.
+  as JSON strings under a note that says so. A config text is cut at 256 characters and a
+  function's file at 4,096, each with the cut marked.
 
 **Authored notes**: lessons that are in neither of the above, such as "Eden's position attribute is
 height above terrain, not above sea level". A note enters only through a reviewed change that
@@ -830,7 +834,9 @@ Measured in game version 2.22.154089 with only the bridge mod loaded, unless a l
   and those three. Of the files read, 1,339 began with a comment, 428 with code, and one comment
   ran past 4,096 characters. `configSourceModList` named the bridge's mod for 2 of its function
   classes, so it does not tell a mod's function from the game's. The dump took 3.7 seconds and
-  0.8 MB; one file read took at most 1 ms.
+  0.8 MB; one file read took at most 1 ms. The library records a game function's path without a
+  leading backslash, and `loadFile` of such a path returned a file of that name from the open
+  mission's folder; with a backslash in front it returned the game's.
 - **What Eden lists** was taken from config scope and not compared with the asset browser's tree.
   `mil_dot` has scope 1 and Eden offers it, which is why a marker counts as listed from scope 1.
 

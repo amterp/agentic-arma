@@ -15,5 +15,6 @@ class Mission
         class Item1 { dataType = "Logic"; type = "zed_dot"; };
         class Item2 { dataType = "Marker"; type = "Zed_Crate"; };
         class Item3 { dataType = "Object"; type = "Zed_Crate"; };
+        class Item4 { dataType = "Marker"; markerType = "ICON"; type = "zed_nodot"; };
     };
 };
