@@ -28,20 +28,20 @@ lookups from dumps it can read.
 
 A workspace starts from a folder containing `mission.sqm`, or from a mission the CLI writes.
 `workspace create` copies the whole folder and selects the first copy. Keep the original mission
-folder intact. If the user starts from an idea, `workspace new <name> <world>` writes a mission
-with one playable `B_Soldier_F` and nothing else, in a folder named `<name>.<world>`. The world is
-the terrain's world name, such as `VR` or `Stratis`. The CLI does not check it, so a wrong name
-shows when `launch` cannot open the mission. `--player-position-asl-m` takes
-`[east,north,height]` with the height above sea level. The default, `[4000,4000,5]`, is a spot on
-VR's ground. On another terrain you need not know a spot before you can look places up: keep the
-default, launch, and find a spot with `dump terrain` and `terrain`. On Stratis the default put the
-soldier 124 m under the ground, and Eden still opened the mission. On another terrain the spot
-may be in the sea, which has not been tried. After launch, read the soldier
-with `scene`. If the height in its `position_atl_m` is not near 0, move it onto the ground and
-save: `edit <id> position '[east,north,0]' --workspace <name>`. Place everything else through
-Eden. The
-game has loaded, previewed and saved generated missions on VR and Stratis, with the soldier as the
-player. On another terrain, a preview is the first evidence that the world name and spot work.
+folder intact. If the user starts from an idea, `workspace new <name> <world>` writes a mission with
+one playable `B_Soldier_F` and nothing else, in a folder named `<name>.<world>`. The world is the
+terrain's world name, such as `VR` or `Stratis`. The CLI does not check it, so a wrong name shows
+when `launch` cannot open the mission. `--player-position-asl-m` takes `[east,north,height]` with
+the height above sea level. The default, `[4000,4000,5]`, is a spot on VR's ground. On another
+terrain you need not know a spot before you can look places up: keep the default, launch, and find a
+spot with `dump terrain` and `terrain`. On Stratis the default put the soldier 124 m under the
+ground. On Altis it is in the sea, where `position_atl_m` counts from the sea floor, so `scene` read
+the soldier 191 m up. Eden opened the mission both times. After launch, read the soldier with
+`scene`. If the height in its `position_atl_m` is not near 0, move it onto the ground and save:
+`edit <id> position '[east,north,0]' --workspace <name>`. Place everything else through Eden. The
+game has loaded, previewed and saved generated missions on VR, Stratis and Altis, with the soldier
+as the player. On another terrain, a preview is the first evidence that the world name and spot
+work.
 
 `workspace list` reports the selected `mission_path` and `revision_sha256` for each workspace.
 The revision is a digest of paths, entry types, and bytes in the selected mission folder. By
@@ -396,16 +396,16 @@ player and playable roles, the mission's date and weather, membership in existin
 waypoints. For scripted behavior that starts at mission runtime, stage an SQF script and install
 it with `sync`.
 
-Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission
-identity first. Run a read-only probe after a write to check the changed state. `exec` gives
-`outcome`, `sqf_type`, `value`, `script_errors`, and `errors`, with an `id` for the request.
-`completed` means the snippet returned. An empty error list proves only that the bridge saw no
-script error in its collection window. The fake game returns `outcome: completed`,
-`sqf_type: nil`, `value: null`, and
-`errors: []` for `aarma exec nil`. Undefined variables can also return nil silently. Errors from
-spawned code and event handlers can land later in the log. Lint with `--lint` when HEMTT is
-available and its reference-data access is acceptable. The preflight checks undefined locals
-only. `sent: false` means the script was stopped before sending.
+Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission identity
+first. Run a read-only probe after a write to check the changed state. `exec` gives `outcome`,
+`sqf_type`, `value`, `script_errors`, and `errors`, with an `id` for the request. `completed` means
+the snippet returned. An empty error list proves only that the bridge saw no script error in its
+collection window. The fake game returns `outcome: completed`, `sqf_type: nil`, `value: null`, and
+`errors: []` for `aarma exec nil`. Undefined variables can also return nil silently. `exec` compiles
+the snippet without the preprocessor, so a `//` comment in it is a script error. Errors from spawned
+code and event handlers can land later in the log. Lint with `--lint` when HEMTT is available and
+its reference-data access is acceptable. The preflight checks undefined locals only. `sent: false`
+means the script was stopped before sending.
 
 Find classes and places with `aarma guide lookup` before placing. Relative placement and overlap
 findings are unavailable. Choose coordinates and inspect the result. `notes search` finds
