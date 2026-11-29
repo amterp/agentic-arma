@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "start-a-scenario",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1795965370991,
+  "creator": "Alexander Terp",
+  "description": "Each stage test of a long mission replays every earlier stage's state in its setup, so a change to stage 1 can break every later test. A way to start a test from a named stage or a saved state would remove that. Needs a design; adds an interface.",
+  "effort": "m",
+  "id": "a_38UujKoui",
+  "position": "as",
+  "provenance": "ai-proposed",
+  "title": "Start a scenario test from a named stage or saved state",
+  "type": "feature",
+  "updated_at_millis": 1795965370991,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795965370991}
+  ]
+}

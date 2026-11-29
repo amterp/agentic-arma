@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "a-marker-rename",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "next",
+  "created_at_millis": 1795965370913,
+  "creator": "Alexander Terp",
+  "description": "Seen in the third scenario trial: the attribute write functions read the value back through the handle taken before the write, and a marker's handle is its name, so after a markerName write the read finds nothing and the command exits 1. In a batch, attributes written after markerName go to the old name. Look the entity up again by ID after the write, with a conformance case.",
+  "effort": "s",
+  "id": "a_38UujDmGN",
+  "position": "aD",
+  "provenance": "agent-approved",
+  "title": "A marker rename reports match false although it worked",
+  "type": "bug",
+  "updated_at_millis": 1795965370913,
+  "history": [
+    {"field":"column","value":"next","at":1795965370913}
+  ]
+}

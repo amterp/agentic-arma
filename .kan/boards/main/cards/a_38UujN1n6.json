@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "aarma-exe-hangs-on",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795965371017,
+  "creator": "Alexander Terp",
+  "description": "In all three Gemini trials the first './aarma.exe guide' with no stdin redirect hung with no CPU time (the Go runtime never started); every later call with \u003c /dev/null returned. Not reproduced from a pty made with script, or with a pipe held open. Find the cause (first launch of a newly extracted exe, agy's command runner, or WSL interop) and say in the README what a user does.",
+  "effort": "s",
+  "id": "a_38UujN1n6",
+  "position": "aG",
+  "provenance": "agent-approved",
+  "title": "aarma.exe hangs on its first command under agy on WSL unless stdin is redirected",
+  "type": "research",
+  "updated_at_millis": 1795965371017,
+  "history": [
+    {"field":"column","value":"next","at":1795965371017}
+  ]
+}

@@ -3,18 +3,27 @@
   "alias": "third-scenario-trial",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38Uuj6xPE",
+      "body": "Done. Gemini 4 Neon high, with only the release archive, built a five-stage helicopter mission on Altis (board, fly 6.6 km, dismount, clear and hold a town, extract) with a win and two losses, and proved each stage and ending with five scenario tests; the supervisor's six reruns passed on one revision with no script errors. About 30 minutes of work after a hung first command. Stage tests jump state in setup; nothing in the guide covers that. Three doc fixes landed; findings raised as cards.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795965370842
+    }
+  ],
   "created_at_millis": 1795960291112,
   "creator": "Alexander Terp",
   "description": "Two trials on Stratis each found real gaps. Run a third with a fresh agent and only the release archive: several objectives, a timed defend trigger, a win and a loss, on a terrain other than Stratis, so the workspace new default position and the terrain lookups are tried elsewhere. Every place it guessed or got stuck becomes a card.",
   "effort": "m",
   "id": "a_38SmZyumF",
-  "position": "aC",
+  "position": "ZC",
   "provenance": "agent-approved",
   "title": "Third scenario trial: a harder mission on another terrain",
   "type": "research",
-  "updated_at_millis": 1795960291112,
+  "updated_at_millis": 1795965370860,
   "history": [
-    {"field":"column","value":"next","at":1795960291112}
+    {"field":"column","value":"next","at":1795960291112},
+    {"field":"column","value":"review","at":1795965370860}
   ]
 }

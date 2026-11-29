@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "notes-boarding-an-ai",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795965370939,
+  "creator": "Alexander Terp",
+  "description": "Two notes gaps the scenario trials found: orderGetIn left the squad in formation while allowGetIn with a GetInCargo action boarded it at once; BIS_fnc_taskDescription returns nested arrays (second trial in a row to trip). Add a boarding note or recipe and correct the script-task note.",
+  "effort": "s",
+  "id": "a_38UujFbgR",
+  "position": "aE",
+  "provenance": "agent-approved",
+  "title": "Notes: boarding an AI squad under a player leader, and taskDescription's nested arrays",
+  "type": "chore",
+  "updated_at_millis": 1795965370939,
+  "history": [
+    {"field":"column","value":"next","at":1795965370939}
+  ]
+}

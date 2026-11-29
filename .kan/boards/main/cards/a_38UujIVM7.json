@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "guide-how-to-test-a",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795965370965,
+  "creator": "Alexander Terp",
+  "description": "The third trial's agent proved a 30-minute mission with one test per stage, each setup jumping the mission to its stage. The guide says nothing about it. Add a guide section: a test per stage, a setup that jumps state, keeping the jump out of the judged window, and what such tests do not prove.",
+  "effort": "s",
+  "id": "a_38UujIVM7",
+  "position": "aF",
+  "provenance": "agent-approved",
+  "title": "Guide: how to test a long mission stage by stage",
+  "type": "chore",
+  "updated_at_millis": 1795965370965,
+  "history": [
+    {"field":"column","value":"next","at":1795965370965}
+  ]
+}
