@@ -54,6 +54,7 @@ class CfgFunctions {
             class edenOpenMission {};
             class gameInfo {};
             class configClasses {};
+            class functionHeads {};
         };
     };
 };

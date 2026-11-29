@@ -199,8 +199,8 @@ placeable class in the loaded modset with its display name, side, faction and ed
 and per-terrain data such as named locations and roads. Each dump is keyed by a fingerprint of the
 modset or terrain so a stale dump is detectable.
 
-The classes dump and a terrain's named locations are built (`game-data-dump`); roads and function
-headers are not.
+The classes dump, a terrain's named locations and the function headers are built
+(`game-data-dump`); roads are not.
 `aarma dump classes` reads the game's identity, then pages through the vehicle, trigger, marker and
 waypoint classes, the tables their display names refer to, and the addon names. It keeps every
 class at any scope with its parent, so a lookup can tell "does not exist" from "exists and the
@@ -234,7 +234,19 @@ editor hides it". A dump is made only by that command (`no-background-fetch`).
   config holds no height, and heights for placing come from the game. Asked about a terrain other
   than the one a running game has open, a lookup reports `other_world`. A terrain that names no
   places dumps as an empty list.
-- **Game text is data.** Display names and place names come from the game and its mods. The commands print them
+- **Functions.** `aarma dump functions` walks the game's own list of registered functions and
+  keeps, for each, its name, the file the game resolved for it and the comment that file begins
+  with: `functions.json` beside the classes dump. No code is kept. `header` is `present`,
+  `absent` (the file begins with code), `cut` (the comment runs past the 4,096 characters read) or
+  `not_read`. `aarma functions` shows one function by name or lists those whose name contains a
+  text.
+- **Which files are read.** The addon opens a function's file only when it lies inside a loaded
+  addon and every addon it lies inside ships with the game: one in no mod, or in a mod the engine
+  marks official. A mod's, a mission's or a profile's function is listed by name and path with
+  `not_read`. Nothing is read while file patching is on, since a loose file can then stand in for
+  an addon's. The client sends no path: it can only page the game's list.
+- **Game text is data.** Display names, place names and function headers come from the game and
+  its mods. The commands print them
   as JSON strings under a note that says so, cut at 256 characters with the cut marked.
 
 **Authored notes**: lessons that are in neither of the above, such as "Eden's position attribute is
@@ -316,6 +328,9 @@ the rules below prevent is reach from anywhere else.
 - The reads that carry game data (`game_info`, `config_classes`) read the game's loaded config and
   nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
   by `aarma dump`.
+- `function_heads` is the one operation that reads files. The addon reads the script files the
+  game registered as functions that lie inside addons shipped with the game, and nothing else: it
+  takes no path from the client, and a mod's, a mission's or a profile's file is never opened.
 - To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, asks
   Task Scheduler to run it once in the session of the user logged on at the desktop, and then
   deletes it. The task is registered under a random name and never replaces an existing task. It
@@ -808,6 +823,14 @@ Measured in game version 2.22.154089 with only the bridge mod loaded, unless a l
   1 ms. Heights: 16,641 samples of `getTerrainHeightASL` (a 129 by 129 grid) took 23 ms.
   Buildings: `nearestTerrainObjects` returned 95 within 2 km in 102 ms, and all 6,056 terrain
   objects within 500 m in 3 ms. Each can be paged by map cell.
+- **Functions.** The functions library keeps its list, and each function's record, as code that
+  returns the value. With only the bridge mod loaded the list held 1,814 names. Every file path
+  but three lay inside one loaded addon's prefix as `allAddonsInfo` reports them; the three are
+  bare file names. 1,768 files were read, all under `a3\`, and 46 were not: the bridge's own 43
+  and those three. Of the files read, 1,339 began with a comment, 428 with code, and one comment
+  ran past 4,096 characters. `configSourceModList` named the bridge's mod for 2 of its function
+  classes, so it does not tell a mod's function from the game's. The dump took 3.7 seconds and
+  0.8 MB; one file read took at most 1 ms.
 - **What Eden lists** was taken from config scope and not compared with the asset browser's tree.
   `mil_dot` has scope 1 and Eden offers it, which is why a marker counts as listed from scope 1.
 
@@ -906,6 +929,7 @@ First cut. Names are placeholders.
 | knowledge | `dump` | Read game data from the running game into the user's cache |
 | knowledge | `find`, `classes` | Search the dumped classes by name, kind, side or faction; show one class |
 | knowledge | `terrain` | List a terrain's dumped named locations by name, type or distance from a point |
+| knowledge | `functions` | Show a dumped game function's file and header, or list functions by name |
 | knowledge | `wiki`, `notes` | Look up reference and notes |
 | offline | `check` | Run the offline checks on a mission folder |
 
@@ -931,6 +955,11 @@ entries examined, bytes and milliseconds, and cuts long text and arrays with the
 checks that every page continues the one before, so a dump cannot skip or repeat a class, and
 sends every page to the game process that gave the identity. Which class is placeable, which
 kind it is and how its names resolve are in Go.
+
+`function_heads` pages the game's list of registered functions the same way and returns, for a
+file shipped with the game, the first characters of its text. The request carries a name prefix
+and numbers. Deciding which files ship with the game is in the handler, because it is the rule
+for what the addon may open; finding the comment in the text is in Go.
 
 Scene pages advance by Eden ID, so a deletion behind a page cannot move a later entity earlier.
 Area and name matching and the CLI page limit are in Go. The addon projects only a bounded batch
@@ -990,8 +1019,8 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
 4. **Knowledge**: class and terrain dumps, notes with probes. The command-reference fetcher and
-   its index, the notes, the classes dump and a terrain's named locations are built; roads and
-   function headers are not.
+   its index, the notes, the classes dump, a terrain's named locations and the function headers
+   are built; roads are not.
 5. **Offline checks**, each admitted by the corpus test. The SQF lint and the structural rules,
    the class name rule among them, are built with no rule admitted yet.
 

@@ -148,6 +148,10 @@ func (g *Game) operateKnowledge(op protocol.Operation, body []byte, result proto
 		}
 		return
 	}
+	if op.Name == protocol.FunctionHeads.Name {
+		g.functionHeads(body, result, valid, reply)
+		return
+	}
 	var request protocol.ConfigClassesRequest
 	if !valid(json.Unmarshal(body, &request) == nil, request.Valid()) {
 		return
@@ -191,5 +195,63 @@ func (g *Game) operateKnowledge(op protocol.Operation, body []byte, result proto
 		}
 	}
 	answer.More = answer.NextIndex+1 < len(class.Entries)
+	reply(answer)
+}
+
+// Function is one registered function. Source is its file's text, which
+// the addon reads only when the file ships with the game.
+type Function struct {
+	Name, Path, Source string
+	ShipsWithGame      bool
+}
+
+// ConformanceFunction is the addon's own function the cases ask for: a
+// mod's file, so it is listed and not read.
+const ConformanceFunction = "aarma_fnc_hello"
+
+func newFunctions() []Function {
+	return []Function{
+		{Name: "ZED_fnc_first", Path: `a3\zed_f\fn_first.sqf`, ShipsWithGame: true,
+			Source: "/*\n\tDescription:\n\tAn invented function.\n*/\nparams [\"_a\"];\n_a"},
+		{Name: ConformanceFunction, Path: `\z\aarma\addons\main\functions\fn_hello.sqf`, Source: "never read"},
+		{Name: "ZED_fnc_second", Path: `a3\zed_f\fn_second.sqf`, ShipsWithGame: true, Source: "params [\"_b\"];\n_b"},
+	}
+}
+
+func (g *Game) functionHeads(body []byte, result protocol.Result, valid func(...bool) bool, reply func(any)) {
+	var request protocol.FunctionHeadsRequest
+	if !valid(json.Unmarshal(body, &request) == nil, request.Valid()) {
+		return
+	}
+	answer := protocol.FunctionHeadsReply{Result: result, Rows: []protocol.FunctionRow{}, NextIndex: request.AfterIndex,
+		EntryCount: len(g.Functions)}
+	bytes, examined := 0, 0
+	for answer.NextIndex+1 < len(g.Functions) {
+		function := g.Functions[answer.NextIndex+1]
+		if len(function.Name) >= len(request.Prefix) && strings.EqualFold(function.Name[:len(request.Prefix)], request.Prefix) {
+			if len(answer.Rows) >= request.Limit {
+				break
+			}
+			row := protocol.FunctionRow{Index: answer.NextIndex + 1, Name: function.Name, Path: function.Path}
+			if utf8.RuneCountInString(row.Path) > protocol.MaxFunctionPath {
+				row.Path = ""
+			} else if function.ShipsWithGame {
+				row.Read, row.SourceChars = true, utf8.RuneCountInString(function.Source)
+				row.Head = cutText(function.Source, request.HeadChars, &row.Cut).Text
+			}
+			encoded, _ := json.Marshal(row)
+			if len(answer.Rows) > 0 && bytes+len(encoded) > protocol.MaxConfigPageBytes {
+				break
+			}
+			answer.Rows = append(answer.Rows, row)
+			bytes += len(encoded)
+		}
+		answer.NextIndex++
+		examined++
+		if examined >= protocol.MaxConfigEntries || (g.ConfigEntriesPerPage > 0 && examined >= g.ConfigEntriesPerPage) {
+			break
+		}
+	}
+	answer.More = answer.NextIndex+1 < len(g.Functions)
 	reply(answer)
 }

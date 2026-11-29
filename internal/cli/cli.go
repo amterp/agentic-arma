@@ -74,6 +74,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	find := registerFind(root, stdout)
 	classes := registerClasses(root, stdout)
 	terrain := registerTerrain(root, stdout)
+	functions := registerFunctions(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -178,6 +179,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *terrain.used {
 		return terrain.run(ctx, stdout, stderr, deps)
+	}
+	if *functions.used {
+		return functions.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

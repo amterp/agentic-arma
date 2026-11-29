@@ -52,6 +52,10 @@ func render() []byte {
 		"PAGE_BYTES": protocol.MaxConfigPageBytes} {
 		limits = append(limits, fmt.Sprintf("#define AARMA_MAX_CONFIG_%s %d\n", name, value))
 	}
+	for name, value := range map[string]int{"PAGE": protocol.MaxFunctionPage, "PREFIX": protocol.MaxFunctionPrefix,
+		"HEAD_CHARS": protocol.MaxFunctionHeadChars, "PATH": protocol.MaxFunctionPath} {
+		limits = append(limits, fmt.Sprintf("#define AARMA_MAX_FUNCTION_%s %d\n", name, value))
+	}
 	slices.Sort(limits)
 	out.WriteString(strings.Join(limits, ""))
 	kinds := make([]string, 0, len(protocol.EdenKinds))
@@ -73,7 +77,7 @@ func render() []byte {
 	}
 	for _, record := range []reflect.Type{reflect.TypeFor[protocol.ScriptError](), reflect.TypeFor[protocol.EdenEntity](),
 		reflect.TypeFor[protocol.EdenMembership](), reflect.TypeFor[protocol.EdenGroupRef](),
-		reflect.TypeFor[protocol.GameMod](), reflect.TypeFor[protocol.ConfigRow]()} {
+		reflect.TypeFor[protocol.GameMod](), reflect.TypeFor[protocol.ConfigRow](), reflect.TypeFor[protocol.FunctionRow]()} {
 		fields = append(fields, protocol.FieldNames(record)...)
 	}
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))

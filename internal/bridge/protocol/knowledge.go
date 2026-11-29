@@ -3,11 +3,13 @@ package protocol
 import (
 	"fmt"
 	"slices"
+	"strings"
 )
 
 var (
 	GameInfo      = read[ActionRequest, GameInfoReply]("game_info", "aarma_fnc_gameInfo", AllModes)
 	ConfigClasses = read[ConfigClassesRequest, ConfigClassesReply]("config_classes", "aarma_fnc_configClasses", AllModes)
+	FunctionHeads = read[FunctionHeadsRequest, FunctionHeadsReply]("function_heads", "aarma_fnc_functionHeads", AllModes)
 )
 
 const (
@@ -31,6 +33,13 @@ const (
 	MaxConfigPageBytes = 120_000
 
 	UnknownConfigClass = "no config class has this path"
+
+	MaxFunctionPage      = 32
+	MaxFunctionPrefix    = 64
+	MaxFunctionHeadChars = 4096
+	// MaxFunctionPath is the longest file path a row carries. A function
+	// with a longer one is listed without its path and is not read.
+	MaxFunctionPath = 256
 )
 
 // GameInfoReply identifies the game build and what it has loaded. The
@@ -113,28 +122,113 @@ func (row *ConfigRow) UnmarshalJSON(body []byte) error {
 	return decodeEdenRecord(body, (*plain)(row))
 }
 
+// checkPage reports whether a page's cursor is one a request for the
+// entries after afterIndex could have produced. rowIndexes are the entries
+// its rows stand for, with false for a row that is not valid in itself.
+func checkPage(rowIndexes []int, rowsValid bool, limit, afterIndex, nextIndex, entryCount int, more bool) error {
+	invalid := func(why string) error { return fmt.Errorf("the game returned an invalid page: %s", why) }
+	switch {
+	case rowIndexes == nil || len(rowIndexes) > limit:
+		return invalid("row count")
+	case entryCount < 0 || nextIndex >= entryCount || nextIndex < afterIndex:
+		return invalid("cursor out of range")
+	case more != (nextIndex+1 < entryCount):
+		return invalid("more does not agree with the cursor")
+	case more && nextIndex == afterIndex:
+		return invalid("the cursor did not advance")
+	case nextIndex-afterIndex > MaxConfigEntries:
+		return invalid("too many entries in one page")
+	case !rowsValid:
+		return invalid("a row is not one the request asked for")
+	}
+	last := afterIndex
+	for _, index := range rowIndexes {
+		if index <= last || index > nextIndex {
+			return invalid(fmt.Sprintf("row at entry %d", index))
+		}
+		last = index
+	}
+	return nil
+}
+
 // Check reports whether a page is one the request could have produced, so
 // a walk that trusts it neither skips nor repeats an entry.
 func (reply ConfigClassesReply) Check(request ConfigClassesRequest) error {
-	invalid := func(why string) error { return fmt.Errorf("the game returned an invalid config page: %s", why) }
-	switch {
-	case reply.Rows == nil || len(reply.Rows) > request.Limit:
-		return invalid("row count")
-	case reply.EntryCount < 0 || reply.NextIndex >= reply.EntryCount || reply.NextIndex < request.AfterIndex:
-		return invalid("cursor out of range")
-	case reply.More != (reply.NextIndex+1 < reply.EntryCount):
-		return invalid("more does not agree with the cursor")
-	case reply.More && reply.NextIndex == request.AfterIndex:
-		return invalid("the cursor did not advance")
-	case reply.NextIndex-request.AfterIndex > MaxConfigEntries:
-		return invalid("too many entries in one page")
+	var indexes []int
+	valid := true
+	if reply.Rows != nil {
+		indexes = []int{}
 	}
-	last := request.AfterIndex
 	for _, row := range reply.Rows {
-		if row.Index <= last || row.Index > reply.NextIndex || row.ClassName == "" || len(row.Values) != len(request.Fields) {
-			return invalid(fmt.Sprintf("row at entry %d", row.Index))
-		}
-		last = row.Index
+		indexes = append(indexes, row.Index)
+		valid = valid && row.ClassName != "" && len(row.Values) == len(request.Fields)
 	}
-	return nil
+	return checkPage(indexes, valid, request.Limit, request.AfterIndex, reply.NextIndex, reply.EntryCount, reply.More)
+}
+
+// FunctionHeadsRequest reads one page of the game's registered functions:
+// each one's name, the file the game resolved for it, and the first
+// HeadChars characters of that file. No path is sent: the addon reads only
+// files the game registered as functions, and of those only files inside
+// addons that ship with the game.
+type FunctionHeadsRequest struct {
+	Action
+	// Prefix keeps the functions whose name starts with it, in any case.
+	Prefix string `json:"prefix"`
+	// AfterIndex is the last list entry already accounted for, or -1.
+	AfterIndex int `json:"after_index"`
+	Limit      int `json:"limit"`
+	BudgetMs   int `json:"budget_ms"`
+	HeadChars  int `json:"head_chars"`
+}
+
+func (r FunctionHeadsRequest) Valid() bool {
+	return len(r.Prefix) <= MaxFunctionPrefix && r.AfterIndex >= -1 && r.AfterIndex <= MaxEdenID &&
+		r.Limit >= 1 && r.Limit <= MaxFunctionPage && r.BudgetMs >= 1 && r.BudgetMs <= MaxConfigBudgetMs &&
+		r.HeadChars >= 1 && r.HeadChars <= MaxFunctionHeadChars
+}
+
+// FunctionHeadsReply is one page, with the cursor of a config page: an
+// entry is accounted for when its row is here or its name did not match.
+type FunctionHeadsReply struct {
+	Result
+	Rows       []FunctionRow `json:"rows"`
+	NextIndex  int           `json:"next_index,string"`
+	EntryCount int           `json:"entry_count,string"`
+	More       bool          `json:"more"`
+}
+
+type FunctionRow struct {
+	Index int    `json:"index,string"`
+	Name  string `json:"name"`
+	// Path is the file as the game resolved it, or empty when it has none
+	// or one too long to carry.
+	Path string `json:"path"`
+	// Read is false for a file that is not inside an addon shipped with
+	// the game: a mod's, a mission's or a profile's. Head is then empty.
+	Read        bool   `json:"read"`
+	Head        string `json:"head"`
+	SourceChars int    `json:"source_chars,string"`
+	// Cut reports that the file is longer than Head.
+	Cut bool `json:"cut"`
+}
+
+func (row *FunctionRow) UnmarshalJSON(body []byte) error {
+	type plain FunctionRow
+	return decodeEdenRecord(body, (*plain)(row))
+}
+
+func (reply FunctionHeadsReply) Check(request FunctionHeadsRequest) error {
+	var indexes []int
+	valid := true
+	if reply.Rows != nil {
+		indexes = []int{}
+	}
+	for _, row := range reply.Rows {
+		indexes = append(indexes, row.Index)
+		valid = valid && row.Name != "" && (row.Read || (row.Head == "" && row.SourceChars == 0 && !row.Cut)) &&
+			len([]rune(row.Head)) <= request.HeadChars && len(row.Name) >= len(request.Prefix) &&
+			strings.EqualFold(row.Name[:len(request.Prefix)], request.Prefix)
+	}
+	return checkPage(indexes, valid, request.Limit, request.AfterIndex, reply.NextIndex, reply.EntryCount, reply.More)
 }

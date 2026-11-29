@@ -40,6 +40,8 @@ type Game struct {
 	// Config is the game's config tree and Info what game_info reports.
 	Config ConfigClass
 	Info   protocol.GameInfoReply
+	// Functions is the game's list of registered functions.
+	Functions []Function
 	// ConfigEntriesPerPage, when set, ends a config page after that many
 	// entries, as the addon's time budget does.
 	ConfigEntriesPerPage int
@@ -85,6 +87,7 @@ func NewGame() *Game {
 	g.Extension = transport.NewExtension("game-1", clock.WithTimeout, func() { g.QueueCallback() })
 	g.Eden = newEditor()
 	g.Config, g.Info = newConfig(), newGameInfo()
+	g.Functions = newFunctions()
 	g.Enter(protocol.Eden)
 	return g
 }

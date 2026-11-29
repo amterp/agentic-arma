@@ -17,6 +17,10 @@
 #define AARMA_MAX_CONFIG_PAGE_BYTES 120000
 #define AARMA_MAX_CONFIG_PATH 8
 #define AARMA_MAX_CONFIG_TEXT 256
+#define AARMA_MAX_FUNCTION_HEAD_CHARS 4096
+#define AARMA_MAX_FUNCTION_PAGE 32
+#define AARMA_MAX_FUNCTION_PATH 256
+#define AARMA_MAX_FUNCTION_PREFIX 64
 #define AARMA_EDEN_KINDS ["object","group","trigger","logic","waypoint","marker","","comment"]
 #define AARMA_OP_STATUS "hello"
 #define AARMA_OP_EXEC "exec"
@@ -38,8 +42,9 @@
 #define AARMA_OP_EDEN_OPEN_MISSION "eden_open_mission"
 #define AARMA_OP_GAME_INFO "game_info"
 #define AARMA_OP_CONFIG_CLASSES "config_classes"
-#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes"]
-#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]]]
+#define AARMA_OP_FUNCTION_HEADS "function_heads"
+#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads"]
+#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]],["function_heads",["aarma_fnc_functionHeads",["eden","preview","single_player","debriefing"]]]]
 #define AARMA_FIELD_ACCEPTED "accepted"
 #define AARMA_FIELD_AFTER_ID "after_id"
 #define AARMA_FIELD_AFTER_INDEX "after_index"
@@ -78,6 +83,8 @@
 #define AARMA_FIELD_GAME_GENERATION "game_generation"
 #define AARMA_FIELD_GROUP_ID "group_id"
 #define AARMA_FIELD_HASH "hash"
+#define AARMA_FIELD_HEAD "head"
+#define AARMA_FIELD_HEAD_CHARS "head_chars"
 #define AARMA_FIELD_HELD "held"
 #define AARMA_FIELD_ID "id"
 #define AARMA_FIELD_INDEX "index"
@@ -103,8 +110,10 @@
 #define AARMA_FIELD_PAUSED "paused"
 #define AARMA_FIELD_POSITION_ATL_M "position_atl_m"
 #define AARMA_FIELD_POSITION_BYTES "position_bytes"
+#define AARMA_FIELD_PREFIX "prefix"
 #define AARMA_FIELD_PREVIEW_SERIAL "preview_serial"
 #define AARMA_FIELD_PROFILE_NAME "profile_name"
+#define AARMA_FIELD_READ "read"
 #define AARMA_FIELD_RECEIVED "received"
 #define AARMA_FIELD_REMAINING_MS "remaining_ms"
 #define AARMA_FIELD_ROWS "rows"
@@ -114,6 +123,7 @@
 #define AARMA_FIELD_SCENARIO "scenario"
 #define AARMA_FIELD_SCRIPT "script"
 #define AARMA_FIELD_SCRIPT_ERRORS "script_errors"
+#define AARMA_FIELD_SOURCE_CHARS "source_chars"
 #define AARMA_FIELD_SOURCE_GROUPS "source_groups"
 #define AARMA_FIELD_SQF_TYPE "sqf_type"
 #define AARMA_FIELD_UNIT_IDS "unit_ids"

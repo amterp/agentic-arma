@@ -15,6 +15,7 @@ Commands:
   edit         Change one attribute of an entity in Eden and report what the engine holds afterward.
   exec         Run SQF in Eden or single-player Arma 3.
   find         Search the dumped classes of a modset by class name or display name. Works with the game closed.
+  functions    Show a dumped game function's file and the comment it begins with, or list the functions whose name contains the text. Works with the game closed.
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
   group        Join units to an Eden group and read back their membership.
   guide        Read the workflow for building and verifying a scenario.
