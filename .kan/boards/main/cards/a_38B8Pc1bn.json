@@ -10,6 +10,12 @@
       "body": "Run this with a Gemini agent (agy, gemini-4-neon): a model that built none of this is the fairest reader of the guide.",
       "author": "Alexander Terp",
       "created_at_millis": 1795918876117
+    },
+    {
+      "id": "c_38F1qBgCZ",
+      "body": "First run, 2026-11-29: a fresh Claude opus medium agent (the fallback; Gemini's 5-hour window was short) with only the release archive built at 0c0c1ee and the guide built the one-line convoy scenario on Stratis and proved its win and loss paths in the real game in 6.5 minutes, with no failed tool call but check without HEMTT. The supervisor reran both tests: pass on confirmed revisions with 0 script errors. Five findings became cards. A second run with Gemini follows when its window resets.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795927511832
     }
   ],
   "created_at_millis": 1795918231328,
@@ -21,7 +27,7 @@
   "provenance": "approved",
   "title": "Build a real scenario with the tools, as an agent that has only the guide",
   "type": "research",
-  "updated_at_millis": 1795922802257,
+  "updated_at_millis": 1795927511832,
   "history": [
     {"field":"column","value":"next","at":1795918231328},
     {"field":"column","value":"in-progress","at":1795922802257}
