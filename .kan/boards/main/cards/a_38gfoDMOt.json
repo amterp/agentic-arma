@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "prove-module-support",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-lo",
+  "created_at_millis": 1795993396783,
+  "creator": "Alexander Terp",
+  "description": "From the modules work: the Support Requester + virtual CAS pair made by script held its provider with no error but gave no comm menu entry, where the Eden-placed pair did; next try synchronizeObjectsAdd [player] before BIS_fnc_addSupportLink. Civilian Presence by script went active but spawned nobody in a minute; try it placed in Eden. About 10 minutes of game each.",
+  "effort": "s",
+  "id": "a_38gfoDMOt",
+  "position": "a4",
+  "provenance": "ai-proposed",
+  "title": "Prove module-support's script route, and civilian presence placed in Eden",
+  "type": "chore",
+  "updated_at_millis": 1795993396783,
+  "history": [
+    {"field":"column","value":"backlog-lo","at":1795993396783}
+  ]
+}
