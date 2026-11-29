@@ -648,6 +648,14 @@ In the verdict record, `mission.revision_sha256` describes the saved files and
 change or confirmation is unavailable, read `revision_ran_detail` and
 `revision_sha256_at_end`. The verdict is `incomplete` even if individual assertions passed.
 
+`mission.save_changed_contents: true` means the test's save wrote different bytes from the files
+on disk. It can appear once, with no edit, on the first save after a mission's units have run in a
+preview or the mission was reloaded: Eden then writes height offsets of well under a millimeter
+(`atlOffset`) for units that settled onto the ground (`aarma notes show
+save-after-settle-writes-atloffset`). Later saves keep the revision. Either way the verdict's
+`revision_sha256` is the files its preview ran. A change you did not expect at any other time
+means Eden held an edit.
+
 | Verdict and exit for a full run | What to report |
 | --- | --- |
 | `pass` (0) | Every assertion passed on a confirmed revision. |

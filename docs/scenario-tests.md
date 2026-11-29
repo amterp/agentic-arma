@@ -364,6 +364,15 @@ The command runs only on a workspace's mission, named with `--workspace` or take
 A run that is not `confirmed` is still judged, and its verdict is `incomplete` whatever the
 assertions say. A record of a run that started no preview has no `revision_ran`.
 
+`save_changed_contents` is true when the command's save wrote different bytes from the files on
+disk. It can be true once, with no edit, on the first save after the mission's units have run in a
+preview or the mission was reloaded. Eden then writes `atlOffset` values of well under a
+millimeter for units that settled onto the ground. Measured in game 2.22.154089: three units
+gained offsets of -4.5e-06 m and 0.00034 m between a checkpoint taken after `sync` and the next
+session's first save, and saves after a test, a manual preview and a relaunch then kept the
+revision. The `save-after-settle-writes-atloffset` note records it. `revision_sha256` is still
+the digest of the files the preview ran.
+
 The command holds the workspace's lock for the whole run. `aarma sync`, `aarma restore` and
 `aarma checkpoint` on that workspace fail at once while it runs and say another command is using
 the workspace, so none of them can stage or select another copy under a running test.

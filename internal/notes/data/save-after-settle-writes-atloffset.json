@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "save-after-settle-writes-atloffset",
+  "claim": "The first Eden save after a mission's units have run in a preview, or after the mission was reloaded, can change mission.sqm with no edit. On Stratis, three placed units (two soldiers and a car) gained atlOffset lines of -4.5e-06 m and 0.00034 m between a checkpoint taken after sync and the next session's first save, so the workspace's revision changed once. Saves after that, across an aarma test, a manual preview and a relaunch of the game, kept the revision.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-29",
+  "source": "docs/scenario-tests.md, the paragraph on save_changed_contents."
+}
