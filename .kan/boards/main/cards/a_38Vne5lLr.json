@@ -10,6 +10,12 @@
       "body": "Owner asked for the clear answer to be taken (2026-11-29). Decision: a HEMTT finding that a command needs game version X, where X is at or below the oldest game version the project supports, is always false and is dropped; it is counted in check's output so nothing is hidden silently. Other findings are unchanged.",
       "author": "Alexander Terp",
       "created_at_millis": 1795986539854
+    },
+    {
+      "id": "c_38eLQvysC",
+      "body": "Refined (integrator): the findings come from check's stub config.cpp having no requiredVersion; the stub now states the supported version, so HEMTT checks against it and raises no false finding. No filter or count is needed; the earlier 'counted' wording was the integrator's, not the owner's.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795987846974
     }
   ],
   "created_at_millis": 1795967481939,
@@ -21,7 +27,7 @@
   "provenance": "approved",
   "title": "HEMTT reports false version findings that reach agents through check",
   "type": "bug",
-  "updated_at_millis": 1795987532911,
+  "updated_at_millis": 1795987846974,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795967481939},
     {"field":"column","value":"next","at":1795986539892},
