@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "launch-opens-the",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795969533992,
+  "creator": "Alexander Terp",
+  "description": "The owner launched a trial mission to play it and the game opened in a tiny window at the top left of his screen: launch always passes -window, and the managed profile starts at the game's default resolution. Agents driving the game unattended may want a window; a person playing wants the game at full size. Options: a flag for a full-screen launch, or letting the profile's display settings decide; check whether -window overrides a display mode saved in the managed profile.",
+  "effort": "s",
+  "id": "a_38Wf1qXTF",
+  "position": "aA",
+  "provenance": "agent-approved",
+  "title": "launch opens the game in a small window, which is wrong for a person playing",
+  "type": "bug",
+  "updated_at_millis": 1795969533992,
+  "history": [
+    {"field":"column","value":"next","at":1795969533992}
+  ]
+}
