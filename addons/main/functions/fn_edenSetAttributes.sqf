@@ -32,9 +32,12 @@ private _writes = [];
 if (_found) then {
     private _accepted = [];
     // One history step, so the whole request is one undo in the editor.
+    // A marker's entity is its name, so a markerName write leaves _entity
+    // naming no marker: look it up by ID again after every write.
     collect3DENHistory {
         {
             _accepted pushBack (_entity set3DENAttribute [_x, _values select _forEachIndex]);
+            _entity = get3DENEntity _id;
         } forEach _names;
     };
     private _value = uiNamespace getVariable "aarma_fnc_value";

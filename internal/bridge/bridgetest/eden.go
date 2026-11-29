@@ -42,6 +42,10 @@ func (e *Editor) add(kind, class string, groupID, index int, position protocol.V
 	if kind == "object" {
 		e.Entities[id]["init"] = protocol.Value{Kind: "s"}
 	}
+	if kind == "marker" {
+		e.Entities[id]["markerName"] = protocol.Value{Kind: "s", Text: "marker_" + strconv.Itoa(id)}
+		e.Entities[id]["text"] = protocol.Value{Kind: "s"}
+	}
 	if class == soldierClass {
 		e.Entities[id][eden.Player] = protocol.Value{Kind: "b"}
 		e.Entities[id][eden.Playable] = protocol.Value{Kind: "b"}

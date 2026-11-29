@@ -21,7 +21,9 @@ if (_found) then {
     collect3DENHistory {
         _accepted = _entity set3DENAttribute [_attribute, _value];
     };
-    _held = _entity get3DENAttribute _attribute;
+    // A marker's entity is its name, so after a markerName write only its
+    // ID still finds it.
+    _held = (get3DENEntity _id) get3DENAttribute _attribute;
 };
 _response set [AARMA_FIELD_FOUND, _found];
 _response set [AARMA_FIELD_ACCEPTED, _accepted];

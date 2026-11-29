@@ -7168,5 +7168,155 @@
         }
       ]
     }
+  },
+  {
+    "name": "eden_set_attribute reads a renamed marker back under its new name",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "marker",
+        "class_name": "mil_dot",
+        "position_atl_m": [
+          4330,
+          4201,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "marker": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attribute",
+          "fields": {
+            "attribute": "markerName",
+            "value": "aarma_renamed"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "accepted": true,
+            "received": [
+              "s",
+              "aarma_renamed"
+            ],
+            "held": [
+              "s",
+              "aarma_renamed"
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "marker"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_set_attributes writes every attribute to a marker it renames in the same request",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "marker",
+        "class_name": "mil_dot",
+        "position_atl_m": [
+          4335,
+          4201,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "marker": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "marker",
+            "attributes": [
+              "markerName",
+              "text"
+            ],
+            "values": [
+              "aarma_batch",
+              "aarma text"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "marker",
+            "writes": [
+              {
+                "attribute": "markerName",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "aarma_batch"
+                ],
+                "held": [
+                  "s",
+                  "aarma_batch"
+                ]
+              },
+              {
+                "attribute": "text",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "aarma text"
+                ],
+                "held": [
+                  "s",
+                  "aarma text"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "marker"
+          }
+        },
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "markerName",
+              "text"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "held_attributes": [
+              {
+                "attribute": "markerName",
+                "held": [
+                  "s",
+                  "aarma_batch"
+                ]
+              },
+              {
+                "attribute": "text",
+                "held": [
+                  "s",
+                  "aarma text"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "marker"
+          }
+        }
+      ]
+    }
   }
 ]
