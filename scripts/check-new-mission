@@ -1,0 +1,108 @@
+#!/bin/bash
+# Checks in the real game that a mission made by `aarma workspace new` loads
+# and plays: for each terrain, make the workspace, open it in Eden, find the
+# one soldier on the ground, preview it as the player, and compare the
+# mission.sqm Eden saved with the one that was generated.
+#
+# Run from WSL on the machine with the game, with someone logged on at the
+# desktop and Steam running, and no game running. The first argument is an
+# aarma.exe built by scripts/build-windows; the rest are terrains as
+# world=east,north,height-above-sea-level. The default spots are on land:
+# VR's is the fixture player's, and Stratis's was read from a mission Eden
+# saved there, so its ground height is the one thing it assumes.
+set -euo pipefail
+
+aarma=${1:?usage: scripts/check-new-mission <aarma.exe> [world=east,north,height ...]}
+shift
+if [ $# -eq 0 ]; then
+    set -- VR=4000,4000,5 Stratis=4715.594,4580.532,158.428
+fi
+for tool in jq wslpath diff; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "check-new-mission needs $tool on the PATH." >&2; exit 1; }
+done
+
+# Everything the run makes lives in one folder on the Windows disk, which
+# both the game and this shell can read.
+work=$(dirname "$(realpath "$aarma")")/check-new-mission-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$work"
+root=$(wslpath -w "$work/workspaces")
+echo "Working in $work"
+
+failures=0
+step() { printf '%-8s %-10s %s\n' "$1" "$world" "$2"; }
+fail() { step FAIL "$1"; failures=$((failures + 1)); }
+
+check_world() {
+    local name=seed-$(echo "$world" | tr 'A-Z_' 'a-z-')
+    local ws=(--workspace "$name" --workspace-root "$root")
+    local created generated saved scene test_file
+
+    created=$("$aarma" workspace new "$name" "$world" --player-position-asl-m "[$position]" --workspace-root "$root") ||
+        { fail "workspace new"; return; }
+    generated=$(wslpath -u "$(jq -r .mission_path <<<"$created")")
+    cp "$generated" "$work/$name.generated.sqm"
+    step ok "workspace new: $generated"
+
+    "$aarma" launch "${ws[@]}" >"$work/$name.launch.json" ||
+        { fail "launch: see $work/$name.launch.json"; "$aarma" stop >/dev/null 2>&1 || true; return; }
+    step ok "launch: bridge ready"
+
+    if scene=$("$aarma" scene --kind object); then
+        if jq -e '.entities | length == 1 and .[0].class_name == "B_Soldier_F"' <<<"$scene" >/dev/null; then
+            step ok "scene: one B_Soldier_F"
+        else
+            fail "scene: want one B_Soldier_F, got $scene"
+        fi
+        if jq -e '.entities[0].position_atl_m[2] | fabs < 0.5' <<<"$scene" >/dev/null; then
+            step ok "scene: the soldier is on the ground"
+        else
+            fail "scene: the soldier is not within 0.5 m of the ground: $scene"
+        fi
+    else
+        fail "scene"
+    fi
+
+    test_file=$work/$name.test.yaml
+    cat >"$test_file" <<EOF
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the generated soldier is the player
+    condition: |
+      isPlayer player && typeOf player == "B_Soldier_F" && alive player
+    true_within_sim_seconds: 5
+  - name: the preview runs on the named terrain
+    condition: |
+      worldName == "$world"
+    true_within_sim_seconds: 5
+EOF
+    # test saves the mission first, so Eden writes mission.sqm back.
+    if (cd "$work" && "$aarma" test "$(wslpath -w "$test_file")" "${ws[@]}" \
+        --verdict "$(wslpath -w "$work/$name.verdict.json")" >"$work/$name.test.out"); then
+        step ok "test: the soldier is the player on $world"
+    else
+        fail "test: see $work/$name.verdict.json"
+    fi
+
+    "$aarma" stop >/dev/null || fail "stop"
+
+    saved=$(wslpath -u "$("$aarma" workspace list --workspace-root "$root" | jq -r --arg n "$name" '.[] | select(.workspace == $n) | .mission_path')")
+    if "$aarma" check "$(wslpath -w "$(dirname "$saved")")" >"$work/$name.check.out"; then
+        step ok "check: Eden's save passes the offline checks"
+    else
+        fail "check: see $work/$name.check.out"
+    fi
+    echo "--- what Eden changed in $world's mission.sqm (read it; it is not judged)"
+    diff -u "$work/$name.generated.sqm" "$saved" | tee "$work/$name.sqm.diff" || true
+}
+
+for spec in "$@"; do
+    world=${spec%%=*}
+    position=${spec#*=}
+    check_world
+done
+if [ "$failures" -ne 0 ]; then
+    echo "$failures step(s) failed. Files are in $work"
+    exit 1
+fi
+echo "Every step passed. Files are in $work"

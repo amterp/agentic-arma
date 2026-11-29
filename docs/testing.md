@@ -197,6 +197,25 @@ in every outcome and lists every case:
 A case that passes on the fake and fails in the game means the fake is wrong: fix the fake first,
 then what relied on it (rule 9).
 
+### Generated missions
+
+`aarma workspace new` writes a mission the game has not loaded yet. Offline, a test requires it to
+have the fixture mission's classes, keys and values, less the fixture's other three units. The
+game check is one command, run from WSL beside a build from `scripts/build-windows`:
+
+```
+scripts/check-new-mission <output-directory>/aarma.exe
+```
+
+For VR and Stratis it makes a workspace with `workspace new`, launches it, checks that Eden holds
+one `B_Soldier_F` within half a meter of the ground, and runs `aarma test` to confirm the soldier
+is the player on the named terrain. `test` saves the mission first, so the script then runs
+`aarma check` on Eden's save and prints a diff between the generated `mission.sqm` and the saved
+one. The diff is for a person to read: it shows what Eden adds or rewrites, which is how the
+format is learned. Give `world=east,north,height` arguments to try other terrains; the height is
+above sea level. It is not part of `game-suite` because it needs one launch per terrain, and the
+suite's cases expect the fixture's contents.
+
 ## Rules
 
 1. **Keep SQF thin.** SQF cannot be tested without the game, so anything that can be decided
