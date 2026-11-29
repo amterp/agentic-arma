@@ -867,7 +867,8 @@ where `line` is the recording line that produced it. The last line says why the 
 | `wait_elapsed` | With `--wait`: nothing came in that time. |
 
 Without `--id` the watch follows the recording the game is writing, and waits for one if the
-game is still in the editor, so it can be started before the player presses Play.
+game is still in the editor, so it can be started before the player presses Play. `aarma status`
+names that recording as `recording_id`.
 
 Run it one of two ways:
 
@@ -898,11 +899,13 @@ game wrote them, and a message carries the mission time at which the box opened,
 comes later names it by ID alone. Several changes of the current task at one mission time all
 appear.
 
-**What "watching" means.** While it runs, a watch that would print a request tells the game so
-every 5 seconds, and the game counts an agent as watching for 60 seconds after each. A poll
-loop therefore stays "watching" between calls. The cost is that the game goes on answering
+**What "watching" means.** Every watch asks the game every 5 seconds which recording it is
+writing, which tells the game nothing. A watch that would print a request also tells the game
+that an agent is watching, and the game counts one as watching for 60 seconds after each. A
+poll loop therefore stays "watching" between calls. The cost is that the game goes on answering
 `request sent` for up to a minute after you stop. A watch with `--no-heartbeat`, one on a
-finished recording, and one whose `--kind` leaves messages out never tell the game.
+finished recording, one given the `--id` of a recording the game is not writing, and one whose
+`--kind` leaves messages out never tell the game.
 
 ### An example
 
@@ -1001,8 +1004,9 @@ other through `watch`. The command fails, and says nothing, for a unit the missi
 have, a dead unit, a unit on foot on the vehicle channel, and an identity no config holds.
 
 `--sound <file name>` plays a sound file at the speaker with the line, or at the player for a
-headquarters. It takes a name only, ending in `.ogg`, `.wss` or `.wav`, and the file must be in
-the mission's folder:
+headquarters. It takes a name only, ending in `.ogg`, `.wss` or `.wav` and not beginning with a
+name Windows keeps for a device, such as `CON.` or `COM1.`, and the file must be in the
+mission's folder:
 
 - Writing the file changes the workspace copy, so a later `playthrough show` reads
   `files_changed_since`. That is true: the mission's files did change.

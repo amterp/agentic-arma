@@ -90,12 +90,13 @@ func registerWatchFlags(cmd *ra.Cmd) watchFlags {
 	}
 }
 
-// watchBeat is what one heartbeat learned.
+// watchBeat is what one beat learned.
 type watchBeat struct {
-	// answered is whether a game took the heartbeat.
+	// answered is whether a game answered.
 	answered    bool
 	recordingID string
-	err         error
+	// err is why the game did not take a watch_alive request.
+	err error
 }
 
 type watchLine struct {
@@ -155,12 +156,10 @@ func (f watchFlags) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 			return w.end(reason, err)
 		}
 	}
-	if w.beating {
-		w.last = w.beat(ctx)
-		w.nextBeat = deps.Clock.Now().Add(watchBeatPeriod)
-		if w.last.err != nil {
-			fmt.Fprintf(stderr, "%s playthrough watch: the game did not take the heartbeat, so it tells the player that no agent is watching: %v\n", name, w.last.err)
-		}
+	w.last = w.beat(ctx)
+	w.nextBeat = deps.Clock.Now().Add(watchBeatPeriod)
+	if w.last.err != nil {
+		fmt.Fprintf(stderr, "%s playthrough watch: the game did not take the heartbeat, so it tells the player that no agent is watching: %v\n", name, w.last.err)
 	}
 	for {
 		w.heartbeat(ctx)
@@ -216,7 +215,10 @@ type watch struct {
 	known           map[string]bool
 }
 
-// beat sends one heartbeat.
+// beat asks the game which recording it is writing, which also says that a
+// game is there while a paused mission writes nothing. A watch that would
+// print a request then tells the game that an agent is watching, unless it
+// follows a recording named by its ID that the game is not writing.
 func (w *watch) beat(ctx context.Context) watchBeat {
 	bridge := w.deps.Bridge
 	if bridge.Dial == nil {
@@ -228,21 +230,21 @@ func (w *watch) beat(ctx context.Context) watchBeat {
 	if err != nil {
 		return watchBeat{}
 	}
+	if !w.beating || (*w.f.id != "" && status.RecordingID != *w.f.id) {
+		return watchBeat{answered: true, recordingID: status.RecordingID}
+	}
 	reply, err := drive.Send[protocol.ActionRequest, protocol.WatchAliveReply](ctx, d, status, protocol.WatchAlive,
 		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }, protocol.WatchAlive)
 	if err != nil {
-		return watchBeat{err: err}
+		return watchBeat{answered: true, recordingID: status.RecordingID, err: err}
 	}
 	return watchBeat{answered: true, recordingID: reply.RecordingID}
 }
 
-// heartbeat sends a heartbeat when one is due and takes the answer of one
-// sent earlier. A heartbeat runs beside the reading, which a slow game must
-// not hold up.
+// heartbeat sends a beat when one is due and takes the answer of one sent
+// earlier. A beat runs beside the reading, which a slow game must not hold
+// up.
 func (w *watch) heartbeat(ctx context.Context) {
-	if !w.beating {
-		return
-	}
 	select {
 	case w.last = <-w.beats:
 		w.inFlight = false

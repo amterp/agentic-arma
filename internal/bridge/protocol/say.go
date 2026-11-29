@@ -40,8 +40,9 @@ const (
 
 // The patterns are written without a backslash, so the addon can hold them
 // in a string as they stand: SQF strings have no escapes. The engine
-// matches a pattern against the whole string and ignores case, and the
-// patterns are compiled here to do the same.
+// matches a pattern against the whole string and ignores case, so each
+// pattern spells both cases of every letter: Go's case folding would also
+// let in letters outside ASCII, such as the Kelvin sign for K.
 const (
 	// SaySpeakerPattern admits a mission variable's name and an entity's
 	// ID in a recording.
@@ -49,13 +50,18 @@ const (
 	SayIdentityPattern = `^[A-Za-z0-9_]{1,100}$`
 	// SaySoundPattern admits a file's name and nothing that could name a
 	// folder, a drive or a parent: it has no separator and no colon.
-	SaySoundPattern = `^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,59}[.](ogg|wss|wav)$`
+	SaySoundPattern = `^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,59}[.]([oO][gG][gG]|[wW][sS][sS]|[wW][aA][vV])$`
+	// SaySoundDevicePattern matches a name Windows opens as a device and
+	// not as a file, whatever follows its first dot. A sound's name must
+	// not match it.
+	SaySoundDevicePattern = `^([cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][0-9]|[lL][pP][tT][0-9])[.].*$`
 )
 
 var (
-	saySpeaker  = regexp.MustCompile("(?i)" + SaySpeakerPattern)
-	sayIdentity = regexp.MustCompile("(?i)" + SayIdentityPattern)
-	saySound    = regexp.MustCompile("(?i)" + SaySoundPattern)
+	saySpeaker     = regexp.MustCompile(SaySpeakerPattern)
+	sayIdentity    = regexp.MustCompile(SayIdentityPattern)
+	saySound       = regexp.MustCompile(SaySoundPattern)
+	saySoundDevice = regexp.MustCompile(SaySoundDevicePattern)
 )
 
 // SayPlayer names the player as the speaker.
@@ -119,6 +125,8 @@ func (r SayRequest) Validate() error {
 		return fmt.Errorf("a headquarters speaks on the %s and %s channels only", SaySide, SayCommand)
 	case r.Sound != "" && !saySound.MatchString(r.Sound):
 		return fmt.Errorf("%q is not a sound file's name: letters, digits, '-', '_' and '.', ending in .ogg, .wss or .wav, with no folder", r.Sound)
+	case saySoundDevice.MatchString(r.Sound):
+		return fmt.Errorf("%q begins with a name Windows keeps for a device, such as CON or COM1, so it would not open as a file", r.Sound)
 	}
 	return nil
 }

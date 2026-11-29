@@ -11,4 +11,5 @@ _response set [AARMA_FIELD_EDITOR_GENERATION, _generation];
 _response set [AARMA_FIELD_MODE, _mode];
 _response set [AARMA_FIELD_PAUSED, isGamePaused];
 _response set [AARMA_FIELD_CAPABILITIES, AARMA_CAPABILITIES];
+_response set [AARMA_FIELD_RECORDING_ID, uiNamespace getVariable ["aarma_rec_id", ""]];
 [_ticket, _response] call (uiNamespace getVariable "aarma_fnc_reply");

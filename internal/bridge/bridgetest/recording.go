@@ -134,7 +134,7 @@ func (g *Game) RecordText(event string) {
 // RecordFeedback is the player submitting the addon's message box: the
 // event, and the line shown back, which the game's chat handler records too.
 func (g *Game) RecordFeedback(text string) {
-	watched := g.Clock.Now().Before(g.playthrough.watchedUntil)
+	watched := g.Watched()
 	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched)})
 	echo := format.EchoNote
 	if strings.HasPrefix(strings.TrimLeft(text, " \t"), format.RequestPrefix) {
@@ -207,6 +207,9 @@ func (g *Game) say(request protocol.SayRequest) protocol.SayReply {
 	}
 	return reply
 }
+
+// Watched is whether the addon counts an agent as watching.
+func (g *Game) Watched() bool { return g.Clock.Now().Before(g.playthrough.watchedUntil) }
 
 // WatchAlive is the addon taking a watching agent's heartbeat. It returns
 // the ID of the open recording, or none.

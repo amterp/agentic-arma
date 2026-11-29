@@ -25,7 +25,7 @@ private _valid = _text != "" && {count toArray _text <= AARMA_MAX_SAY_TEXT_CHARS
     {[_hqIdentity == "", _hqIdentity regexMatch AARMA_SAY_IDENTITY_PATTERN] select _hq} &&
     {[(_speaker == "") isNotEqualTo !_hq, _speaker == "" && {!_hq}] select _system} &&
     {!_hq || {_channel in [AARMA_SAY_CHANNEL_SIDE, AARMA_SAY_CHANNEL_COMMAND]}} &&
-    {_sound == "" || {_sound regexMatch AARMA_SAY_SOUND_PATTERN}};
+    {_sound == "" || {_sound regexMatch AARMA_SAY_SOUND_PATTERN && {!(_sound regexMatch AARMA_SAY_SOUND_DEVICE_PATTERN)}}};
 if !(_valid) exitWith {
     [_ticket, _response, AARMA_INVALID_ARGUMENTS] call (uiNamespace getVariable "aarma_fnc_reject");
 };

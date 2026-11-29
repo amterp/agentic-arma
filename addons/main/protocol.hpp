@@ -6,7 +6,8 @@
 #define AARMA_MAX_SAY_TEXT_CHARS 1000
 #define AARMA_SAY_SPEAKER_PATTERN "^[A-Za-z0-9_+/=-]{1,100}$"
 #define AARMA_SAY_IDENTITY_PATTERN "^[A-Za-z0-9_]{1,100}$"
-#define AARMA_SAY_SOUND_PATTERN "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,59}[.](ogg|wss|wav)$"
+#define AARMA_SAY_SOUND_PATTERN "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,59}[.]([oO][gG][gG]|[wW][sS][sS]|[wW][aA][vV])$"
+#define AARMA_SAY_SOUND_DEVICE_PATTERN "^([cC][oO][nN]|[pP][rR][nN]|[aA][uU][xX]|[nN][uU][lL]|[cC][oO][mM][0-9]|[lL][pP][tT][0-9])[.].*$"
 #define AARMA_SAY_PLAYER "player"
 #define AARMA_SAY_DEFAULT_IDENTITY "HQ"
 #define AARMA_SAY_NO_UNIT "no_unit"

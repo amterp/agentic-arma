@@ -63,6 +63,12 @@ func TestSaySpeaksAsAUnitOrAHeadquartersAndTheRecordingHoldsEachLineOnce(t *test
 			{[]string{"--as", "player", "--sound", `..\\secret.ogg`, "Hello."}, 2, "not a sound file's name"},
 			{[]string{"--as", "player", "--sound", "sounds/line.ogg", "Hello."}, 2, "not a sound file's name"},
 			{[]string{"--as", "player", "--sound", "line.exe", "Hello."}, 2, "not a sound file's name"},
+			{[]string{"--as", "player", "--sound", "\u212a.ogg", "Hello."}, 2, "not a sound file's name"},
+			{[]string{"--as", "player", "--sound", "\u017fay.ogg", "Hello."}, 2, "not a sound file's name"},
+			{[]string{"--as", "\u212aelvin", "Hello."}, 2, "not a variable's name"},
+			{[]string{"--as", "player", "--sound", "CON.ogg", "Hello."}, 2, "a device"},
+			{[]string{"--as", "player", "--sound", "nul.take-2.wav", "Hello."}, 2, "a device"},
+			{[]string{"--as", "player", "--sound", "Lpt9.OGG", "Hello."}, 2, "a device"},
 			{[]string{"--as", "player", ""}, 2, "the text is empty"},
 			{[]string{"--as", "player", strings.Repeat("x", protocol.MaxSayTextChars+1)}, 2, "longer than"},
 		} {

@@ -94,7 +94,7 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_WATCH_ALIVE_S %d\n", protocol.WatchAliveSeconds)
 	fmt.Fprintf(&out, "#define AARMA_MAX_SAY_TEXT_CHARS %d\n", protocol.MaxSayTextChars)
 	for _, define := range [][2]string{{"SPEAKER_PATTERN", protocol.SaySpeakerPattern}, {"IDENTITY_PATTERN", protocol.SayIdentityPattern},
-		{"SOUND_PATTERN", protocol.SaySoundPattern}, {"PLAYER", protocol.SayPlayer}, {"DEFAULT_IDENTITY", protocol.SayDefaultIdentity},
+		{"SOUND_PATTERN", protocol.SaySoundPattern}, {"SOUND_DEVICE_PATTERN", protocol.SaySoundDevicePattern}, {"PLAYER", protocol.SayPlayer}, {"DEFAULT_IDENTITY", protocol.SayDefaultIdentity},
 		{"NO_UNIT", protocol.SayNoUnit}, {"UNIT_DEAD", protocol.SayUnitDead}, {"UNIT_ON_FOOT", protocol.SayUnitOnFoot},
 		{"NO_IDENTITY", protocol.SayNoIdentity}} {
 		// A pattern holds no backslash and no quote, so it is the same text in SQF.

@@ -99,6 +99,8 @@ type HelloReply struct {
 	Mode         Mode     `json:"mode"`
 	Capabilities []string `json:"capabilities"`
 	Paused       bool     `json:"paused"`
+	// RecordingID names the playthrough recording the game is writing.
+	RecordingID string `json:"recording_id,omitempty"`
 }
 
 // Action is what every request after the hello carries: the hello's ID, the

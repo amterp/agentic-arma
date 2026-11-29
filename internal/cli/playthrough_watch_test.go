@@ -273,29 +273,50 @@ func TestAPollReturnsWhatCameAfterItsLineAndWaitsNoLongerThanAsked(t *testing.T)
 	})
 }
 
-func TestAWatchThatWouldNotPrintARequestNeverTellsTheGame(t *testing.T) {
+func TestAWatchThatWouldNotPrintARequestNeverTellsTheGameAndOutlastsAPause(t *testing.T) {
 	for _, args := range [][]string{{"--no-heartbeat"}, {"--kind", "kill"}} {
 		synctest.Test(t, func(t *testing.T) {
 			w := newWatched(t)
-			dials := w.noGame()
-			w.write(watchOldID, watchOpen)
+			w.game.Enter(protocol.Preview)
+			w.pass(time.Second)
 			w.start(args...)
 			w.pass(time.Second)
+			// A paused mission writes nothing, and the game still answers.
+			w.game.Paused = true
+			w.pass(15 * time.Second)
 			w.running()
-			// A recording that begins after the watch did is the one to follow.
-			w.write(watchNewID, watchOpen, watchKill(1, "4.000"))
-			w.pass(time.Second)
-			w.write(watchNewID, `{"n":2,"wall_unix_ms":1764324902000,"e":{"k":"close","sim_s":"9.000"}}`)
+			w.game.Paused = false
+			w.game.RecordFeedback("! is anyone there")
+			w.game.EndMission("ConvoySaved", false)
 			w.pass(time.Second)
 			lines := w.ended("mission_closed")
-			if lines[0].ID != watchNewID || len(lines) != 3 || lines[1].Event.Kind != "kill" || lines[1].Line != 2 {
-				t.Fatalf("lines:\n%s", w.stdout.String())
+			if w.game.Watched() {
+				t.Fatal("the game was told that an agent is watching")
 			}
-			if *dials != 0 {
-				t.Fatalf("the watch tried the game %d times", *dials)
+			if args[0] == "--no-heartbeat" {
+				wantMessages(t, lines, "request unwatched ! is anyone there")
 			}
 		})
 	}
+}
+
+func TestWithNoGameAWatchFollowsARecordingThatBeginsAfterIt(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWatched(t)
+		w.noGame()
+		w.write(watchOldID, watchOpen)
+		w.start()
+		w.pass(time.Second)
+		w.running()
+		w.write(watchNewID, watchOpen, watchKill(1, "4.000"))
+		w.pass(time.Second)
+		w.write(watchNewID, `{"n":2,"wall_unix_ms":1764324902000,"e":{"k":"close","sim_s":"9.000"}}`)
+		w.pass(time.Second)
+		lines := w.ended("mission_closed")
+		if lines[0].ID != watchNewID || len(lines) != 3 || lines[1].Event.Kind != "kill" || lines[1].Line != 2 {
+			t.Fatalf("lines:\n%s", w.stdout.String())
+		}
+	})
 }
 
 func TestWithNoGameAWatchFollowsARecordingThatGrowsAndEndsWhenItStops(t *testing.T) {
@@ -342,6 +363,33 @@ func TestAWatchEndsWhenTheGameIsRecordingSomethingElse(t *testing.T) {
 		w.pass(time.Second)
 		if lines := w.ended("recording_changed"); lines[1].Event.Kind != "kill" {
 			t.Fatalf("lines:\n%s", w.stdout.String())
+		}
+		if w.game.Watched() {
+			t.Fatal("a watch of an old recording told the game that an agent is watching")
+		}
+	})
+}
+
+func TestAWatchOfTheRecordingTheGameIsWritingTellsTheGame(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWatched(t)
+		w.game.Enter(protocol.Preview)
+		w.pass(time.Second)
+		w.command("status")
+		var status struct {
+			RecordingID string `json:"recording_id"`
+		}
+		if code := w.finished(); code != 0 || json.Unmarshal(w.stdout.Bytes(), &status) != nil || status.RecordingID == "" {
+			t.Fatalf("status: exit %d\n%s%s", code, w.stdout.String(), w.stderr.String())
+		}
+		if w.game.Watched() {
+			t.Fatal("status told the game that an agent is watching")
+		}
+		w.start("--id", status.RecordingID, "--requests", "--wait", "2s")
+		w.pass(3 * time.Second)
+		w.ended("wait_elapsed")
+		if !w.game.Watched() {
+			t.Fatal("the watch did not tell the game")
 		}
 	})
 }

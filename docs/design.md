@@ -242,12 +242,14 @@ everything else is the agent's own work on top of them:
   as a stream until the mission ends, or as a poll that returns what came after a line. A
   recorded line was readable within 20 ms of the script that caused it returning, and the watch
   reads four times a second. It holds no bridge connection, so `exec` is never kept waiting.
-- The watch sends a `watch_alive` request every 5 seconds, and the addon counts an agent as
-  watching for 60 seconds after each. Sixty covers an agent that polls: it reads a request, acts
-  and asks again, and the player's next message in that gap should not be told nobody is there.
-  The reply names the recording the game is writing, which is how a watch started in the editor
-  finds the preview's recording, and how it learns that a mission ended without a `close` line.
-  Only a watch that would print a request sends it.
+- Every 5 seconds the watch asks for the game's status, whose reply names the recording the
+  game is writing. That is how a watch started in the editor finds the preview's recording, how
+  it learns that a mission ended without a `close` line, and how it tells a paused mission,
+  which writes nothing, from a game that is gone. A watch that would print a request also sends
+  a `watch_alive` request, unless it was given the ID of a recording the game is not writing,
+  and the addon counts an agent as watching for 60 seconds after each. Sixty covers an agent
+  that polls: it reads a request, acts and asks again, and the player's next message in that
+  gap should not be told nobody is there.
 - `aarma say` speaks one line as a unit or as a side's headquarters. The addon writes a `say`
   event before it asks the engine, since the chat handler sees only what the player is shown.
   Where the handler does see the line, the reader drops one `chat` event for one `say` event
@@ -572,10 +574,13 @@ the rules below prevent is reach from anywhere else.
   nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
   by `aarma dump`.
 - `say` is the one operation that names a file. It carries a sound file's name, which the
-  command and the addon each check against one pattern: letters, digits, `-`, `_` and `.`,
-  ending in `.ogg`, `.wss` or `.wav`. No separator, colon or parent can be written, and the
-  addon resolves the name in the running mission's folder with the engine's own command, so
-  the engine opens a sound file in that folder or none. The addon reads nothing from it.
+  command and the addon each check against the same two patterns: letters, digits, `-`, `_` and
+  `.`, ending in `.ogg`, `.wss` or `.wav`, and not beginning with a name Windows opens as a
+  device in place of a file, such as `CON.` or `COM1.`. No separator, colon or parent can be
+  written, and the addon resolves the name in the running mission's folder with the engine's
+  own command, so the engine opens a sound file in that folder or none. The addon reads nothing
+  from it. The patterns spell both cases of each letter, because Go's case-insensitive matching
+  also takes letters outside ASCII, such as the Kelvin sign for K.
 - `function_heads` is the one operation whose handler reads files. The addon reads the script files the
   game registered as functions that lie inside addons shipped with the game, and nothing else: it
   takes no path from the client, and a mod's, a mission's or a profile's file is never opened.
@@ -1332,7 +1337,9 @@ Measured in game 2.22.154089, in previews of a one-soldier VR mission.
   `commandChat`. Each of eleven lines spoken with `say` was in the recording once. A 2-second
   WAV written into the mission folder during the preview read 2 seconds through `soundParams`
   and a missing file 1; the game held the file until it exited. `regexMatch` matched whole
-  strings only and ignored case, and `count` gave a string's bytes.
+  strings only and ignored case, and `count` gave a string's bytes. `regexReplace` took `&` in
+  a replacement as itself, so the direct channel's escape gives the subtitle the markup it
+  expects; the subtitle's text could not be read back from any display.
 
 Not checked: how a line spoken with `say`, the direct channel's subtitle and the box's title
 look on screen, since a screenshot shows the scene without them and no person has looked;

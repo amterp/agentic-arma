@@ -1112,6 +1112,68 @@
     }
   },
   {
+    "name": "say rejects a sound named as a Windows device",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "CON.ogg"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a Windows device name in lower case with a second extension",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "nul.take-2.wav"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a sound name with a letter outside ASCII that folds to K",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "K.ogg"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say takes a sound name that only begins like a Windows device",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "console.ogg"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
     "name": "say rejects a line with no speaker",
     "wire": {
       "mode": "preview",
@@ -7313,6 +7375,14 @@
       "game_version": "2.22.154089",
       "input": "Evaluate \"x.OGG\" regexMatch \"^x[.]ogg$\", \"x.ogg\" regexMatch \"x[.]og\" and \"ax.oggb\" regexMatch \"x[.]ogg\", and count \"héllo\" beside count toArray \"héllo\".",
       "observed": "true, false and false: capitals matched a lower-case pattern, and a pattern that matched only part of the string did not match. count gave 6, the string's bytes, and count toArray gave 5, its characters."
+    }
+  },
+  {
+    "name": "regexReplace takes an ampersand in its replacement as itself",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Evaluate \"a\" regexReplace [\"a\", \"&amp;\"], (\"x<y&z\" regexReplace [\"&\", \"&amp;\"]) regexReplace [\"<\", \"&lt;\"] and \"a\" regexReplace [\"a\", \"$0$0\"]. Then speak \"a < b & c\" with say on the direct channel and look for the subtitle's text in every control of allDisplays and of every display the UI namespace holds, at once and 1.5 seconds later.",
+      "observed": "\"&amp;\", \"x&lt;y&amp;z\" and \"aa\": an ampersand in the replacement is itself, and $0 is the match, so the direct channel's escape gives the subtitle function the markup it expects. The subtitle's text was in no control found, so no wire case can read it back."
     }
   },
   {

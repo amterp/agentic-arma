@@ -329,6 +329,7 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 			g.hello = negotiation{header.ID, connection, g.Clock.Now()}
 			reply.Generation = g.generation
 			reply.Capabilities = g.capabilities()
+			reply.RecordingID = g.playthrough.id
 		}
 		g.reply(ticket, reply)
 		return
