@@ -3,13 +3,19 @@
   "alias": "decide-whether-aarma",
   "alias_explicit": false,
   "area": "meta",
-  "column": "backlog-hi",
+  "column": "review",
   "comments": [
     {
       "id": "c_38dUbSbFV",
       "body": "Owner, 2026-11-29: agrees with aarma voice fetch downloading a pinned, checksummed engine (asks where it comes from: GitHub releases for the engine, Hugging Face at a pinned revision for models) and wants room for users' own engines: 'if you have an exe file that represents the text-to-speech engine then that can just plug in. We can think a little bit about the API slash contract here. I don't want to overengineer it.'",
       "author": "Alexander Terp",
       "created_at_millis": 1795985816185
+    },
+    {
+      "id": "c_38eB9kcbM",
+      "body": "Decided by the owner; recorded in the voice build.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795987451925
     }
   ],
   "created_at_millis": 1795984343080,
@@ -17,13 +23,14 @@
   "description": "The project never downloads code; no-background-fetch allows fetching data in a command the user runs. A TTS model is data, the engine (sherpa-onnx, official builds with checksum.txt) is code. Options: extend the rule to a pinned, checksummed engine release fetched only by aarma voice fetch (recommended), or the user installs the engine as they do HEMTT and the CLI fetches only models.",
   "effort": "s",
   "id": "a_38csHTGYk",
-  "position": "ay",
+  "position": "Yzv",
   "provenance": "approved",
   "title": "Decide whether aarma voice fetch may download a pinned engine executable",
   "type": "chore",
-  "updated_at_millis": 1795985816221,
+  "updated_at_millis": 1795987451925,
   "history": [
     {"field":"column","value":"uncommitted","at":1795984343080},
-    {"field":"column","value":"backlog-hi","at":1795985816205}
+    {"field":"column","value":"backlog-hi","at":1795985816205},
+    {"field":"column","value":"review","at":1795987451907}
   ]
 }

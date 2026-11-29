@@ -7,7 +7,7 @@
     "a_38csHRMFi",
     "a_38csHTGYk"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
   "comments": [
     {
       "id": "c_38csHeQrA",
@@ -27,12 +27,13 @@
   "description": "Build aarma voice fetch/list/say/build: a Backend interface (text, voice, speed, style, pronunciations in; PCM out), Kokoro on sherpa-onnx first with a fake backend for tests, numbers spelled out and unknown words refused, a cache keyed on backend and request, a Go radio effect, a lip flap, a .bikb and a manifest, and sync extended to install generated audio. A script-dialogue recipe proven in the game. Needs a tier-2 design review from the other family.",
   "effort": "l",
   "id": "a_38csHZtgw",
-  "position": "ax",
+  "position": "Zn",
   "provenance": "approved",
   "title": "aarma voice: pre-baked dialogue behind a backend contract, Kokoro first",
   "type": "feature",
-  "updated_at_millis": 1795985816239,
+  "updated_at_millis": 1795987451886,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795984343135}
+    {"field":"column","value":"backlog-hi","at":1795984343135},
+    {"field":"column","value":"in-progress","at":1795987451886}
   ]
 }
