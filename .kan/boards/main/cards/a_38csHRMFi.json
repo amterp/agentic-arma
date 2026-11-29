@@ -3,13 +3,19 @@
   "alias": "voice-probe-in-the",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "next",
+  "column": "review",
   "comments": [
     {
       "id": "c_38csHbx5s",
       "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
       "author": "Alexander Terp",
       "created_at_millis": 1795984343150
+    },
+    {
+      "id": "c_38fz5exlI",
+      "body": "Done: 8 probe cases in cases.json. .bikb speech paths need a leading backslash; WAV at 22.05/24/44.1 kHz and Vorbis play; kbWasSaid turns true about 0.3 s after a line ends (and after 0.15 s for a missing file); a second kbTell queues; each radio sentence is one chat event in the recording carrying its subtitle.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795991754664
     }
   ],
   "created_at_millis": 1795984343053,
@@ -17,12 +23,13 @@
   "description": "Seven checks (about 40 minutes, the owner at the desktop for listening): which WAV rates and Vorbis play through say3D, playSound3D and a .bikb; what a kbTell line puts on screen and in the recording; whether kbWasSaid marks the audible start or end and turns true for a missing file; a generated lip flap against WaveToLip and none; line length under setAccTime and pause; whether playSound3D plays a file written after load, in the mission folder or under Local AppData; a radio-filtered line beside the vanilla radio.",
   "effort": "m",
   "id": "a_38csHRMFi",
-  "position": "aA",
+  "position": "Yzp",
   "provenance": "approved",
   "title": "Voice probe in the game: formats, kbTell timing, lip flap, files added mid-mission",
   "type": "research",
-  "updated_at_millis": 1795984343151,
+  "updated_at_millis": 1795991754685,
   "history": [
-    {"field":"column","value":"next","at":1795984343053}
+    {"field":"column","value":"next","at":1795984343053},
+    {"field":"column","value":"review","at":1795991754685}
   ]
 }

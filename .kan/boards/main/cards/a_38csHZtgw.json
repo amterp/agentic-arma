@@ -7,7 +7,7 @@
     "a_38csHRMFi",
     "a_38csHTGYk"
   ],
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38csHeQrA",
@@ -20,6 +20,12 @@
       "body": "Owner, 2026-11-29: pre-generated lines can use slower, more expressive engines; runtime lines a faster engine with trade-offs; a plug-in contract for an engine executable the user brings, without over-engineering; runtime generation out of the first version but expected soon after, so the contract should leave room for a low-latency or streaming backend.",
       "author": "Alexander Terp",
       "created_at_millis": 1795985816239
+    },
+    {
+      "id": "c_38fz5aCXM",
+      "body": "Built in 16 commits ending d0b9cce: aarma voice fetch (pinned sherpa-onnx 2.0.3 and the Kokoro int8 model, exact size and SHA-256, safe unpack into the user cache), voice list/say/build, a Backend contract with the Kokoro backend and a command backend for a program the user names in their own voice.json, numbers spelled out and unknown words refused with a pronounce map, the radio effect in Go, a .bikb with the leading-backslash paths the game needs, a manifest, sync installing .ogg/.wss/.wav/.bikb, and recipe script-dialogue proven in the game (tones as fixtures). Decisions voice-backends, dialogue-file, sync-assets (marked for review); no-background-fetch r3 owner-decided. Reviews: Gemini medium and Claude Opus, two rounds each, 3 P2s fixed. Not done: listening in the game, radio effect by ear, lip sync (no .lip written).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795991754625
     }
   ],
   "created_at_millis": 1795984343135,
@@ -30,13 +36,14 @@
   "labels": [
     "security"
   ],
-  "position": "Zn",
+  "position": "Yzq",
   "provenance": "approved",
   "title": "aarma voice: pre-baked dialogue behind a backend contract, Kokoro first",
   "type": "feature",
-  "updated_at_millis": 1795988583671,
+  "updated_at_millis": 1795991754646,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795984343135},
-    {"field":"column","value":"in-progress","at":1795987451886}
+    {"field":"column","value":"in-progress","at":1795987451886},
+    {"field":"column","value":"review","at":1795991754646}
   ]
 }

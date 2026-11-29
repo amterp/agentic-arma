@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "sync-could-mirror-a",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "uncommitted",
+  "created_at_millis": 1795991754715,
+  "creator": "Alexander Terp",
+  "description": "Today sync deletes nothing, so a dropped line's sound stays in the mission. Mirroring sound/dialogue/\u003ctopic\u003e/ would be sync's first deletion; the voice worker recommends leaving it for now.",
+  "effort": "s",
+  "id": "a_38fz5jxfx",
+  "position": "a3",
+  "provenance": "ai-proposed",
+  "title": "sync could mirror a topic's dialogue folder",
+  "type": "enhancement",
+  "updated_at_millis": 1795991754715,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1795991754715}
+  ]
+}

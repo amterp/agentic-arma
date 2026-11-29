@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "generate-lip-files",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "uncommitted",
+  "created_at_millis": 1795991754745,
+  "creator": "Alexander Terp",
+  "description": "The voice build writes no .lip file, so speakers' lips do not move with kbTell lines. A simple lip flap from the audio's loudness is possible; whether it looks right needs eyes.",
+  "effort": "s",
+  "id": "a_38fz5lwIP",
+  "position": "a4",
+  "provenance": "ai-proposed",
+  "title": "Generate .lip files for spoken dialogue",
+  "type": "enhancement",
+  "updated_at_millis": 1795991754745,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1795991754745}
+  ]
+}
