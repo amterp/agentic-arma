@@ -372,7 +372,8 @@ const (
 )
 
 var scenarioStepNames = []string{"route", "owner", "roles", "settings", "crew", "save", "sync", "connections_reloaded", "roles_reloaded",
-	"settings_reloaded", "preview_start", "roles_held", "settings_held", "crew_held", "held", "released", "preview_end"}
+	"settings_reloaded", "preview_start", "roles_held", "settings_held", "crew_held", "held", "released", "preview_end",
+	"save_before_preview", "plain_preview", "save_after_preview"}
 
 // scenario proves in one preview that what the scenario commands set up
 // works, beyond reading back: a waypoint waits for the trigger it is tied
@@ -383,7 +384,7 @@ var scenarioStepNames = []string{"route", "owner", "roles", "settings", "crew", 
 // seat, and a unit's init seats it in that vehicle.
 func (l *lap) scenario() {
 	const lapName = "scenario"
-	var waitingTriggerID, ownedTriggerID, bystanderID, ownerID string
+	var waitingTriggerID, ownedTriggerID, bystanderID, ownerID, revisionBeforePreview string
 	var revisionSynced, previewSerial, previewRequestID string
 	created := func(args ...string) (string, error) {
 		placed, err := l.inWorkspace(args...)
@@ -634,6 +635,42 @@ func (l *lap) scenario() {
 				err = expect(ended, "mode", "eden")
 			}
 			return "", err
+		},
+		// A preview leaves the editor camera changed by float noise, and
+		// the mission file stores the camera. These three require that a
+		// save after a preview, with nothing edited, writes the same bytes.
+		"save_before_preview": func() (string, error) {
+			saved, err := l.inWorkspace("save")
+			if err == nil {
+				err = expect(saved, "outcome", "saved")
+			}
+			revisionBeforePreview = fmt.Sprint(saved["revision_sha256"])
+			return revisionBeforePreview, err
+		},
+		"plain_preview": func() (string, error) {
+			started, err := l.inWorkspace("preview", "start")
+			if err == nil {
+				err = expect(started, "revision_ran", "confirmed")
+			}
+			if err != nil {
+				return "", err
+			}
+			serial, _ := started["preview_serial"].(float64)
+			ended, err := l.bridge("preview", "end", "--preview-serial", strconv.Itoa(int(serial)), "--request-id", fmt.Sprint(started["preview_request_id"]))
+			if err == nil {
+				err = expect(ended, "mode", "eden")
+			}
+			return "", err
+		},
+		"save_after_preview": func() (string, error) {
+			saved, err := l.inWorkspace("save")
+			if err == nil {
+				err = errors.Join(expect(saved, "outcome", "saved"), expect(saved, "contents_changed", false))
+			}
+			if err == nil && fmt.Sprint(saved["revision_sha256"]) != revisionBeforePreview {
+				err = fmt.Errorf("the save after a preview gave revision %v, and the save before it %s", saved["revision_sha256"], revisionBeforePreview)
+			}
+			return fmt.Sprint(saved["revision_sha256"]), err
 		},
 	}
 	for _, stepName := range scenarioStepNames {

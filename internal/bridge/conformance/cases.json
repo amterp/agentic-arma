@@ -6347,6 +6347,22 @@
     }
   },
   {
+    "name": "a preview changes the saved mission only in the editor camera's direction",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Save, save again, preview and end it, save twice, preview and end it, save; compare the mission file after each save. Then record the editor camera's position, direction and up vector before a preview, set them back after it, and save; twice. Then set them back inside the editor's preview-end event instead, and save.",
+      "observed": "The mission file was text. Two saves in a row were byte-identical. A save after a preview differed only in the editor camera's direction, up and aside entries: components of about 1e-7 where zeros had been, and on the next preview zeros again, alternating. A camera whose loaded direction was not at unit length came back at unit length. No entity, ID or mission attribute changed. With the camera set back after each preview, the save was byte-identical to the one before the preview, both times. Setting a direction that is not at unit length holds it at unit length. Set back inside the preview-end event, the camera did not hold: the save after the preview differed as before. Set back just before the save, it held across one preview and across three previews in a row."
+    }
+  },
+  {
+    "name": "a placed entity's height comes back off by one float step of its height above sea level",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place a soldier, a car, a helipad and a container through the place operation at heights 0, 2 and 25 above terrain: on flat VR ground and on Stratis at spots 5.6, 37, 64, 108, 232 and 257 meters above sea level. Edit a position and add a waypoint at the same spots. Place a soldier and a car at a building's position and a soldier at sea.",
+      "observed": "On VR every position read back as asked. On Stratis the east and north always read back as asked, and the height differed at some spots by exactly one 32-bit float step of the height above sea level: 4.8e-7 at 5.6 m, 3.8e-6 at 37 m, 1.5e-5 at 257 m; elsewhere it was exact. The class made no difference. An attribute write of a position and an added waypoint showed the same steps. The entities at a building's position and at sea read back exactly as asked: the editor moved neither."
+    }
+  },
+  {
     "name": "mission_end closes the death screen of a preview whose player died",
     "wire": {
       "operation": "preview_start",

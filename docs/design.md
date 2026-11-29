@@ -974,6 +974,22 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     `place --crewed` is the typed route, and an existing unit is seated by its init, which a
     preview showed working for a unit placed before its vehicle. The suite's scenario steps
     repeat both.
+  - A preview changed nothing in the saved mission but the editor camera: its direction vectors
+    came back with float noise of about 1e-7, so the next save differed with nothing edited and
+    the workspace's revision moved. Entities, IDs and mission attributes were byte-identical.
+    Setting the camera back to what it was before the preview made the next save byte-identical,
+    but not when set as the preview ends: the editor sets the camera again after that event. So
+    the addon keeps the camera before a preview and, before a save through the bridge, gives a
+    camera that still stands there and looks the same way to within the noise its kept vectors
+    back. A camera the user moved is left alone. The engine brings the vectors to unit length
+    when they are set, and a camera loaded from a file may not be at unit length, so the save
+    sets any other camera to itself first. A save made in Eden's own menu does neither. The
+    suite saves, previews, saves again and requires the same revision.
+  - A height above terrain came back off by one 32-bit float step of the height above sea level:
+    4.8e-7 m at 5.6 m, 3.8e-6 m at 37 m, 1.5e-5 m at 257 m, the same for a unit, a vehicle and a
+    static object, and never on flat VR ground or on the horizontal axes. A unit placed inside a
+    building or at sea was not moved. So `place`, `waypoint add` and `edit position` treat a
+    height within 2^-10 m, the float step up to 16 km, as the height asked, and say so in a note.
   - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
     another group removed the emptied group.
   - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).

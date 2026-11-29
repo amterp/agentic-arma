@@ -61,6 +61,7 @@ class CfgFunctions {
             class edenConnect {};
             class edenConnections {};
             class edenRoles {};
+            class editorCamera {};
             class edenMissionGet {};
             class edenMissionSet {};
             class edenMissionNames {};

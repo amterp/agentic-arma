@@ -25,6 +25,7 @@ switch (_kind) do {
     case "load": {
         "aarma_loads" call _count;
         uiNamespace setVariable ["aarma_clean", _changes];
+        uiNamespace setVariable ["aarma_camera", nil];
         uiNamespace setVariable ["aarma_preview_pending", []];
         uiNamespace setVariable ["aarma_preview_candidate", []];
     };
@@ -32,6 +33,7 @@ switch (_kind) do {
     // Starting a preview raises a history change of its own. Whatever was
     // counted between these two events is the preview's, not an edit.
     case "before_preview": {
+        ["keep"] call (uiNamespace getVariable "aarma_fnc_editorCamera");
         uiNamespace setVariable ["aarma_before_preview", uiNamespace getVariable ["aarma_changes", 0]];
         // Every announcement replaces the last and uses up the pending
         // start, so one nobody asked the bridge for names no request.

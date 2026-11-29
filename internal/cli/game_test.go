@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -307,7 +308,10 @@ func (h *fakeHost) modelMission() {
 	// The stand-in mission file names a scene the host keeps, since a
 	// copy of the file must open as the same scene.
 	eden.OnSave = func() {
-		h.scenes = append(h.scenes, eden.Scene())
+		// A save with nothing edited writes the bytes the last one did.
+		if scene := eden.Scene(); len(h.scenes) == 0 || !reflect.DeepEqual(scene, h.scenes[len(h.scenes)-1]) {
+			h.scenes = append(h.scenes, scene)
+		}
 		_ = os.WriteFile(filepath.Join(eden.MissionDir, "mission.sqm"), []byte("scene="+strconv.Itoa(len(h.scenes)-1)), 0o600)
 	}
 	eden.OnOpen = func(missionDir string) {
