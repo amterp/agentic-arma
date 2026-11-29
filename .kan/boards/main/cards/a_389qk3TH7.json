@@ -3,13 +3,19 @@
   "alias": "tie-a-preview-to-the",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38BjBe8bi",
       "body": "Measured in the game (2.22): Eden raises its before-preview event after the addon's preview call returns, on the same frame, 3 to 5 ms later. The first design set the request ID only for the duration of the call and would never have confirmed a preview. It is being redesigned around the measurement before it lands.",
       "author": "Alexander Terp",
       "created_at_millis": 1795919644942
+    },
+    {
+      "id": "c_38CHaDxvE",
+      "body": "Landed against the fake, built on two real-game probes (decision recorded with what remains possible): a new read, preview_origin, names the request that started the running preview. The addon credits a preview to a request only when the request's call, the first before-preview event and the preview event share one frame number and the editor's change count did not move in between; the pump handles no further request on that frame. aarma test never sets up, judges or ends a preview that is not confirmed as its own, and needs the capability; preview start reports preview_origin; preview end takes --request-id. Still owed: the conformance cases for it run in the real game.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795920967131
     }
   ],
   "created_at_millis": 1795915168798,
@@ -20,13 +26,14 @@
   "labels": [
     "security"
   ],
-  "position": "Zh",
+  "position": "ZX",
   "provenance": "agent-approved",
   "title": "Tie a preview to the request that started it",
   "type": "bug",
-  "updated_at_millis": 1795919644942,
+  "updated_at_millis": 1795920967145,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795915168798},
-    {"field":"column","value":"in-progress","at":1795917051660}
+    {"field":"column","value":"in-progress","at":1795917051660},
+    {"field":"column","value":"review","at":1795920967145}
   ]
 }
