@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/drive"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/workspace"
 	"github.com/amterp/ra"
@@ -103,8 +105,10 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	options := command.options(deps)
 	options.Mission, options.Mods, options.OwnProfile = *command.mission, *command.mods, *command.ownProfile
 	var selected workspace.Mission
+	var active workspace.ActiveMission
 	if options.Mission != "" || *command.workspaceName != "" {
-		active, err := command.selectMission(ctx, deps)
+		var err error
+		active, err = command.selectMission(ctx, deps)
 		if err != nil {
 			fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
 			return exitFailed
@@ -132,7 +136,21 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	fmt.Fprintf(stdout, "Started the game.\nstage: %s\n", launchStage(launched, err))
 	printLaunched(stdout, launched)
 	if selected.Workspace != "" {
-		fmt.Fprintf(stdout, "workspace: %s\nrevision_sha256: %s\n", selected.Workspace, selected.RevisionSHA256)
+		revision := selected.RevisionSHA256
+		if err == nil && launched.Bridge.Mode == string(protocol.Eden) {
+			settled, settledRevision := settle(ctx, settleDriver(deps, launched.Process.PID), active)
+			if settledRevision != "" {
+				revision = settledRevision
+			}
+			fmt.Fprintf(stdout, "settling_save: %s\n", settled.Outcome)
+			if settled.ContentsChanged != nil {
+				fmt.Fprintf(stdout, "settling_save_changed_contents: %t\n", *settled.ContentsChanged)
+			}
+			if settled.Message != "" {
+				fmt.Fprintf(stderr, "%s launch: warning: %s\n", name, settled.Message)
+			}
+		}
+		fmt.Fprintf(stdout, "workspace: %s\nrevision_sha256: %s\n", selected.Workspace, revision)
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
@@ -157,6 +175,19 @@ func (command launchCommand) selectMission(ctx context.Context, deps Dependencie
 		return workspace.ActiveMission{}, fmt.Errorf("mission %q is outside the workspace root. Use --workspace or pass --allow-original-mission explicitly", filepath.Clean(*command.mission))
 	}
 	return active, err
+}
+
+// settleSeconds bounds the settling save after a launch; a save of a
+// mission Eden has just loaded took about a second.
+const settleSeconds = 30
+
+func settleDriver(deps Dependencies, pid uint32) drive.Driver {
+	bridge := deps.Bridge
+	if bridge.Dial == nil {
+		bridge = client.NewLocal()
+	}
+	return drive.Driver{Bridge: bridge, PID: pid, Sleep: deps.Clock.Sleep, Now: deps.Clock.Now,
+		Deadline: deps.Clock.Now().Add(settleSeconds * time.Second)}
 }
 
 func launchStage(launched game.Launched, err error) string {

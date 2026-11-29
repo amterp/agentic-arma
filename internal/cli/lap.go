@@ -31,8 +31,8 @@ type lap struct {
 
 const lapLogCursor = "game-suite"
 
-var lapStepNames = []string{"log_cursor", "edit", "place", "group", "waypoint", "trigger", "save", "revision", "sync", "trigger_reloaded",
-	"checkpoint", "preview_start", "wait", "trigger_fired", "log_range", "screenshot", "preview_end"}
+var lapStepNames = []string{"log_cursor", "edit", "place", "group", "waypoint", "trigger", "save", "revision", "sync", "save_after_sync",
+	"trigger_reloaded", "checkpoint", "preview_start", "wait", "trigger_fired", "log_range", "screenshot", "preview_end"}
 
 // lapTrigger is one trigger a lap places. Only the first should fire: the
 // second waits for a side with no unit in the mission, and the third is
@@ -298,10 +298,20 @@ func (l *lap) once(lapName, value string) {
 			}
 			synced, err := l.bridge("sync", l.workspace, dir, "--workspace-root", l.workspaceRoot)
 			if err == nil {
-				err = errors.Join(expect(synced, "outcome", "selected"), expect(synced, "opened_in_game", true))
+				settling, _ := synced["settling_save"].(map[string]any)
+				err = errors.Join(expect(synced, "outcome", "selected"), expect(synced, "opened_in_game", true), expect(settling, "outcome", "saved"))
 			}
 			revisionSynced, _ = synced["revision_sha256"].(string)
 			return fmt.Sprintf("copied %v bytes in %v ms, Eden loaded the copy in %v ms", synced["copied_bytes"], synced["copy_elapsed_ms"], synced["eden_load_elapsed_ms"]), err
+		},
+		// Eden's first save after it opens a mission rewrites it with
+		// nothing edited, and sync makes that save itself.
+		"save_after_sync": func() (string, error) {
+			saved, err := l.inWorkspace("save")
+			if err == nil {
+				err = errors.Join(expect(saved, "outcome", "saved"), expect(saved, "contents_changed", false), expect(saved, "revision_sha256", revisionSynced))
+			}
+			return fmt.Sprint(saved["revision_sha256"]), err
 		},
 		// Eden has loaded the mission from the synced copy's file, so what
 		// it holds now is what the saved file carried.

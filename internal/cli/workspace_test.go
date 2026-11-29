@@ -111,7 +111,11 @@ type copyResult struct {
 	Outcome      string `json:"outcome"`
 	OpenedInGame bool   `json:"opened_in_game"`
 	Scenario     string `json:"scenario"`
-	Message      string `json:"message"`
+	SettlingSave *struct {
+		Outcome         string `json:"outcome"`
+		ContentsChanged *bool  `json:"contents_changed"`
+	} `json:"settling_save"`
+	Message string `json:"message"`
 }
 
 // A sync or a restore beside a running game has Eden open the new copy
@@ -165,13 +169,23 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	created := workspaceJSON[workspace.Mission](t, run(0, "workspace", "create", "lap", source))
 	run(0, "checkpoint", "create", "lap", "before")
 	host.appears = startedProcess(root, bridgetest.PID)
-	run(0, "launch", "--workspace", "lap", "--profile-dir", profile)
+	// Eden's first save after a load rewrites the mission with nothing
+	// edited; its sourceName follows the name the copy was opened under.
+	eden.OnSave = func() {
+		writeWorkspaceFile(t, eden.MissionDir, "mission.sqm", "editor data from "+filepath.Base(filepath.Dir(eden.MissionDir)))
+	}
+	launched := run(0, "launch", "--workspace", "lap", "--profile-dir", profile)
+	if !strings.Contains(launched, "settling_save: saved\nsettling_save_changed_contents: true\n") ||
+		!strings.Contains(launched, "revision_sha256: "+selected().RevisionSHA256) || selected().RevisionSHA256 == created.RevisionSHA256 {
+		t.Fatalf("launch did not settle the revision: %s; workspace: %+v", launched, selected())
+	}
+	settledAtLaunch := selected()
 
 	if diagnostic := run(3, "edit", "1", "name", `"x"`, "--workspace", "other"); !strings.Contains(diagnostic, "other") {
 		t.Fatalf("edit for a workspace that does not exist: %s", diagnostic)
 	}
 	run(0, "edit", "1", "name", `"alpha"`, "--workspace", "lap")
-	if diagnostic := run(1, "sync", "lap", scripts); !strings.Contains(diagnostic, "not saved") || selected() != created {
+	if diagnostic := run(1, "sync", "lap", scripts); !strings.Contains(diagnostic, "not saved") || selected() != settledAtLaunch {
 		t.Fatalf("sync over an unsaved editor: %s", diagnostic)
 	}
 	unsaved := workspaceJSON[map[string]any](t, run(1, "preview", "start", "--workspace", "lap"))
@@ -179,9 +193,8 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 		t.Fatalf("preview of an unsaved editor: %v", unsaved)
 	}
 	run(0, "preview", "end")
-	eden.OnSave = func() { writeWorkspaceFile(t, filepath.Dir(created.MissionPath), "mission.sqm", "saved editor data") }
 	saved := workspaceJSON[map[string]any](t, run(0, "save", "--workspace", "lap"))
-	if saved["revision_sha256"] != selected().RevisionSHA256 || saved["revision_sha256"] == created.RevisionSHA256 {
+	if saved["revision_sha256"] != selected().RevisionSHA256 || saved["revision_sha256"] != settledAtLaunch.RevisionSHA256 {
 		t.Fatalf("save: %v, workspace: %+v", saved, selected())
 	}
 
@@ -189,6 +202,9 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	if !synced.OpenedInGame || synced.Outcome != "selected" || selected() != synced.Mission ||
 		!sameFile(t, filepath.Join(eden.MissionDir, "mission.sqm"), synced.MissionPath) {
 		t.Fatalf("sync: %+v, Eden has %s", synced, eden.MissionDir)
+	}
+	if synced.SettlingSave == nil || synced.SettlingSave.Outcome != "saved" || !*synced.SettlingSave.ContentsChanged {
+		t.Fatalf("sync did not settle the revision: %+v", synced.SettlingSave)
 	}
 	assertWorkspaceFile(t, filepath.Dir(created.MissionPath), "init.sqf", "old script")
 	assertWorkspaceFile(t, eden.MissionDir, "init.sqf", "new script")
@@ -224,7 +240,8 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	eden.OpenStalls = false
 
 	restored := workspaceJSON[copyResult](t, run(0, "restore", "lap", "before"))
-	if !restored.OpenedInGame || restored.RevisionSHA256 != created.RevisionSHA256 || selected() != restored.Mission ||
+	if !restored.OpenedInGame || restored.SettlingSave == nil || restored.SettlingSave.Outcome != "saved" ||
+		restored.RevisionSHA256 == created.RevisionSHA256 || selected() != restored.Mission ||
 		!sameFile(t, filepath.Join(eden.MissionDir, "mission.sqm"), restored.MissionPath) {
 		t.Fatalf("restore: %+v, Eden has %s", restored, eden.MissionDir)
 	}

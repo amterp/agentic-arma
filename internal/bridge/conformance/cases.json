@@ -6355,6 +6355,14 @@
     }
   },
   {
+    "name": "Eden's first save after it loads a mission can change it with nothing edited",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "On Stratis, place a soldier and a car through the place operation, save, and save again. Stop the game, launch the workspace and save. Preview and end it, and save. Sync a one-line init.sqf and save. Stop the game, launch the workspace and save. Compare the mission file after each save.",
+      "observed": "Two saves in a row were byte-identical. The first save after the relaunch differed in one line: the car's angles changed from -0 to 0. The save after the preview was byte-identical. The first save after the sync differed in one line: sourceName changed from the workspace's name to the name of the profile link the copy was opened under. The first save after the next launch changed it back. No atlOffset line appeared."
+    }
+  },
+  {
     "name": "the editor sets its camera a few frames after the preview-end event",
     "probe": {
       "game_version": "2.22.154089",

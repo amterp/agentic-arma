@@ -27,7 +27,7 @@ Each step is one `aarma` command. `<ws>` is a workspace made with `aarma workspa
 | Group | `group <group> <unit> --workspace <ws>` | The unit is in the group |
 | Waypoint | `waypoint add <group> <type> <position> --workspace <ws>` | The group's route has the waypoint |
 | Save | `save --workspace <ws>` | The game reported the save, the file changed, and the workspace's new revision |
-| Sync | `sync <ws> <scripts folder>` | A new copy with the scripts is open in Eden and selected |
+| Sync | `sync <ws> <scripts folder>` | A new copy with the scripts is open in Eden, selected, and saved once so its revision is settled |
 | Checkpoint | `checkpoint create <ws> <name>` | A copy of the revision to return to |
 | Preview | `preview start --workspace <ws>` | The preview runs, and which revision it ran |
 | Wait | `wait <condition>` | One named condition holds in the running mission |

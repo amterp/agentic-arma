@@ -142,21 +142,80 @@ func (flags workspaceFlags) hold(ctx context.Context, deps Dependencies, d drive
 	if err != nil {
 		return held{}, d, err
 	}
-	state, err := d.EditorState(ctx, status, needs...)
+	mission, guarded, err := holdOpen(ctx, d, status, active, exact, needs...)
 	if err != nil {
 		active.Close()
+	}
+	return mission, guarded, err
+}
+
+// holdOpen is hold for a workspace the caller has already locked.
+func holdOpen(ctx context.Context, d drive.Driver, status client.Status, active workspace.ActiveMission, exact bool,
+	needs ...protocol.Operation) (held, drive.Driver, error) {
+	state, err := d.EditorState(ctx, status, needs...)
+	if err != nil {
 		return held{}, d, err
 	}
 	if !sameMission(state.MissionDir, active.MissionPath) {
-		active.Close()
 		return held{}, d, &refused{fmt.Sprintf("Eden has %q open, which is not workspace %q's selected mission %s. Open it with `restore` or `launch --workspace`",
-			state.MissionDir, *flags.workspace, active.MissionPath)}
+			state.MissionDir, active.Workspace, active.MissionPath)}
 	}
 	d = d.Expecting(state)
 	if !exact {
 		d.Expect.ChangeSerial = nil
 	}
 	return held{active, state}, d, nil
+}
+
+// settlingSave is the save a command makes once Eden has opened a
+// workspace's copy. Eden's first save after it loads a mission can rewrite
+// it with nothing edited: the mission's sourceName becomes the name the
+// copy was opened under, and a -0 can become 0. Without this save, the
+// first save of the session would move the revision.
+type settlingSave struct {
+	// Outcome is a save's outcome, or "not_saved" when none was made.
+	Outcome         string `json:"outcome"`
+	ContentsChanged *bool  `json:"contents_changed,omitempty"`
+	Message         string `json:"message,omitempty"`
+}
+
+// settle saves the locked workspace's selected mission if Eden has it open
+// with nothing unsaved, and returns the revision after the save, or ""
+// when there was no confirmed save.
+func settle(ctx context.Context, d drive.Driver, active workspace.ActiveMission) (settlingSave, string) {
+	unsettled := func(outcome, why string) (settlingSave, string) {
+		return settlingSave{Outcome: outcome, Message: why + " The first save may change the mission with nothing edited, and move its revision. Run `save --workspace " + active.Workspace + "` before taking a revision as settled."}, ""
+	}
+	status, err := d.Status(ctx)
+	if err != nil {
+		return unsettled("not_saved", "The bridge did not answer, so the mission Eden opened was not saved: "+err.Error()+".")
+	}
+	if status.Mode != protocol.Eden {
+		return unsettled("not_saved", fmt.Sprintf("The game is in %q, so the mission Eden opened was not saved.", status.Mode))
+	}
+	// Exact: an edit made since the load refuses the save, so nobody's
+	// change is saved for them.
+	mission, guarded, err := holdOpen(ctx, d, status, active, true, protocol.EdenSave)
+	if err != nil {
+		return unsettled("not_saved", "The mission Eden has open was not confirmed to be the workspace's, so it was not saved: "+err.Error()+".")
+	}
+	if mission.state.ChangeSerial != mission.state.CleanSerial {
+		return unsettled("not_saved", "Eden holds changes nobody has saved, so the mission was not saved for them.")
+	}
+	saved, err := saveMission(ctx, guarded, status)
+	if err != nil {
+		return unsettled("not_saved", "The save was not confirmed: "+err.Error()+".")
+	}
+	if saved.Outcome != "saved" {
+		return unsettled(saved.Outcome, saved.Message)
+	}
+	report := settlingSave{Outcome: saved.Outcome, ContentsChanged: &saved.Changed}
+	revision, err := active.Revision(ctx)
+	if err != nil {
+		report.Message = "The mission was saved, and the workspace's revision could not be read afterward: " + err.Error()
+		return report, ""
+	}
+	return report, revision
 }
 
 const revisionConfirmed = "confirmed"
@@ -210,6 +269,27 @@ type copyOpener struct {
 	// copying, and Eden finished loading.
 	copiedBytes                 int64
 	began, copied, loadedByEden time.Time
+	settled                     *settlingSave
+}
+
+// settle makes the settling save once Eden has opened the selected copy,
+// and returns the mission with the revision that save left.
+func (o *copyOpener) settle(ctx context.Context, store workspace.Store, mission workspace.Mission) workspace.Mission {
+	if o.scenario == "" {
+		return mission
+	}
+	active, err := store.Active(ctx, mission.Workspace)
+	if err != nil {
+		o.settled = &settlingSave{Outcome: "not_saved", Message: "The workspace could not be locked for the save after the open: " + err.Error() + ". Run `save --workspace " + mission.Workspace + "` before taking a revision as settled."}
+		return mission
+	}
+	defer active.Close()
+	report, revision := settle(ctx, o.driver, active)
+	o.settled = &report
+	if revision != "" {
+		mission.MissionPath, mission.RevisionSHA256 = active.MissionPath, revision
+	}
+	return mission
 }
 
 func treeBytes(dir string) (total int64) {
@@ -327,9 +407,10 @@ func (o *copyOpener) result(stdout, stderr io.Writer, command string, mission wo
 		// and one mission load in Eden.
 		CopiedBytes   *int64 `json:"copied_bytes,omitempty"`
 		CopyElapsedMS *int64 `json:"copy_elapsed_ms,omitempty"`
-		LoadElapsedMS *int64 `json:"eden_load_elapsed_ms,omitempty"`
-		Message       string `json:"message,omitempty"`
-	}{Mission: mission, Outcome: "selected", OpenedInGame: o.scenario != "", Scenario: o.scenario, Message: o.note}
+		LoadElapsedMS *int64        `json:"eden_load_elapsed_ms,omitempty"`
+		SettlingSave  *settlingSave `json:"settling_save,omitempty"`
+		Message       string        `json:"message,omitempty"`
+	}{Mission: mission, Outcome: "selected", OpenedInGame: o.scenario != "", Scenario: o.scenario, SettlingSave: o.settled, Message: o.note}
 	if !o.copied.IsZero() {
 		copyMS := o.copied.Sub(o.began).Milliseconds()
 		output.CopiedBytes, output.CopyElapsedMS = &o.copiedBytes, &copyMS
@@ -397,6 +478,9 @@ func (c restoreCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 	}
 	opener := &copyOpener{deps: deps, driver: d, discardUnsaved: *c.discardUnsaved, began: d.Now()}
 	mission, err := store.Restore(ctx, *c.workspace, *c.checkpoint, opener.open)
+	if err == nil {
+		mission = opener.settle(ctx, store, mission)
+	}
 	return opener.result(stdout, stderr, "restore", mission, err)
 }
 

@@ -209,6 +209,9 @@ func (c syncCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if err == nil && opener.scenario == "" && opener.note == "" {
 		opener.note = "The scripts change nothing in the selected mission, so no copy was made."
 	}
+	if err == nil {
+		mission = opener.settle(ctx, store, mission)
+	}
 	return opener.result(stdout, stderr, "sync", mission, err)
 }
 

@@ -1000,6 +1000,13 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     the engine brings vectors to unit length when they are set. A save or a load retires the kept
     camera, and a camera the user moved is left alone. The suite saves, previews, saves again
     through the bridge and then through Eden's menu, and requires the same revision.
+  - Eden's first save after it loads a mission can change the file with nothing edited. A
+    relaunch's first save wrote a car's angle of -0 as 0. A sync's first save wrote the mission's
+    `sourceName` as the name of the link the copy was opened under, and the next launch's first
+    save wrote it back as the folder's name. A preview alone changed nothing. So
+    `launch --workspace`, `sync` and `restore` save once after Eden opens the workspace's copy,
+    unless Eden holds an unsaved change, and report the revision after that save. The suite saves
+    again after each sync and requires that nothing changed.
   - A height above terrain came back off by a 32-bit float rounding step of the heights above
     sea level it is derived from: 4.8e-7 m at 5.6 m, 3.8e-6 m at 37 m, 1.5e-5 m at 257 m, the
     same for a unit, a vehicle and a static object, and never on flat VR ground or on the horizontal axes. A unit placed inside a

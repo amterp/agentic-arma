@@ -426,7 +426,11 @@ mission root. Pass the files to install, or omit the file list to install all su
 and includes in the staging folder. Arma holds mission files it has read against writes until
 exit, so sync opens a new copy. `mission_path` and `revision_sha256` describe the selected copy.
 `outcome: selected` and `opened_in_game: true` confirm the new copy is selected and Eden opened
-it. `scenario` is the name Eden opened. `copied_bytes`, `copy_elapsed_ms`, and
+it. Eden's first save after it opens a mission can change the file with nothing edited, so sync
+and restore then save once. `settling_save.outcome: saved` confirms that save, and
+`revision_sha256` is the revision after it. Any other outcome comes with a `message`: run
+`save --workspace` before you take the revision as settled. `launch --workspace` makes the same
+save and prints `settling_save`. `scenario` is the name Eden opened. `copied_bytes`, `copy_elapsed_ms`, and
 `eden_load_elapsed_ms` say what it cost. A no-op sync can select the existing copy without making
 or opening another. When the game is stopped, the CLI can select a new copy for the next launch.
 
@@ -659,11 +663,11 @@ change or confirmation is unavailable, read `revision_ran_detail` and
 `revision_sha256_at_end`. The verdict is `incomplete` even if individual assertions passed.
 
 `mission.save_changed_contents: true` means the test's save wrote different bytes from the files
-on disk. It can appear once, with no edit, on the first save after a mission's units have run in a
-preview or the mission was reloaded: Eden then writes height offsets of well under a millimeter
-(`atlOffset`) for units that settled onto the ground (`aarma notes show
-save-after-settle-writes-atloffset`). Later saves keep the revision. Either way the verdict's
-`revision_sha256` is the files its preview ran. A change you did not expect at any other time
+on disk. Eden's first save after it loads a mission can change the file with nothing edited, so
+`launch --workspace`, `sync` and `restore` make that save themselves
+(`aarma notes show save-after-settle-writes-atloffset`). If their `settling_save` is not `saved`,
+the test's save may be that first one; run `save --workspace` before the test. Either way the
+verdict's `revision_sha256` is the files its preview ran. Any other change you did not expect
 means Eden held an edit.
 
 | Verdict and exit for a full run | What to report |

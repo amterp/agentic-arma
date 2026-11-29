@@ -1,8 +1,8 @@
 {
   "version": 1,
   "id": "save-after-settle-writes-atloffset",
-  "claim": "The first Eden save after a mission's units have run in a preview, or after the mission was reloaded, can change mission.sqm with no edit. On Stratis, three placed units (two soldiers and a car) gained atlOffset lines of -4.5e-06 m and 0.00034 m between a checkpoint taken after sync and the next session's first save, so the workspace's revision changed once. Saves after that, across an aarma test, a manual preview and a relaunch of the game, kept the revision.",
+  "claim": "Eden's first save after it loads a mission can change mission.sqm with nothing edited, once; later saves keep the bytes. On Stratis it wrote atlOffset lines of -4.5e-06 m and 0.00034 m for three placed units after a sync and a relaunch. In another mission a relaunch's first save wrote a car's angle of -0 as 0, a sync's first save wrote sourceName as the name of the profile link the copy was opened under, and the next launch's first save wrote it back as the folder's name. A preview alone changed nothing. So launch --workspace, sync and restore save once after Eden opens the workspace's copy and report it as settling_save; a mission Eden opens any other way needs a save before its revision is taken as settled.",
   "game_version": "2.22.154089",
   "checked_on": "2026-11-29",
-  "source": "docs/scenario-tests.md, the paragraph on save_changed_contents."
+  "source": "docs/scenario-tests.md, the paragraph on save_changed_contents. docs/design.md, the finding on Eden's first save after a load. internal/bridge/conformance/cases.json, Eden's first save after it loads a mission."
 }
