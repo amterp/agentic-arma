@@ -382,16 +382,17 @@ const (
 
 // closeLog reads the range for script errors and ends it where the reading
 // stopped, so the errors recorded are the errors in the range. It reads no
-// further than the report's size when it is called, plus the entry being
-// written there: a preview left running can log faster than a reader reads.
+// further than the page that reaches the report's size at the first read,
+// plus the entry being written there: a preview left running can log faster than a reader reads.
 func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, logEnd logPosition) {
 	if log.StartByte == nil {
 		return
 	}
-	file, sizeBytes := logEnd()
-	if file != "" && file != log.File {
-		log.EndFile, sizeBytes = file, nil
+	if file, _ := logEnd(); file != "" && file != log.File {
+		log.EndFile = file
 	}
+	// The size of the report at the first read, which is where paging stops.
+	var sizeBytes *int64
 	found := &scenario.LogErrors{Entries: []scenario.LogEntry{}}
 	log.ScriptErrors = found
 	from, omittedBytes := *log.StartByte, int64(0)
@@ -409,8 +410,11 @@ func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, l
 			found.Add(entry.StartByte, entry.EndByte, entry.Text)
 		}
 		omittedBytes += page.OmittedBytes
+		if sizeBytes == nil {
+			sizeBytes = &page.SizeBytes
+		}
 		stuck := page.More && page.NextByte == from
-		if page.More && !stuck && (sizeBytes == nil || page.NextByte < *sizeBytes) {
+		if page.More && !stuck && page.NextByte < *sizeBytes {
 			from = page.NextByte
 			continue
 		}
