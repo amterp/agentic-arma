@@ -438,9 +438,9 @@ confirm the save. `contents_changed: false` can still be a confirmed rewrite wit
 whole mission folder. If the save is indeterminate, recover before syncing or checkpointing it.
 
 Edit scripts in a staging directory outside the selected copy. Keep paths relative to the
-mission root. Pass the files to install, or omit the file list to install all supported scripts
-and includes in the staging folder. Arma holds mission files it has read against writes until
-exit, so sync opens a new copy. `mission_path` and `revision_sha256` describe the selected copy.
+mission root. Pass the files to install, or omit the file list to install every script, include,
+sound (`.ogg`, `.wss`, `.wav`) and conversation file (`.bikb`) in the staging folder. Arma
+holds mission files it has read against writes until exit, so sync opens a new copy. `mission_path` and `revision_sha256` describe the selected copy.
 `outcome: selected` and `opened_in_game: true` confirm the new copy is selected and Eden opened
 it. Eden's first save after it opens a mission can change the file with nothing edited, so sync
 and restore then save once. `settling_save.outcome: saved` confirms that save, and
@@ -486,6 +486,7 @@ test that proves it.
 | `script-briefing` | Add briefing entries to the map screen |
 | `script-description-ext` | Name the mission and its author, and set the loading-screen text |
 | `script-message` | Show the player a hint, system text or radio text |
+| `script-dialogue` | Play spoken lines with subtitles, one after another (see Spoken dialogue) |
 
 ```sh
 aarma notes show script-task
@@ -528,8 +529,32 @@ call lets it end the mission. A test kills the player in `setup` and asserts the
 `aarma test` and `preview end` end such a preview by closing the screen, and the game returns to
 the editor with no debriefing.
 
-No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
-cutscenes. For those, look up each function and command, and test what you write.
+No recipe covers a function library (`CfgFunctions`), saving, music and sound effects, AI
+behavior or cutscenes. For those, look up each function and command, and test what you write.
+
+### Spoken dialogue
+
+Spoken lines are sound files made before the mission runs, from a dialogue file you write outside
+the mission. The README's "Spoken dialogue" section has the file's format.
+
+1. Run `aarma voice list`. If the `kokoro` backend is not ready and the user has configured no
+   other, ask the user to run `aarma voice fetch`. It downloads a speech engine of about 165 MB,
+   and only the user runs it.
+2. Pick a voice per speaker, and try one with `aarma voice say <voice> "<line>" --out try.wav`
+   when the user wants to hear it.
+3. Write the dialogue file and run `aarma voice build <file> <staging-dir>`. It refuses every line
+   it cannot speak, and says why. For a token with more than one reading, such as `200m` or a grid,
+   write the words in the line's `spoken` field; `text` stays the subtitle. For a word the engine
+   does not know, such as a place name, give its phonemes under `pronounce`, or reword the line.
+4. Sync the staging directory. The build's manifest, `dialogue/<topic>.json`, stays out of the
+   mission; read each line's `duration_ms` from it.
+5. Play the lines as `script-dialogue` does: every unit that speaks or is spoken to adds the topic
+   with `kbAddTopic`, then `kbTell` sends a line and `kbWasSaid` turns true when it ends.
+
+`kbWasSaid` also turns true 0.15 seconds after a line whose sound file is missing, with only a
+line in the game's log. A test that a line played compares the time from `kbTell` to `kbWasSaid`
+with the line's `duration_ms`, as the recipe's test does. Leave `time_acceleration` out of such a
+test: an accelerated line ends early.
 
 ## Preview
 

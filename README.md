@@ -34,6 +34,7 @@ otherwise. The linked page has the measurement.
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
 | Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Eight of nine proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
+| Make spoken dialogue with subtitles from a local speech engine or your own program, and install it in a mission | `voice`, `sync` | How the game plays it, in a preview ([probe cases](internal/bridge/conformance/cases.json)); the `script-dialogue` recipe. Nobody has listened to it in the game yet |
 | Configure triggers and tie them to units and waypoints | `trigger`, `connect`, `connections` | Fired, and held a waypoint, in a preview (`aarma game-suite`) |
 | Set who the player is, which units are playable, and any other attribute an entity has | `player`, `playable`, `attributes`, `edit` | The roles and an init seen in a preview (`aarma game-suite`) |
 | Set the mission's date, time and weather | `mission` | Read back in a preview (`aarma game-suite`) |
@@ -50,6 +51,8 @@ otherwise. The linked page has the measurement.
   or `restore`. Eden's first save after a load can change the mission once with nothing edited,
   and those three commands make that save themselves
   ([scenario tests](docs/scenario-tests.md#what-the-record-says-about-the-mission)).
+- Lip movement for spoken lines, and speech made while a mission runs. `voice build` makes every
+  line beforehand.
 - Multiplayer and dedicated servers, which are out of scope for good.
 
 ## What it does on your machine
@@ -197,9 +200,11 @@ to use a different directory. The commands print the mission path and a SHA-256 
 files in it. Use `aarma workspace list` and `aarma checkpoint list demo` to find copies. A
 checkpoint captures what Eden already saved to disk.
 
-Sync makes a new copy of the workspace's mission with one batch of script files installed, and
-selects it: the mission path it prints is a new one, and the earlier copy stays as it was. Omit
-the file names to install every supported script and include file under the source directory.
+Sync makes a new copy of the workspace's mission with one batch of files installed, and selects
+it: the mission path it prints is a new one, and the earlier copy stays as it was. Omit the file
+names to install every script and include file (`.sqf`, `.sqs`, `.fsm`, `.hpp`, `.inc`,
+`description.ext`), sound (`.ogg`, `.wss`, `.wav`) and conversation file (`.bikb`) under the
+source directory.
 `mission.sqm` and files absent from the batch are carried over. Beside a running game, sync has
 Eden open the new copy, which costs one mission load and drops unsaved edits, so run `aarma save`
 first: sync refuses while Eden holds unsaved changes. Source trees must contain ordinary local
@@ -438,6 +443,72 @@ aarma wiki search Frame --kind event --limit 5
 `fetch` downloads a pinned revision of the [ACE command dataset](https://github.com/acemod/arma3-wiki)
 and prints its commit and date. `search` reads the local cache. An exact match includes every syntax
 variant, argument and return type, and locality. A partial name shows a page of matching names.
+
+## Spoken dialogue
+
+```sh
+aarma voice fetch
+aarma voice say kokoro/am_michael "Contact left, two hundred meters!" --out line.wav --radio
+aarma voice build m01.yaml staging
+aarma sync demo staging
+```
+
+`voice fetch` downloads the speech engine, sherpa-onnx 2.0.3 for your OS, and the Kokoro voice
+model from sherpa-onnx's GitHub releases, about 165 MB. It checks each download against the size
+and SHA-256 pinned in this aarma build before unpacking it, and installs both under your user
+cache, in `aarma/voice`. It is the only command that downloads a program, and it runs only when
+you run it. Both are Apache-2.0, with onnxruntime under MIT; the model's espeak-ng data is not
+installed. `voice list` prints the 28 English voices, American (`af_`, `am_`) and British (`bf_`,
+`bm_`).
+
+A dialogue file holds one conversation:
+
+```yaml
+version: 1
+topic: m01
+speakers:
+  hq: {voice: kokoro/bm_george, radio: true}
+  lead: {voice: kokoro/am_michael, speed_ratio: 1.1}
+pronounce:
+  kokoro:
+    kavala: k ə v ˈɑ l ə
+lines:
+  - id: order_move
+    speaker: hq
+    text: Bravo Two, move to grid 047 132, north of Kavala.
+    spoken: Bravo Two, move to grid zero four seven, one three two, north of Kavala.
+  - id: reply
+    speaker: lead
+    text: Copy, moving now.
+```
+
+`voice build` writes `sound/dialogue/m01/<line>.wav`, the conversation file `dialogue/m01.bikb`
+that gives each line its subtitle and sound, and a manifest `dialogue/m01.json` with each line's
+duration. A mission plays a line with `kbAddTopic` and `kbTell`; `aarma notes show
+script-dialogue` has the code. `text` is the subtitle and `spoken`, when given, what the voice
+says. Plain numbers are spelled out. The build refuses a line with a word the engine does not
+know, or a token such as `200m` with more than one reading, and lists every such line; give the
+word under `pronounce` in the engine's phonemes, or reword the line. A speaker with `radio: true`
+sounds like a radio transmission.
+
+Spoken lines are cached under `aarma/voice/lines` in your user cache, so a rebuild speaks only the
+lines that changed. Nothing removes old entries; delete the directory to reclaim the space.
+
+To use your own speech program, name it in `voice.json` in `%LOCALAPPDATA%\aarma` (on other
+systems, `aarma` in your user configuration directory):
+
+```json
+{"version": 1, "backends": {"mytts": {"program": "C:\\tools\\mytts.exe", "args": ["--quiet"],
+  "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+```
+
+A speaker then uses `voice: mytts/sergeant`. For each line aarma runs the program, with no shell,
+in a new temporary directory, and writes one JSON object to its standard input: `version` (1),
+`text`, `voice`, `speed_ratio`, `style`, `pronounce` and `output_path`. The program writes a 16-bit
+mono WAV to `output_path` and exits 0 within 120 seconds. aarma runs a program only when you named
+it in this file; nothing in a mission or a dialogue file can name one. The cache tells programs
+apart by their path, bytes and `args`. If the program's output changes some other way, such as a
+new model file, change the optional `revision` field or build with `--no-cache`.
 
 ## Reviewed knowledge notes
 

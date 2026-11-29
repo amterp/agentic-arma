@@ -1383,7 +1383,7 @@ First cut. Names are placeholders.
 | eden | `place`, `edit`, `delete` | Create and change entities by coordinates or relative to another entity; return measured results |
 | eden | `group`, `waypoint` | Join units into groups, give groups routes, read routes back |
 | eden | `look` | Point the editor camera at an entity or position, capture, restore the camera |
-| eden | `sync`, `save`, `checkpoint`, `restore` | Open a new copy with edited script files; persist the mission; copy it; reopen a copy |
+| eden | `sync`, `save`, `checkpoint`, `restore` | Open a new copy with edited script, sound and conversation files; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
 | test | `test` | Run a scenario test and return a verdict record |
 | knowledge | `dump` | Read game data from the running game into the user's cache |
@@ -1392,6 +1392,7 @@ First cut. Names are placeholders.
 | knowledge | `functions` | Show a dumped game function's file and header, or list functions by name |
 | knowledge | `wiki`, `notes` | Look up reference and notes |
 | offline | `check` | Run the offline checks on a mission folder |
+| offline | `voice` | Install the pinned speech engine, list voices, speak one line, or build a dialogue file into sounds, a conversation file and a manifest |
 
 `wait` runs its condition again and again from the CLI and is not an operation of the bridge: a
 wait inside the addon would end at every change of game state, which is what most waits are for.
@@ -1443,6 +1444,16 @@ file lives outside the mission folder, because the workspace's revision covers e
 Captures are not built. And a result is conservative: an assertion passes only when its condition
 was seen true, or for a negative assertion was false at every sample through its limit, and a
 condition that could not be evaluated is reported as unjudged, never as false.
+
+**Spoken dialogue** is made before the mission runs and never talks to the game. `voice build`
+reads a dialogue file, checks every line, and asks a backend for each line's audio: Kokoro through
+the pinned sherpa-onnx program, or a program the user named in `voice.json` (`voice-backends`). It
+writes the sounds, a `.bikb` conversation file that pairs each line's subtitle with its sound, and
+a manifest of durations (`dialogue-file`); `sync` installs the first two (`sync-assets`). The
+mission plays lines with `kbTell`. How the game resolves and times them was probed in a preview
+and is recorded as probe cases in the conformance file. The speech engine's output is cached by a
+digest of the backend's ID and the request, and the radio effect runs after the cache, so
+changing the effect never speaks a line again.
 
 ## Testing
 

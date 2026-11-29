@@ -430,7 +430,8 @@ preview, and only such a preview is ended. Three cases follow:
   game 2.22: a preview names the request that started it, a preview started by script names
   none, and a start Eden cancels does not name the next preview. Where the frame numbers
   differ, no preview names its request and every run stops as `could_not_run`.
-- Which scenario behavior changes under time acceleration is not known.
+- Which scenario behavior changes under time acceleration is mostly not known. Spoken lines are
+  one: at `setAccTime 4` a line ends early by both clocks.
 - Camera captures, which the design lists as evidence, are not part of this version.
 - A mission with its debriefing switched off (`debriefing = 0` in `description.ext`) goes from
   a win straight to the editor. The ending was readable there by hand in the game; a test of

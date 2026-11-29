@@ -71,7 +71,7 @@ Add one directory per recipe to `internal/notes/recipes/`, named by the recipe's
 
 | Entry | What it holds |
 |---|---|
-| `mission/` | The files as they sit in a mission folder: `.sqf` files and `description.ext`. Start the code from `init.sqf`, as a mission does. |
+| `mission/` | The files as they sit in a mission folder: `.sqf` files, `description.ext`, and for dialogue a `.bikb` conversation file and its sounds. A sound is a generated tone of at most 1 MiB standing in for a voice, since no voice audio is committed; it is read and hashed byte for byte. Start the code from `init.sqf`, as a mission does. |
 | `test.yaml` | A [scenario test](scenario-tests.md) that passes only if the code did its job. |
 | `test-<word>.yaml` | Optional further tests, one for each case a single run cannot show, such as the loss of a recipe whose `test.yaml` shows the win. The word is lowercase letters and digits. |
 | `recipe.json` | The fields below. |
