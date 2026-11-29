@@ -90,7 +90,7 @@ jobs:
           fi
           draft=$(gh api --method POST "$releases" \
             -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" -F draft=true \
-            -f body="Built from commit $BUILT_COMMIT. See [build and verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/docs/releases.md).")
+            -f body="Built from commit $BUILT_COMMIT. [What works]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/README.md#what-works-today) and [what this version leaves out]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/README.md#what-version-one-leaves-out). See [build and verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/docs/releases.md).")
           release_id=$(jq -er '.id | numbers' <<< "$draft")
           upload_url=$(jq -er '.upload_url | split("{")[0]' <<< "$draft")
           if [[ "$upload_url" != "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets" ]]; then

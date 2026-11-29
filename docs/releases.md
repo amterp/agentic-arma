@@ -6,7 +6,7 @@ GitHub Actions builds each release from its tag. Download the archive for your p
 | Archive | Contents |
 |---|---|
 | `aarma-vX.Y.Z-windows-amd64.tar.gz` | `aarma.exe`, `@aarma/aarma_x64.dll`, and `@aarma/addons/aarma_main.pbo` |
-| `aarma-vX.Y.Z-linux-amd64.tar.gz` | `aarma` for offline checks, reference and notes lookup, and mission workspaces |
+| `aarma-vX.Y.Z-linux-amd64.tar.gz` | `aarma` for the guide, offline checks, wiki and notes lookup, game-data lookups from a dump, and workspaces for offline work |
 
 Both archives include the project license, dependency notices, and a `VERSION` file. Extract the
 archive into its own directory. On Windows, keep `@aarma` beside `aarma.exe` so `aarma launch`
