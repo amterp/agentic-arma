@@ -27,6 +27,8 @@ func WriteLocked(string) (bool, error) { return false, nil }
 
 func PruneLocked(string) (bool, error) { return false, nil }
 
+func HoldRead(string) (func(), error) { return func() {}, nil }
+
 func JunctionTarget(path string) (string, error) {
 	info, err := os.Lstat(path)
 	if err != nil || info.Mode()&os.ModeSymlink == 0 {

@@ -1,12 +1,41 @@
 package cli_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/amterp/agentic-arma/internal/game"
 	"golang.org/x/sys/windows"
 )
+
+func TestPruneWindowsHoldsSelectedProofAgainstWrites(t *testing.T) {
+	f := newPruneFixture(t)
+	selected := f.create()
+	makeSelectedDuplicate(t, selected)
+	host := &pruneProcessHost{Host: f.host}
+	scans := 0
+	host.duringScan = func() ([]game.Process, error) {
+		scans++
+		if scans == 2 {
+			file, err := os.OpenFile(selected.MissionPath, os.O_WRONLY, 0)
+			if file != nil {
+				file.Close()
+			}
+			if !errors.Is(err, windows.ERROR_SHARING_VIOLATION) {
+				t.Fatalf("selected revision accepted a writer during isolation: %v", err)
+			}
+		}
+		return nil, nil
+	}
+	f.deps.Game = host
+	pruneOutcome(t, f.prune(0, "--apply"), "duplicate", "removed")
+	if scans != 2 {
+		t.Fatalf("did not test the write guard during the second scan: %d scans", scans)
+	}
+	writeWorkspaceFile(t, filepath.Dir(selected.MissionPath), "mission.sqm", "later save")
+}
 
 func TestPruneWindowsKeepsAnEntireHeldCopy(t *testing.T) {
 	f := newPruneFixture(t)

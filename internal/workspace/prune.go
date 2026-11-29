@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -19,8 +20,9 @@ type PruneOptions struct {
 }
 
 type PruneLinks struct {
-	HeldReason string
-	Remove     func() error
+	HeldReason        string
+	SelectedMayChange bool
+	Remove            func() error
 }
 
 type PruneResult struct {
@@ -209,8 +211,9 @@ func (w *lockedWorkspace) pruneCopy(ctx context.Context, candidate pruneCandidat
 	row.MatchesSelected = digest != "" && digest == selected
 	row.CheckpointNames = checkpoints[digest]
 	row.Reason = w.pruneReason(row, candidate.isolated, len(opts.CopyIDs) > 0)
-	if row.Reason == "" {
-		row.Outcome, row.Reason = "kept", "may contain unique saved work; name this copy with --copy to discard it"
+	selectedOnly := row.Reason == "" && row.MatchesSelected
+	if row.Reason == "" && !selectedOnly {
+		row.Outcome, row.Reason = "kept", "may contain unique saved work. Use --copy to discard it"
 		return row, 0
 	}
 	missionDir := filepath.Join(w.root.Name(), original, w.manifest.Folder)
@@ -223,6 +226,13 @@ func (w *lockedWorkspace) pruneCopy(ctx context.Context, candidate pruneCandidat
 		row.Outcome, row.Reason = "held", links.HeldReason
 		return row, 0
 	}
+	if selectedOnly {
+		if links.SelectedMayChange {
+			row.Outcome, row.Reason = "kept", "Eden may save over the matching selected revision"
+			return row, 0
+		}
+		row.Reason = "the selected copy holds the same revision"
+	}
 	if !opts.Apply {
 		row.Outcome = "would_remove"
 		return row, 0
@@ -231,7 +241,41 @@ func (w *lockedWorkspace) pruneCopy(ctx context.Context, candidate pruneCandidat
 		row.Outcome, row.Reason = "error", err.Error()
 		return row, 0
 	}
+	var releaseSelected func()
+	defer func() {
+		if releaseSelected != nil {
+			releaseSelected()
+		}
+	}()
 	if !candidate.isolated {
+		if selectedOnly {
+			// Keep the selected files against writes until the old copy is
+			// isolated. A later Eden save can then change the selection safely.
+			current, release, err := w.guardSelected(ctx)
+			if err != nil {
+				row.Outcome, row.Reason = "kept", fmt.Sprintf("could not verify a stable selected revision: %v", err)
+				return row, 0
+			}
+			releaseSelected = release
+			if current != digest {
+				row.MatchesSelected = false
+				row.Outcome, row.Reason = "kept", "the selected copy changed before deletion"
+				return row, 0
+			}
+			links, err = opts.Links(ctx, missionDir, false)
+			if err != nil {
+				row.Outcome, row.Reason = "error", err.Error()
+				return row, 0
+			}
+			if links.HeldReason != "" {
+				row.Outcome, row.Reason = "held", links.HeldReason
+				return row, 0
+			}
+			if links.SelectedMayChange {
+				row.Outcome, row.Reason = "kept", "Eden may save over the matching selected revision"
+				return row, 0
+			}
+		}
 		if err := w.isolateCopy(original, isolated); err != nil {
 			_, _, nowHeld, _ := w.inspectPruneCopy(ctx, original, false)
 			row.Outcome, row.Reason = "error", err.Error()
@@ -241,8 +285,12 @@ func (w *lockedWorkspace) pruneCopy(ctx context.Context, candidate pruneCandidat
 			return row, 0
 		}
 	}
+	if releaseSelected != nil {
+		releaseSelected()
+		releaseSelected = nil
+	}
 	row.Path = filepath.Join(w.root.Name(), isolated)
-	reclaimedBytes, err = w.removePrunedCopy(isolated, sizeBytes, links.Remove)
+	reclaimedBytes, err = w.removePrunedCopy(ctx, isolated, links.Remove)
 	if err != nil {
 		row.Outcome, row.Reason = "error", err.Error()
 		return row, reclaimedBytes
@@ -256,7 +304,7 @@ func (w *lockedWorkspace) pruneReason(row PruneCopy, isolated, named bool) strin
 	if isolated {
 		return "finish an interrupted prune"
 	}
-	if row.MatchesSelected || len(row.CheckpointNames) != 0 {
+	if len(row.CheckpointNames) != 0 {
 		return "the revision is saved elsewhere"
 	}
 	history := w.copyHistory(row.ID)
@@ -272,6 +320,39 @@ func (w *lockedWorkspace) pruneReason(row PruneCopy, isolated, named bool) strin
 		return "explicitly selected with --copy"
 	}
 	return ""
+}
+
+func (w *lockedWorkspace) guardSelected(ctx context.Context) (string, func(), error) {
+	mission, err := checkedDir(w.root, w.missionDir())
+	if err != nil {
+		return "", nil, err
+	}
+	var handles []func()
+	release := func() {
+		for _, close := range handles {
+			close()
+		}
+		mission.Close()
+	}
+	err = readTree(ctx, mission, func(name string, entry fs.DirEntry) error {
+		if entry.IsDir() {
+			return nil
+		}
+		close, err := winfs.HoldRead(filepath.Join(mission.Name(), filepath.FromSlash(name)))
+		if err == nil {
+			handles = append(handles, close)
+		}
+		return err
+	})
+	if err == nil {
+		var digest string
+		digest, err = visitContents(ctx, mission, nil)
+		if err == nil {
+			return digest, release, nil
+		}
+	}
+	release()
+	return "", nil, err
 }
 
 func (w *lockedWorkspace) inspectPruneCopy(ctx context.Context, copyDir string, isolated bool) (int64, string, bool, error) {
@@ -330,20 +411,60 @@ func (w *lockedWorkspace) isolateCopy(original, isolated string) error {
 	return w.root.Rename(original, isolated)
 }
 
-func (w *lockedWorkspace) removePrunedCopy(isolated string, sizeBytes int64, unlink func() error) (int64, error) {
+func (w *lockedWorkspace) removePrunedCopy(ctx context.Context, isolated string, unlink func() error) (int64, error) {
 	root, err := checkedDir(w.root, isolated)
 	if err != nil {
 		return 0, err
 	}
-	err = root.RemoveAll(w.manifest.Folder)
+	removedBytes, err := removePrunedContents(ctx, root, w.manifest.Folder)
 	root.Close()
 	if err != nil {
-		return 0, err
+		return removedBytes, err
 	}
 	if unlink != nil {
 		if err := unlink(); err != nil {
-			return sizeBytes, err
+			return removedBytes, err
 		}
 	}
-	return sizeBytes, w.root.Remove(isolated)
+	return removedBytes, w.root.Remove(isolated)
+}
+
+func removePrunedContents(ctx context.Context, root *os.Root, folder string) (int64, error) {
+	mission, err := checkedDir(root, folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	var directories []string
+	var removedBytes int64
+	err = readTree(ctx, mission, func(name string, entry fs.DirEntry) error {
+		native := filepath.FromSlash(name)
+		if entry.IsDir() {
+			directories = append(directories, native)
+			return nil
+		}
+		info, err := entry.Info()
+		if err != nil {
+			return err
+		}
+		if err := mission.Remove(native); err != nil {
+			return err
+		}
+		removedBytes += info.Size()
+		return nil
+	})
+	if err == nil {
+		for _, directory := range slices.Backward(directories) {
+			if err = mission.Remove(directory); err != nil {
+				break
+			}
+		}
+	}
+	mission.Close()
+	if err != nil {
+		return removedBytes, err
+	}
+	return removedBytes, root.Remove(folder)
 }

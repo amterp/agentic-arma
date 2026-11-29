@@ -99,7 +99,8 @@ sizes. Add `--apply` to remove copies that sync carried forward, unchanged stage
 never selected, and copies whose revision is still in the selected copy or a checkpoint.
 An old copy with unique saved work needs an explicit `--apply --copy <id>`. Repeat `--copy`
 to remove several specific copies. The selected copy, checkpoints and any copy the game
-may still hold are kept.
+may still hold are kept. While Eden could save, a matching selected revision alone does
+not qualify an old copy for plain apply.
 
 The result reports eligible or reclaimed file bytes. Windows can hold an old copy open until
 the game exits. Prune checks for junctions in aarma's default profile and the managed profile

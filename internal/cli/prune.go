@@ -38,7 +38,8 @@ func (c pruneCommand) run(ctx context.Context, stdout, stderr io.Writer, deps De
 	if err != nil {
 		return liveError(stderr, command, err)
 	}
-	profiles := pruneProfiles{deps: deps}
+	profiles := pruneProfiles{deps: deps, apply: *c.apply}
+	defer profiles.close()
 	result, err := store.Prune(ctx, *c.workspace, workspace.PruneOptions{
 		Apply: *c.apply, CopyIDs: *c.copies, Links: profiles.links,
 	})
@@ -58,12 +59,21 @@ func (c pruneCommand) run(ctx context.Context, stdout, stderr io.Writer, deps De
 }
 
 type pruneProfiles struct {
-	deps             Dependencies
-	loadErr          error
-	loaded           bool
-	gameMayBeRunning bool
-	uncertain        string
-	junctions        []pruneJunction
+	deps            Dependencies
+	apply           bool
+	unlock          func()
+	loadErr         error
+	loaded          bool
+	uncertain       string
+	record          *launchRecord
+	redirectedUsers bool
+	junctions       []pruneJunction
+}
+
+func (p *pruneProfiles) close() {
+	if p.unlock != nil {
+		p.unlock()
+	}
 }
 
 func (p *pruneProfiles) load(ctx context.Context) error {
@@ -71,10 +81,13 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 		p.uncertain = "could not determine whether the game is running"
 		return nil
 	}
-	processes, err := p.deps.Game.Processes(ctx)
-	if err != nil {
-		p.uncertain = fmt.Sprintf("could not list running games: %v", err)
-		return nil
+	if p.apply {
+		unlock, err := p.deps.Game.Lock(ctx)
+		if err != nil {
+			p.uncertain = fmt.Sprintf("could not exclude a concurrent launch: %v", err)
+			return nil
+		}
+		p.unlock = unlock
 	}
 	local, err := p.deps.appData()
 	if err != nil {
@@ -84,25 +97,32 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("read last launch: %w", err)
 	}
-	p.gameMayBeRunning = len(processes) > 0 || record != nil && record.State == launchIndeterminate
-	if len(processes) > 0 && (len(processes) != 1 || record == nil || !record.ManagedProfile ||
-		record.PID != processes[0].PID || record.CreatedFiletime100ns != processes[0].CreatedTicks) {
-		p.uncertain = "the running game could not be matched to aarma's managed profile"
-		return nil
-	}
+	p.record = record
 	profile := gamelog.ProfilePath(local, false)
-	p.junctions, err = pruneJunctions(profile)
-	if err != nil {
+	if err := p.scanProfile(profile); err != nil {
 		return err
 	}
 	if record != nil && record.ManagedProfile && !sameDir(profile, record.ReportDir) {
-		other, err := pruneJunctions(record.ReportDir)
-		if err != nil {
-			return err
-		}
-		p.junctions = append(p.junctions, other...)
+		return p.scanProfile(record.ReportDir)
 	}
 	return nil
+}
+
+func (p *pruneProfiles) gameState(ctx context.Context) (mayRun bool, heldReason string) {
+	processes, err := p.deps.Game.Processes(ctx)
+	if err != nil {
+		return true, fmt.Sprintf("could not list running games: %v", err)
+	}
+	record := p.record
+	if len(processes) != 0 && (len(processes) != 1 || record == nil || !record.ManagedProfile ||
+		record.PID != processes[0].PID || record.CreatedFiletime100ns != processes[0].CreatedTicks) {
+		return true, "the running game could not be matched to aarma's managed profile"
+	}
+	mayRun = len(processes) != 0 || record != nil && record.State == launchIndeterminate
+	if mayRun && p.redirectedUsers {
+		return true, "a redirected user profile may still give the game access to this copy"
+	}
+	return mayRun, ""
 }
 
 func (p *pruneProfiles) links(ctx context.Context, missionDir string, isolated bool) (workspace.PruneLinks, error) {
@@ -118,19 +138,23 @@ func (p *pruneProfiles) links(ctx context.Context, missionDir string, isolated b
 			matched = append(matched, junction)
 		}
 	}
-	if len(matched) == 0 {
-		return workspace.PruneLinks{}, nil
+	mayRun, heldReason := p.gameState(ctx)
+	links := workspace.PruneLinks{SelectedMayChange: mayRun, HeldReason: heldReason}
+	if heldReason != "" || len(matched) == 0 {
+		return links, nil
 	}
-	if p.gameMayBeRunning && !isolated {
-		return workspace.PruneLinks{HeldReason: "the game can still open this copy through a junction"}, nil
+	if mayRun && !isolated {
+		links.HeldReason = "the game can still open this copy through a junction"
+		return links, nil
 	}
-	return workspace.PruneLinks{Remove: func() error {
+	links.Remove = func() error {
 		var result error
 		for _, junction := range matched {
 			result = errors.Join(result, junction.remove(p.deps.Files.orDefault().Unlink))
 		}
 		return result
-	}}, nil
+	}
+	return links, nil
 }
 
 type pruneJunction struct {
@@ -138,39 +162,52 @@ type pruneJunction struct {
 	info, parent fs.FileInfo
 }
 
-func pruneJunctions(profile string) ([]pruneJunction, error) {
-	info, err := os.Lstat(profile)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+func ordinaryProfilePath(path string) error {
+	path = filepath.Clean(path)
+	if parent := filepath.Dir(path); parent != path {
+		if err := ordinaryProfilePath(parent); err != nil {
+			return err
+		}
 	}
+	info, err := os.Lstat(path)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if !info.IsDir() {
-		return nil, fmt.Errorf("managed profile %q must be an ordinary directory", profile)
+		return fmt.Errorf("managed profile path %q is redirected or is not a directory", path)
+	}
+	return nil
+}
+
+func (p *pruneProfiles) scanProfile(profile string) error {
+	if err := ordinaryProfilePath(profile); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
 	}
 	root, err := os.OpenRoot(profile)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer root.Close()
 	users, err := root.Lstat("Users")
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil
 	}
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if !users.IsDir() {
-		return nil, fmt.Errorf("Users in managed profile %q must be an ordinary directory", profile)
+		return fmt.Errorf("Users in managed profile %q must be an ordinary directory", profile)
 	}
 	entries, err := fs.ReadDir(root.FS(), "Users")
 	if err != nil {
-		return nil, err
+		return err
 	}
-	var result []pruneJunction
 	for _, entry := range entries {
 		if !entry.IsDir() {
+			p.redirectedUsers = p.redirectedUsers || entry.Type()&(os.ModeSymlink|os.ModeIrregular) != 0
 			continue
 		}
 		dir := filepath.Join("Users", entry.Name(), "missions")
@@ -179,14 +216,14 @@ func pruneJunctions(profile string) ([]pruneJunction, error) {
 			continue
 		}
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if !missions.IsDir() {
-			return nil, fmt.Errorf("%q must be an ordinary directory", filepath.Join(profile, dir))
+			return fmt.Errorf("%q must be an ordinary directory", filepath.Join(profile, dir))
 		}
 		list, err := fs.ReadDir(root.FS(), filepath.ToSlash(dir))
 		if err != nil {
-			return nil, err
+			return err
 		}
 		for _, item := range list {
 			if item.Type()&(os.ModeSymlink|os.ModeIrregular) == 0 {
@@ -195,18 +232,22 @@ func pruneJunctions(profile string) ([]pruneJunction, error) {
 			path := filepath.Join(profile, dir, item.Name())
 			target, err := winfs.JunctionTarget(path)
 			if err != nil {
-				return nil, err
+				return err
 			}
 			if target != "" {
 				info, err := item.Info()
 				if err != nil {
-					return nil, err
+					return err
 				}
-				result = append(result, pruneJunction{path, target, info, missions})
+				// On Windows SameFile loads a directory entry's file ID.
+				if !os.SameFile(info, info) || !os.SameFile(missions, missions) {
+					return fmt.Errorf("could not identify junction %q and its parent", path)
+				}
+				p.junctions = append(p.junctions, pruneJunction{path, target, info, missions})
 			}
 		}
 	}
-	return result, nil
+	return nil
 }
 
 func isolatedJunction(target, missionDir string) bool {
@@ -224,6 +265,9 @@ func isolatedJunction(target, missionDir string) bool {
 }
 
 func (j pruneJunction) remove(unlink func(string) error) error {
+	if err := ordinaryProfilePath(filepath.Dir(j.path)); err != nil {
+		return err
+	}
 	info, err := os.Lstat(j.path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil

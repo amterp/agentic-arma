@@ -208,6 +208,144 @@ func TestPruneKeepsCopiesForAnUntrackedGame(t *testing.T) {
 	assertWorkspaceFile(t, filepath.Dir(created.MissionPath), "mission.sqm", "original mission")
 }
 
+type pruneProcessHost struct {
+	game.Host
+	duringScan func() ([]game.Process, error)
+	locked     bool
+}
+
+func (h *pruneProcessHost) Lock(ctx context.Context) (func(), error) {
+	unlock, err := h.Host.Lock(ctx)
+	if err != nil {
+		return nil, err
+	}
+	h.locked = true
+	return func() {
+		unlock()
+		h.locked = false
+	}, nil
+}
+
+func (h *pruneProcessHost) Processes(context.Context) ([]game.Process, error) {
+	return h.duringScan()
+}
+
+func makeSelectedDuplicate(t *testing.T, mission workspace.Mission) string {
+	t.Helper()
+	copies := filepath.Dir(filepath.Dir(filepath.Dir(mission.MissionPath)))
+	duplicate := filepath.Join(copies, "copy-duplicate", "fixture.VR")
+	writeWorkspaceFile(t, duplicate, "mission.sqm", "original mission")
+	writeWorkspaceFile(t, duplicate, "init.sqf", "initial script")
+	writeWorkspaceFile(t, duplicate, "audio/clip.ogg", "asset")
+	return duplicate
+}
+
+func TestPruneRevalidatesSelectedProofUnderLaunchLock(t *testing.T) {
+	f := newPruneFixture(t)
+	selected := f.create()
+	duplicate := makeSelectedDuplicate(t, selected)
+	preview := pruneOutcome(t, f.prune(0), "duplicate", "would_remove")
+	if !preview.MatchesSelected {
+		t.Fatalf("fixture is not a duplicate: %+v", preview)
+	}
+
+	host := &pruneProcessHost{Host: f.host}
+	host.duringScan = func() ([]game.Process, error) {
+		if !host.locked {
+			t.Fatal("apply checked the game before excluding launches")
+		}
+		writeWorkspaceFile(t, filepath.Dir(selected.MissionPath), "mission.sqm", "new save")
+		return nil, nil
+	}
+	f.deps.Game = host
+	kept := pruneOutcome(t, f.prune(0, "--apply"), "duplicate", "kept")
+	if kept.MatchesSelected || host.locked {
+		t.Fatalf("apply kept stale proof or the launch lock: %+v, locked=%t", kept, host.locked)
+	}
+	assertWorkspaceFile(t, duplicate, "mission.sqm", "original mission")
+
+	f.deps.Game = f.host
+	writeWorkspaceFile(t, filepath.Dir(selected.MissionPath), "mission.sqm", "original mission")
+	pruneOutcome(t, f.prune(0, "--apply"), "duplicate", "removed")
+	requireAbsent(t, duplicate)
+}
+
+func TestPruneKeepsSelectedDuplicateWhileEdenCanSave(t *testing.T) {
+	f := newPruneFixture(t)
+	selected := f.create()
+	duplicate := makeSelectedDuplicate(t, selected)
+	f.host.appears = startedProcess(f.root, 42)
+	f.run(0, "launch")
+	kept := pruneOutcome(t, f.prune(0, "--apply"), "duplicate", "kept")
+	if !kept.MatchesSelected {
+		t.Fatalf("expected an equal but writable selected revision: %+v", kept)
+	}
+	assertWorkspaceFile(t, duplicate, "mission.sqm", "original mission")
+}
+
+func TestPruneChecksForNewGameBeforeEachRemoval(t *testing.T) {
+	f := newPruneFixture(t)
+	f.create()
+	second := workspaceJSON[copyResult](t, f.run(0, "sync", "lap", f.scripts))
+	writeWorkspaceFile(t, f.scripts, "init.sqf", "third version")
+	f.run(0, "sync", "lap", f.scripts)
+
+	host := &pruneProcessHost{Host: f.host}
+	scans := 0
+	host.duringScan = func() ([]game.Process, error) {
+		scans++
+		if scans == 1 {
+			return nil, nil
+		}
+		return []game.Process{*startedProcess(f.root, 42)}, nil
+	}
+	f.deps.Game = host
+	applied := f.prune(0, "--apply")
+	pruneOutcome(t, applied, "test1", "removed")
+	pruneOutcome(t, applied, "test2", "held")
+	assertWorkspaceFile(t, filepath.Dir(second.MissionPath), "init.sqf", "edited script")
+}
+
+func TestPruneKeepsCopiesReachableThroughRedirectedUsers(t *testing.T) {
+	f := newPruneFixture(t)
+	created := f.create()
+	f.run(0, "sync", "lap", f.scripts)
+	profile := filepath.Join(f.root, "managed profile")
+	other := filepath.Join(f.root, "outside the profile")
+	link := f.link(other, "old.VR", created.MissionPath)
+	if err := os.MkdirAll(filepath.Join(profile, "Users"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := winfs.Link(filepath.Join(profile, "Users", "editor"), filepath.Dir(filepath.Dir(link))); err != nil {
+		t.Fatal(err)
+	}
+	f.host.appears = startedProcess(f.root, 42)
+	f.run(0, "launch", "--profile-dir", profile)
+	pruneOutcome(t, f.prune(0, "--apply"), "test1", "held")
+	assertWorkspaceFile(t, link, "mission.sqm", "original mission")
+}
+
+func TestPruneRejectsRedirectedProfileAncestors(t *testing.T) {
+	f := newPruneFixture(t)
+	created := f.create()
+	f.run(0, "sync", "lap", f.scripts)
+	parent := filepath.Join(f.root, "profile storage")
+	profile := filepath.Join(parent, "profile")
+	f.host.appears = startedProcess(f.root, 42)
+	f.run(0, "launch", "--profile-dir", profile)
+	f.host.appears = nil
+	if err := os.Rename(parent, filepath.Join(f.root, "old profile storage")); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(f.root, "outside storage")
+	link := f.link(filepath.Join(other, "profile"), "old.VR", created.MissionPath)
+	if err := winfs.Link(parent, other); err != nil {
+		t.Fatal(err)
+	}
+	pruneOutcome(t, f.prune(1, "--apply"), "test1", "error")
+	assertWorkspaceFile(t, link, "mission.sqm", "original mission")
+}
+
 func TestPruneRetriesAnInterruptedJunctionRemoval(t *testing.T) {
 	f := newPruneFixture(t)
 	created := f.create()

@@ -356,6 +356,8 @@ because a typed write can be read back and checked, not because script is forbid
   forward, or a stage still has the revision it had when it was staged. Older copies without
   history, copies abandoned by restore, and copies changed since they were replaced can hold
   unique saved work. They need a matching saved revision or explicit `--copy` selection.
+  An identical selected revision qualifies only while the game is stopped and the revision
+  can be held against writes before the old copy is moved aside.
 - Prune guards the whole copy against open files before it removes any contents. It keeps the
   selected copy, checkpoints, and copies the game may still use. It removes a matching
   junction in the default or last managed profile after removing the copy's contents. An
