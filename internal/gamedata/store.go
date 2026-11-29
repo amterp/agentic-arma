@@ -36,14 +36,10 @@ func Open(cache string) (Store, error) {
 	if err != nil {
 		return Store{}, err
 	}
-	for parent := dir; ; parent = filepath.Dir(parent) {
-		if _, err := os.Lstat(filepath.Join(parent, ".git")); err == nil {
-			return Store{}, fmt.Errorf("the cache directory %s is inside the git checkout %s; game data is never written into a repository. Point the user cache elsewhere", dir, parent)
-		}
-		if parent == filepath.Dir(parent) {
-			return Store{Dir: dir}, nil
-		}
+	if checkout, inside := localstate.GitCheckout(dir); inside {
+		return Store{}, fmt.Errorf("the cache directory %s is inside the git checkout %s; game data is never written into a repository. Point the user cache elsewhere", dir, checkout)
 	}
+	return Store{Dir: dir}, nil
 }
 
 func (s Store) modsetDir(fingerprint string) string {
