@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "the-gate-runs-with",
+  "alias_explicit": false,
+  "area": "meta",
+  "column": "backlog-hi",
+  "created_at_millis": 1795910547322,
+  "creator": "Alexander Terp",
+  "description": "./dev uses whatever Go is installed, and hosted CI uses the version in go.mod. A test that depended on the standard library's PNG encoder passed locally on a newer Go and failed in CI. Have ./dev run with the go.mod version (GOTOOLCHAIN), or fail with a clear message when the installed Go differs.",
+  "effort": "xs",
+  "id": "a_387uW4QFN",
+  "position": "aO",
+  "provenance": "agent-approved",
+  "title": "The gate runs with the Go version go.mod names",
+  "type": "chore",
+  "updated_at_millis": 1795910547322,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795910547322}
+  ]
+}
