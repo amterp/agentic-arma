@@ -18,9 +18,16 @@ cd "$(dirname "$0")/.."
 GOOS=windows GOARCH=amd64 scripts/go-build -o "$output/aarma.exe" ./cmd/aarma
 scripts/build-extension "$output/@aarma"
 printf '%s\n' 'Building the addon with HEMTT. HEMTT may download its own reference data.'
-CI=1 hemtt build
+# HEMTT stores the current commit in the PBO when it builds inside a Git
+# repository, so every commit, even one that touches no addon file, changed
+# the mod's bytes and the hash the game reports for it. Building a copy of
+# the addon sources outside the repository makes the PBO depend on them alone.
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+tar -cf - --exclude=.hemtt/private addons .hemtt | tar -xf - -C "$stage"
+(cd "$stage" && CI=1 hemtt build)
 mkdir -p "$output/@aarma/addons" "$output/missions"
-cp .hemttout/build/addons/aarma_main.pbo "$output/@aarma/addons/aarma_main.pbo"
+cp "$stage/.hemttout/build/addons/aarma_main.pbo" "$output/@aarma/addons/aarma_main.pbo"
 fixture=$output/missions/conformance.VR
 if [ "$fixture" -ef fixtures/missions/conformance.VR ]; then
   printf '%s\n' "The output directory is this repository's fixtures directory. Choose another." >&2

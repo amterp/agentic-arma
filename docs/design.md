@@ -838,7 +838,11 @@ Measured in game version 2.22.154089 with only the bridge mod loaded, unless a l
   entry, and the same values on a second launch. Tiny mods made for the probe, loaded from a local
   folder, had hashes too, and changing one's content changed its hash.
 - **A relaunch** with the same mods reported `match`. Rebuilding the bridge mod from unchanged
-  source changed its hash, so the dump reported `differs`: the build is not byte-reproducible.
+  source at a later commit changed its hash, so the dump reported `differs`. HEMTT had stored the
+  commit in the PBO; `scripts/build-windows` now packs a copy of the addon sources outside the
+  repository, and two of its builds at different commits are byte-identical. That the game then
+  reports the same hash is not yet checked: build at two commits, launch each, and dump; the
+  second dump should report `match`.
 - **Load order.** Two probe mods set the same config value with no dependency between them. The
   engine listed them in the reverse of the order given and the same mod's value won in both
   orders. The fingerprint still keeps the order, which can report `differs` for a modset whose
