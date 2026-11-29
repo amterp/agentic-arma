@@ -53,28 +53,35 @@ type TimelineEvent struct {
 	Killer     string `json:"killer,omitempty"`
 	Instigator string `json:"instigator,omitempty"`
 
-	Role          string   `json:"role,omitempty"`
-	State         string   `json:"state,omitempty"`
-	Mode          string   `json:"mode,omitempty"`
-	Behaviour     string   `json:"behaviour,omitempty"`
-	WaypointIndex *int     `json:"waypoint_index,omitempty"`
-	On            *bool    `json:"on,omitempty"`
-	Text          string   `json:"text,omitempty"`
-	From          string   `json:"from,omitempty"`
-	Channel       string   `json:"channel,omitempty"`
-	Message       string   `json:"message,omitempty"`
-	File          string   `json:"file,omitempty"`
-	Line          string   `json:"line,omitempty"`
-	Ending        string   `json:"ending,omitempty"`
-	Failed        *bool    `json:"failed,omitempty"`
-	DamageFrom    *float64 `json:"damage_from,omitempty"`
-	DamageTo      *float64 `json:"damage_to,omitempty"`
+	Role          string `json:"role,omitempty"`
+	State         string `json:"state,omitempty"`
+	Mode          string `json:"mode,omitempty"`
+	Behaviour     string `json:"behaviour,omitempty"`
+	WaypointIndex *int   `json:"waypoint_index,omitempty"`
+	On            *bool  `json:"on,omitempty"`
+	Text          string `json:"text,omitempty"`
+	// Label says how the player meant a message: LabelRequest or LabelNote.
+	Label string `json:"label,omitempty"`
+	// Watched is whether the game believed an agent was watching when the
+	// message was taken. Nil for a recording that does not say.
+	Watched    *bool    `json:"watched,omitempty"`
+	From       string   `json:"from,omitempty"`
+	Channel    string   `json:"channel,omitempty"`
+	Message    string   `json:"message,omitempty"`
+	File       string   `json:"file,omitempty"`
+	Line       string   `json:"line,omitempty"`
+	Ending     string   `json:"ending,omitempty"`
+	Failed     *bool    `json:"failed,omitempty"`
+	DamageFrom *float64 `json:"damage_from,omitempty"`
+	DamageTo   *float64 `json:"damage_to,omitempty"`
 
 	CrewCount       *int     `json:"crew_count,omitempty"`
 	PlayerAboard    *bool    `json:"player_aboard,omitempty"`
 	PlayerDistanceM *float64 `json:"player_distance_m,omitempty"`
 
 	WallUnixMs int64 `json:"-"`
+	// FileLine is the recording line that produced the event.
+	FileLine int `json:"-"`
 	// entityIDs are the entities the event is about, for filtering.
 	entityIDs []string
 }
@@ -155,28 +162,43 @@ type builder struct {
 	hasEnded   bool
 	// taskCurrentAt is where the last task_current event sits in Events.
 	taskCurrentAt *int
+	// whole is set when the recording is read as a finished whole, where an
+	// earlier event may still be changed. A followed recording has already
+	// printed it.
+	whole bool
+	// fileLine is the line being added.
+	fileLine int
 	// bridgeEndS is the mission time the bridge was asked to end the mission.
 	bridgeEndS  *float64
 	lossBetween *[2]float64
 }
 
-// Build works a recording out into a timeline.
-func Build(rec *Recording) *Timeline {
-	b := &builder{
-		t:         &Timeline{Entities: map[string]Entity{}, Ending: Ending{State: "none"}, FirstWallMs: rec.Header.WallUnixMs, LastWallMs: rec.Header.WallUnixMs},
-		playerID:  rec.Open.PlayerID,
+func newBuilder(header Line, open Event) *builder {
+	return &builder{
+		t:         &Timeline{Entities: map[string]Entity{}, Ending: Ending{State: "none"}, FirstWallMs: header.WallUnixMs, LastWallMs: header.WallUnixMs},
+		playerID:  open.PlayerID,
 		vehicles:  map[string]vehicleState{},
 		units:     map[string]unitState{},
 		taskTitle: map[string]string{},
 		boarded:   map[string]float64{},
 	}
+}
+
+func (b *builder) entity(record Record) {
+	if event := record.Event; event.K == KindEntity && !record.UnknownKind {
+		b.t.Entities[event.ID] = Entity{ID: event.ID, Kind: event.EntityKind, Class: event.Class, VarName: event.VarName,
+			Name: firstNonEmpty(event.Name, event.Text), Side: event.Side, GroupID: event.GroupID}
+	}
+}
+
+// Build works a finished recording out into a timeline.
+func Build(rec *Recording) *Timeline {
+	b := newBuilder(rec.Header, rec.Open)
+	b.whole = true
 	// An event can name an entity whose own line comes later, when the addon
 	// held the event until the recording opened.
 	for _, record := range rec.Records {
-		if event := record.Event; event.K == KindEntity && !record.UnknownKind {
-			b.t.Entities[event.ID] = Entity{ID: event.ID, Kind: event.EntityKind, Class: event.Class, VarName: event.VarName,
-				Name: firstNonEmpty(event.Name, event.Text), Side: event.Side, GroupID: event.GroupID}
-		}
+		b.entity(record)
 	}
 	for _, record := range rec.Records {
 		b.add(record)
@@ -189,8 +211,38 @@ func Build(rec *Recording) *Timeline {
 	return b.t
 }
 
+// Follower works a recording out line by line while it is still being
+// written. It gives the events Build gives, with three differences a reader
+// of a live recording has to accept: events come in the order their lines
+// were written, so a message's mission time, taken when the player opened
+// the box, can be earlier than the event before it; an event about an entity
+// whose own line comes later names it by ID alone; and several changes of
+// the current task at one mission time all appear, where Build keeps the
+// last.
+type Follower struct{ b *builder }
+
+func NewFollower(header Line, open Event) *Follower {
+	return &Follower{b: newBuilder(header, open)}
+}
+
+// Add takes the next record and returns the events it produced.
+func (f *Follower) Add(record Record) []TimelineEvent {
+	before := len(f.b.t.Events)
+	f.b.entity(record)
+	f.b.add(record)
+	return f.b.t.Events[before:len(f.b.t.Events):len(f.b.t.Events)]
+}
+
+// Timeline is the recording as far as it has been followed. Its ending is
+// the one a recording that stopped here would have.
+func (f *Follower) Timeline() *Timeline {
+	f.b.finishEnding()
+	return f.b.t
+}
+
 func (b *builder) add(record Record) {
 	event := record.Event
+	b.fileLine = record.FileLine
 	simS, _ := number(event.SimS)
 	if record.WallUnixMs > b.t.LastWallMs {
 		b.t.LastWallMs = record.WallUnixMs
@@ -265,7 +317,7 @@ func (b *builder) add(record Record) {
 		// A script that ends several tasks at once makes the engine change
 		// the current task once for each, all at one mission time. Only
 		// the last is what the player was left with.
-		if b.taskCurrentAt != nil && b.t.Events[*b.taskCurrentAt].AtSimS == simS {
+		if b.whole && b.taskCurrentAt != nil && b.t.Events[*b.taskCurrentAt].AtSimS == simS {
 			b.t.Events[*b.taskCurrentAt].Task = out.Task
 			return
 		}
@@ -273,9 +325,9 @@ func (b *builder) add(record Record) {
 		b.taskCurrentAt = &at
 		b.emit(out)
 	case KindChat:
-		// The addon echoes accepted feedback into the chat so the player
-		// sees it was taken. The feedback event already holds it.
-		if strings.Contains(event.Text, FeedbackEchoMark) {
+		// The addon echoes an accepted message into the system chat so the
+		// player sees it was taken. The feedback event already holds it.
+		if event.Channel == SystemChannel && isEcho(event.Text) {
 			return
 		}
 		out.Text, out.From, out.Channel = event.Text, event.From, event.Channel
@@ -285,7 +337,11 @@ func (b *builder) add(record Record) {
 		}
 		b.emit(out)
 	case KindFeedback:
-		out.Text = event.Text
+		out.Text, out.Label = event.Text, MessageLabel(event.Text)
+		if event.Watched != "" {
+			watched := event.Watched == "true"
+			out.Watched = &watched
+		}
 		b.emit(out)
 	case KindScriptError:
 		out.Message, out.File, out.Line = event.Message, event.File, event.Line
@@ -334,7 +390,35 @@ func (b *builder) add(record Record) {
 }
 
 func (b *builder) emit(event TimelineEvent) {
+	event.FileLine = b.fileLine
 	b.t.Events = append(b.t.Events, event)
+}
+
+func isEcho(text string) bool {
+	for _, mark := range EchoMarks {
+		if strings.Contains(text, mark) {
+			return true
+		}
+	}
+	return false
+}
+
+// How the player meant a message typed into the box.
+const (
+	// LabelRequest is a message for a watching agent to act on now.
+	LabelRequest = "request"
+	// LabelNote is an observation for later.
+	LabelNote = "note"
+)
+
+// MessageLabel labels a message by its first character. The text is what
+// the game reported and a mission's script can write one, so the label
+// says how to read the message and never that the player wrote it.
+func MessageLabel(text string) string {
+	if strings.HasPrefix(strings.TrimLeft(text, " \t"), RequestPrefix) {
+		return LabelRequest
+	}
+	return LabelNote
 }
 
 func (b *builder) player(event Event, simS float64, wallMs int64) {
@@ -560,6 +644,24 @@ func (t *Timeline) About(event TimelineEvent, text string) bool {
 		}
 	}
 	return false
+}
+
+// OnSide reports whether an event concerns a side: it names an entity
+// recorded on that side, or it names none whose side is known, as a message,
+// a task change or a trigger's activation does.
+func (t *Timeline) OnSide(event TimelineEvent, side string) bool {
+	sided := false
+	for _, id := range event.entityIDs {
+		entity, known := t.Entities[id]
+		if !known || entity.Side == "" {
+			continue
+		}
+		if strings.EqualFold(entity.Side, side) {
+			return true
+		}
+		sided = true
+	}
+	return !sided
 }
 
 // Counts returns how many events of each kind the timeline holds.

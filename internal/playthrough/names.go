@@ -12,7 +12,10 @@ type (
 	KindSpec = format.KindSpec
 )
 
-var Kinds = format.Kinds
+var (
+	Kinds     = format.Kinds
+	EchoMarks = format.EchoMarks
+)
 
 const (
 	FormatVersion        = format.FormatVersion
@@ -24,6 +27,8 @@ const (
 	MinFileAccountBytes  = format.MinFileAccountBytes
 	FileSuffix           = format.FileSuffix
 	FeedbackEchoMark     = format.FeedbackEchoMark
+	SystemChannel        = format.SystemChannel
+	RequestPrefix        = format.RequestPrefix
 	PlayerPeriodS        = format.PlayerPeriodS
 	FastPeriodS          = format.FastPeriodS
 	SlowPeriodS          = format.SlowPeriodS

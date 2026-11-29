@@ -387,6 +387,7 @@ show
         "source": "untrusted_game_output",
         "value": "the convoy never moved"
       },
+      "label": "note",
       "at_sim_s": 30,
       "mission_clock": "0:30",
       "at_wall": "2026-11-29T16:15:43Z",
@@ -1109,6 +1110,7 @@ feedback
         "source": "untrusted_game_output",
         "value": "the helicopter took off without me a minute ago"
       },
+      "label": "note",
       "at_sim_s": 251.3,
       "mission_clock": "4:11",
       "at_wall": "2026-11-29T16:19:24Z",
@@ -1231,6 +1233,7 @@ feedback
         "source": "untrusted_game_output",
         "value": "where is everyone"
       },
+      "label": "note",
       "at_sim_s": 251.3,
       "mission_clock": "4:11",
       "at_wall": "2026-11-29T16:19:24Z",
@@ -1284,6 +1287,7 @@ feedback
         "source": "untrusted_game_output",
         "value": "who was shooting"
       },
+      "label": "note",
       "at_sim_s": 60,
       "mission_clock": "1:00",
       "at_wall": "2026-11-29T16:16:13Z",
@@ -1345,6 +1349,7 @@ feedback
         "source": "untrusted_game_output",
         "value": "who was shooting"
       },
+      "label": "note",
       "at_sim_s": 60,
       "mission_clock": "1:00",
       "at_wall": "2026-11-29T16:16:13Z",
@@ -1817,7 +1822,8 @@ events
         "index": 1,
         "at_sim_s": 1,
         "kind": "feedback",
-        "text": "first"
+        "text": "first",
+        "label": "note"
       },
       {
         "index": 2,

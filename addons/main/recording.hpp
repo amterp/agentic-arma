@@ -98,5 +98,6 @@
 #define AARMA_REC_FIELD_UTC "utc"
 #define AARMA_REC_FIELD_VAR_NAME "var_name"
 #define AARMA_REC_FIELD_VEHICLE_ID "vehicle_id"
+#define AARMA_REC_FIELD_WATCHED "watched"
 #define AARMA_REC_FIELD_WAYPOINT_INDEX "waypoint_index"
 #define AARMA_REC_FIELD_WORLD "world"

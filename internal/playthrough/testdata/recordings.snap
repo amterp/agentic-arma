@@ -1,4 +1,92 @@
 ### TITLE ###
+a message that starts with an exclamation mark is a request, any other a note, and each says whether an agent was watching
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"feedback","sim_s":"30.000","text":"the convoy took the wrong road","watched":"false"}
+{"k":"chat","sim_s":"30.000","channel":"16","text":"[0:30] aarma note: the convoy took the wrong road","typed":"false"}
+{"k":"feedback","sim_s":"61.000","text":"  ! send help to the north side","watched":"true"}
+{"k":"chat","sim_s":"61.000","channel":"16","text":"[1:01] aarma request sent: ! send help to the north side","typed":"false"}
+{"k":"feedback","sim_s":"90.000","text":"!again","watched":"false"}
+{"k":"chat","sim_s":"90.000","channel":"16","text":"[1:30] aarma request recorded, no agent is watching: !again","typed":"false"}
+{"k":"feedback","sim_s":"95.000","text":"an old recording does not say who watched"}
+{"k":"chat","sim_s":"96.000","channel":"1","from":"Alpha 1-1","text":"He said: aarma note: keep this line","typed":"false"}
+### TIMELINE ###
+{"index":1,"at_sim_s":30,"kind":"feedback","text":"the convoy took the wrong road","label":"note","watched":false}
+{"index":2,"at_sim_s":61,"kind":"feedback","text":"  ! send help to the north side","label":"request","watched":true}
+{"index":3,"at_sim_s":90,"kind":"feedback","text":"!again","label":"request","watched":false}
+{"index":4,"at_sim_s":95,"kind":"feedback","text":"an old recording does not say who watched","label":"note"}
+{"index":5,"at_sim_s":96,"kind":"chat","text":"He said: aarma note: keep this line","from":"Alpha 1-1","channel":"1"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 1:36 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+a followed recording gives its events in the order their lines were written, each with its line
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"kill","sim_s":"12.000","killed_id":"u9","killer_id":"p1"}
+{"k":"entity","id":"u9","entity_kind":"unit","class":"O_Soldier_F","name":"Pvt. Late","side":"EAST"}
+{"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Sgt. Player","side":"WEST"}
+{"k":"task_current","sim_s":"20.000","task_id":"t1"}
+{"k":"task_current","sim_s":"20.000","task_id":"t2"}
+{"k":"kill","sim_s":"41.000","killed_id":"u9","killer_id":"p1"}
+{"k":"feedback","sim_s":"35.000","text":"! typed in a box opened before the kill","watched":"true"}
+{"k":"tasks","sim_s":"42.000","rows":[["t1","Hold","Created",""],["t2","Leave","Created",""]]}
+{"k":"tasks","sim_s":"44.000","rows":[["t1","Hold","Succeeded",""],["t2","Leave","Assigned",""]]}
+### FOLLOW ###
+all
+### TIMELINE ###
+{"index":1,"at_sim_s":12,"kind":"kill","unit":"Pvt. Late (O_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+{"index":2,"at_sim_s":20,"kind":"task_current","task":"t2"}
+{"index":3,"at_sim_s":35,"kind":"feedback","text":"! typed in a box opened before the kill","label":"request","watched":true}
+{"index":4,"at_sim_s":41,"kind":"kill","unit":"Pvt. Late (O_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+{"index":5,"at_sim_s":42,"between_sim_s":[40,42],"kind":"task_state","derived":true,"task":"Hold","state":"Created"}
+{"index":6,"at_sim_s":42,"between_sim_s":[40,42],"kind":"task_state","derived":true,"task":"Leave","state":"Created"}
+{"index":7,"at_sim_s":44,"between_sim_s":[42,44],"kind":"task_state","derived":true,"task":"Hold","state":"Succeeded"}
+{"index":8,"at_sim_s":44,"between_sim_s":[42,44],"kind":"task_state","derived":true,"task":"Leave","state":"Assigned"}
+### FOLLOWED ###
+2 {"index":0,"at_sim_s":12,"kind":"kill","unit":"unknown entity u9","killer":"unknown entity p1"}
+5 {"index":0,"at_sim_s":20,"kind":"task_current","task":"t1"}
+6 {"index":0,"at_sim_s":20,"kind":"task_current","task":"t2"}
+7 {"index":0,"at_sim_s":41,"kind":"kill","unit":"Pvt. Late (O_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+8 {"index":0,"at_sim_s":35,"kind":"feedback","text":"! typed in a box opened before the kill","label":"request","watched":true}
+9 {"index":0,"at_sim_s":42,"between_sim_s":[40,42],"kind":"task_state","derived":true,"task":"Hold","state":"Created"}
+9 {"index":0,"at_sim_s":42,"between_sim_s":[40,42],"kind":"task_state","derived":true,"task":"Leave","state":"Created"}
+10 {"index":0,"at_sim_s":44,"between_sim_s":[42,44],"kind":"task_state","derived":true,"task":"Hold","state":"Succeeded"}
+10 {"index":0,"at_sim_s":44,"between_sim_s":[42,44],"kind":"task_state","derived":true,"task":"Leave","state":"Assigned"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:44 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+a side's events are those about its units and those about nobody
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Sgt. Player","side":"WEST"}
+{"k":"entity","id":"u2","entity_kind":"unit","class":"B_Soldier_F","name":"Cpl. Adams","side":"WEST"}
+{"k":"entity","id":"u9","entity_kind":"unit","class":"O_Soldier_F","name":"Pvt. Late","side":"EAST"}
+{"k":"entity","id":"v1","entity_kind":"vehicle","class":"O_MRAP_02_F","side":"EAST"}
+{"k":"entity","id":"t1","entity_kind":"trigger","var_name":"gate"}
+{"k":"get_in","sim_s":"5.000","unit_id":"u2","vehicle_id":"v1","role":"driver"}
+{"k":"kill","sim_s":"12.000","killed_id":"u2","killer_id":"p1"}
+{"k":"kill","sim_s":"13.000","killed_id":"u9","killer_id":"p1"}
+{"k":"feedback","sim_s":"14.000","text":"a message","watched":"false"}
+{"k":"triggers","sim_s":"16.000","rows":[["t1","true"]]}
+### FOLLOW ###
+side EAST
+### TIMELINE ###
+{"index":1,"at_sim_s":5,"kind":"get_in","unit":"Cpl. Adams (B_Soldier_F)","vehicle":"O_MRAP_02_F v1","role":"driver"}
+{"index":2,"at_sim_s":12,"kind":"kill","unit":"Cpl. Adams (B_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+{"index":3,"at_sim_s":13,"kind":"kill","unit":"Pvt. Late (O_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+{"index":4,"at_sim_s":14,"kind":"feedback","text":"a message","label":"note","watched":false}
+{"index":5,"at_sim_s":16,"between_sim_s":[14,16],"kind":"trigger_activated","derived":true,"trigger":"gate"}
+### FOLLOWED ###
+7 {"index":0,"at_sim_s":5,"kind":"get_in","unit":"Cpl. Adams (B_Soldier_F)","vehicle":"O_MRAP_02_F v1","role":"driver"}
+9 {"index":0,"at_sim_s":13,"kind":"kill","unit":"Pvt. Late (O_Soldier_F)","killer":"Sgt. Player (B_Soldier_F)"}
+10 {"index":0,"at_sim_s":14,"kind":"feedback","text":"a message","label":"note","watched":false}
+11 {"index":0,"at_sim_s":16,"between_sim_s":[14,16],"kind":"trigger_activated","derived":true,"trigger":"gate"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:16 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
 a mission that fails in the frame the player dies is a loss, though its clock stops there and no sample follows
 ### EVENTS ###
 {"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
@@ -125,7 +213,7 @@ a helicopter leaves without the player, and the timeline says who was aboard and
 {"index":9,"at_sim_s":188,"between_sim_s":[186,188],"kind":"airborne","derived":true,"vehicle":"extract_heli (B_Heli_Light_01_F)","crew_count":2,"player_aboard":false,"player_distance_m":139}
 {"index":10,"at_sim_s":214.7,"kind":"script_error","message":"Undefined variable in expression: _lz","file":"scripts\\extract.sqf","line":"31"}
 {"index":11,"at_sim_s":230,"kind":"chat","text":"Lifting off.","from":"Alpha 2-6 (Lt. Green)","channel":"1"}
-{"index":12,"at_sim_s":251.3,"kind":"feedback","text":"the helicopter took off without me a minute ago"}
+{"index":12,"at_sim_s":251.3,"kind":"feedback","text":"the helicopter took off without me a minute ago","label":"note"}
 ### ENDING ###
 {"state":"none","detail":"the lines stop at 4:11 with no close: the game was closed, the mission aborted, or it is still running"}
 
@@ -195,8 +283,8 @@ not json
 {"n":9,"wall_unix_ms":1764432919000,"cut":"file_limit"}
 {"n":10,"wall_unix_ms":17644329
 ### TIMELINE ###
-{"index":1,"at_sim_s":1,"kind":"feedback","text":"first"}
-{"index":2,"at_sim_s":2,"kind":"feedback","text":"after three dropped lines"}
+{"index":1,"at_sim_s":1,"kind":"feedback","text":"first","label":"note"}
+{"index":2,"at_sim_s":2,"kind":"feedback","text":"after three dropped lines","label":"note"}
 {"index":3,"at_sim_s":4,"kind":"unknown","unknown_kind":"weather"}
 ### ENDING ###
 {"state":"none","detail":"the lines stop at 0:04 with no close: the game was closed, the mission aborted, or it is still running"}

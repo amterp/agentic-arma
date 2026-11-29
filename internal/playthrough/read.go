@@ -21,6 +21,9 @@ const maxFramedLineBytes = MaxLineBytes + 512
 type Record struct {
 	Line
 	Event Event
+	// FileLine is the 1-based number of the file's line this record came
+	// from, the number a bad line is reported by.
+	FileLine int
 	// UnknownKind is set when this reader does not know the event's kind.
 	// The line is kept so its place and time still show.
 	UnknownKind bool
@@ -166,7 +169,7 @@ func Read(r io.Reader) (*Recording, error) {
 		spec, known := Kinds[event.K]
 		if !known {
 			rec.Problems.UnknownKindLines++
-			rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, UnknownKind: true})
+			rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, FileLine: number, UnknownKind: true})
 			continue
 		}
 		if missing := requiredMissing(event); missing != "" {
@@ -177,7 +180,7 @@ func Read(r io.Reader) (*Recording, error) {
 			rec.bad(number, reason)
 			continue
 		}
-		rec.Records = append(rec.Records, Record{Line: line.Line, Event: event})
+		rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, FileLine: number})
 		if err != nil {
 			break
 		}

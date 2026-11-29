@@ -13,11 +13,13 @@ import (
 
 // A case gives a recording either as EVENTS, one event per line, which the
 // test frames as the extension would, or as RAW, the file's own text, for
-// cases about the frame.
+// cases about the frame. A FOLLOW line also reads the recording as a
+// follower would, line by line, and FOLLOWED shows each event with the file
+// line that produced it; "FOLLOW side WEST" keeps the events about that side.
 func TestRecordings(t *testing.T) {
 	suite := snap.Suite{
-		Inputs:  []snap.Input{{Name: "EVENTS", List: true}, {Name: "RAW"}},
-		Outputs: []snap.Output{{Name: "TIMELINE"}, {Name: "ENDING"}, {Name: "PROBLEMS"}, {Name: "ERROR"}},
+		Inputs:  []snap.Input{{Name: "EVENTS", List: true}, {Name: "RAW"}, {Name: "FOLLOW"}},
+		Outputs: []snap.Output{{Name: "TIMELINE"}, {Name: "FOLLOWED"}, {Name: "ENDING"}, {Name: "PROBLEMS"}, {Name: "ERROR"}},
 		Run: func(t *testing.T, c *snap.Case) {
 			text := c.Text("RAW")
 			if c.Has("EVENTS") {
@@ -34,6 +36,19 @@ func TestRecordings(t *testing.T) {
 				lines = append(lines, compact(t, event))
 			}
 			c.Out("TIMELINE", strings.Join(lines, "\n"))
+			if c.Has("FOLLOW") {
+				_, side, _ := strings.Cut(strings.TrimSpace(c.Text("FOLLOW")), "side ")
+				follower := playthrough.NewFollower(rec.Header, rec.Open)
+				var followed []string
+				for _, record := range rec.Records {
+					for _, event := range follower.Add(record) {
+						if side == "" || follower.Timeline().OnSide(event, side) {
+							followed = append(followed, fmt.Sprintf("%d %s", event.FileLine, compact(t, event)))
+						}
+					}
+				}
+				c.Out("FOLLOWED", strings.Join(followed, "\n"))
+			}
 			c.Out("ENDING", compact(t, timeline.Ending))
 			if !rec.Problems.None() {
 				c.Out("PROBLEMS", compact(t, rec.Problems))

@@ -47,9 +47,27 @@ const (
 	SlowPeriodS   = 5 // units, groups
 
 	// The engine's end type after the player's death, which is not an ending.
-	KilledEndType    = "KILLED"
-	FeedbackEchoMark = "feedback noted: "
+	KilledEndType = "KILLED"
+
+	// What the addon shows the player after a message is taken. The reader
+	// knows the line by these words and leaves it out of the timeline.
+	// FeedbackEchoMark is the one recordings made before notes and requests
+	// hold.
+	FeedbackEchoMark     = "feedback noted: "
+	EchoNote             = "aarma note: "
+	EchoRequestSent      = "aarma request sent: "
+	EchoRequestUnwatched = "aarma request recorded, no agent is watching: "
+
+	// SystemChannel is the chat channel of systemChat, where the echo is
+	// written.
+	SystemChannel = "16"
+
+	// RequestPrefix begins a message the player wants acted on now.
+	RequestPrefix = "!"
 )
+
+// EchoMarks are every form of the line shown back to the player.
+var EchoMarks = []string{FeedbackEchoMark, EchoNote, EchoRequestSent, EchoRequestUnwatched}
 
 // Line is one line of a recording as the extension frames it. The extension
 // sets every field but E, which is the addon's text, checked only for being
@@ -130,6 +148,10 @@ type Event struct {
 	Name       string `json:"name,omitempty"`
 	Side       string `json:"side,omitempty"`
 	GroupID    string `json:"group_id,omitempty"`
+
+	// Watched is whether the addon believed an agent was watching when the
+	// player's message was taken. Recordings made before it existed omit it.
+	Watched string `json:"watched,omitempty"`
 
 	PlayerID  string   `json:"player_id,omitempty"`
 	PosASL    []string `json:"pos_asl,omitempty"`

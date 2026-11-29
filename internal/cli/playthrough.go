@@ -554,11 +554,17 @@ func (c playthroughCommand) runList(ctx context.Context, deps Dependencies, stor
 }
 
 type feedbackMessage struct {
-	Message      *recordedText `json:"message"`
-	AtSimS       float64       `json:"at_sim_s"`
-	MissionClock string        `json:"mission_clock"`
-	AtWall       string        `json:"at_wall"`
-	AtLocal      string        `json:"at_local,omitempty"`
+	Message *recordedText `json:"message"`
+	// Label is "request" for a message that starts with "!", which asks a
+	// watching agent to act now, and "note" for any other.
+	Label string `json:"label"`
+	// Watched is whether the game believed an agent was watching when the
+	// message was taken; absent when the recording does not say.
+	Watched      *bool   `json:"watched,omitempty"`
+	AtSimS       float64 `json:"at_sim_s"`
+	MissionClock string  `json:"mission_clock"`
+	AtWall       string  `json:"at_wall"`
+	AtLocal      string  `json:"at_local,omitempty"`
 }
 
 type recordedError struct {
@@ -575,7 +581,7 @@ func feedbackOf(timeline *playthrough.Timeline, now *time.Time) []feedbackMessag
 		if event.Kind != string(playthrough.KindFeedback) {
 			continue
 		}
-		message := feedbackMessage{Message: recorded(event.Text), AtSimS: event.AtSimS,
+		message := feedbackMessage{Message: recorded(event.Text), Label: event.Label, Watched: event.Watched, AtSimS: event.AtSimS,
 			MissionClock: playthrough.Clock(event.AtSimS), AtWall: playthrough.WallTime(event.WallUnixMs)}
 		if now != nil {
 			message.AtLocal = localTime(time.UnixMilli(event.WallUnixMs), *now)
