@@ -2419,5 +2419,487 @@
         }
       ]
     }
+  },
+  {
+    "name": "game info reports the open world",
+    "wire": {
+      "operation": "game_info",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "world_name": "vr"
+      }
+    }
+  },
+  {
+    "name": "a config page lists classes with inherited values and skips properties",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [
+          "label",
+          "amount",
+          "list",
+          "missing"
+        ],
+        "after_index": -1,
+        "limit": 2,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "entry_count": "6",
+        "next_index": "3",
+        "more": true,
+        "rows.0.index": "1",
+        "rows.0.class_name": "Alpha",
+        "rows.0.parent": "",
+        "rows.0.cut": false,
+        "rows.0.values": [
+          [
+            "s",
+            "alpha"
+          ],
+          [
+            "n",
+            "3.00000000000000000000"
+          ],
+          [
+            "a",
+            [
+              [
+                "n",
+                "1.00000000000000000000"
+              ],
+              [
+                "s",
+                "two"
+              ],
+              [
+                "a",
+                [
+                  [
+                    "n",
+                    "3.00000000000000000000"
+                  ],
+                  [
+                    "n",
+                    "4.00000000000000000000"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "nil"
+          ]
+        ],
+        "rows.1.index": "3",
+        "rows.1.class_name": "Beta",
+        "rows.1.parent": "Alpha",
+        "rows.1.values": [
+          [
+            "s",
+            "bêta ünï"
+          ],
+          [
+            "n",
+            "3.00000000000000000000"
+          ],
+          [
+            "a",
+            [
+              [
+                "n",
+                "1.00000000000000000000"
+              ],
+              [
+                "s",
+                "two"
+              ],
+              [
+                "a",
+                [
+                  [
+                    "n",
+                    "3.00000000000000000000"
+                  ],
+                  [
+                    "n",
+                    "4.00000000000000000000"
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "nil"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "a config page cuts a long text by character and says so",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [
+          "label"
+        ],
+        "after_index": 3,
+        "limit": 2,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "next_index": "5",
+        "more": false,
+        "rows.0.index": "4",
+        "rows.0.class_name": "Gamma",
+        "rows.0.cut": true,
+        "rows.0.values": [
+          [
+            "s",
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxé"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "name": "a config page that is full leaves the next class for the following page",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 1,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "next_index": "2",
+        "more": true,
+        "rows.0.class_name": "Alpha",
+        "rows.0.values": []
+      }
+    }
+  },
+  {
+    "name": "a config page resumes at the class the page before left",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": 2,
+        "limit": 1,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "next_index": "3",
+        "more": true,
+        "rows.0.class_name": "Beta"
+      }
+    }
+  },
+  {
+    "name": "a config page of properties only moves the cursor and has no rows",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": 4,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "rows": [],
+        "next_index": "5",
+        "more": false,
+        "entry_count": "6"
+      }
+    }
+  },
+  {
+    "name": "a config page past the last entry is empty and leaves the cursor",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": 99,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "rows": [],
+        "next_index": "99",
+        "more": false
+      }
+    }
+  },
+  {
+    "name": "a config path is found whatever its case and answers in the config's spelling",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "AARMA_CONFORMANCE"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 1,
+        "budget_ms": 20
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "rows.0.class_name": "Alpha"
+      }
+    }
+  },
+  {
+    "name": "a config path that names no class is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance",
+          "Nope"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "no config class has this path"
+    }
+  },
+  {
+    "name": "a config path that names a property is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance",
+          "first"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "no config class has this path"
+    }
+  },
+  {
+    "name": "a config read with an empty path is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [],
+        "fields": [],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a limit of zero is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 0,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a limit above the page maximum is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 129,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a budget of zero is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 0
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a field name that is not text is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [
+          1
+        ],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a name longer than the limit is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [
+          "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        ],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with too many fields is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f",
+          "f"
+        ],
+        "after_index": -1,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a config read with a cursor below minus one is rejected",
+    "wire": {
+      "operation": "config_classes",
+      "fields": {
+        "path": [
+          "aarma_conformance"
+        ],
+        "fields": [],
+        "after_index": -2,
+        "limit": 8,
+        "budget_ms": 20
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "config entries by index",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Count a config class and select each entry by index, on a class with properties between its child classes and one child that inherits another.",
+      "observed": "The count and the indexes covered the class's own properties and classes in the order the config wrote them, and nothing inherited. A property the child did not define read through to the class it inherits. A class was found whatever the case of its name and answered with the config's spelling. An index past the end gave a null entry."
+    }
+  },
+  {
+    "name": "config class walk cost",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In one unscheduled script, read 128, 512 and 1,024 consecutive entries of the vehicle class list by index, each with its parent and eight properties, and encode the rows as JSON.",
+      "observed": "The list had 8,359 entries. 128 rows took 2 to 3 ms and encoded to 26 to 33 kB; 512 rows took 11 ms and 129 kB; 1,024 rows took 21 ms and 267 kB, which is over one frame's message. Encoding took under 3 ms each time."
+    }
+  },
+  {
+    "name": "empty array type check",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Ask whether every element of an empty array is a string, with isEqualTypeAll.",
+      "observed": "False. A handler that accepts an empty list has to test for it separately."
+    }
+  },
+  {
+    "name": "loaded mod identity",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read the engine's list of loaded mods in two launches of one build with one mod, and once more after rebuilding nothing.",
+      "observed": "Each launch listed the same mods in the same order. Every mod but the base game carried a 40-digit hexadecimal hash; the base game's entry had an empty hash and is identified by the product version and build instead."
+    }
   }
 ]

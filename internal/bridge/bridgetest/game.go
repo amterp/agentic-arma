@@ -37,6 +37,12 @@ type Game struct {
 	Capabilities []string
 	Eden         Editor
 	Mission      Mission
+	// Config is the game's config tree and Info what game_info reports.
+	Config ConfigClass
+	Info   protocol.GameInfoReply
+	// ConfigEntriesPerPage, when set, ends a config page after that many
+	// entries, as the addon's time budget does.
+	ConfigEntriesPerPage int
 
 	mu        sync.Mutex
 	freed     chan struct{} // open while a client holds the pipe
@@ -78,6 +84,7 @@ func NewGame() *Game {
 	g := &Game{Clock: clock, OutputBytes: EngineOutputBytes, Version: protocol.Version}
 	g.Extension = transport.NewExtension("game-1", clock.WithTimeout, func() { g.QueueCallback() })
 	g.Eden = newEditor()
+	g.Config, g.Info = newConfig(), newGameInfo()
 	g.Enter(protocol.Eden)
 	return g
 }

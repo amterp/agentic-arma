@@ -52,6 +52,8 @@ class CfgFunctions {
             class editorState {};
             class edenState {};
             class edenOpenMission {};
+            class gameInfo {};
+            class configClasses {};
         };
     };
 };
@@ -107,4 +109,23 @@ class RscDisplayDebriefing: RscStandardDisplay {
             onLoad = "['debriefing'] call (uiNamespace getVariable 'aarma_fnc_register')";
         };
     };
+};
+
+// Read by the conformance cases through config_classes: invented classes
+// whose every value is known, so a case can compare whole rows.
+class aarma_conformance {
+    first = 1;
+    class Alpha {
+        label = "alpha";
+        amount = 3;
+        list[] = {1, "two", {3, 4}};
+    };
+    between = "a property between two classes";
+    class Beta: Alpha {
+        label = "bêta ünï";
+    };
+    class Gamma {
+        label = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxééyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy";
+    };
+    last = 2;
 };
