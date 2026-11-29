@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "launch-play-uses-the",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795971510098,
+  "creator": "Alexander Terp",
+  "description": "The owner, 2026-11-29: 'we want this to be an open source tool that's reusable by others ... So we need to have some ways to match the settings that the user, whoever uses this, wants, right? Probably their default settings when they're usually playing the game through Steam. That's probably what we should try and automatically aim for by default. Ideally, they don't need to think about this when they're launching to play.' Make --play default to the player's own profile (what a Steam launch uses), keep the separate play profile behind a flag, and allow the workspace junction in the player's own missions folder for --play only (named aarma-*, removed by prune). Measure: what a Steam launch passes and reads; whether a profile made at another size is fixed by the game's aspect ratio and interface size options; that the junction and bridge work in the own profile.",
+  "effort": "s",
+  "id": "a_38XUR7s2j",
+  "position": "aA",
+  "provenance": "approved",
+  "title": "launch --play uses the player's own profile and settings by default",
+  "type": "enhancement",
+  "updated_at_millis": 1795971510098,
+  "history": [
+    {"field":"column","value":"next","at":1795971510098}
+  ]
+}
