@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "knowledge",
   "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38HnlCh5Q",
+      "body": "Agent-approved: a defect or a docs gap in what the owner asked for, found by the scenario trial; no new interface.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795934120429
+    }
+  ],
   "created_at_millis": 1795934096241,
   "creator": "Alexander Terp",
   "description": "workspace new needs a land position before the terrain can be looked up; a fresh install has no wiki index and the guide discourages fetching one; plain check runs no rules and says so only after running; status before launch reads as a bridge fault. Each cost the trial agent a guess.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "Guide gaps the second trial found: start position, the wiki index, plain check",
   "type": "chore",
-  "updated_at_millis": 1795934096241,
+  "updated_at_millis": 1795934120429,
   "history": [
     {"field":"column","value":"in-progress","at":1795934096241}
   ]

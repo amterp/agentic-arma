@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "bridge",
   "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38HnlBJDV",
+      "body": "Agent-approved: a defect or a docs gap in what the owner asked for, found by the scenario trial; no new interface.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795934120415
+    }
+  ],
   "created_at_millis": 1795934096218,
   "creator": "Alexander Terp",
   "description": "What remains of the moving-revision defect: once units have been simulated in a preview or reloaded, Eden writes atlOffset lines of well under a millimeter for them, so the first save afterward differs once and then stays stable. Say so in the guide where a test's save_changed_contents is explained; a fix that drops or settles those lines is a later question.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "The first save after units settle still changes the revision",
   "type": "bug",
-  "updated_at_millis": 1795934096218,
+  "updated_at_millis": 1795934120415,
   "history": [
     {"field":"column","value":"in-progress","at":1795934096218}
   ]
