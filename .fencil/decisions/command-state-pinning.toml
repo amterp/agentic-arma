@@ -17,3 +17,20 @@ why = '''
 Every request takes a fresh hello, so without a pin a second request would bind to whatever state the game is in by then: a save could save a mission Eden opened after the file was read, and a close could close a later debriefing. Generations rise by varying amounts across a preview's transitions, so they cannot tie the steps of ending a preview together; a serial counted by the addon can. The save count is read inside the handler around the action, so it describes this save and not one made from the editor's menu a moment earlier. Reporting an unconfirmed effect as a failure would invite a retry of something that may have happened.
 '''
 review = "Adds a pin to the client and a preview serial to the protocol, and fixes what save and preview report; chosen during implementation after a plan review found the unpinned design unsafe."
+
+[[revisions]]
+id = "qi78s4zx"
+base = "d647f928"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Each request is sent only if the hello taken just before it reports the same process, game generation, editor generation and mode as the state the command read; otherwise nothing is sent and the command says the game changed. The steps that end a preview also carry a serial the addon counts from Eden's preview event, and the addon rejects them for any other preview and for a mission not started from the editor. Once the game has acknowledged a request, a command that cannot confirm the effect exits 4 (indeterminate) and never sends it again. Save reports three facts apart: the game reported this save, the file was rewritten, the contents changed; a rewrite with identical bytes counts as saved, and a mission with no folder is refused.
+ A write whose safety depends on what Eden holds also carries the expected mission folder, load count and change count, and the addon compares them immediately before the engine call and rejects the request, having done nothing, when one differs. The client sends them only to an addon that lists the capability and refuses to send a guarded write to one that does not. Commands given --workspace guard every write this way; sync and restore guard the request that opens a mission.'''
+why = '''
+Every request takes a fresh hello, so without a pin a second request would bind to whatever state the game is in by then: a save could save a mission Eden opened after the file was read, and a close could close a later debriefing. Generations rise by varying amounts across a preview's transitions, so they cannot tie the steps of ending a preview together; a serial counted by the addon can. The save count is read inside the handler around the action, so it describes this save and not one made from the editor's menu a moment earlier. Reporting an unconfirmed effect as a failure would invite a retry of something that may have happened.
+ The pin covers process, mode and generation, and an edit or a mission opened inside one editor session can leave all three as they were, so a check made in one request cannot protect a write made in the next. Only the addon can compare at the moment of the engine call. An older addon would ignore fields it does not know, which is why the client refuses instead of sending them.'''
+change = "Adds the expected-editor-state guard, checked in the addon, for writes that depend on what Eden holds."
+review = "Adds optional request fields and an addon-side check to every typed write; chosen after a plan review showed a client-side check leaves a gap."

@@ -134,6 +134,13 @@ run when there is a reason: a milestone, a game update, a new kind of engine int
 suspicion that the fake game has drifted. When the machine has no desktop session or Steam is not
 running, it says exactly that and exits; it never reports a pass it did not earn.
 
+When it starts the game itself, it also runs [the warm lap](lap.md) twice through the commands
+an agent would use, on a workspace it makes from the fixture mission, and then restores the first
+lap's checkpoint. The lap runs after the conformance cases, because a sync or a restore reopens
+the mission under another name. Each step's result and time are in the verdict file under `lap`.
+A failed step fails the verdict; a time never does. The component tests run the same lap against
+the fake game, whose mission folder behaves as the game's was measured to.
+
 It cannot run on hosted CI, which has neither the game nor a graphics card.
 
 To run it, build everything the game needs into one directory on the Windows disk, outside the

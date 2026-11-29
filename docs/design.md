@@ -249,6 +249,11 @@ the rules below prevent is reach from anywhere else.
 - No TCP or HTTP listener exists anywhere in the project. Remote use is the client run over ssh.
 - The game can be started any way the user likes, including from Steam. The CLI can also start
   it, which an agent working over ssh needs.
+- The CLI adds one kind of thing to a game profile: a directory junction in the missions folder
+  of a profile directory that `launch` chose, pointing at a workspace copy, so that Eden can open
+  that copy. The CLI makes it, never the extension. It is never made in the player's own profile:
+  for a game started with `--own-profile`, or one `launch` did not start, `sync` and `restore`
+  refuse. A link is removed only if it is a link, and the folder it points at is left alone.
 - The addon serves requests only in Eden and in single-player missions, and disconnects if the
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
@@ -323,19 +328,37 @@ because a typed write can be read back and checked, not because script is forbid
 **Recovery**
 
 - The agent never edits the user's mission in place. Work happens in a workspace directory on the
-  Windows side holding a full copy of the mission, and script files edited elsewhere enter that
-  copy through an explicit sync step. The CLI stages each batch before switching folders at the
-  active mission path. It verifies the previous folder before publishing and restores it if the
-  files changed during staging. If a command is interrupted after publishing, the next workspace
-  command keeps the previous folder for recovery. The SHA-256 digest covers paths, entry types,
-  and file contents. The game reads the mission after the batch completes.
+  Windows side holding full copies of the mission, one of them selected. The SHA-256 digest of
+  the selected copy is the workspace's revision: it covers paths, entry types and file contents.
+- The game refuses writers on every mission file it has read until it exits, so a copy Eden has
+  opened is never changed from outside. `sync` and `restore` therefore share one shape: stage a
+  new copy (the selected one plus the edited scripts, or a checkpoint), have Eden open it, confirm
+  Eden holds it, and only then select it. With no game running they stage and select.
+- Eden opens a mission from script only by name from the profile's missions folder. The CLI gives
+  the new copy a directory junction there, under a name no other copy has had, and sends that
+  name; the addon passes it to the engine as data. This needs a profile directory `launch` chose:
+  for a game on the player's own profile, `sync` and `restore` refuse instead of adding to it.
+- A sync or a restore costs one full copy of the mission, which stays on disk until something
+  removes it, and one mission load in Eden. Their output gives the copy's size and both times.
+  Copies never share bytes through hard links: an Eden save into one must not reach another.
+- Opening a mission drops what Eden holds unsaved, so `sync` and `restore` refuse while Eden has
+  unsaved changes unless told to discard them. The addon makes that check itself, in the request
+  that opens the mission, so an edit that lands after the CLI looked still stops it.
+- A refused open leaves the workspace as it was and removes the staged copy. An open the game
+  accepted and was not seen to finish is reported as indeterminate: the selection is unchanged
+  and the staged copy is kept, because Eden may hold it.
 - `save` runs only while Eden is in editing mode, and confirms the game reported a completed save
   and that the file on disk changed, before a checkpoint or preview may use it.
-- `checkpoint` copies the mission files on disk and records their digest. The workspace package
-  can stage and verify a checkpoint as a new copy. The restore caller opens that copy in Eden
-  and confirms the path before the package changes which copy is active. A failed restore
-  leaves the previous copy untouched. The staged copy remains available if Eden may have opened
-  it.
+- `checkpoint` copies the selected mission's files and records their digest.
+- A command given `--workspace` acts only while Eden has that workspace's selected mission open.
+  The CLI checks first, and each write also carries the mission folder and Eden's load count for
+  the addon to compare immediately before the engine call, so a mission opened in between is
+  never edited or saved.
+- `preview start --workspace` reports `revision_ran`. A preview runs what Eden holds in memory,
+  not the file. It is `confirmed` only when Eden held no unsaved change at the moment the preview
+  was asked for (checked by the addon), the game holds the mission file against writers, and the
+  workspace's digest was the same before and after the preview started. Otherwise it is
+  `editor_unsaved` or `unknown`, the command exits 1, and the output says the preview is running.
 - Agent guidance says to restore after a failed edit sequence, not to patch the result.
 - One tool call is one undo step in Eden.
 
@@ -704,6 +727,31 @@ mission. The game suite passed with 54 cases run there. What the game showed:
 - **Another script's errors.** A spawned script that raised a real error, on the calling frame's
   scheduler pass and one second later, left the `exec` that spawned it and every later `exec`
   reporting none observed. The errors were in the game's log, where `log --errors` finds them.
+- **Mission files.** In six runs of one game version, the game held `mission.sqm` and `description.ext` against writers, renames
+  and deletion from the moment Eden opened the mission, and `init.sqf` from the first preview.
+  Opening another mission released nothing; only the process exiting did. File patching made no
+  difference. New files could be added to the folder. A sync that swaps files in the open folder
+  therefore cannot work in a running game.
+- **Opening a mission from script.** In nine tries in the same version, `load3DENScenario` took only `missions\<folder>.<terrain>`
+  from the profile's missions folder. A path, `..` and a bare folder name were refused or raised a
+  script error. For a name it accepted it returned true at once and loaded after the calling
+  script ended, with no dialog, dropping unsaved changes without a prompt. A directory junction
+  in the missions folder worked: Eden opened it, reported the junction's path, and saved into the
+  folder it points at. A name the game has opened keeps leading to the folder it first pointed
+  at, so each copy needs a name of its own.
+- **What a preview runs.** A preview had an attribute change that was never saved: it runs the
+  editor's memory. After Eden opened a new copy, the preview ran that copy's `init.sqf`, a script
+  the copy added, and its `description.ext`.
+- **Knowing Eden has unsaved changes.** The addon counts Eden's own events. An attribute change,
+  an undo, a redo and a mission attribute change each raise one; a save raises only the save
+  event. A preview raises one history change as it starts, which the addon leaves out. Ending a
+  preview re-adds every entity, so entity added and removed events are not counted.
+- **A binarized save.** With "binarize the scenario file" set, the save wrote `mission.sqm` in
+  the binary form. `save` reported its three facts as before, the workspace's revision changed,
+  a preview of it was confirmed, a restore of its checkpoint opened in Eden, and `aarma check`
+  read it.
+- **The whole lap**, with the workspace steps, took 7.3 to 8.3 seconds in a running game.
+  [The warm lap](lap.md) has every step.
 - **One lap** on the fixture, without the workspace steps: change an attribute, save, start a
   preview, wait for a condition, capture a frame, end the preview and return to Eden took 6.9
   seconds the first time after a launch and 6.4 the second. The launch before it took 18.2.
@@ -724,7 +772,7 @@ First cut. Names are placeholders.
 | eden | `place`, `edit`, `delete` | Create and change entities by coordinates or relative to another entity; return measured results |
 | eden | `group`, `waypoint` | Join units into groups, give groups routes, read routes back |
 | eden | `look` | Point the editor camera at an entity or position, capture, restore the camera |
-| eden | `sync`, `save`, `checkpoint`, `restore` | Bring edited script files into the workspace copy; persist the mission; copy it; reopen a copy |
+| eden | `sync`, `save`, `checkpoint`, `restore` | Open a new copy with edited script files; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
 
 | test | `test` | Run a scenario test and return a verdict record |
@@ -780,14 +828,12 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
    - Done: a game whose window is covered or minimized keeps answering the bridge. With default
      options it paused the mission when minimized, and in most cases when covered; with
      `-noPause` it did not.
-1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission. Done so
-   far: `launch`, `status`, `exec` and `stop` end to end with the production bridge, and the
-   game suite's conformance run. The rest of the lap: change an
-   attribute, read it back, save, preview that exact revision, check one named condition and its
-   log range, and return to the editor without restarting the game. Repeat it, and record cold
-   and warm timings. Game speed stays normal; wall-clock deadlines are recorded separately from
-   simulation time. This is the milestone that shows the loop is fast enough to be worth the
-   rest. The recovery rules are in place from its first commit.
+1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission. Done:
+   change an attribute, read it back, save, sync a script, preview that exact revision, check
+   one named condition and its log range, take a screenshot, and return to the editor without
+   restarting the game, twice. A lap in a running game takes 7.3 to 8.3 seconds, which is fast
+   enough to be worth the rest; [The warm lap](lap.md) has the steps and the timings. The game
+   suite repeats it.
 2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
 4. **Knowledge**: class and terrain dumps, notes with probes. The command-reference fetcher and
