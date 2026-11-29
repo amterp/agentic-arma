@@ -2,7 +2,10 @@ package cli_test
 
 import (
 	"bytes"
+	"fmt"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/notes"
+	"github.com/amterp/agentic-arma/internal/scenario"
 	"os"
 	"regexp"
 	"strings"
@@ -118,4 +121,20 @@ func guideCommandOutput(t *testing.T, args ...string) string {
 		t.Fatalf("aarma %v exited %d: %s", args, code, stderr.String())
 	}
 	return stdout.String()
+}
+
+// The guide states two limits an agent otherwise meets as a refusal.
+func TestGuideStatesTheLimitsTheCodeEnforces(t *testing.T) {
+	source, err := os.ReadFile("../../docs/agent-guide.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, sentence := range []string{
+		fmt.Sprintf("`--limit` takes at most %d\nentities a page.", protocol.MaxEdenPage),
+		fmt.Sprintf("An assertion's `name` is at most %d characters.", scenario.MaxNameCharacters),
+	} {
+		if !strings.Contains(string(source), sentence) {
+			t.Errorf("the guide does not say: %s", sentence)
+		}
+	}
 }

@@ -2,10 +2,10 @@
 search matches case-insensitively and continues at the requested offset
 ### RUN notes search EDEN --limit 1 ###
 ### STDOUT ###
-{"notes":[{"kind":"recipe","id":"script-description-ext","does":"Gives the mission its name, author and loading-screen text in description.ext.","proof":{"status":"proven","game_version":"2.22.154089","checked_on":"2026-11-28","files_sha256":"fdc78520e995552fc294b99c1f620051420ec61386a708ff4068af4911d1a770"},"show":"aarma notes show script-description-ext"}],"offset":0,"total":8,"more":true}
+{"notes":[{"kind":"recipe","id":"script-description-ext","does":"Gives the mission its name, author and loading-screen text in description.ext.","proof":{"status":"proven","game_version":"2.22.154089","checked_on":"2026-11-28","files_sha256":"fdc78520e995552fc294b99c1f620051420ec61386a708ff4068af4911d1a770"},"show":"aarma notes show script-description-ext"}],"offset":0,"total":9,"more":true}
 ### RUN notes search EDEN --limit 1 --offset 1 ###
 ### STDOUT ###
-{"notes":[{"version":1,"id":"before-preview-handler-cancels-start","claim":"A handler added with add3DENEventHandler for OnBeforeMissionPreview that returned true cancelled a preview start, 2 of 2: Eden stayed in edit mode, the preview event never ran and no history change was raised. The addon's own config before-preview handler still ran, before the script-added one.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."}],"offset":1,"total":8,"more":true}
+{"notes":[{"version":1,"id":"before-preview-handler-cancels-start","claim":"A handler added with add3DENEventHandler for OnBeforeMissionPreview that returned true cancelled a preview start, 2 of 2: Eden stayed in edit mode, the preview event never ran and no history change was raised. The addon's own config before-preview handler still ran, before the script-added one.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."}],"offset":1,"total":9,"more":true}
 ### RUN notes search nothing-like-this ###
 ### STDOUT ###
 {"notes":[],"offset":0,"total":0,"more":false}
@@ -15,14 +15,15 @@ source-only notes are skipped and verified probes include the game version
 ### RUN notes probe --pid 42 --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"player-death-holds-preview","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-5"}
 
 ### TITLE ###
 an observed mismatch includes both expected and actual values
@@ -31,14 +32,15 @@ mismatch
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"mismatch","request_id":"request-3","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"false"}}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"mismatch","request_id":"request-4","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"false"}}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"player-death-holds-preview","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-5"}
 ### EXIT ###
 1
 
@@ -49,14 +51,15 @@ errors unavailable
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"probe ended as \"completed\" with error state \"unavailable\"","request_id":"request-3","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"unavailable","sqf_type":"BOOL","value":"true"}}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"probe ended as \"completed\" with error state \"unavailable\"","request_id":"request-4","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"unavailable","sqf_type":"BOOL","value":"true"}}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"player-death-holds-preview","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-5"}
 ### EXIT ###
 3
 
@@ -67,14 +70,15 @@ lost reply
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"indeterminate","reason":"read exec reply: context canceled","request_id":"request-3"}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"indeterminate","reason":"read exec reply: context canceled","request_id":"request-4"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"player-death-holds-preview","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-5"}
 ### EXIT ###
 4
 
@@ -85,6 +89,7 @@ changed session
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
@@ -103,6 +108,7 @@ no version
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
 {"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"unavailable","reason":"could not read a complete product version from the game"}
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"unavailable","reason":"could not read a complete product version from the game"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
@@ -120,15 +126,16 @@ incompatible mode skips only the executable probes as incomplete
 incompatible mode
 ### RUN notes probe --timeout 100ms ###
 ### STDOUT ###
-{"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"extension-reply-buffer","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"fromjson-malformed","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
-{"id":"no-pause-unfocused","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"player-death-holds-preview","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
-{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
+{"id":"before-preview-handler-cancels-start","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"endmission-skips-dead-player","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"pass","request_id":"request-3"}
+{"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
+{"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"player-death-holds-preview","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"preview-start-frame-and-change-count","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"save-after-settle-writes-atloffset","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
 ### EXIT ###
 3
 

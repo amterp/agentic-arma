@@ -172,7 +172,8 @@ remove a preference, edit the Markdown file at `path`, and only when the user as
 
 Use `scene` in Eden to locate entities before placing or editing them. Filter by `--kind`,
 `--name`, `--layer-id`, or `--area-m '[west,south,east,north]'`. Page with the returned
-`next_after_id` and the same filters until `next_after_id` is `null`. Each entity has an
+`next_after_id` and the same filters until `next_after_id` is `null`. `--limit` takes at most 32
+entities a page. Each entity has an
 `entity_id`, a `kind`, a direct `layer_id`, and a `name`. The root layer is `-1`. The reply can
 also carry `class_name`, `group_id`, and waypoint `index`. A null position means the entity has
 no reported position. A `partial` page stopped early because of the deadline. Resume with the
@@ -517,8 +518,11 @@ to detect a loss.
 The player's death does not end a mission: the mission runs on, and a few seconds later the
 game shows its mission-failed screen (`aarma notes show player-death-holds-preview`). A mission
 that must be lost when the player dies fails itself from the player's `Killed` handler, as
-`script-player-death` does with `failMission`. `BIS_fnc_endMission` with `false`, spawned from
-that handler, did not end the mission. A test kills the player in `setup` and asserts the loss.
+`script-player-death` does with `failMission`. Once the player is dead, only `failMission` ends
+the mission, from any script: `BIS_fnc_endMission` returns without ending it in single player
+while the player is dead, and reports no error (`aarma notes show
+endmission-skips-dead-player`). Setting `BIS_fnc_endMission_checkAliveState = false` before the
+call lets it end the mission. A test kills the player in `setup` and asserts the loss.
 `aarma test` and `preview end` end such a preview by closing the screen, and the game returns to
 the editor with no debriefing.
 
@@ -612,7 +616,7 @@ assertions:
 ```
 
 Write `setup` and each `condition` as a literal YAML block (`|`). Conditions must return booleans
-and leave the game unchanged. Give each assertion exactly one limit. `true_within_sim_seconds`
+and leave the game unchanged. An assertion's `name` is at most 100 characters. Give each assertion exactly one limit. `true_within_sim_seconds`
 requires a true sample inside the limit. `false_for_sim_seconds` requires false samples through
 the limit. To assert that something stays true, negate it as in the hostage example. The other
 two limits are about the mission's ending and are described below. For an event

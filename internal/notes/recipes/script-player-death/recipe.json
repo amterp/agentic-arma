@@ -8,7 +8,7 @@
   ],
   "silent_failures": [
     "Without this code the player's death ends nothing: the mission runs on behind the game's mission-failed screen, and no ending is recorded. See the note `player-death-holds-preview`.",
-    "`BIS_fnc_endMission` with `false`, spawned from this handler, did not end the mission: it logged no error and the mission was still running 34 seconds of mission time after the death. Use `failMission` here.",
+    "Once the player is dead, only `failMission` ends the mission, from this handler or any other script. `BIS_fnc_endMission` returns without ending it in single player while the player is dead, with no error, unless `BIS_fnc_endMission_checkAliveState` is `false`: spawned from this handler it left the mission running 34 seconds of mission time after the death. See the note `endmission-skips-dead-player`.",
     "`failMission` ends the mission at once, where `BIS_fnc_endMission` takes about 13 seconds. Set task states and anything else the ending must find before the call.",
     "The loss shows no debriefing in a preview. The game stays in the mission on its mission-failed screen, and `aarma status` goes on reporting `preview`."
   ],

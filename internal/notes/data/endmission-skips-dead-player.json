@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "endmission-skips-dead-player",
+  "claim": "Once the player is dead, BIS_fnc_endMission does not end a single-player mission. In an Eden preview of a one-soldier mission with no respawn settings, the function called with false from a spawned script, 6 seconds of mission time after the player died, did not end the mission: missionEnd still read [\"KILLED\", false, false] 17 seconds later, with no script error. The function's own code leaves before its ending in single player while the player is not alive, unless the mission variable BIS_fnc_endMission_checkAliveState is false. With that variable set to false the same call failed the mission between 10 and 13 seconds of mission time later: missionEnd read the ending's name with its failed flag set and the game paused. failMission ends the mission whether the player is alive or dead.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-29",
+  "source": "internal/bridge/conformance/cases.json, BIS_fnc_endMission does not end a mission while the player is dead unless its alive check is off. The note player-death-holds-preview, for failMission after the death.",
+  "probe": {
+    "modes": [
+      "eden",
+      "preview"
+    ],
+    "script": "((str BIS_fnc_endMission) find \"BIS_fnc_endMission_checkAliveState\") > -1",
+    "expect": {
+      "outcome": "completed",
+      "script_errors": "none_observed",
+      "sqf_type": "BOOL",
+      "value": "true"
+    }
+  }
+}
