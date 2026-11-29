@@ -560,6 +560,9 @@ func (c waitCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	started := d.Now()
 	if *c.lint {
+		liveCtx, cancel := context.WithTimeout(ctx, d.Deadline.Sub(started))
+		defer cancel()
+		ctx = liveCtx
 		if _, code := lintBeforeExec(ctx, stdout, stderr, "wait", deps.HEMTT, script, d.Now, d.Deadline); code != 0 {
 			return code
 		}

@@ -73,7 +73,7 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 		deps := cli.Dependencies{Bridge: game.Client(), Stdin: strings.NewReader(stdin)}
 		switch scene {
 		case "lint":
-			deps.HEMTT = scriptLintRunner(t, func(script string) check.ProcessResult {
+			runner := scriptLintRunner(t, func(script string) check.ProcessResult {
 				switch script {
 				case "_undefinedThing + 1\n":
 					return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n", Stderr: "help[L-S13]: Undefined variable `_undefinedThing`\n  ┌─ addons/mission/source/exec.sqf:1:1\n"}
@@ -86,6 +86,19 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 					return check.ProcessResult{}
 				}
 			})
+			var lintDeadline time.Time
+			deps.HEMTT = runnerFunc(func(ctx context.Context, dir string, args ...string) (check.ProcessResult, error) {
+				lintDeadline, _ = ctx.Deadline()
+				return runner.Run(ctx, dir, args...)
+			})
+			dial := deps.Bridge.Dial
+			deps.Bridge.Dial = func(ctx context.Context, pid uint32) (transport.Conn, uint32, error) {
+				deadline, ok := ctx.Deadline()
+				if !ok || !deadline.Equal(lintDeadline) {
+					t.Errorf("bridge deadline %s differs from lint deadline %s", deadline, lintDeadline)
+				}
+				return dial(ctx, pid)
+			}
 		case "lint uses the budget":
 			deps.HEMTT = scriptLintRunner(t, func(string) check.ProcessResult {
 				game.Clock.Advance(time.Second)

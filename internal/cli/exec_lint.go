@@ -35,10 +35,8 @@ type scriptLintResult struct {
 
 func lintBeforeExec(ctx context.Context, stdout, stderr io.Writer, command string, runner check.Runner,
 	script string, now func() time.Time, deadline time.Time) (time.Duration, int) {
-	lintCtx, cancel := context.WithTimeout(ctx, deadline.Sub(now()))
-	defer cancel()
 	fmt.Fprintln(stderr, "HEMTT may download its own reference data.")
-	findings, err := check.LintScript(lintCtx, runner, script)
+	findings, err := check.LintScript(ctx, runner, script)
 	output := scriptLintResult{Outcome: "lint_incomplete", Sent: false}
 	if command == "wait" {
 		output.Polls = new(int)
@@ -46,8 +44,8 @@ func lintBeforeExec(ctx context.Context, stdout, stderr io.Writer, command strin
 	code := exitIncomplete
 	remaining := deadline.Sub(now())
 	switch {
-	case lintCtx.Err() != nil:
-		output.Message = "The lint preflight stopped: " + lintCtx.Err().Error()
+	case ctx.Err() != nil:
+		output.Message = "The lint preflight stopped: " + ctx.Err().Error()
 	case err != nil:
 		output.Message = err.Error()
 	case len(findings) > 0:

@@ -79,7 +79,11 @@ func (c liveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	if *c.lint {
 		now := bridge.Clock.Now
-		remaining, code := lintBeforeExec(ctx, stdout, stderr, op, deps.HEMTT, script, now, now().Add(duration))
+		deadline := now().Add(duration)
+		liveCtx, cancel := context.WithTimeout(ctx, deadline.Sub(now()))
+		defer cancel()
+		ctx = liveCtx
+		remaining, code := lintBeforeExec(ctx, stdout, stderr, op, deps.HEMTT, script, now, deadline)
 		if code != 0 {
 			return code
 		}
