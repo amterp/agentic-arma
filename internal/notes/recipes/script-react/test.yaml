@@ -1,0 +1,21 @@
+version: 1
+wall_limit_seconds: 90
+setup: |
+  [] spawn { sleep 6; { _x setDamage 1 } forEach guards; player setPos checkpointPosition; };
+assertions:
+  - name: two guards were created
+    condition: |
+      count guards == 2 && { guards findIf { isNull _x } == -1 }
+    true_within_sim_seconds: 4
+  - name: nothing reacts while the guards live and the player is far away
+    condition: |
+      (missionNamespace getVariable ["guardsDead", false]) || { missionNamespace getVariable ["checkpointReached", false] }
+    false_for_sim_seconds: 4
+  - name: the code for the dead guards ran
+    condition: |
+      missionNamespace getVariable ["guardsDead", false]
+    true_within_sim_seconds: 20
+  - name: the code for the reached place ran
+    condition: |
+      missionNamespace getVariable ["checkpointReached", false]
+    true_within_sim_seconds: 20

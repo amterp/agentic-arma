@@ -1,0 +1,11 @@
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the briefing subject exists for the player
+    condition: |
+      player diarySubjectExists "Diary"
+    true_within_sim_seconds: 5
+  - name: both entries were added
+    condition: |
+      !isNull briefingSituation && { !isNull briefingMission } && { count (player allDiaryRecords "Diary") >= 2 }
+    true_within_sim_seconds: 5

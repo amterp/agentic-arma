@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "script-react",
+  "does": "Runs code once when every unit of a set is dead, and once when the player comes within a distance of a place.",
+  "needs": [
+    "The units to watch, in an array that is filled before the wait starts.",
+    "A position for the place, and a radius in meters."
+  ],
+  "silent_failures": [
+    "An empty array counts as \"every unit is dead\" at once. Fill the array before the wait starts, and check it is not empty.",
+    "A wait with no sleep in it runs its check every frame. Sleep in the wait unless a frame matters.",
+    "A unit that was deleted, not killed, is also not alive. Use this where that is what you mean."
+  ],
+  "check": "Have the reacting code set a variable, and read it with `missionNamespace getVariable [name, false]`.",
+  "look_up": [
+    "aarma wiki search waitUntil",
+    "aarma wiki search findIf",
+    "aarma wiki search distance2D"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

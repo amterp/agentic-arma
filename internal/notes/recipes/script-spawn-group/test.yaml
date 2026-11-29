@@ -1,0 +1,19 @@
+version: 1
+wall_limit_seconds: 150
+assertions:
+  - name: the group has three living units on the east side
+    condition: |
+      !isNull patrol && { side patrol == east } && { count units patrol == 3 } && { { alive _x } count units patrol == 3 }
+    true_within_sim_seconds: 5
+  - name: the group's last waypoint is at the destination
+    condition: |
+      count waypoints patrol >= 1 && { (waypointPosition [patrol, count waypoints patrol - 1]) distance2D patrolDestination < 5 }
+    true_within_sim_seconds: 5
+  - name: the patrol does not start at its destination
+    condition: |
+      (leader patrol) distance2D patrolDestination < 150
+    false_for_sim_seconds: 3
+  - name: the patrol's leader closes on the destination
+    condition: |
+      (leader patrol) distance2D patrolDestination < 150
+    true_within_sim_seconds: 90

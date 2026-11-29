@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "script-ending",
+  "does": "Ends the mission as a win or a loss with an ending you name, and declares the debriefing text for each ending.",
+  "needs": [
+    "A `CfgDebriefing` class in description.ext for every ending the script names.",
+    "The ending call names the class exactly and says whether it is a win (true) or a loss (false)."
+  ],
+  "silent_failures": [
+    "An ending name with no `CfgDebriefing` class still ends the mission, with a debriefing that has none of your text.",
+    "Code after the ending call still runs until the mission closes. Do not start anything there."
+  ],
+  "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: `aarma status` reports `debriefing` once the mission has ended.",
+  "not_observed": [
+    "The debriefing screen and its text.",
+    "The loss branch: the test ends the mission as a win."
+  ],
+  "look_up": [
+    "aarma functions BIS_fnc_endMission",
+    "aarma wiki search endMission"
+  ],
+  "ends_mission": true,
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

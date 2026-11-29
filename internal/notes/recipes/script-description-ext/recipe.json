@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "script-description-ext",
+  "does": "Gives the mission its name, author and loading-screen text in description.ext.",
+  "needs": [
+    "A file named description.ext in the mission folder, beside mission.sqm.",
+    "The game reads description.ext when it loads the mission. After changing it, load the mission again: `aarma sync` does."
+  ],
+  "silent_failures": [
+    "A missing semicolon or brace makes the game reject the file when the mission loads. `aarma check` reads the file offline.",
+    "A value set here and also in Eden's mission attributes: the test below shows which one a running mission reports for these four."
+  ],
+  "check": "`getMissionConfigValue [\"author\", \"\"]` and the same for the other names, from `aarma exec` or an assertion.",
+  "not_observed": [
+    "The loading screen and the mission list."
+  ],
+  "look_up": [
+    "aarma wiki search getMissionConfigValue",
+    "aarma wiki search briefingName"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

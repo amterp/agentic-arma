@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "script-player-death",
+  "does": "Ends the mission as a loss with your own debriefing when the player dies.",
+  "needs": [
+    "A `CfgDebriefing` class in description.ext for the loss.",
+    "The handler is added to the unit the player controls when the mission starts."
+  ],
+  "silent_failures": [
+    "Event handler code runs unscheduled. A sleep or waitUntil directly in it is an error; hand waiting work to spawn.",
+    "The handler belongs to the unit it was added to. If the player switches to another unit, that unit has no handler."
+  ],
+  "check": "Have the handler set a variable and read it after killing the player in a test: `player setDamage 1`.",
+  "not_observed": [
+    "The debriefing screen and its text."
+  ],
+  "look_up": [
+    "aarma wiki search Killed --kind event",
+    "aarma functions BIS_fnc_endMission"
+  ],
+  "ends_mission": true,
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

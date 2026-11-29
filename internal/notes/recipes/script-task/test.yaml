@@ -1,0 +1,29 @@
+version: 1
+wall_limit_seconds: 90
+setup: |
+  [] spawn { sleep 6; bridgeReached = true; truckLost = true; };
+assertions:
+  - name: both tasks exist
+    condition: |
+      (["taskReachBridge"] call BIS_fnc_taskExists) && { ["taskKeepTruck"] call BIS_fnc_taskExists }
+    true_within_sim_seconds: 4
+  - name: the first task starts assigned and is the player's current task
+    condition: |
+      toUpper ("taskReachBridge" call BIS_fnc_taskState) == "ASSIGNED" && { (player call BIS_fnc_taskCurrent) == "taskReachBridge" }
+    true_within_sim_seconds: 4
+  - name: the second task starts created and not assigned
+    condition: |
+      toUpper ("taskKeepTruck" call BIS_fnc_taskState) == "CREATED"
+    true_within_sim_seconds: 4
+  - name: neither task changes before the mission says so
+    condition: |
+      toUpper ("taskReachBridge" call BIS_fnc_taskState) == "SUCCEEDED" || { toUpper ("taskKeepTruck" call BIS_fnc_taskState) == "FAILED" }
+    false_for_sim_seconds: 4
+  - name: the first task succeeds
+    condition: |
+      toUpper ("taskReachBridge" call BIS_fnc_taskState) == "SUCCEEDED"
+    true_within_sim_seconds: 20
+  - name: the second task fails
+    condition: |
+      toUpper ("taskKeepTruck" call BIS_fnc_taskState) == "FAILED"
+    true_within_sim_seconds: 20

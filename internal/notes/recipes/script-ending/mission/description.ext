@@ -1,0 +1,15 @@
+class CfgDebriefing
+{
+    class ConvoySaved
+    {
+        title = "Mission accomplished";
+        subtitle = "The convoy crossed the bridge";
+        description = "Every truck reached the far bank.";
+    };
+    class ConvoyLost
+    {
+        title = "Mission failed";
+        subtitle = "The convoy was destroyed";
+        description = "No truck reached the far bank.";
+    };
+};

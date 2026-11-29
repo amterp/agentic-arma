@@ -1,0 +1,7 @@
+// The mission's name in lists and on the briefing.
+briefingName = "Bridge Ambush";
+author = "Mission Author";
+
+// The loading screen's title and the line under it.
+onLoadName = "Bridge Ambush";
+onLoadMission = "Stop the convoy before it crosses the river.";

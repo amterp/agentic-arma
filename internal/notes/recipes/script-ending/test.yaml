@@ -1,0 +1,25 @@
+version: 1
+wall_limit_seconds: 120
+setup: |
+  [] spawn { sleep 6; convoyOutcome = "saved"; };
+assertions:
+  - name: both endings have a debriefing class in the mission config
+    condition: |
+      isClass (missionConfigFile >> "CfgDebriefing" >> "ConvoySaved") && { isClass (missionConfigFile >> "CfgDebriefing" >> "ConvoyLost") }
+    true_within_sim_seconds: 4
+  - name: the win's title reads as written
+    condition: |
+      getText (missionConfigFile >> "CfgDebriefing" >> "ConvoySaved" >> "title") == "Mission accomplished"
+    true_within_sim_seconds: 4
+  - name: no ending is asked for before the outcome is known
+    condition: |
+      missionNamespace getVariable ["endingRequested", false]
+    false_for_sim_seconds: 4
+  - name: the ending call returned
+    condition: |
+      missionNamespace getVariable ["endingRequested", false]
+    true_within_sim_seconds: 30
+  - name: the mission is still running (never decided, the ending cuts it short)
+    condition: |
+      false
+    false_for_sim_seconds: 600

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "script-spawn-group",
+  "does": "Creates a group of units while the mission runs and sends it to a place with a waypoint.",
+  "needs": [
+    "A side for the group, a class name for each unit, a start position and a destination.",
+    "Class names that exist in the loaded game. Check them with `aarma classes` before using one."
+  ],
+  "silent_failures": [
+    "A class name that does not exist creates no unit and raises no error here. Count the group's units afterward.",
+    "Units created on top of each other or inside an object can be thrown or killed. Give the placement radius some meters."
+  ],
+  "check": "`count units <group>`, `side <group>` and `waypointPosition [<group>, <index>]`, from `aarma exec` or an assertion.",
+  "look_up": [
+    "aarma classes O_Soldier",
+    "aarma wiki search createUnit",
+    "aarma wiki search addWaypoint",
+    "aarma wiki search createGroup"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

@@ -1,0 +1,7 @@
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: every message command ran
+    condition: |
+      missionNamespace getVariable ["messagesSent", false]
+    true_within_sim_seconds: 30

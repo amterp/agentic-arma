@@ -1,0 +1,19 @@
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the mission started
+    condition: |
+      missionNamespace getVariable ["missionStarted", false]
+    true_within_sim_seconds: 5
+  - name: the author reads as written
+    condition: |
+      getMissionConfigValue ["author", ""] == "Mission Author"
+    true_within_sim_seconds: 5
+  - name: the mission name reads as written
+    condition: |
+      getMissionConfigValue ["briefingName", ""] == "Bridge Ambush" && { briefingName == "Bridge Ambush" }
+    true_within_sim_seconds: 5
+  - name: the loading screen texts read as written
+    condition: |
+      getMissionConfigValue ["onLoadName", ""] == "Bridge Ambush" && { getMissionConfigValue ["onLoadMission", ""] == "Stop the convoy before it crosses the river." }
+    true_within_sim_seconds: 5

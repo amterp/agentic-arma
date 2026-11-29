@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "script-message",
+  "does": "Tells the player something: a hint box, a line of system text, and a line of radio text.",
+  "needs": [
+    "The text. For radio text, a unit to speak it."
+  ],
+  "silent_failures": [
+    "Nothing reports whether text was shown. Radio text depends on the speaker and the listener being able to use the radio; system text and hints do not."
+  ],
+  "check": "Take an `aarma screenshot` while the text is up. No script can read the screen back.",
+  "not_observed": [
+    "Whether any of the three texts appeared on screen."
+  ],
+  "look_up": [
+    "aarma wiki search hint",
+    "aarma wiki search systemChat",
+    "aarma wiki search sideChat"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test can only show that the commands ran without a script error. Whether the text appeared is not observed."
+  }
+}

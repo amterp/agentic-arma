@@ -2,10 +2,10 @@
 search matches case-insensitively and continues at the requested offset
 ### RUN notes search EDEN --limit 1 ###
 ### STDOUT ###
-{"notes":[{"version":1,"id":"before-preview-handler-cancels-start","claim":"A handler added with add3DENEventHandler for OnBeforeMissionPreview that returned true cancelled a preview start, 2 of 2: Eden stayed in edit mode, the preview event never ran and no history change was raised. The addon's own config before-preview handler still ran, before the script-added one.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."}],"offset":0,"total":5,"more":true}
+{"notes":[{"kind":"recipe","id":"script-description-ext","does":"Gives the mission its name, author and loading-screen text in description.ext.","proof":{"status":"unproven","reason":"Its test has not run in the game yet."},"show":"aarma notes show script-description-ext"}],"offset":0,"total":6,"more":true}
 ### RUN notes search EDEN --limit 1 --offset 1 ###
 ### STDOUT ###
-{"notes":[{"version":1,"id":"fromjson-malformed","claim":"In Eden, fromJSON returned nil and raised no ScriptError for an unclosed JSON array.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, Bridge protocol. internal/bridge/conformance/cases.json, JSON malformed inputs.","probe":{"modes":["eden"],"script":"isNil { fromJSON \"[\" } \u0026\u0026 { !isNil { fromJSON \"[]\" } }","expect":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"}}}],"offset":1,"total":5,"more":true}
+{"notes":[{"version":1,"id":"before-preview-handler-cancels-start","claim":"A handler added with add3DENEventHandler for OnBeforeMissionPreview that returned true cancelled a preview start, 2 of 2: Eden stayed in edit mode, the preview event never ran and no history change was raised. The addon's own config before-preview handler still ran, before the script-added one.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."}],"offset":1,"total":6,"more":true}
 ### RUN notes search nothing-like-this ###
 ### STDOUT ###
 {"notes":[],"offset":0,"total":0,"more":false}

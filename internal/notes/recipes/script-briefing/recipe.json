@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "script-briefing",
+  "does": "Adds briefing entries the player reads on the map screen.",
+  "needs": [
+    "A title and a text for each entry. Add them from init.sqf so they are there when the mission starts."
+  ],
+  "silent_failures": [
+    "An entry added to a subject that does not exist is not shown. \"Diary\" is the briefing's own subject and always exists; create any other subject first."
+  ],
+  "check": "`player diarySubjectExists \"Diary\"` and `count (player allDiaryRecords \"Diary\")`, from `aarma exec` or an assertion. The call itself returns the record, which is null when nothing was added.",
+  "not_observed": [
+    "The entries on the map screen, and the order they are listed in."
+  ],
+  "look_up": [
+    "aarma wiki search createDiaryRecord",
+    "aarma wiki search createDiarySubject"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}
