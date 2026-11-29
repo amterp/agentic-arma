@@ -471,6 +471,7 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 type previewCommand struct {
 	bridgeFlags
 	workspaceFlags
+	cmd       *ra.Cmd
 	used      *bool
 	action    *string
 	serial    *int
@@ -480,6 +481,7 @@ type previewCommand struct {
 func registerPreview(root *ra.Cmd, stdout io.Writer) previewCommand {
 	cmd := newCommand("preview", "Start a single-player preview from Eden, or end one and return to Eden.", stdout)
 	return previewCommand{
+		cmd:  cmd,
 		used: must(root.RegisterCmd(cmd)),
 		action: must(ra.NewString("action").SetEnumConstraint([]string{"start", "end"}).
 			SetUsage("start: from Eden, returns once the preview's mission clock runs. end: from a preview or its debriefing, returns once Eden is back.").Register(cmd)),
@@ -519,6 +521,12 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		printJSON(stdout, stderr, "preview", map[string]any{"outcome": "indeterminate", "message": err.Error(),
 			"preview_serial": preview.Serial, "preview_request_id": preview.RequestID})
 		return exitIndeterminate
+	}
+	if *c.action == "end" && c.cmd.Configured("request-id") && *c.requestID == "" {
+		// An empty ID would end whatever preview runs, which is what the
+		// caller passed the flag to prevent.
+		fmt.Fprintln(stderr, name+" preview: --request-id is empty. Pass the preview_request_id that `preview start` printed, or leave the flag out to end whatever preview is running")
+		return exitUsage
 	}
 	if *c.action == "end" {
 		status, err := d.PreviewEndOf(ctx, drive.Owned{Serial: *c.serial, RequestID: *c.requestID})

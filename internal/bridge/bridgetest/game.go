@@ -162,6 +162,22 @@ func (p memoryPipe) io(ctx context.Context, op func() (int, error)) (int, error)
 }
 
 func (g *Game) Enter(mode protocol.Mode) {
+	if mode == protocol.Preview {
+		// The editor announces every preview, and one no request started
+		// replaces whatever an earlier request left announced.
+		g.Eden.previewCandidate = ""
+	}
+	g.enter(mode)
+}
+
+// enterPreview is a preview the editor announces while the request's own
+// start call runs.
+func (g *Game) enterPreview(requestID string) {
+	g.Eden.previewCandidate = requestID
+	g.enter(protocol.Preview)
+}
+
+func (g *Game) enter(mode protocol.Mode) {
 	switch mode {
 	case protocol.Preview:
 		g.Eden.previewSerial++
@@ -195,7 +211,9 @@ func (g *Game) Enter(mode protocol.Mode) {
 // editor's next preview start come to nothing.
 const (
 	StartPreviewScript      = `do3DENAction "MissionPreview"; nil`
-	CancelNextPreviewScript = `aarma_case_cancel = add3DENEventHandler ["OnBeforeMissionPreview", {remove3DENEventHandler ["OnBeforeMissionPreview", aarma_case_cancel]; true}]; nil`
+	CancelNextPreviewScript = `aarma_case_cancelled = false; aarma_case_cancel = add3DENEventHandler ["OnBeforeMissionPreview", {aarma_case_cancelled = true; remove3DENEventHandler ["OnBeforeMissionPreview", aarma_case_cancel]; true}]; nil`
+	// PreviewCancelledScript reads whether that handler has run.
+	PreviewCancelledScript = `aarma_case_cancelled`
 )
 
 // ReplaceProcess stands for the game exiting and another starting under the
@@ -335,12 +353,14 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 		case StartPreviewScript:
 			// A start no request made: the editor announces it under no
 			// request's name.
-			g.Eden.previewCandidate = ""
 			g.Enter(protocol.Preview)
 			result, answered = Result{Type: "nil"}, true
 		case CancelNextPreviewScript:
-			g.Eden.cancelNextPreview = true
+			g.Eden.cancelNextPreview, g.Eden.previewCancelled = true, false
 			result, answered = Result{Type: "nil"}, true
+		case PreviewCancelledScript:
+			value := strconv.FormatBool(g.Eden.previewCancelled)
+			result, answered = Result{Type: "BOOL", Value: &value}, true
 		}
 	}
 	if !answered {

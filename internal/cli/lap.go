@@ -280,7 +280,7 @@ func (l *lap) once(lapName, value string) {
 			return fmt.Sprintf("%d bytes", int64(size)), err
 		},
 		"preview_end": func() (string, error) {
-			if previewSerial == "" {
+			if previewSerial == "" || previewRequestID == "" {
 				return "", errors.New("no preview of this lap's own is known to be running")
 			}
 			ended, err := l.bridge("preview", "end", "--preview-serial", previewSerial, "--request-id", previewRequestID)

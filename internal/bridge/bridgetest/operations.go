@@ -59,6 +59,7 @@ type Editor struct {
 	// preview was. Both are empty for a start no request made.
 	previewCandidate, previewOrigin string
 	cancelNextPreview               bool
+	previewCancelled                bool
 	clockStarted                    bool
 	fromEditor                      bool
 }
@@ -209,17 +210,18 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 			switch {
 			case eden.PreviewFails:
 			case eden.cancelNextPreview:
-				eden.cancelNextPreview, eden.previewCandidate = false, response.ID
+				eden.cancelNextPreview, eden.previewCancelled, eden.previewCandidate = false, true, response.ID
 			default:
-				eden.previewCandidate = response.ID
 				if eden.OnPreview != nil {
 					eden.OnPreview()
 				}
-				g.Enter(protocol.Preview)
+				g.enterPreview(response.ID)
 			}
 		}
 	case protocol.PreviewOrigin.Name:
-		if valid() {
+		if !eden.fromEditor {
+			reject(protocol.NotEditorPreview)
+		} else if valid() {
 			reply(protocol.PreviewOriginReply{Result: result, PreviewSerial: eden.previewSerial, StartRequestID: eden.previewOrigin})
 		}
 	case protocol.PreviewState.Name:
@@ -301,6 +303,7 @@ func (g *Game) SaveFromEditor() {
 func (g *Game) Open(missionDir string) {
 	g.Eden.MissionDir = missionDir
 	g.Eden.loadSerial += 2
+	g.Eden.previewCandidate = ""
 	g.Eden.cleanSerial = g.Eden.changeSerial
 	if g.Eden.OnOpen != nil {
 		g.Eden.OnOpen(missionDir)

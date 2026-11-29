@@ -582,3 +582,34 @@ aarma preview: the addon in the game is older than this program and cannot say w
 {"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+preview end with an empty request ID ends nothing
+### RUN preview start ###
+### STDOUT ###
+{"editor_generation":"2","elapsed_ms":N,"mode":"preview","outcome":"completed","pid":42,"preview_origin":"confirmed","preview_request_id":"request-2","preview_serial":1}
+### RUN preview end --request-id= ###
+### STDERR ###
+aarma preview: --request-id is empty. Pass the preview_request_id that `preview start` printed, or leave the flag out to end whatever preview is running
+### EXIT ###
+2
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+a preview that replaces this request's while the end waits for its clock is not ended
+### SCENE ###
+hold-clock 60s
+after mission_end preview-restarts
+### RUN preview start --timeout 2s ###
+### STDOUT ###
+{"message":"the game acknowledged the request to start a preview, and the wait for the preview's mission clock to start ended first; the game last reported preview, editor generation 2","outcome":"indeterminate","preview_request_id":"request-2","preview_serial":1}
+### EXIT ###
+4
+### RUN preview end --request-id request-2 --timeout 5s ###
+### STDERR ###
+aarma preview: the running preview is not the one request request-2 asked for: no bridge request started it. It was left alone
+### EXIT ###
+1
+### GAME ###
+mode preview, saves 0, mission file version=1;

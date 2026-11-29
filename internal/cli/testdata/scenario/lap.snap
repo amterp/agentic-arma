@@ -52,7 +52,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 1.813,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -818,7 +818,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 0.014,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -1466,7 +1466,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 0.785,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -1559,7 +1559,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 1.813,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -1795,7 +1795,7 @@ HEMTT may download its own reference data.
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 0.787,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.263,
@@ -1894,7 +1894,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.259,
     "judging": 10,
-    "preview_end": 0.511
+    "preview_end": 0.513
   },
   "setup": {
     "outcome": "unknown"

@@ -356,11 +356,17 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 	if serial != 0 && state.PreviewSerial != serial {
 		return status, &OtherPreview{Running: state.PreviewSerial, Asked: serial}
 	}
+	// own is checked again under every status a later request is pinned
+	// to, since another preview can replace this one between two steps.
+	own := func(status client.Status) error { return nil }
 	if owned.RequestID != "" {
 		if !tellsOrigin(status) {
 			return status, &OriginUnchecked{}
 		}
-		if err := d.ownPreview(ctx, status, state.PreviewSerial, owned.RequestID); err != nil {
+		own = func(status client.Status) error {
+			return d.ownPreview(ctx, status, state.PreviewSerial, owned.RequestID)
+		}
+		if err := own(status); err != nil {
 			return status, err
 		}
 	}
@@ -370,12 +376,15 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 	if status.Mode == protocol.Debrief {
 		return d.DebriefingClose(ctx, status, state.PreviewSerial)
 	}
-	debriefing, err := d.MissionEnd(ctx, status, state.PreviewSerial)
+	debriefing, err := d.missionEnd(ctx, status, state.PreviewSerial, own)
 	if err != nil {
 		return debriefing, err
 	}
 	// The mission has ended, so nothing from here on may read as
 	// "nothing was sent".
+	if err := own(debriefing); err != nil {
+		return debriefing, afterWrite(err, "the request to end the mission", "its debriefing to close", &debriefing)
+	}
 	editor, err := d.DebriefingClose(ctx, debriefing, state.PreviewSerial)
 	return editor, afterWrite(err, "the request to end the mission", "its debriefing to close", &debriefing)
 }
@@ -383,6 +392,11 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 // MissionEnd ends the preview with the given serial and returns once its
 // debriefing has settled.
 func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int) (client.Status, error) {
+	return d.missionEnd(ctx, status, serial, func(client.Status) error { return nil })
+}
+
+// missionEnd checks own under each new status before it asks again.
+func (d Driver) missionEnd(ctx context.Context, status client.Status, serial int, own func(client.Status) error) (client.Status, error) {
 	build := func(action protocol.Action) protocol.PreviewRequest {
 		return protocol.PreviewRequest{Action: action, PreviewSerial: serial}
 	}
@@ -407,6 +421,9 @@ func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int
 		}
 		if !sameGame(origin, status) {
 			return status, errors.New("another game process answered in place of the one the preview was in. Nothing was sent to it")
+		}
+		if err := own(status); err != nil {
+			return status, err
 		}
 	}
 	settled, last, err := d.Settled(ctx, origin, protocol.Debrief)

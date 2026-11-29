@@ -275,9 +275,11 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		fmt.Fprintf(stderr, "%s test: a preview may have started and was left alone. Check `%s status` and end it with `%s preview end` before the next command\n", name, name, name)
 	case err != nil:
 		reason = "the preview did not start: " + err.Error()
-	default:
+	case started.Origin != drive.OriginConfirmed:
 		// Setup and judging change the preview, so they run only in one
 		// the addon says this run's request started.
+		reason = "the addon in the game did not say that this run's request started the preview, so nothing was set up or judged"
+	default:
 		record.PreviewOrigin = started.Origin
 		reason = c.judge(ctx, deps, bridge, preview, test, record)
 	}

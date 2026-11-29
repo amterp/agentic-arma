@@ -3180,7 +3180,7 @@
     "wire": {
       "want_outcome": "completed",
       "own_mission": true,
-      "script": "aarma_case_cancel = add3DENEventHandler [\"OnBeforeMissionPreview\", {remove3DENEventHandler [\"OnBeforeMissionPreview\", aarma_case_cancel]; true}]; nil",
+      "script": "aarma_case_cancelled = false; aarma_case_cancel = add3DENEventHandler [\"OnBeforeMissionPreview\", {aarma_case_cancelled = true; remove3DENEventHandler [\"OnBeforeMissionPreview\", aarma_case_cancel]; true}]; nil",
       "then": [
         {
           "operation": "preview_start",
@@ -3190,6 +3190,13 @@
           "remember": {
             "serial": "preview_serial"
           }
+        },
+        {
+          "script": "aarma_case_cancelled",
+          "await": "eden",
+          "want_outcome": "completed",
+          "want_value": "true",
+          "own_mission": true
         },
         {
           "want_outcome": "completed",
