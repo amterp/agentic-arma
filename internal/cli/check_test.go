@@ -226,7 +226,7 @@ func TestRealHEMTT(t *testing.T) {
 	if _, err := exec.LookPath("hemtt"); err != nil {
 		t.Skip("HEMTT is unavailable on PATH")
 	}
-	deps := cli.Dependencies{HEMTT: check.HEMTT{}}
+	deps := checkDeps(t, check.HEMTT{}, true)
 	for _, test := range []struct {
 		name string
 		code int

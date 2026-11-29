@@ -303,6 +303,12 @@ and a minimal `config.cpp`). On one fixture mission with HEMTT 1.23.1 on macOS:
 - `hemtt utils config derapify` converts a binarized `mission.sqm` saved by Eden back to text,
   so missions can be read offline however they were saved.
 
+The stub's `config.cpp` declares `requiredVersion = 2.22`, the oldest game version the project
+supports (`supported-game-version`). HEMTT reports a command or event that its reference data says
+needs a newer game than the addon's `requiredVersion`, and without one it counted 0, so HEMTT 1.23.1
+reported `player` as needing 0.50 and the `GetInMan` event as needing 1.58. With 2.22 declared it
+reports neither, and still would report a command that needs a newer game.
+
 `aarma check --all-lints` runs the candidate structural rules and HEMTT's non-pedantic lints.
 `--corpus` runs the same checks on every mission below a directory. The default command reports
 an incomplete check until a rule passes both admission tests.

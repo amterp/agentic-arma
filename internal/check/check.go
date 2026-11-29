@@ -24,8 +24,15 @@ minor = 0
 patch = 0
 git_hash = 0
 `
-	addonConfig = `class CfgPatches { class aarma_mission { requiredAddons[] = {}; }; };` + "\n"
+	// HEMTT reports a command or event that needs a newer game than the
+	// addon's requiredVersion, and a missing requiredVersion counts as 0.
+	addonConfig = `class CfgPatches { class aarma_mission { requiredVersion = ` + OldestSupportedGameVersion +
+		`; requiredAddons[] = {}; }; };` + "\n"
 )
+
+// OldestSupportedGameVersion is the oldest Arma 3 version the project
+// supports (decision supported-game-version).
+const OldestSupportedGameVersion = "2.22"
 
 type Report struct {
 	Files    int

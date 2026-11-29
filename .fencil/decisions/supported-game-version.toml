@@ -1,0 +1,27 @@
+id = "supported-game-version"
+question = "Which Arma 3 versions does the project support, and what does the offline check assume about the game version?"
+tags = ["offline", "game"]
+paths = ["internal/check"]
+
+[[revisions]]
+id = "s1y55ikp"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The oldest supported game version is 2.22, the version every measurement in the project was made
+on (2.22.154089). The stub addon that check and the --lint options hand to HEMTT declares
+requiredVersion 2.22, so HEMTT reports only a command or event that needs a newer game than that.'''
+why = '''
+HEMTT compares the version its reference data gives a command or event with the addon's
+requiredVersion, and a stub with none counted as 0: it reported `player` as needing 0.50 and
+GetInMan as needing 1.58. Every such finding is false on any game the project supports. They
+reached agents as lint findings from check and as incomplete lints from exec, wait and test
+--lint, and a recipe avoided correct event handlers to pass. An earlier answer, recorded on the
+work card, was to drop these findings and count them in the output; declaring the version instead
+stops HEMTT from producing them, so there is nothing to filter or count, and a finding above 2.22
+is still reported. Measured with HEMTT 1.23.1: requiredVersion 0.10 reported both, 1.00 only the
+1.58 event, 1.60 neither.'''
+review = "The supported version (2.22) is an agent's choice, made because every measurement in the project is on 2.22.154089."
