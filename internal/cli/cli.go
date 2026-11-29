@@ -81,6 +81,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	classes := registerClasses(root, stdout)
 	terrain := registerTerrain(root, stdout)
 	functions := registerFunctions(root, stdout)
+	modules := registerModules(root, stdout)
 	trigger := registerTrigger(root, stdout)
 	attributes := registerAttributes(root, stdout)
 	connect := registerConnect(root, stdout)
@@ -202,6 +203,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *functions.used {
 		return functions.run(ctx, stdout, stderr, deps)
+	}
+	if *modules.used {
+		return modules.run(ctx, stdout, stderr, deps)
 	}
 	if *trigger.used {
 		return trigger.run(ctx, stdout, stderr, deps)

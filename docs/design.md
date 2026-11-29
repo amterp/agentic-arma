@@ -463,8 +463,18 @@ editor hides it". A dump is made only by that command (`no-background-fetch`).
   keeps, for each, its name, the file the game resolved for it and the comment that file begins
   with: `functions.json` beside the classes dump. No code is kept. `header` is `present`,
   `absent` (the file begins with code), `cut` (the comment runs past the 4,096 characters read) or
-  `not_read`. `aarma functions` shows one function by name or lists those whose name contains a
-  text.
+  `not_read`. `aarma functions` shows one function by name or lists those whose name, or comment,
+  contains a text.
+- **Modules.** `aarma dump modules` reads every public class that inherits `Module_F`, with its
+  category, function and `ModuleDescription`, and its settings from `Attributes` and the older
+  `Arguments`, up its parent chain: `modules.json` beside the classes dump. It uses the same
+  `config_classes` reads, so a text longer than 256 characters is kept cut and marked. A setting's
+  `attribute` is the editor's name for it (its `property`, or `<class>_<argument>`), and its
+  `variable` is what the module's function reads, from the `setVariable` in the attribute's
+  `expression` with `%s` as the attribute's class name. In game 2.22.154089 the dump held 203
+  modules and 1,201 settings and took 23 seconds. Measured there: a module created by script does
+  nothing until its function is called, and Eden holds each `Arguments` setting as
+  `<class>_<argument>`, which `attributes` now lists.
 - **Which files are read.** The addon opens a function's file only when it lies inside a loaded
   addon and every addon it lies inside ships with the game: one in no mod, or in a mod the engine
   marks official. A mod's, a mission's or a profile's function is listed by name and path with

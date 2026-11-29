@@ -65,6 +65,17 @@ func AttributeNames(ctx context.Context, page gamedata.Pager, kind, className st
 			return nil, err
 		}
 		add(rows, className)
+		// The editor holds each of a module's older Arguments under the
+		// module's class name, an underscore and the argument's.
+		if rows, err = gamedata.ReadClasses(ctx, page, []string{"CfgVehicles", className, "Arguments"}, nil); err != nil && !errors.Is(err, gamedata.ErrNoClass) {
+			return nil, err
+		}
+		for _, row := range rows {
+			attribute := className + "_" + row.ClassName
+			if !slices.ContainsFunc(names, func(name Name) bool { return strings.EqualFold(name.Attribute, attribute) }) {
+				names = append(names, Name{attribute, className})
+			}
+		}
 	}
 	return names, nil
 }

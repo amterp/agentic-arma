@@ -26,7 +26,7 @@ otherwise. The linked page has the measurement.
 | Preview the saved revision, and say which revision ran | `preview` | [The warm lap](docs/lap.md) |
 | Run a scenario test and get a verdict, with the script errors logged during it | `test` | Passing tests at four times speed, and a test that must fail failing ([scenario tests](docs/scenario-tests.md#what-has-not-been-checked)); unjudged runs on the fake game only |
 | Assert that the mission ends as a named ending, as a win or a loss | `test` | A win, a loss and a wrong-ending control ([scenario tests](docs/scenario-tests.md#assert-how-the-mission-ends)) |
-| Look up the modset's classes, a terrain's named places and the game's functions | `dump`, `find`, `classes`, `terrain`, `functions` | [Design: game data](docs/design.md#game-data-in-the-game) |
+| Look up the modset's classes, a terrain's named places, the game's functions and its editor modules | `dump`, `find`, `classes`, `terrain`, `functions`, `modules` | [Design: game data](docs/design.md#game-data-in-the-game) |
 | Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
 | Record every preview and single-player mission, with what the player typed as feedback, and read it back later | `playthrough` | Recorded and read back in previews; the feedback box opened by script, not yet by a key press ([design](docs/design.md#playthrough-recording-in-the-game)) |
 | Follow a mission while a person plays it, answer their requests and speak in it as a unit or a headquarters | `playthrough watch`, `say`, `exec` | Run in previews with messages typed by script; how the lines look on screen is not yet checked by a person ([design](docs/design.md#playthrough-recording-in-the-game)) |
@@ -535,6 +535,8 @@ aarma terrain --type NameVillage
 aarma terrain --near-xy-m '[3500,5800]' --radius-m 600
 aarma dump functions
 aarma functions BIS_fnc_findSafePos
+aarma dump modules
+aarma modules support
 ```
 
 `dump classes` needs the game open with the bridge. It reads every class of the loaded mods into
@@ -548,8 +550,14 @@ south-west corner, with no height.
 
 `dump functions` lists the game's script functions with the comment each file begins with, which is
 where their parameters and return values are documented. `functions` shows one, or lists those
-whose name contains a text. Only files that ship with the game are read: a mod's or a mission's
-function is listed with `"header": "not_read"`.
+whose name contains a text; `--header-contains` finds them by their comment instead. Only files
+that ship with the game are read: a mod's or a mission's function is listed with
+`"header": "not_read"`.
+
+`dump modules` reads the editor's modules, about 200 in a vanilla game, with each one's
+description and settings. `modules` lists them by text or category, and `modules <class>` shows
+one: what it does, what to synchronize it with, and each setting's name, type, default and
+choices, under the name `edit` takes.
 
 Every answer starts with a `source`: the game version, a fingerprint of the modset and the date of
 the dump, and how it compares with a game running now (`match`, `differs`, `unverified`,

@@ -133,7 +133,7 @@ func loadClasses(ctx context.Context, deps Dependencies, modset string) (*gameda
 func noDump(stderr io.Writer, command string, err error) int {
 	if errors.Is(err, gamedata.ErrNoDump) {
 		dump := "classes"
-		if command == "terrain" || command == "functions" {
+		if command == "terrain" || command == "functions" || command == "modules" {
 			dump = command
 		}
 		fmt.Fprintf(stderr, "%s %s: %v on this machine. Open the game in Eden and run `%s dump %s`\n", name, command, err, name, dump)
@@ -153,6 +153,7 @@ type dumpCommand struct {
 	classes   dumpClassesCommand
 	terrain   dumpTerrainCommand
 	functions dumpFunctionsCommand
+	modules   dumpModulesCommand
 	usage     func()
 }
 
@@ -176,11 +177,16 @@ func registerDump(root *ra.Cmd, stdout io.Writer) dumpCommand {
 	classes := newCommand("classes", "Dump every class of the loaded modset: objects, logic, triggers, markers and waypoint types.", stdout)
 	terrain := newCommand("terrain", "Dump the named locations of the terrain the game has open.", stdout)
 	functions := newCommand("functions", "Dump the game's registered functions with the comment each file begins with. Only files shipped with the game are read.", stdout)
+	modules := newCommand("modules", "Dump every editor module of the loaded modset with its description and settings.", stdout)
 	return dumpCommand{
 		used: must(root.RegisterCmd(group)),
 		functions: dumpFunctionsCommand{
 			used:        must(group.RegisterCmd(functions)),
 			bridgeFlags: registerBridgeFlags(functions, "dump functions", "2m"),
+		},
+		modules: dumpModulesCommand{
+			used:        must(group.RegisterCmd(modules)),
+			bridgeFlags: registerBridgeFlags(modules, "dump modules", "5m"),
 		},
 		terrain: dumpTerrainCommand{
 			used:        must(group.RegisterCmd(terrain)),
@@ -203,6 +209,9 @@ func (c dumpCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	if *c.functions.used {
 		return c.functions.run(ctx, stdout, stderr, deps)
+	}
+	if *c.modules.used {
+		return c.modules.run(ctx, stdout, stderr, deps)
 	}
 	c.usage()
 	return 0
@@ -583,17 +592,19 @@ func (c terrainCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 const terrainNote = "Positions are [east, north] in meters from the terrain's south-west corner, with no height. These are the places the terrain's config names; it lists no roads, buildings or heights. " + gameTextNote
 
 type functionsCommand struct {
-	used                 *bool
-	functionName, modset *string
-	offset, limit        *int
+	used                                 *bool
+	functionName, headerContains, modset *string
+	offset, limit                        *int
 }
 
 func registerFunctions(root *ra.Cmd, stdout io.Writer) functionsCommand {
-	cmd := newCommand("functions", "Show a dumped game function's file and the comment it begins with, or list the functions whose name contains the text. Works with the game closed.", stdout)
+	cmd := newCommand("functions", "Show a dumped game function's file and the comment it begins with, or list the functions whose name, or the comment, contains the text. Works with the game closed.", stdout)
 	return functionsCommand{
 		used:         must(root.RegisterCmd(cmd)),
-		functionName: must(ra.NewString("name").SetUsage("A function's name, or part of one, in any case.").Register(cmd)),
-		modset:       registerModsetFlag(cmd),
+		functionName: must(ra.NewString("name").SetOptional(true).SetUsage("A function's name, or part of one, in any case.").Register(cmd)),
+		headerContains: must(ra.NewString("header-contains").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Only functions whose header comment contains this text, in any case. With a name, both must match.").Register(cmd)),
+		modset: registerModsetFlag(cmd),
 		offset: must(ra.NewInt("offset").SetFlagOnly(true).SetOptional(true).SetDefault(0).
 			SetMin(0, true).SetUsage("Skip this many matches.").Register(cmd)),
 		limit: must(ra.NewInt("limit").SetFlagOnly(true).SetOptional(true).SetDefault(50).
@@ -613,20 +624,25 @@ func (c functionsCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 	if err != nil {
 		return noDump(stderr, "functions", err)
 	}
-	asked := strings.TrimSpace(*c.functionName)
+	asked, inHeader := strings.TrimSpace(*c.functionName), strings.TrimSpace(*c.headerContains)
+	if asked == "" && inHeader == "" {
+		fmt.Fprintf(stderr, "%s functions: give a name, part of one, or --header-contains\n", name)
+		return exitUsage
+	}
 	output := struct {
-		Source     dumpSource          `json:"source"`
-		Note       string              `json:"note"`
-		Asked      string              `json:"asked"`
-		Function   *gamedata.Function  `json:"function"`
-		Matches    []gamedata.Function `json:"matches"`
-		Total      int                 `json:"total"`
-		NextOffset *int                `json:"next_offset"`
-	}{Source: describeSource(functions.Source, running, "functions"), Note: functionsNote, Asked: asked, Matches: []gamedata.Function{}}
+		Source         dumpSource          `json:"source"`
+		Note           string              `json:"note"`
+		Asked          string              `json:"asked"`
+		HeaderContains string              `json:"header_contains,omitempty"`
+		Function       *gamedata.Function  `json:"function"`
+		Matches        []gamedata.Function `json:"matches"`
+		Total          int                 `json:"total"`
+		NextOffset     *int                `json:"next_offset"`
+	}{Source: describeSource(functions.Source, running, "functions"), Note: functionsNote, Asked: asked, HeaderContains: inHeader, Matches: []gamedata.Function{}}
 	if exact, found := functions.Lookup(asked); found {
 		output.Function = &exact
 	}
-	matches := functions.Find(asked)
+	matches := functions.Find(asked, inHeader)
 	start := min(*c.offset, len(matches))
 	end := min(start+*c.limit, len(matches))
 	output.Matches, output.Total = slices.Clip(matches[start:end]), len(matches)
@@ -637,7 +653,14 @@ func (c functionsCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 		return exitIncomplete
 	}
 	if len(matches) == 0 {
-		fmt.Fprintf(stderr, "%s functions: no function with %q in its name in the dump (%s)\n", name, asked, output.Source)
+		what := fmt.Sprintf("%q in its name", asked)
+		switch {
+		case asked == "":
+			what = fmt.Sprintf("%q in its header", inHeader)
+		case inHeader != "":
+			what += fmt.Sprintf(" and %q in its header", inHeader)
+		}
+		fmt.Fprintf(stderr, "%s functions: no function with %s in the dump (%s)\n", name, what, output.Source)
 		return exitFailed
 	}
 	return 0

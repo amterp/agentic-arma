@@ -75,6 +75,29 @@ func (s Store) Functions(prefix, prefer string) (*Functions, error) {
 	return &dump, nil
 }
 
+const modulesFile = "modules.json"
+
+// SaveModules replaces the modules dump of its modset.
+func (s Store) SaveModules(dump *Modules) (path string, sizeBytes int, err error) {
+	return s.save(s.modsetDir(dump.Source.ModsetFingerprint), modulesFile, dump)
+}
+
+// Modules loads a modules dump, choosing among modsets as Classes does.
+func (s Store) Modules(prefix, prefer string) (*Modules, error) {
+	path, err := s.choose(modulesFile, prefix, prefer)
+	if err != nil {
+		return nil, err
+	}
+	var dump Modules
+	if err := readDump(path, &dump); err != nil {
+		return nil, err
+	}
+	if dump.Format != modulesFormat || dump.Source.ModsetFingerprint != filepath.Base(filepath.Dir(path)) {
+		return nil, fmt.Errorf("%s is not a modules dump this version reads. Run `aarma dump modules` again", path)
+	}
+	return &dump, nil
+}
+
 func terrainFile(world string) string { return "terrain-" + world + "-locations.json" }
 
 // SaveTerrain replaces the locations dump of its world and modset.

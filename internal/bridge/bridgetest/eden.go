@@ -552,7 +552,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			return
 		}
 		kind := map[string]string{"B_Soldier_F": "object", "Land_HelipadEmpty_F": "object", "C_Offroad_01_F": "object",
-			"EmptyDetector": "trigger", "Logic": "logic", "mil_dot": "marker"}[request.ClassName]
+			"EmptyDetector": "trigger", "Logic": "logic", "Zed_Module": "logic", "mil_dot": "marker"}[request.ClassName]
 		if kind != request.Kind {
 			reject(protocol.UnknownEdenClass)
 			return

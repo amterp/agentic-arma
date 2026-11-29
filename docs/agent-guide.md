@@ -114,11 +114,15 @@ terrain dump held 41 places.
 aarma dump classes
 aarma dump terrain
 aarma dump functions
+aarma dump modules
 aarma find rifle --kind object --side west
 aarma classes B_Soldier_F
 aarma terrain --type NameVillage
 aarma terrain --near-xy-m '[3500,5800]' --radius-m 600
 aarma functions BIS_fnc_findSafePos
+aarma functions --header-contains "building"
+aarma modules civilian
+aarma modules ModuleCivilianPresence_F
 ```
 
 `find` takes part of a class name or display name, or `--kind`, `--side` or `--faction` alone.
@@ -144,7 +148,15 @@ or heights; read those with a read-only `exec` probe. VR names no places, and it
 functions whose name contains the text. `header` is `present`; `absent` when the file begins with
 code; `cut` when the comment runs past the 4,096 characters the dump reads; or `not_read` when the
 file is not in an addon shipped with the game, so the dump did not open it. For `not_read`, do not
-guess the function's arguments. Commands are in `wiki search`; functions are here.
+guess the function's arguments. Commands are in `wiki search`; functions are here. Add
+`--header-contains <text>` to find functions by what their comment says, with or without a name.
+
+`modules` lists the editor's modules: whole behaviors the game ships, such as support on request,
+civilian life in a town, tasks and sector control. Give it text to find in a module's name,
+category or description, or `--category` with a name from `categories`, which every answer lists
+with its counts. `modules <class>` shows one module: its `description`, what it is meant to be
+`sync`ed with, whether its own position matters, and every setting with its `attribute` (the
+name `edit` takes), `type`, `default` and `values`. See Modules under Build for using one.
 
 Every answer starts with `source`, which says how the dump relates to the game. Read
 `compared_with_game` before you trust a name for the mission you are editing.
@@ -344,6 +356,43 @@ aarma connect sync 8 3 --workspace lap
 In a preview of that mission on Arma 3 2.22.154089, the synchronized unit was hidden and another
 unit was not; with the state at 1 neither was hidden. Each module has its own attributes and
 effect, so prove each one you use the same way.
+
+### Modules
+
+A module is a behavior the game already ships: support on request, civilian life in a town,
+tasks, sectors, random patrols, weather and many more. Before writing script for a behavior like
+that, look for a module that does it. In game version 2.22.154089 with only the bridge mod loaded,
+`dump modules` read 203 modules in 23 categories, with 1,201 settings, in 23 seconds. A
+module is not always the answer: no vanilla module fills buildings with enemies.
+
+```sh
+aarma modules support
+aarma modules SupportRequester
+aarma place SupportRequester '[4010,4010,0]' --kind logic --workspace lap
+aarma place SupportProvider_Virtual_Artillery '[4020,4010,0]' --kind logic --workspace lap
+aarma attributes 2
+aarma connect sync 2 1 --workspace lap
+aarma connect sync 2 3 --workspace lap
+```
+
+Read the module's `description` first: it says what the module needs. The Support Requester's
+says to sync it with the unit that calls for support and with each provider, and in a preview of
+the mission above the player's comm menu then held "Artillery strike". `sync` lists the kinds of
+entity the module is meant to be synchronized with.
+
+Each setting's `attribute` is the name `attributes` lists and `edit` takes. A module's older
+settings carry the module's class name first, such as
+`SupportRequester_BIS_SUPP_limit_Artillery`. `values` lists the choices of a setting that offers
+a list, with the value to write; `type` is the game's type or the editor control that edits it.
+The game held the requester's limits as text (`"-1"`), so write a setting in the shape `attributes`
+shows, as for any attribute.
+
+Place modules in Eden when you can. A module created by script does nothing until its function
+runs: `modules` names the `function`, and each setting's `variable` is what that function reads.
+Set the variables on the module, then call the function as `[module, [synchronized units], true]`;
+`BIS_fnc_moduleShowHide` hid its unit this way. Some modules take other arguments, and the
+recipes that create a module by script say how. Whichever way a module gets into the mission, prove
+what it does with a scenario test: its description says what it is for, not that it works in yours.
 
 ### Player and playable units
 

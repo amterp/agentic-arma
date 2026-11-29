@@ -59,7 +59,61 @@ func inventedEditorAttributes(root *bridgetest.ConfigClass) {
 	categories.Class("Zed_Empty", "")
 	logic := root.Class("Cfg3DEN", "").Class("Logic", "").Class("AttributeCategories", "")
 	logic.Class("Zed_Identity", "").Class("Attributes", "").Class("Zed_Name", "").Text("data", "name")
-	root.Class("CfgVehicles", "").Class("Zed_Module", "").Class("Attributes", "").Class("Zed_Radius", "").Text("property", "#zedRadius")
+	vehicles := root.Class("CfgVehicles", "")
+	vehicles.Class("Logic", "").Number("scope", 1).Number("side", 7)
+	module := vehicles.Class("Zed_Module", "Logic").Number("scope", 2)
+	module.Class("Attributes", "").Class("Zed_Radius", "").Text("property", "#zedRadius")
+	module.Class("Arguments", "").Class("Zed_Mode", "").Text("displayName", "Mode")
+}
+
+// inventedModules gives the fake game invented editor modules: one with
+// Eden attributes and older arguments, one that inherits all of it, one
+// whose description is a list, one whose description is longer than a dump
+// keeps, and two classes that are no public module.
+func inventedModules(root *bridgetest.ConfigClass) {
+	var vehicles *bridgetest.ConfigClass
+	for _, entry := range root.Entries {
+		if entry.Name == "CfgVehicles" {
+			vehicles = entry.Class
+		}
+	}
+	if vehicles == nil {
+		vehicles = root.Class("CfgVehicles", "")
+		vehicles.Class("All", "").Number("scope", 0)
+		vehicles.Class("Logic", "All").Number("scope", 1).Number("side", 7)
+	}
+	vehicles.Class("Module_F", "Logic").Number("scope", 1)
+	vehicles.Class("Zed_Range_Base", "Module_F").Number("scope", 1).Text("displayName", "Range base")
+	vehicles.Class("Zed_Lamp", "Logic").Number("scope", 2).Text("displayName", "Lamp logic")
+	rangeModule := vehicles.Class("Zed_Range_Module", "Zed_Range_Base").Number("scope", 2).Text("displayName", "Range Officer").
+		Text("category", "ZedRange").Text("function", "ZED_fnc_moduleRange")
+	rangeModule.Class("ModuleDescription", "").Text("description", "Runs a firing range. Units synchronized with it shoot at its targets.").
+		Array("sync", protocol.Value{Kind: "s", Text: "AnyPerson"}).Number("position", 1).Number("direction", 0)
+	attributes := rangeModule.Class("Attributes", "")
+	attributes.Class("Zed_Header", "").Text("control", "SubCategoryNoHeader2").Text("description", "A heading, not a setting.")
+	attributes.Class("ModuleDescription", "").Text("property", "ModuleInfo").Text("control", "ModuleInfo")
+	lanes := attributes.Class("Zed_Lanes", "").Text("property", "Zed_Range_Module_Lanes").Text("displayName", "Lanes").
+		Text("tooltip", "How many lanes are open.").Text("control", "Combo").Text("typeName", "NUMBER").Text("defaultValue", "2").
+		Text("expression", "_this setVariable ['%s',_value,true];")
+	values := lanes.Class("Values", "")
+	values.Class("One", "").Text("name", "One lane").Number("value", 1)
+	values.Class("Two", "").Text("name", "Two lanes").Number("value", 2).Number("default", 1)
+	attributes.Class("Zed_Score", "").Text("property", "#zedScore").Text("displayName", "Score code").Text("control", "EditCodeMulti5").
+		Text("expression", "_this setVariable ['#zedScore',compile _value];")
+	arguments := rangeModule.Class("Arguments", "")
+	target := arguments.Class("Zed_Target", "").Text("displayName", "Target").Text("description", "What the targets are made of.").
+		Text("typeName", "STRING").Text("defaultValue", "steel")
+	choices := target.Class("values", "")
+	choices.Class("Steel", "").Text("name", "Steel plates").Text("value", "steel").Number("default", 1)
+	choices.Class("Paper", "").Text("name", "Paper").Text("value", "paper")
+	vehicles.Class("Zed_Range_Module_Night", "Zed_Range_Module").Number("scope", 2).Text("displayName", "Range Officer (night)").
+		Text("category", "ZedRange")
+	vehicles.Class("Zed_Siren_Module", "Module_F").Number("scope", 2).Text("displayName", "Siren").Text("dlc", "Zed").
+		Class("ModuleDescription", "").Array("description", protocol.Value{Kind: "s", Text: "Sounds a siren."},
+		protocol.Value{Kind: "s", Text: "Synchronize it with a trigger."})
+	vehicles.Class("Zed_Archive_Module", "Module_F").Number("scope", 2).Text("displayName", "Archive").
+		Class("ModuleDescription", "").Text("description", "Keeps a record. "+strings.Repeat("Every entry is kept in order. ", 10))
+	root.Class("CfgFactionClasses", "").Class("ZedRange", "").Text("displayName", "Ranges")
 }
 
 // inventedCatalog gives the fake game a small modset of invented classes:
@@ -220,6 +274,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			inventedCatalog(&fake.Config)
 		case "editor-attributes":
 			inventedEditorAttributes(&fake.Config)
+		case "modules":
+			inventedModules(&fake.Config)
 		case "config-entries-per-page":
 			fake.ConfigEntriesPerPage, _ = strconv.Atoi(words[1])
 		case "before-run":

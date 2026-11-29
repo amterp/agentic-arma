@@ -125,13 +125,13 @@ func (f *Functions) Lookup(name string) (Function, bool) {
 	return f.Functions[index], true
 }
 
-// Find returns the functions whose name contains the text, without their
-// header text, in name order.
-func (f *Functions) Find(text string) []Function {
-	needle := strings.ToLower(text)
+// Find returns the functions whose name contains the text and whose
+// header contains headerText, without their header text, in name order.
+func (f *Functions) Find(text, headerText string) []Function {
+	needle, inHeader := strings.ToLower(text), strings.ToLower(headerText)
 	found := []Function{}
 	for _, function := range f.Functions {
-		if strings.Contains(strings.ToLower(function.Name), needle) {
+		if strings.Contains(strings.ToLower(function.Name), needle) && strings.Contains(strings.ToLower(function.Header), inHeader) {
 			function.Header = ""
 			found = append(found, function)
 		}
