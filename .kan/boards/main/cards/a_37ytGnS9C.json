@@ -6,18 +6,27 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "backlog-hi",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_3889AykgZ",
+      "body": "Started before the lap card closes: the typed-operation pattern the lap needed is on main, so the first slice (scene, place, delete, group, waypoint) is being built against the fake game, with its run in the real game to follow.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795911110847
+    }
+  ],
   "created_at_millis": 1795889049891,
   "creator": "Alexander Terp",
   "description": "The full editor toolset from the Operations table, each write returning what the engine holds afterward.",
   "effort": "xl",
   "id": "a_37ytGnS9C",
-  "position": "a2",
+  "position": "Zp",
   "provenance": "approved",
   "title": "Eden operations: scene, find, place, edit, group, waypoint, look",
   "type": "feature",
-  "updated_at_millis": 1795893021116,
+  "updated_at_millis": 1795911110847,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889049891}
+    {"field":"column","value":"backlog-hi","at":1795889049891},
+    {"field":"column","value":"in-progress","at":1795911110835}
   ]
 }
