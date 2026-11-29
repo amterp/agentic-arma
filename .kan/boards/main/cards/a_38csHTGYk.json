@@ -23,11 +23,14 @@
   "description": "The project never downloads code; no-background-fetch allows fetching data in a command the user runs. A TTS model is data, the engine (sherpa-onnx, official builds with checksum.txt) is code. Options: extend the rule to a pinned, checksummed engine release fetched only by aarma voice fetch (recommended), or the user installs the engine as they do HEMTT and the CLI fetches only models.",
   "effort": "s",
   "id": "a_38csHTGYk",
+  "labels": [
+    "security"
+  ],
   "position": "Yzv",
   "provenance": "approved",
   "title": "Decide whether aarma voice fetch may download a pinned engine executable",
   "type": "chore",
-  "updated_at_millis": 1795987451925,
+  "updated_at_millis": 1795988583692,
   "history": [
     {"field":"column","value":"uncommitted","at":1795984343080},
     {"field":"column","value":"backlog-hi","at":1795985816205},
