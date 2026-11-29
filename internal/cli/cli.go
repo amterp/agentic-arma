@@ -83,6 +83,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	playable := registerPlayable(root, stdout)
 	mission := registerMission(root, stdout)
 	playthroughs := registerPlaythrough(root, stdout)
+	preferences := registerPreferences(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -214,6 +215,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *playthroughs.used {
 		return playthroughs.run(ctx, stdout, stderr, deps)
+	}
+	if *preferences.used {
+		return preferences.run(stdout, stderr, deps)
 	}
 	return 0
 }

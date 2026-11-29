@@ -1,0 +1,21 @@
+id = "user-preferences"
+question = "Where does the CLI keep a user's mission-making preferences, in what form, and how do agents use them?"
+tags = ["cli"]
+paths = ["internal/cli/preferences.go"]
+
+[[revisions]]
+id = "pq0yme6m"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "In one Markdown file, preferences.md, in the aarma folder under the user's Local AppData, beside the workspaces and recordings, never in a repository. aarma preferences prints its path and text, and reports a missing file as no preferences rather than an error. aarma preferences add appends one line, a Markdown list item, and creates the file with a heading when it is missing; it refuses an empty preference or one with a line break. Nothing in the CLI rewrites or removes a line: a person edits the file to change or remove one, and an agent does so only when the user asks. The CLI reads only a regular file of at most 64 KiB. The guide's Build section tells an agent to read the preferences before building or changing a mission, to follow them unless the user's request for this mission says otherwise, and to add one when the user states a preference about missions in general."
+why = "Every user has preferences about how missions are made, and an agent starting fresh knows none of them, so the tool keeps them where every agent on the machine finds them with one command. They belong to the user, not to a mission or a project, so they live with the rest of the user's aarma state and stay out of repositories. Markdown keeps the file readable and editable by a person without the tool. Agents add through the CLI rather than editing the file because the agent often runs aarma.exe from WSL and would have to translate a Windows path, and because an append cannot rewrite or drop what a person wrote. A preference is the user's taste, not a rule of the tool, so the request for a given mission overrides it."
+review = "Keeping preferences in the tool, out of the repository, was decided without the owner after he called them his preferences on mission making. The file's place and format, add-only writes and the size limit were chosen during the work."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-29
+  quote = "I don't think this goes into the project, it's just more of my like preferences on mission making"
+  note = "Said after playing a mission an agent built, of the changes he would like in missions he plays: shorter helicopter rides, a pause before the loss screen, and taking over a squadmate after dying."

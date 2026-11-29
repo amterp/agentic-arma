@@ -30,6 +30,7 @@ Commands:
   playable      Make units playable, so the player can switch to them, or not playable.
   player        Show which unit the player is and which are playable, or make a unit the player.
   playthrough   Read what happened in a played mission. Every preview and single-player mission is recorded while the addon is loaded.
+  preferences   Print the user's mission-making preferences and the path of the Markdown file that holds them. Read them before building or changing a mission.
   preview       Start a single-player preview from Eden, or end one and return to Eden.
   restore       Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
   save          Save the mission Eden has open, and confirm the game reported the save and rewrote the file.

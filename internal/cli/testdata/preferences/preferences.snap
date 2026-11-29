@@ -1,0 +1,112 @@
+### TITLE ###
+with no file there are no preferences, and the path says where they would go
+### SETUP ###
+no aarma directory
+### SHOW ###
+### STDOUT ###
+{"path":"<PREFERENCES>","exists":false,"text":"","note":"These are the user's own preferences for how missions are made. Follow them unless the user's request for this mission says otherwise. When the user states another, add it with `aarma preferences add`. To change or remove one, edit the file at path, which is plain Markdown."}
+### FILE_AFTER ###
+"<absent>"
+
+### TITLE ###
+the first add creates the file with a heading, and show prints it
+### ADD ###
+Keep helicopter rides short.
+### STDOUT ###
+{"path":"<PREFERENCES>","added":"Keep helicopter rides short."}
+### ADD ###
+\"  Let the player take over a squadmate after dying.  "
+### STDOUT ###
+{"path":"<PREFERENCES>","added":"Let the player take over a squadmate after dying."}
+### SHOW ###
+### STDOUT ###
+{"path":"<PREFERENCES>","exists":true,"text":"# Mission-making preferences\n\n- Keep helicopter rides short.\n- Let the player take over a squadmate after dying.\n","note":"These are the user's own preferences for how missions are made. Follow them unless the user's request for this mission says otherwise. When the user states another, add it with `aarma preferences add`. To change or remove one, edit the file at path, which is plain Markdown."}
+### FILE_AFTER ###
+"# Mission-making preferences\n\n- Keep helicopter rides short.\n- Let the player take over a squadmate after dying.\n"
+
+### TITLE ###
+an add keeps a hand-edited file as it was and starts its own line
+### FILE ###
+"# Mine\n\nI like night missions.\n- No artillery"
+### ADD ###
+Pause before the loss screen.
+### STDOUT ###
+{"path":"<PREFERENCES>","added":"Pause before the loss screen."}
+### FILE_AFTER ###
+"# Mine\n\nI like night missions.\n- No artillery\n- Pause before the loss screen.\n"
+
+### TITLE ###
+an empty preference is refused
+### ADD ###
+\"   "
+### STDERR ###
+aarma preferences add: the preference is empty
+### EXIT ###
+2
+### FILE_AFTER ###
+"<absent>"
+
+### TITLE ###
+a preference with a line break is refused
+### ADD ###
+one
+two
+### STDERR ###
+aarma preferences add: the preference has a line break. Add each preference on one line, with its own add
+### EXIT ###
+2
+### FILE_AFTER ###
+"<absent>"
+
+### TITLE ###
+help lists add
+### RUN preferences --help ###
+### STDOUT ###
+Print the user's mission-making preferences and the path of the Markdown file that holds them. Read them before building or changing a mission.
+
+Usage:
+  preferences [subcommand] [OPTIONS]
+
+Commands:
+  add   Add one preference as a new line at the end of the file.
+
+Global options:
+  -h, --help   Print usage string.
+### FILE_AFTER ###
+"<absent>"
+
+### TITLE ###
+a directory where the file should be is refused by show and add
+### SETUP ###
+directory in its place
+### SHOW ###
+### STDERR ###
+aarma preferences: preferences.md is not a regular file. No preferences were read, so a mission built now would not follow them. Fix or move the file at <PREFERENCES>; it must be a plain Markdown file of at most 65536 bytes
+### EXIT ###
+1
+### ADD ###
+Anything.
+### STDERR ###
+aarma preferences add: preferences.md is not a regular file. The preference was not added, so later agents will not see it. Check the file at <PREFERENCES>, or edit it by hand
+### EXIT ###
+1
+### FILE_AFTER ###
+"<unreadable>"
+
+### TITLE ###
+an oversized file is refused by show and add
+### SETUP ###
+oversized
+### SHOW ###
+### STDERR ###
+aarma preferences: preferences.md holds 65537 bytes, more than 65536. No preferences were read, so a mission built now would not follow them. Fix or move the file at <PREFERENCES>; it must be a plain Markdown file of at most 65536 bytes
+### EXIT ###
+1
+### ADD ###
+Anything.
+### STDERR ###
+aarma preferences add: preferences.md holds 65537 bytes, more than 65536. The preference was not added, so later agents will not see it. Check the file at <PREFERENCES>, or edit it by hand
+### EXIT ###
+1
+### FILE_AFTER ###
+"<large>"

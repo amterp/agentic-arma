@@ -1255,6 +1255,7 @@ First cut. Names are placeholders.
 | core | `launch`, `stop`, `status` | Start the game at the main menu or with a mission open in Eden, stop it, report what is running and whether the bridge is ready |
 | core | `exec` | Run SQF; return value, logged errors, optional check |
 | core | `wait` | Block until an SQF condition holds or a time limit passes |
+| core | `preferences` | Print the user's mission-making preferences, a Markdown file in `aarma` under Local AppData, or append one. Agents read them before building and follow them unless the request for a mission says otherwise |
 | core | `playthrough` | List recorded playthroughs and read one: its header, the player's feedback with the events around each message, a filtered page of its timeline, its script errors; prune old recordings. Reads files only, so it works with the game closed |
 | core | `log` | Read or search the game log from a cursor; list script errors since a point, which is where errors raised after an `exec` replied are found |
 | core | `screenshot` | Capture the game's rendered frame |

@@ -65,6 +65,9 @@ otherwise. The linked page has the measurement.
   you run, and HEMTT's own reference data when you lint with it.
 - **It works on copies.** Workspaces hold full copies of a mission under Local AppData; your
   original mission folder is never edited.
+- **Your preferences for how missions are made** live in `aarma\preferences.md` under Local
+  AppData, a Markdown file you can edit. Agents read it with `aarma preferences` and add to it
+  when you state a preference. It is never written into a repository.
 - **To start or stop the game** it registers one scheduled task with no trigger, runs it once in
   your desktop session, and deletes it.
 - **Game data stays on your machine**, in your user cache. The only game files the addon reads
