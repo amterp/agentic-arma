@@ -6962,6 +6962,14 @@
     }
   },
   {
+    "name": "a preview's debriefing, the return to Eden and closing the game leave the mission file alone",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "On the profile the launcher manages, open a saved workspace mission in Eden, start a preview, end it as a win with BIS_fnc_endMission, wait in the debriefing, return to Eden, wait 16 seconds and close the game. Read mission.sqm's modification time and digest after each step.",
+      "observed": "The modification time and digest after every step were those of the save made before the preview. On a person's own profile the file was written again a few seconds after the mission ended, as the game was left, so a modification time after a playthrough's start does not show that the mission was edited."
+    }
+  },
+  {
     "name": "a win overtaken by a failure is a failure",
     "probe": {
       "game_version": "2.22.154089",

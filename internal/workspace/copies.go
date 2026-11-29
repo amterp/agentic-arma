@@ -84,8 +84,12 @@ type CopyFiles struct {
 	// the moment. It rests on modification times, so it can miss a change
 	// that kept them.
 	ChangedSince bool
-	// SHA256 digests the files as they are now, when asked for.
+	// SHA256 digests the files as they are now, when asked for or when
+	// NotedSHA256 could show that a modified copy holds what it held.
 	SHA256 string
+	// NotedSHA256 is the digest a workspace command last read from the copy
+	// at or before the moment, or empty when none did.
+	NotedSHA256 string
 }
 
 // InspectCopy reads a copy's modification times, and digests it when digest
@@ -125,7 +129,8 @@ func (s Store) InspectCopy(ctx context.Context, workspace, id string, since time
 	if err != nil {
 		return CopyFiles{}, err
 	}
-	if digest {
+	files.NotedSHA256 = w.revisionAt(id, since)
+	if digest || files.ChangedSince && files.NotedSHA256 != "" {
 		if files.SHA256, err = visitContents(ctx, dir, nil); err != nil {
 			return CopyFiles{}, err
 		}

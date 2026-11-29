@@ -229,10 +229,18 @@ of:
 |---|---|
 | `files_unmodified_since_start` | Eden held no unsaved change when the preview started and no file in the copy has a modification time after the start. This rests on modification times, so it is weaker than the `confirmed` of `aarma test` |
 | `editor_unsaved` | Eden held unsaved changes at the start; no file holds what ran |
-| `files_changed_since` | A file in the copy changed after the start; the digest is of the files now |
+| `files_same_as_before_start` | A file in the copy was written after the start, and the copy's digest is the one a workspace command last read from it before the start. The editor saving the same scene again does this |
+| `files_changed_since` | A file in the copy changed after the start and no digest from before it matches; the digest is of the files now |
 | `copy_gone` | The copy was pruned |
 | `not_a_workspace` | The mission is outside every workspace |
 | `unknown` | The copy could not be inspected, for example while another command holds the workspace |
+
+A modification time cannot tell an edit from the editor writing the same scene again, which a
+person's session did on leaving the game after playing. So `launch`, after its settling save, and
+`save` note the digest they read from the selected copy, with the time, in
+`copy-revisions/<copy>.json` in the workspace: at most 16 entries, each a time and a digest, and
+the first time a run of equal digests was read is the one kept. The file goes when the copy is
+pruned. A copy with no note from before a playthrough reads as it did before notes existed.
 
 `origin` says where a recording came from: `bridge_preview` (a preview a bridge request started,
 which is every `aarma test` and `aarma preview start`), `manual_preview` (started in the editor)

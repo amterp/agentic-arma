@@ -315,6 +315,11 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			code = exitIncomplete
 		}
 		output.Workspace, output.RevisionSHA256 = saving.Workspace, revision
+		if err == nil {
+			// Best effort: without it a later playthrough reads the weaker
+			// files_changed_since, which is still true.
+			_ = saving.NoteRevision(revision, deps.Clock.Now())
+		}
 	}
 	if !printJSON(stdout, stderr, "save", output) {
 		return exitIncomplete

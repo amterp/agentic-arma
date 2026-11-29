@@ -782,8 +782,10 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    `--origin` and `--has-feedback`. `origin` is `manual_preview` or `played` for a person's
    play and `bridge_preview` for a preview that `aarma test` or `aarma preview start` made.
 2. Read `show` first. `revision.status` says whether the workspace's files still hold what
-   ran: only `files_unmodified_since_start` does, and it rests on file times, so it is weaker
-   than a test's `revision_ran: confirmed`. With `editor_unsaved` or `files_changed_since`, no
+   ran. `files_unmodified_since_start` says so from file times, and `files_same_as_before_start`
+   from the digest `launch` or `save` read before the playthrough, when the editor has since
+   saved the same scene again. Both are weaker than a test's `revision_ran: confirmed`. With
+   `editor_unsaved` or `files_changed_since`, no
    file is known to hold what the person played; say so before you draw conclusions from the
    files. `selected_copy_now` says whether that copy is the one the workspace has selected.
 3. Read `feedback`. Each message comes with the player's position and the events from the two

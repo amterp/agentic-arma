@@ -112,3 +112,74 @@ func TestACopyIsComparedWithAMomentInThePast(t *testing.T) {
 		}
 	}
 }
+
+func TestACopyRewrittenWithTheContentsNotedBeforeAMomentIsToldFromAnEditedOne(t *testing.T) {
+	store, source, _ := fixture(t)
+	created, err := store.Create(t.Context(), "mission", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, _ := store.Inventory(t.Context())
+	id, dir := all.Copies[0].ID, filepath.Dir(created.MissionPath)
+	start := time.Now()
+	note := func(at time.Time) string {
+		t.Helper()
+		active, err := store.Active(t.Context(), "mission")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer active.Close()
+		revision, err := active.Revision(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := active.NoteRevision(revision, at); err != nil {
+			t.Fatal(err)
+		}
+		return revision
+	}
+	inspect := func(since time.Time) workspace.CopyFiles {
+		t.Helper()
+		files, err := store.InspectCopy(t.Context(), "mission", id, since, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return files
+	}
+	rewrite := func(name, data string) {
+		t.Helper()
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(path, start.Add(time.Minute), start.Add(time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	noted := note(start.Add(-time.Minute))
+	if got := inspect(start.Add(-time.Hour)); got.NotedSHA256 != "" {
+		t.Fatalf("a digest noted after the moment was offered for it: %+v", got)
+	}
+
+	rewrite("mission.sqm", "fixture")
+	if got := inspect(start); !got.ChangedSince || got.NotedSHA256 != noted || got.SHA256 != noted {
+		t.Fatalf("rewritten with the same contents: %+v, noted %s", got, noted)
+	}
+
+	// Reading the same contents again later must not move the note past
+	// the moment.
+	note(start.Add(time.Hour))
+	if got := inspect(start); got.NotedSHA256 != noted {
+		t.Fatalf("a later reading of the same contents moved the note: %+v", got)
+	}
+
+	rewrite("init.sqf", "edited")
+	if got := inspect(start); !got.ChangedSince || got.SHA256 == "" || got.SHA256 == got.NotedSHA256 {
+		t.Fatalf("edited: %+v", got)
+	}
+	edited := note(start.Add(2 * time.Hour))
+	if got := inspect(start.Add(3 * time.Hour)); got.NotedSHA256 != edited {
+		t.Fatalf("the newest note at or before the moment is %s: %+v", edited, got)
+	}
+}

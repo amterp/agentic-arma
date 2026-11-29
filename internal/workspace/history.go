@@ -53,6 +53,7 @@ func (w *lockedWorkspace) forgetCopy(id string) {
 		defer dir.Close()
 		_ = dir.Remove(id + ".json")
 	}
+	w.forgetRevisions(id)
 }
 
 func discardedCopyPath(id string) string {

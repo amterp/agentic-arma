@@ -143,11 +143,11 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	fmt.Fprintf(stdout, "Started the game.\nstage: %s\n", launchStage(launched, err))
 	printLaunched(stdout, launched)
 	if selected.Workspace != "" {
-		revision := selected.RevisionSHA256
+		revision, readNow := selected.RevisionSHA256, false
 		if err == nil && launched.Bridge.Mode == string(protocol.Eden) {
 			settled, settledRevision := settle(ctx, settleDriver(deps, launched.Process.PID), active)
 			if settledRevision != "" {
-				revision = settledRevision
+				revision, readNow = settledRevision, true
 			}
 			fmt.Fprintf(stdout, "settling_save: %s\n", settled.Outcome)
 			if settled.ContentsChanged != nil {
@@ -158,6 +158,18 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 			}
 		}
 		fmt.Fprintf(stdout, "workspace: %s\nrevision_sha256: %s\n", selected.Workspace, revision)
+		// The digest from before the game started is not noted as of now:
+		// the editor has had the mission open since.
+		noted, noteErr := revision, error(nil)
+		if !readNow {
+			noted, noteErr = active.Revision(ctx)
+		}
+		if noteErr == nil {
+			noteErr = active.NoteRevision(noted, deps.Clock.Now())
+		}
+		if noteErr != nil {
+			fmt.Fprintf(stderr, "%s launch: warning: the revision was not noted in the workspace: %v. A playthrough of this launch may read files_changed_since after the editor saves the same scene again.\n", name, noteErr)
+		}
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)

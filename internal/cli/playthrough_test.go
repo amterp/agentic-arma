@@ -34,6 +34,8 @@ import (
 // <LAP> in a recording:
 //
 //	edit-after-start          a file in the copy is modified after every recording began
+//	note-revision <time>      a workspace command read the copy's digest at that RFC 3339 time
+//	resave-after-start        the mission file is written again with the contents it had
 //	sync                      a second copy is made and selected; the first is kept
 //	link-gone                 <LINK> names the folder the game would have used, which no longer exists
 //	remove-copy               the first copy is deleted
@@ -136,6 +138,18 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 		case "edit-after-start":
 			write(filepath.Join(lap, "init.sqf"), "hint 'two';\n")
 			must(os.Chtimes(filepath.Join(lap, "init.sqf"), now, now))
+		case "note-revision":
+			at, err := time.Parse(time.RFC3339, words[1])
+			must(err)
+			active, err := workspaces.Active(t.Context(), "lap")
+			must(err)
+			revision, err := active.Revision(t.Context())
+			must(err)
+			must(active.NoteRevision(revision, at))
+			active.Close()
+		case "resave-after-start":
+			write(filepath.Join(lap, "mission.sqm"), "version=1;\n")
+			must(os.Chtimes(filepath.Join(lap, "mission.sqm"), now, now))
 		case "sync":
 			write(filepath.Join(root, "source", "lap.vr", "init.sqf"), "hint 'three';\n")
 			_, err := workspaces.Sync(t.Context(), "lap", filepath.Join(root, "source", "lap.vr"), nil,

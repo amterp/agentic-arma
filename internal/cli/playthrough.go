@@ -273,16 +273,18 @@ const (
 	revisionUnmodified  = "files_unmodified_since_start"
 	revisionUnsaved     = "editor_unsaved"
 	revisionChanged     = "files_changed_since"
+	revisionSameAsNoted = "files_same_as_before_start"
 	revisionCopyGone    = "copy_gone"
 	revisionNoWorkspace = "not_a_workspace"
 	revisionUnknown     = "unknown"
 )
 
 var revisionDetails = map[string]string{
-	revisionUnmodified: "Eden held no unsaved change when the preview started and no file in the copy has a modification time after the start. This rests on modification times, so it is weaker than the confirmed revision of an aarma test verdict",
-	revisionUnsaved:    "Eden held unsaved changes when the preview started, so no file holds what ran",
-	revisionChanged:    "a file in the copy was modified after the playthrough started, so the copy may not hold what ran",
-	revisionCopyGone:   "the copy that ran has been removed from its workspace",
+	revisionUnmodified:  "Eden held no unsaved change when the preview started and no file in the copy has a modification time after the start. This rests on modification times, so it is weaker than the confirmed revision of an aarma test verdict",
+	revisionUnsaved:     "Eden held unsaved changes when the preview started, so no file holds what ran",
+	revisionChanged:     "a file in the copy was modified after the playthrough started, so the copy may not hold what ran",
+	revisionSameAsNoted: "a file in the copy was written after the playthrough started, and the copy's contents are the ones an aarma command last read from it before the start. The editor saving the same scene again does this",
+	revisionCopyGone:    "the copy that ran has been removed from its workspace",
 }
 
 // missionResolver traces the mission folder a recording names back to a
@@ -403,13 +405,18 @@ func (r *missionResolver) resolve(ctx context.Context, open playthrough.Event, s
 	case open.InPreview == "true" && open.EditorUnsaved != "false":
 		info.Status, info.Detail = revisionUnknown, "the recording does not say whether Eden held unsaved changes when the preview started"
 		return &found.Workspace, info
+	case files.ChangedSince && files.NotedSHA256 != "" && files.SHA256 == files.NotedSHA256:
+		info.Status = revisionSameAsNoted
 	case files.ChangedSince:
-		info.Status, info.SHA256 = revisionChanged, files.SHA256
+		info.Status = revisionChanged
 	default:
-		info.Status, info.SHA256 = revisionUnmodified, files.SHA256
+		info.Status = revisionUnmodified
 	}
 	if digest {
 		info.Detail = revisionDetails[info.Status]
+		if !files.Gone && info.Status != revisionUnsaved {
+			info.SHA256 = files.SHA256
+		}
 	}
 	return &found.Workspace, info
 }
