@@ -44,6 +44,11 @@ otherwise. The linked page has the measurement.
   everything else is placed through Eden.
 - Standalone single-player outside the editor. Every run is an Eden preview.
 - Roads, terrain heights and buildings in the game-data lookups. Read them with an `exec` probe.
+- A revision that never moves without an edit. The first save after units have run in a preview
+  can change it once, by sub-millimeter heights Eden writes for them
+  ([scenario tests](docs/scenario-tests.md#what-the-record-says-about-the-mission)).
+- A stable revision across a save made from Eden's own menu after a preview. Save with
+  `aarma save`, which restores the editor camera the preview moved.
 - Multiplayer and dedicated servers, which are out of scope for good.
 
 ## What it does on your machine
