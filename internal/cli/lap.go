@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/amterp/agentic-arma/internal/gamesuite"
 )
@@ -24,12 +25,13 @@ type lap struct {
 	workspace     string
 	scriptsDir    string
 	steps         []gamesuite.LapStep
+	laps          int
 	stopped       string
 }
 
 const lapLogCursor = "game-suite"
 
-var lapStepNames = []string{"log_cursor", "edit", "save", "revision", "sync", "checkpoint", "preview_start", "wait",
+var lapStepNames = []string{"log_cursor", "edit", "place", "group", "waypoint", "save", "revision", "sync", "checkpoint", "preview_start", "wait",
 	"log_range", "screenshot", "preview_end"}
 
 // command runs one aarma command in this process and returns the JSON
@@ -99,9 +101,17 @@ func expect(output map[string]any, field string, want any) error {
 	return nil
 }
 
+// placedName is the name a lap gives the unit it places.
+func placedName(value string) string { return "placed_" + value }
+
 // once is one trip round the loop. value is what this lap names the unit
 // and what its script reports, so each lap's evidence is its own.
 func (l *lap) once(lapName, value string) {
+	// Each lap places its unit and its waypoint somewhere of its own.
+	l.laps++
+	eastM := 4100 + 10*l.laps
+	waypointM := fmt.Sprintf("[%d,4150,0]", eastM)
+	var placedID string
 	var logByte string
 	var revisionBefore, revisionSaved, revisionSynced string
 	var previewSerial string
@@ -125,6 +135,44 @@ func (l *lap) once(lapName, value string) {
 				err = expect(edited, "match", true)
 			}
 			return "", err
+		},
+		"place": func() (string, error) {
+			placed, err := l.inWorkspace("place", "B_Soldier_F", fmt.Sprintf("[%d,4100,0]", eastM))
+			if err == nil {
+				err = expect(placed, "match", true)
+			}
+			if err != nil {
+				return "", err
+			}
+			id, _ := placed["created_id"].(float64)
+			placedID = strconv.Itoa(int(id))
+			named, err := l.inWorkspace("edit", placedID, "name", strconv.Quote(placedName(value)))
+			if err == nil {
+				err = expect(named, "match", true)
+			}
+			return "entity " + placedID, err
+		},
+		"group": func() (string, error) {
+			groupID, err := l.fixtureGroup()
+			if err != nil {
+				return "", err
+			}
+			grouped, err := l.inWorkspace("group", groupID, placedID)
+			if err == nil {
+				err = expect(grouped, "match", true)
+			}
+			return "into group " + groupID, err
+		},
+		"waypoint": func() (string, error) {
+			groupID, err := l.fixtureGroup()
+			if err != nil {
+				return "", err
+			}
+			added, err := l.inWorkspace("waypoint", "add", groupID, "Move", waypointM)
+			if err == nil {
+				err = expect(added, "match", true)
+			}
+			return "at " + waypointM, err
 		},
 		"save": func() (string, error) {
 			saved, err := l.inWorkspace("save")
@@ -179,10 +227,13 @@ func (l *lap) once(lapName, value string) {
 			}
 			return "ran revision " + revisionSynced, err
 		},
-		// One condition proves both halves: the script this lap synced ran,
-		// and the unit carries the name this lap saved.
+		// One condition proves all of it: the script this lap synced ran,
+		// the unit carries the name this lap saved, and the unit this lap
+		// placed is in that unit's group, whose route has this lap's waypoint.
 		"wait": func() (string, error) {
-			condition := fmt.Sprintf(`(missionNamespace getVariable ["aarma_fixture_init", ""]) isEqualTo %q && { !isNil %q }`, value, value)
+			condition := fmt.Sprintf(`(missionNamespace getVariable ["aarma_fixture_init", ""]) isEqualTo %q && { !isNil %q } && { !isNil %q }`+
+				` && { group %s isEqualTo group %s } && { (waypoints group %s) findIf { (waypointPosition _x) distance2D [%d,4150] < 1 } >= 0 }`,
+				value, value, placedName(value), placedName(value), value, value, eastM)
 			waited, err := l.bridge("wait", condition, "--timeout", "30s")
 			if err == nil {
 				err = expect(waited, "outcome", "held")
@@ -191,12 +242,21 @@ func (l *lap) once(lapName, value string) {
 		},
 		"log_range": func() (string, error) {
 			line := "aarma fixture init: " + value
-			found, err := l.command("log", "--from-byte", logByte, "--search", line)
-			if err != nil {
-				return "", err
-			}
-			if shown, _ := found["entries_shown"].(float64); shown < 1 {
-				return "", fmt.Errorf("the log since byte %s has no line containing %q", logByte, line)
+			// The game writes its log some seconds behind what it runs.
+			for waitedMS := 0; ; waitedMS += 250 {
+				found, err := l.command("log", "--from-byte", logByte, "--search", line)
+				if err != nil {
+					return "", err
+				}
+				if shown, _ := found["entries_shown"].(float64); shown >= 1 {
+					break
+				}
+				if waitedMS >= 10_000 {
+					return "", fmt.Errorf("the log since byte %s has no line containing %q, 10 seconds after the script that writes it ran", logByte, line)
+				}
+				if err := l.deps.Clock.Sleep(l.ctx, 250*time.Millisecond); err != nil {
+					return "", err
+				}
 			}
 			problems, err := l.command("log", "--from-byte", logByte, "--errors")
 			if err != nil {
@@ -231,9 +291,33 @@ func (l *lap) once(lapName, value string) {
 	}
 }
 
-// restore returns the editor to the first lap's checkpoint and reads the
-// unit's name back from Eden.
-func (l *lap) restore(checkpoint, value string) {
+// fixtureGroup is the Eden ID of the group the fixture's first unit is in.
+func (l *lap) fixtureGroup() (string, error) {
+	page, err := l.bridge("scene", "--kind", "object", "--limit", "1")
+	if err != nil {
+		return "", err
+	}
+	entities, _ := page["entities"].([]any)
+	if len(entities) == 1 {
+		unit, _ := entities[0].(map[string]any)
+		id, isNumber := unit["group_id"].(float64)
+		if unit["entity_id"] == float64(1) && isNumber {
+			return strconv.Itoa(int(id)), nil
+		}
+	}
+	return "", fmt.Errorf("the scene's first object is not entity 1 in a group: %v", page)
+}
+
+// named counts the entities Eden holds whose name contains the text.
+func (l *lap) named(text string) (int, error) {
+	page, err := l.bridge("scene", "--name", text)
+	entities, _ := page["entities"].([]any)
+	return len(entities), err
+}
+
+// restore returns the editor to the first lap's checkpoint and reads back
+// from Eden what that lap had saved and what the later one added.
+func (l *lap) restore(checkpoint, value, later string) {
 	l.step("after", "restore", func() (string, error) {
 		restored, err := l.bridge("restore", l.workspace, checkpoint, "--workspace-root", l.workspaceRoot)
 		if err == nil {
@@ -248,6 +332,18 @@ func (l *lap) restore(checkpoint, value string) {
 		}
 		return "", err
 	})
+	l.step("after", "restored_scene", func() (string, error) {
+		kept, err := l.named(placedName(value))
+		if err != nil {
+			return "", err
+		}
+		gone, err := l.named(placedName(later))
+		if err == nil && (kept != 1 || gone != 0) {
+			err = fmt.Errorf("after the restore Eden holds %d entities named %s and %d named %s, want 1 and 0",
+				kept, placedName(value), gone, placedName(later))
+		}
+		return "", err
+	})
 }
 
 // runLap runs the lap twice in one game, then the restore.
@@ -256,6 +352,6 @@ func runLap(ctx context.Context, deps Dependencies, pid uint32, workspaceRoot, w
 		workspace: workspaceName, scriptsDir: scriptsDir}
 	l.once("first", "lap_first")
 	l.once("second", "lap_second")
-	l.restore("lap-first", "lap_first")
+	l.restore("lap-first", "lap_first", "lap_second")
 	return gamesuite.NewLap(launchMS, l.steps)
 }

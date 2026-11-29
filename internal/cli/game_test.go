@@ -190,6 +190,7 @@ func verdictSummary(t *testing.T, path string) string {
 
 type fakeHost struct {
 	bridge      *bridgetest.Game
+	scenes      []bridgetest.Scene
 	wrongNumber bool
 	// pidReused: once the suite is running, the game exits and another
 	// process takes its pid.
@@ -300,14 +301,18 @@ func (h *fakeHost) modelMission() {
 	if err := os.WriteFile(report, nil, 0o600); err != nil {
 		panic(err)
 	}
+	// The stand-in mission file names a scene the host keeps, since a
+	// copy of the file must open as the same scene.
 	eden.OnSave = func() {
-		name := eden.Entities[bridgetest.FixtureEntityID]["name"]
-		_ = os.WriteFile(filepath.Join(eden.MissionDir, "mission.sqm"), []byte("name="+name.Text), 0o600)
+		h.scenes = append(h.scenes, eden.Scene())
+		_ = os.WriteFile(filepath.Join(eden.MissionDir, "mission.sqm"), []byte("scene="+strconv.Itoa(len(h.scenes)-1)), 0o600)
 	}
 	eden.OnOpen = func(missionDir string) {
 		if body, err := os.ReadFile(filepath.Join(missionDir, "mission.sqm")); err == nil {
-			if name, saved := strings.CutPrefix(string(body), "name="); saved {
-				eden.Entities[bridgetest.FixtureEntityID]["name"] = protocol.Value{Kind: "s", Text: name}
+			if number, saved := strings.CutPrefix(string(body), "scene="); saved {
+				if index, err := strconv.Atoi(number); err == nil && index < len(h.scenes) {
+					eden.SetScene(h.scenes[index])
+				}
 			}
 		}
 	}
@@ -340,7 +345,8 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case strings.Contains(script, "aarma_fixture_init"):
 		wanted := lapCondition.FindStringSubmatch(script)
 		mode, _ := h.bridge.State()
-		return value("BOOL", strconv.FormatBool(wanted != nil && mode == protocol.Preview && h.initMarker == wanted[1] && unitName == wanted[1]))
+		return value("BOOL", strconv.FormatBool(wanted != nil && mode == protocol.Preview && h.initMarker == wanted[1] && unitName == wanted[1] &&
+			h.placedUnitIsOnRoute(script, "placed_"+wanted[1])))
 	case strings.Contains(script, `get3DENAttribute "name"`):
 		return value("ARRAY", "["+strconv.Quote(unitName)+"]")
 	case strings.Contains(script, "productVersion"):
@@ -350,6 +356,35 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 		return value("SCALAR", "1.23457e+06")
 	}
 	return bridgetest.EngineAnswer(script)
+}
+
+var lapWaypoint = regexp.MustCompile(`distance2D \[(\d+),(\d+)\]`)
+
+// placedUnitIsOnRoute answers the part of the lap's condition about the
+// unit the lap placed: it is in the fixture unit's group, and that group
+// has a waypoint where the condition looks for one.
+func (h *fakeHost) placedUnitIsOnRoute(condition, placedName string) bool {
+	at := lapWaypoint.FindStringSubmatch(condition)
+	if at == nil {
+		return false
+	}
+	rows := h.bridge.Eden.Rows()
+	fixtureGroup, placedGroup, onRoute := -1, -2, false
+	for _, row := range rows {
+		if row.EntityID == bridgetest.FixtureEntityID {
+			fixtureGroup = row.GroupID
+		}
+		if row.Name == placedName {
+			placedGroup = row.GroupID
+		}
+	}
+	for _, row := range rows {
+		if row.Kind == "waypoint" && row.GroupID == fixtureGroup && row.PositionATLM.Kind == "a" &&
+			strings.HasPrefix(row.PositionATLM.Items[0].Text, at[1]+".") && strings.HasPrefix(row.PositionATLM.Items[1].Text, at[2]+".") {
+			onRoute = true
+		}
+	}
+	return fixtureGroup == placedGroup && onRoute
 }
 
 func (h *fakeHost) Lock(context.Context) (func(), error) {

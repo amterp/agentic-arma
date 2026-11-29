@@ -1065,6 +1065,9 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
 \"lap: pass "
   first log_cursor: pass
   first edit: pass
+  first place: pass
+  first group: pass
+  first waypoint: pass
   first save: pass
   first revision: pass
   first sync: pass
@@ -1076,6 +1079,9 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
   first preview_end: pass
   second log_cursor: pass
   second edit: pass
+  second place: pass
+  second group: pass
+  second waypoint: pass
   second save: pass
   second revision: pass
   second sync: pass
@@ -1087,6 +1093,7 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
   second preview_end: pass
   after restore: pass
   after restored_name: pass
+  after restored_scene: pass
 
 ### TITLE ###
 game-suite reports a case the game fails
