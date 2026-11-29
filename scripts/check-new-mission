@@ -109,7 +109,8 @@ EOF
         fail "check: see $work/$name.check.out"
     fi
     echo "--- what Eden changed in $world's mission.sqm (read it; it is not judged)"
-    diff -u "$work/$name.generated.sqm" "$saved" | tee "$work/$name.sqm.diff" || true
+    # Eden saves with CRLF line ends, which would mark every line changed.
+    diff -u --strip-trailing-cr "$work/$name.generated.sqm" "$saved" | tee "$work/$name.sqm.diff" || true
 }
 
 for spec in "$@"; do

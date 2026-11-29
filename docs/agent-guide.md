@@ -31,8 +31,8 @@ shows when `launch` cannot open the mission. `--player-position-asl-m` takes
 another terrain, give a spot on land. After launch, read the soldier with `scene`. If the height
 in its `position_atl_m` is not near 0, move it onto the ground and save:
 `edit <id> position '[east,north,0]' --workspace <name>`. Place everything else through Eden. The
-generated file matches a mission the game has loaded on VR, but the game has not yet loaded a
-generated one. Report it as unverified until a preview has run it.
+game has loaded, previewed and saved generated missions on VR and Stratis, with the soldier as the
+player. On another terrain, a preview is the first evidence that the world name and spot work.
 
 `workspace list` reports the selected `mission_path` and `revision_sha256` for each workspace.
 The revision is a digest of paths, entry types, and bytes in the selected mission folder. By

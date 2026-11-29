@@ -3227,5 +3227,29 @@
       "want_outcome": "rejected",
       "want_message": "operation is not available in this game state"
     }
+  },
+  {
+    "name": "Eden raises its before-preview event after the call that starts the preview returns",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Three runs in Eden: from one unscheduled request, add Eden handlers for OnBeforeMissionPreview and OnMissionPreview that record the frame number and whether a flag set around the call is still set, then call do3DENAction \"MissionPreview\" and record the frame number after it returns. Read the records back in the preview.",
+      "observed": "In every run the call returned, and the request completed with its reply, before either handler ran. OnBeforeMissionPreview ran 3 to 5 ms later on the same frame number, with the flag already cleared. OnMissionPreview ran about 1.8 s later and reported the same frame number: the counter did not move while the preview loaded."
+    }
+  },
+  {
+    "name": "a preview runs mission time at the acceleration it holds, whatever value it was given",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview of the fixture, call setAccTime with 0.25, 0.5, 1, 2, 4, 5, 8, 0 and -1, read accTime in the same script and on a later request, and compare mission time with the engine's tick time over 3 to 4 seconds of wall time.",
+      "observed": "accTime read back every value as given, in the same script and later. Mission time advanced at about the held rate: 0.27, 0.99, 3.97, 5.0 and 8.0 times wall time for 0.25, 1, 4, 5 and 8. At 0 mission time stood still, and at -1 it ran backward at about wall speed."
+    }
+  },
+  {
+    "name": "Eden rewrites a generated one-unit mission when it saves it",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Generate a one-unit mission with aarma workspace new on VR and on Stratis, open each in Eden, save it unchanged, and compare the saved mission.sqm with the generated one.",
+      "observed": "Both loaded, previewed with the unit as the player, and saved. The save used CRLF line ends, dropped the camera's aside array and the Intel class's timeOfChanges, printed numbers as 32-bit floats (one in exponent form), and added an atlOffset of under 2 mm to the unit and its group. Nothing else changed."
+    }
   }
 ]

@@ -415,8 +415,8 @@ because a typed write can be read back and checked, not because script is forbid
   soldier on a named terrain, at a position given above sea level, and nothing else. Its text is
   the fixture mission's with three of the four units removed, and the generator can write nothing
   else, so mission content still goes through Eden (`eden-before-text`). The world name is not
-  checked offline. The game has not loaded a generated mission yet;
-  `scripts/check-new-mission` is that check ([testing.md](testing.md)).
+  checked offline. The game loaded, previewed and saved generated missions on VR and Stratis
+  (`scripts/check-new-mission`, [testing.md](testing.md)).
 - The game refuses writers on every mission file it has read until it exits, so a copy Eden has
   opened is never changed from outside. `sync` and `restore` therefore share one shape: stage a
   new copy (the selected one plus the edited scripts, or a checkpoint), have Eden open it, confirm

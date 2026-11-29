@@ -199,9 +199,11 @@ then what relied on it (rule 9).
 
 ### Generated missions
 
-`aarma workspace new` writes a mission the game has not loaded yet. Offline, a test requires it to
-have the fixture mission's classes, keys and values, less the fixture's other three units. The
-game check is one command, run from WSL beside a build from `scripts/build-windows`:
+`aarma workspace new` writes a mission that Eden opens and previews. Offline, a test requires it to
+have the fixture mission's classes, keys and values, less the fixture's other three units. In
+game version 2.22.154089 every step of the game check below passed on VR and Stratis, and Eden's
+save changed only formatting and editor details (a conformance observation lists them). The game
+check is one command, run from WSL beside a build from `scripts/build-windows`:
 
 ```
 scripts/check-new-mission <output-directory>/aarma.exe
