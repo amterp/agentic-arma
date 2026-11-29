@@ -140,6 +140,9 @@ func (w *lockedWorkspace) activate(ctx context.Context, id, rel, expectedSHA256 
 	if digest != expectedSHA256 {
 		return errors.New("staged mission changed before activation")
 	}
+	if err := w.recordCopy(id, selectedCopy, ""); err != nil {
+		return fmt.Errorf("record selected copy: %w", err)
+	}
 	record := w.manifest
 	record.ActiveID = id
 	return localstate.WriteJSON(w.root, manifestFile, record)

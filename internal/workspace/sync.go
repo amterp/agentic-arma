@@ -105,10 +105,17 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 	if err != nil {
 		return Mission{}, err
 	}
+	if err := missing(w.root, discardedCopyPath(id)); err != nil {
+		return Mission{}, err
+	}
 	if err := w.root.Mkdir(copyPath(id), 0700); err != nil {
 		return Mission{}, err
 	}
-	discard := func() { _ = w.root.RemoveAll(copyPath(id)) }
+	discard := func() {
+		if w.root.RemoveAll(copyPath(id)) == nil {
+			w.forgetCopy(id)
+		}
+	}
 	rel := filepath.Join(copyPath(id), w.manifest.Folder)
 	copied, err := copyTo(ctx, source, w.root, rel)
 	if err != nil {
@@ -146,6 +153,10 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 		discard()
 		return Mission{}, err
 	}
+	if err := w.recordCopy(id, stagedCopy, digest); err != nil {
+		discard()
+		return Mission{}, fmt.Errorf("record staged copy: %w", err)
+	}
 	sourceUnchanged := func(ctx context.Context) error {
 		now, err := visitContents(ctx, source, nil)
 		if err == nil && now != copied {
@@ -163,6 +174,12 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 	}
 	if err := w.activate(ctx, id, rel, digest); err != nil {
 		return candidate, &NotSelected{candidate.MissionPath, active.MissionPath, err}
+	}
+	// A failed history write leaves the old copy protected by prune.
+	if sourceDir == w.missionDir() {
+		_ = w.recordCopy(w.manifest.ActiveID, syncedCopy, copied)
+	} else {
+		_ = w.recordCopy(w.manifest.ActiveID, restoredCopy, "")
 	}
 	return candidate, nil
 }
