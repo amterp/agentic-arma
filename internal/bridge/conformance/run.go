@@ -55,6 +55,18 @@ func (c WireCase) ScriptText() string {
 // RunWire runs one case and returns nil when the subject behaved as the
 // case says. An error wrapping ErrCannotEnter means the case did not run.
 func RunWire(ctx context.Context, subject Subject, c WireCase) error {
+	if err := runWireStep(ctx, subject, c); err != nil {
+		return err
+	}
+	for i, step := range c.Then {
+		if err := runWireStep(ctx, subject, step); err != nil {
+			return fmt.Errorf("follow-up %d: %w", i+1, err)
+		}
+	}
+	return nil
+}
+
+func runWireStep(ctx context.Context, subject Subject, c WireCase) error {
 	mode := c.Mode
 	if mode == "" {
 		mode = protocol.Eden
@@ -238,25 +250,50 @@ func checkTyped(c WireCase, op protocol.Operation, body, reply []byte) error {
 		return err
 	}
 	for name, want := range c.WantFields {
-		if got, present := fields[name]; !present || !reflect.DeepEqual(got, want) {
+		if got, present := fieldAt(fields, name); !present || !reflect.DeepEqual(got, want) {
 			gotText, _ := json.Marshal(got)
 			wantText, _ := json.Marshal(want)
 			return fmt.Errorf("reply field %q is %s, want %s", name, gotText, wantText)
 		}
 	}
 	if len(c.WantDiffer) == 2 {
-		first, okA := fields[c.WantDiffer[0]]
-		second, okB := fields[c.WantDiffer[1]]
+		first, okA := fieldAt(fields, c.WantDiffer[0])
+		second, okB := fieldAt(fields, c.WantDiffer[1])
 		if !okA || !okB || reflect.DeepEqual(first, second) {
 			return fmt.Errorf("reply fields %q and %q do not differ: %s", c.WantDiffer[0], c.WantDiffer[1], clip(reply))
 		}
 	}
 	if len(c.WantGreater) == 2 {
-		greater, okA := fields[c.WantGreater[0]].(float64)
-		lesser, okB := fields[c.WantGreater[1]].(float64)
+		first, _ := fieldAt(fields, c.WantGreater[0])
+		second, _ := fieldAt(fields, c.WantGreater[1])
+		greater, okA := first.(float64)
+		lesser, okB := second.(float64)
 		if !okA || !okB || greater <= lesser {
 			return fmt.Errorf("reply field %q is not greater than %q: %s", c.WantGreater[0], c.WantGreater[1], clip(reply))
 		}
 	}
 	return nil
+}
+
+func fieldAt(fields map[string]any, path string) (any, bool) {
+	var current any = fields
+	for _, part := range strings.Split(path, ".") {
+		switch value := current.(type) {
+		case map[string]any:
+			next, ok := value[part]
+			if !ok {
+				return nil, false
+			}
+			current = next
+		case []any:
+			index, err := strconv.Atoi(part)
+			if err != nil || index < 0 || index >= len(value) {
+				return nil, false
+			}
+			current = value[index]
+		default:
+			return nil, false
+		}
+	}
+	return current, true
 }

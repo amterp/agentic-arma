@@ -8,7 +8,7 @@ class EditorData
 	toggles=1;
 	class ItemIDProvider
 	{
-		nextID=2;
+		nextID=8;
 	};
 	class Camera
 	{
@@ -64,7 +64,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=1;
+		items=4;
 		class Item0
 		{
 			dataType="Group";
@@ -93,6 +93,93 @@ class Mission
 			{
 			};
 			id=0;
+		};
+		class Item1
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]=(4000, 5, {4025});
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=0;
+					};
+					id=3;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=2;
+		};
+		class Item2
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]=(4000, 5, {4050});
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=0;
+					};
+					id=5;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=4;
+		};
+		class Item3
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]=(4000, 5, {4075});
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=0;
+					};
+					id=7;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=6;
 		};
 	};
 };

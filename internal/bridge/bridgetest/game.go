@@ -291,10 +291,16 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	if _, ok := g.Extension.Call("claim", []string{ticket}, g.OutputBytes); !ok {
 		return
 	}
-	if g.Evaluate == nil {
-		panic("fake game evaluated an unexpected script")
+	var result Result
+	if request.Script == `do3DENAction "Undo"; nil` && g.mode == protocol.Eden && g.Eden.undoDelete != nil {
+		g.Eden.undoDelete()
+		result = Result{Type: "nil"}
+	} else {
+		if g.Evaluate == nil {
+			panic("fake game evaluated an unexpected script")
+		}
+		result = g.Evaluate(request.Script)
 	}
-	result := g.Evaluate(request.Script)
 	if result.LoseReply {
 		return
 	}

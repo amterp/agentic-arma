@@ -33,6 +33,15 @@ class CfgFunctions {
             class edenMission {};
             class edenSave {};
             class edenSetAttribute {};
+            class edenID {};
+            class edenCounts {};
+            class edenReadEntity {};
+            class edenScene {};
+            class edenWaypoints {};
+            class edenCreate {};
+            class edenGroupRefs {};
+            class edenDelete {};
+            class edenGroup {};
             class screenshot {};
             class previewStart {};
             class previewState {};

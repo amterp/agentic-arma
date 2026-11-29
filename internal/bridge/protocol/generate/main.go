@@ -42,6 +42,14 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_TIMEOUT_MS %d\n", protocol.MaxTimeoutMs)
 	fmt.Fprintf(&out, "#define AARMA_WAKE %q\n", transport.CallbackFunction)
 
+	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ID %d\n", protocol.MaxEdenID)
+	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_PAGE %d\n", protocol.MaxEdenPage)
+	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_GROUP_UNITS %d\n", protocol.MaxEdenGroupUnits)
+	kinds := make([]string, 0, len(protocol.EdenKinds))
+	for _, kind := range protocol.EdenKinds {
+		kinds = append(kinds, fmt.Sprintf("%q", kind))
+	}
+	fmt.Fprintf(&out, "#define AARMA_EDEN_KINDS [%s]\n", strings.Join(kinds, ","))
 	var fields, capabilities, handlers, messages []string
 	for _, op := range protocol.Operations {
 		var modes []string
@@ -54,7 +62,10 @@ func render() []byte {
 		fields = append(fields, protocol.FieldNames(op.Request)...)
 		fields = append(fields, protocol.FieldNames(op.Reply)...)
 	}
-	fields = append(fields, protocol.FieldNames(reflect.TypeFor[protocol.ScriptError]())...)
+	for _, record := range []reflect.Type{reflect.TypeFor[protocol.ScriptError](), reflect.TypeFor[protocol.EdenEntity](),
+		reflect.TypeFor[protocol.EdenMembership](), reflect.TypeFor[protocol.EdenGroupRef]()} {
+		fields = append(fields, protocol.FieldNames(record)...)
+	}
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))
 	fmt.Fprintf(&out, "#define AARMA_HANDLERS [%s]\n", strings.Join(handlers, ","))
 	slices.Sort(fields)
@@ -65,7 +76,9 @@ func render() []byte {
 		fmt.Fprintf(&out, "#define AARMA_MODE_%s %q\n", strings.ToUpper(string(value)), value)
 	}
 	for name, value := range map[string]string{"WRONG_MODE": protocol.WrongMode, "INVALID_ARGUMENTS": protocol.InvalidArguments,
-		"WRONG_PREVIEW": protocol.WrongPreview, "NOT_EDITOR_PREVIEW": protocol.NotEditorPreview} {
+		"WRONG_PREVIEW": protocol.WrongPreview, "NOT_EDITOR_PREVIEW": protocol.NotEditorPreview, "UNKNOWN_EDEN_GROUP": protocol.UnknownEdenGroup,
+		"UNKNOWN_EDEN_UNIT": protocol.UnknownEdenUnit, "UNKNOWN_EDEN_CLASS": protocol.UnknownEdenClass,
+		"UNKNOWN_WAYPOINT": protocol.UnknownWaypoint} {
 		messages = append(messages, fmt.Sprintf("#define AARMA_%s %q\n", name, value))
 	}
 	slices.Sort(messages)

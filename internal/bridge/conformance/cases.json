@@ -1041,5 +1041,681 @@
       "input": "eden_set_attribute of rotation [0,0,400] on a unit",
       "observed": "The engine reported the write accepted and held [0, 0, 39.99998855590820312500]: the angle wrapped into one turn and lost precision on the way, so a read-back is not the written value reduced by 360."
     }
+  },
+  {
+    "name": "scene pages forward by Eden ID and reports held coordinates",
+    "wire": {
+      "operation": "eden_scene",
+      "fields": {
+        "after_id": -1,
+        "limit": 1,
+        "kind": "object"
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "more": true,
+        "entities.0.entity_id": "1",
+        "entities.0.kind": "object",
+        "entities.0.class_name": "B_Soldier_F",
+        "entities.0.group_id": "0",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4000.00000000000000000000"
+            ],
+            [
+              "n",
+              "4000.00000000000000000000"
+            ],
+            [
+              "n",
+              "0.00000000000000000000"
+            ]
+          ]
+        ]
+      },
+      "then": [
+        {
+          "operation": "eden_scene",
+          "fields": {
+            "after_id": 1,
+            "limit": 1,
+            "kind": "object"
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "entities.0.entity_id": "3",
+            "more": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "scene reports the end of its ID range",
+    "wire": {
+      "operation": "eden_scene",
+      "fields": {
+        "after_id": 7,
+        "limit": 32,
+        "kind": "object"
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities": [],
+        "more": false
+      }
+    }
+  },
+  {
+    "name": "scene rejects a page outside its limits",
+    "wire": {
+      "operation": "eden_scene",
+      "fields": {
+        "after_id": -1,
+        "limit": 33,
+        "kind": "object"
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "a stale scene generation reads nothing",
+    "wire": {
+      "operation": "eden_scene",
+      "fields": {
+        "after_id": -1,
+        "limit": 2,
+        "kind": "object"
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "game or editor generation changed",
+      "override": {
+        "editor_generation": "stale"
+      }
+    }
+  },
+  {
+    "name": "Eden group scene rows have no synthetic position",
+    "wire": {
+      "operation": "eden_scene",
+      "fields": {
+        "after_id": -1,
+        "limit": 1,
+        "kind": "group"
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.entity_id": "0",
+        "entities.0.kind": "group",
+        "entities.0.position_atl_m": [
+          "nil"
+        ]
+      }
+    }
+  },
+  {
+    "name": "a group without explicit waypoints has an empty route",
+    "wire": {
+      "operation": "eden_waypoints",
+      "fields": {
+        "group_id": 0,
+        "after_id": -1,
+        "limit": 2
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "more": false,
+        "entities": []
+      }
+    }
+  },
+  {
+    "name": "an object is not a waypoint group",
+    "wire": {
+      "operation": "eden_waypoints",
+      "fields": {
+        "group_id": 1,
+        "after_id": -1,
+        "limit": 2
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "no Eden group has this ID"
+    }
+  },
+  {
+    "name": "placement rejects an unknown class before it acts",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "aarma_nonexistent_fixture_class",
+        "position_atl_m": [
+          4200,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "the class is unavailable for this Eden entity kind"
+    }
+  },
+  {
+    "name": "placement rejects an incomplete position",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Land_HelipadEmpty_F",
+        "position_atl_m": [
+          4200,
+          4201
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "placement is rejected in a preview",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Land_HelipadEmpty_F",
+        "position_atl_m": [
+          4200,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "operation is not available in this game state",
+      "mode": "preview"
+    }
+  },
+  {
+    "name": "placement reads back a static object",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Land_HelipadEmpty_F",
+        "position_atl_m": [
+          4200,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "object",
+        "entities.0.class_name": "Land_HelipadEmpty_F",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4200.00000000000000000000"
+            ],
+            [
+              "n",
+              "4201.00000000000000000000"
+            ],
+            [
+              "n",
+              "2.00000000000000000000"
+            ]
+          ]
+        ],
+        "counts_before.object": 4,
+        "counts_after.object": 5
+      },
+      "want_greater": [
+        "counts_after.object",
+        "counts_before.object"
+      ]
+    }
+  },
+  {
+    "name": "placement reads back a man",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "B_Soldier_F",
+        "position_atl_m": [
+          4225,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "object",
+        "entities.0.class_name": "B_Soldier_F",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4225.00000000000000000000"
+            ],
+            [
+              "n",
+              "4201.00000000000000000000"
+            ],
+            [
+              "n",
+              "2.00000000000000000000"
+            ]
+          ]
+        ]
+      },
+      "want_greater": [
+        "counts_after.group",
+        "counts_before.group"
+      ]
+    }
+  },
+  {
+    "name": "placement reads back a vehicle without implicit crew",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "C_Offroad_01_F",
+        "position_atl_m": [
+          4250,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "object",
+        "entities.0.class_name": "C_Offroad_01_F",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4250.00000000000000000000"
+            ],
+            [
+              "n",
+              "4201.00000000000000000000"
+            ],
+            [
+              "n",
+              "2.00000000000000000000"
+            ]
+          ]
+        ]
+      },
+      "want_greater": [
+        "counts_after.object",
+        "counts_before.object"
+      ]
+    }
+  },
+  {
+    "name": "placement reads back an Eden trigger",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4275,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "trigger",
+        "entities.0.class_name": "EmptyDetector"
+      },
+      "want_greater": [
+        "counts_after.trigger",
+        "counts_before.trigger"
+      ]
+    }
+  },
+  {
+    "name": "placement reads back an Eden logic",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "logic",
+        "class_name": "Logic",
+        "position_atl_m": [
+          4300,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "logic",
+        "entities.0.class_name": "Logic"
+      },
+      "want_greater": [
+        "counts_after.logic",
+        "counts_before.logic"
+      ]
+    }
+  },
+  {
+    "name": "placement reads back an Eden marker",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "marker",
+        "class_name": "mil_dot",
+        "position_atl_m": [
+          4325,
+          4201,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "marker",
+        "entities.0.class_name": "mil_dot"
+      },
+      "want_greater": [
+        "counts_after.marker",
+        "counts_before.marker"
+      ]
+    }
+  },
+  {
+    "name": "group rejects duplicate units before acting",
+    "wire": {
+      "operation": "eden_group",
+      "fields": {
+        "group_id": 0,
+        "unit_ids": [
+          3,
+          3
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "group rejects the entire request if an ID is not a unit",
+    "wire": {
+      "operation": "eden_group",
+      "fields": {
+        "group_id": 0,
+        "unit_ids": [
+          3,
+          2
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "at least one ID does not name an Eden unit",
+      "then": [
+        {
+          "operation": "eden_scene",
+          "fields": {
+            "after_id": 1,
+            "limit": 1,
+            "kind": "object"
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "entities.0.entity_id": "3",
+            "entities.0.group_id": "2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "group reads the changed membership and reports its source group",
+    "wire": {
+      "operation": "eden_group",
+      "fields": {
+        "group_id": 0,
+        "unit_ids": [
+          3
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "units": [
+          {
+            "entity_id": "3",
+            "group_id": "0",
+            "found": true
+          }
+        ],
+        "source_groups.0.group_id": "2"
+      }
+    }
+  },
+  {
+    "name": "deletion reads absence afterward",
+    "wire": {
+      "operation": "eden_delete",
+      "fields": {
+        "entity_id": 5
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found_before": true,
+        "found_after": false,
+        "kind": "object",
+        "source_groups.0.group_id": "4"
+      },
+      "want_greater": [
+        "counts_before.object",
+        "counts_after.object"
+      ]
+    }
+  },
+  {
+    "name": "deleting an unknown ID makes no change",
+    "wire": {
+      "operation": "eden_delete",
+      "fields": {
+        "entity_id": 16777216
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found_before": false,
+        "found_after": false,
+        "kind": "",
+        "source_groups": []
+      }
+    }
+  },
+  {
+    "name": "one Eden undo restores a typed deletion",
+    "wire": {
+      "operation": "eden_delete",
+      "fields": {
+        "entity_id": 7
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found_before": true,
+        "found_after": false
+      },
+      "then": [
+        {
+          "script": "do3DENAction \"Undo\"; nil",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_scene",
+          "fields": {
+            "after_id": 6,
+            "limit": 1,
+            "kind": "object"
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "entities.0.entity_id": "7",
+            "entities.0.group_id": "6"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "waypoint creation immediately reads back the explicit waypoint",
+    "wire": {
+      "operation": "eden_add_waypoint",
+      "fields": {
+        "group_id": 0,
+        "class_name": "MOVE",
+        "position_atl_m": [
+          4200,
+          4255,
+          2
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "waypoint",
+        "entities.0.class_name": "MOVE",
+        "entities.0.group_id": "0",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4200.00000000000000000000"
+            ],
+            [
+              "n",
+              "4255.00000000000000000000"
+            ],
+            [
+              "n",
+              "2.00000000000000000000"
+            ]
+          ]
+        ],
+        "counts_before.waypoint": 0,
+        "counts_after.waypoint": 1
+      },
+      "then": [
+        {
+          "operation": "eden_add_waypoint",
+          "fields": {
+            "group_id": 0,
+            "class_name": "MOVE",
+            "position_atl_m": [
+              4200,
+              4270,
+              2
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "counts_after.waypoint": 2,
+            "entities.0.position_atl_m": [
+              "a",
+              [
+                [
+                  "n",
+                  "4200.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "4270.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "2.00000000000000000000"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "operation": "eden_waypoints",
+          "fields": {
+            "group_id": 0,
+            "after_id": -1,
+            "limit": 1
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "more": true,
+            "entities.0.position_atl_m": [
+              "a",
+              [
+                [
+                  "n",
+                  "4200.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "4255.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "2.00000000000000000000"
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a waypoint continuation must belong to the route",
+    "wire": {
+      "operation": "eden_waypoints",
+      "fields": {
+        "group_id": 0,
+        "after_id": 1,
+        "limit": 2
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "the continuation waypoint is not in this Eden group"
+    }
   }
 ]

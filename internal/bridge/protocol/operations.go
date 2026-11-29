@@ -14,7 +14,7 @@ import (
 // Operations is every operation the addon serves, in the order its
 // capabilities are listed.
 var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribute, Screenshot,
-	PreviewStart, PreviewState, MissionEnd, DebriefingClose}
+	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
@@ -215,7 +215,8 @@ func DecodeReplyInto(body []byte, reply any) (Result, error) {
 			return result, err
 		}
 		for _, field := range jsonFields(typ) {
-			if _, ok := present[field.name]; !ok && !field.optional {
+			raw, ok := present[field.name]
+			if !field.optional && (!ok || bytes.Equal(bytes.TrimSpace(raw), []byte("null"))) {
 				return result, fmt.Errorf("bridge reply is missing %q", field.name)
 			}
 		}

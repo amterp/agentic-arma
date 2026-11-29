@@ -81,6 +81,7 @@ func TestDecodeReplyRefusesWhatWouldReadAsAZeroValue(t *testing.T) {
 	for name, c := range map[string]struct{ body, want string }{
 		"complete":                 {`{` + header + `,"outcome":"completed","save_count_before":1,"save_count_after":2}`, ""},
 		"a missing field":          {`{` + header + `,"outcome":"completed","save_count_before":1}`, `missing "save_count_after"`},
+		"a null field":             {`{` + header + `,"outcome":"completed","save_count_before":1,"save_count_after":null}`, `missing "save_count_after"`},
 		"an unknown field":         {`{` + header + `,"outcome":"completed","save_count_before":1,"save_count_after":2,"extra":1}`, "unknown field"},
 		"rejected":                 {`{` + header + `,"outcome":"rejected","message":"no"}`, ""},
 		"rejected with a result":   {`{` + header + `,"outcome":"rejected","message":"no","save_count_after":2}`, `carries "save_count_after"`},

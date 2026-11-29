@@ -46,6 +46,7 @@ type WireCase struct {
 	// own contents.
 	OwnMission bool `json:"own_mission,omitempty"`
 	// FakeOnly says why the case cannot be set up in the real game.
+	Then             []WireCase     `json:"then,omitempty"`
 	FakeOnly         string         `json:"fake_only,omitempty"`
 	Mode             protocol.Mode  `json:"mode,omitempty"`
 	Body             string         `json:"body,omitempty"`
@@ -87,15 +88,18 @@ func Cases() ([]Case, error) {
 		if c.Name == "" || names[c.Name] || kinds != 1 {
 			return nil, fmt.Errorf("invalid conformance case %q", c.Name)
 		}
-		if c.Wire != nil && !c.Wire.OwnMission && (c.Wire.Operation == protocol.EdenSave.Name || c.Wire.Operation == protocol.EdenSetAttribute.Name) {
-			return nil, fmt.Errorf("conformance case %q sends %s without own_mission", c.Name, c.Wire.Operation)
-		}
-		if c.Wire != nil && c.Wire.Operation != "" {
-			if _, err := c.Wire.operation(); err != nil {
+		if c.Wire != nil {
+			if err := validateWire(*c.Wire); err != nil {
 				return nil, fmt.Errorf("conformance case %q: %w", c.Name, err)
 			}
-			if (len(c.Wire.WantGreater) != 0 && len(c.Wire.WantGreater) != 2) || (len(c.Wire.WantDiffer) != 0 && len(c.Wire.WantDiffer) != 2) {
-				return nil, fmt.Errorf("conformance case %q: want_greater and want_differ each name two fields", c.Name)
+			for _, step := range c.Wire.Then {
+				if !c.Wire.OwnMission || !step.OwnMission || len(step.Then) != 0 ||
+					step.Mode != "" || step.Enter != "" || step.FakeOnly != "" {
+					return nil, fmt.Errorf("conformance case %q has an invalid follow-up step", c.Name)
+				}
+				if err := validateWire(step); err != nil {
+					return nil, fmt.Errorf("conformance case %q follow-up: %w", c.Name, err)
+				}
 			}
 		}
 		names[c.Name] = true
@@ -113,4 +117,22 @@ func (c WireCase) operation() (protocol.Operation, error) {
 		}
 	}
 	return protocol.Operation{}, fmt.Errorf("unknown operation %q", c.Operation)
+}
+
+func validateWire(c WireCase) error {
+	op, err := c.operation()
+	if err != nil {
+		return err
+	}
+	switch op.Name {
+	case protocol.EdenSave.Name, protocol.EdenSetAttribute.Name, protocol.EdenPlace.Name,
+		protocol.EdenDelete.Name, protocol.EdenGroup.Name, protocol.EdenAddWaypoint.Name:
+		if !c.OwnMission {
+			return fmt.Errorf("sends %s without own_mission", c.Operation)
+		}
+	}
+	if (len(c.WantGreater) != 0 && len(c.WantGreater) != 2) || (len(c.WantDiffer) != 0 && len(c.WantDiffer) != 2) {
+		return fmt.Errorf("want_greater and want_differ each name two fields")
+	}
+	return nil
 }

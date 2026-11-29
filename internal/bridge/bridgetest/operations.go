@@ -15,7 +15,12 @@ type Editor struct {
 	MissionName, World, MissionDir string
 	ProfileName                    string
 	// Entities holds each entity's attributes by Eden ID.
-	Entities map[int]map[string]protocol.Value
+	Entities   map[int]map[string]protocol.Value
+	edges      map[int]edenEntity
+	nextID     int
+	undoDelete func()
+	// PlacePosition lets a test simulate an engine-adjusted position.
+	PlacePosition func(protocol.Value) protocol.Value
 	// OnSave stands for the engine writing the mission file.
 	OnSave func()
 	// OnScreenshot stands for the engine writing the image, and returns
@@ -41,13 +46,15 @@ type Editor struct {
 const FixtureEntityID = 1
 
 func newEditor() Editor {
-	return Editor{MissionName: "conformance", World: "vr", MissionDir: `c:\missions\conformance.vr\`, ProfileName: "player",
-		Entities: map[int]map[string]protocol.Value{FixtureEntityID: {
-			"name":     {Kind: "s"},
-			"skill":    protocol.Number(0.5),
-			"rotation": {Kind: "a", Items: []protocol.Value{protocol.Number(0), protocol.Number(0), protocol.Number(0)}},
-			"position": {Kind: "a", Items: []protocol.Value{protocol.Number(4000), protocol.Number(4000), protocol.Number(0)}},
-		}}}
+	eden := Editor{MissionName: "conformance", World: "vr", MissionDir: `c:\missions\conformance.vr\`, ProfileName: "player",
+		Entities: make(map[int]map[string]protocol.Value), edges: make(map[int]edenEntity)}
+	for i := range 4 {
+		groupID := eden.add("group", "", -1, -1, protocol.Value{Kind: "nil"})
+		eden.add("object", "B_Soldier_F", groupID, -1, edenPosition(4000+float32(i)*25, 4000, 0))
+	}
+	eden.Entities[FixtureEntityID]["skill"] = protocol.Number(0.5)
+	eden.Entities[FixtureEntityID]["rotation"] = edenPosition(0, 0, 0)
+	return eden
 }
 
 // StartClock lets a preview held by HoldClock run.
@@ -180,6 +187,8 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 				g.Enter(protocol.Debrief)
 			}
 		}
+	default:
+		eden.operateScene(op, body, result, valid, reply, reject)
 	}
 }
 

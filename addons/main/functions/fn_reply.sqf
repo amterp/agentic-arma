@@ -3,7 +3,16 @@
 params ["_ticket", "_response"];
 
 private _encoded = toJSON _response;
-if (count _encoded > AARMA_MAX_BODY_BYTES) then {
+private _sizeBytes = count _encoded;
+// Inspect non-ASCII characters only if their encoding can exceed the frame.
+if (_sizeBytes > AARMA_MAX_BODY_BYTES / 4 && {_sizeBytes <= AARMA_MAX_BODY_BYTES}) then {
+    {
+        if (_x >= 128) then {
+            _sizeBytes = _sizeBytes + ([([3, 2] select (_x < 65536)), 1] select (_x < 2048));
+        };
+    } forEach toArray _encoded;
+};
+if (_sizeBytes > AARMA_MAX_BODY_BYTES) then {
     // A typed operation's reply keeps only what every reply carries.
     if ((_response get AARMA_FIELD_OPERATION) == AARMA_OP_EXEC) then {
         _response deleteAt AARMA_FIELD_VALUE;
