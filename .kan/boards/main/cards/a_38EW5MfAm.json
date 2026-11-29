@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "record-attribute",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795926291168,
+  "creator": "Alexander Terp",
+  "description": "Entity attribute names are taken in any letter case, and activationByOwner's value after a trigger's owner is removed is unrecorded. Add cases and make the fake follow.",
+  "effort": "s",
+  "id": "a_38EW5MfAm",
+  "position": "af",
+  "provenance": "ai-proposed",
+  "title": "Record attribute-name letter case and a removed trigger owner as conformance cases",
+  "type": "research",
+  "updated_at_millis": 1795926291168,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795926291168}
+  ]
+}

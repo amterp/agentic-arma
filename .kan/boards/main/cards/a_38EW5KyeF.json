@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "measure-trigger",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795926291147,
+  "creator": "Alexander Terp",
+  "description": "activationType values 2 to 5 are assumed from the editor's list order, and seating by init is unmeasured when the unit is placed after its vehicle. Fire each in a preview and record them as probes.",
+  "effort": "s",
+  "id": "a_38EW5KyeF",
+  "position": "ae",
+  "provenance": "ai-proposed",
+  "title": "Measure trigger activation types 2 to 5 and init seating order",
+  "type": "research",
+  "updated_at_millis": 1795926291147,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795926291147}
+  ]
+}
