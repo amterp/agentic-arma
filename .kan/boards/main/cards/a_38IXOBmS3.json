@@ -3,13 +3,19 @@
   "alias": "held-samples-are",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
   "comments": [
     {
       "id": "c_38SmPb2LN",
       "body": "Agent-approved: a defect in how a test is judged; no new interface.",
       "author": "Alexander Terp",
       "created_at_millis": 1795960284670
+    },
+    {
+      "id": "c_38TN36cni",
+      "body": "Fixed in 2ae9722: only a read that finds the mission running counts held answers; a failed read keeps them; answers no read placed are not counted and their assertion is unjudged with a sentence saying why. Four fake-game cases; one earlier case now reads incomplete, on purpose. Reviewed by Gemini 4 Neon medium: no findings. Fake game only; the real game cannot be made to drop a read on demand.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795961693006
     }
   ],
   "created_at_millis": 1795935874395,
@@ -17,13 +23,14 @@
   "description": "A previous round's held samples count whenever a read of the ending did not find the mission ended, including when the read failed; the design says only once a read finds the mission running. A teardown answer could be counted when an ending read fails just as the mission ends. Touches every assertion kind.",
   "effort": "s",
   "id": "a_38IXOBmS3",
-  "position": "a9",
+  "position": "ZD",
   "provenance": "agent-approved",
   "title": "Held samples are counted after a failed ending read",
   "type": "bug",
-  "updated_at_millis": 1795960284683,
+  "updated_at_millis": 1795961693025,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795935874395},
-    {"field":"column","value":"next","at":1795960284591}
+    {"field":"column","value":"next","at":1795960284591},
+    {"field":"column","value":"review","at":1795961693025}
   ]
 }
