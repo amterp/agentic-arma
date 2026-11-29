@@ -3,21 +3,30 @@
   "alias": "make-the-guide-and",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38D1v3pz6",
+      "body": "Landed: the guide's lookup topic (dump, find, classes, terrain, functions, and what each compared_with_game value means), a README first screen (what works with where it was shown, what version one leaves out, what it does on your machine, archive to first lap), and release notes that link both lists. A fresh Gemini reader followed the first-lap steps; the gaps it found are closed. Rows for triggers, connections, attributes, mission settings, player role, crew and recipes are added when those land.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795922748295
+    }
+  ],
   "created_at_millis": 1795920330806,
   "creator": "Alexander Terp",
   "description": "The guide still says 'if your version has find': dump, find, classes, terrain and functions exist now and need a section of their own in the agent guide. The README should take a stranger from a release archive to a first verified lap, and say plainly what is and is not built. Check the release notes and docs/releases.md against what the archive holds.",
   "effort": "m",
   "id": "a_38C11sBYy",
-  "position": "ZZ",
+  "position": "ZR",
   "provenance": "agent-approved",
   "title": "Make the guide and README right for version one",
   "type": "chore",
-  "updated_at_millis": 1795922044640,
+  "updated_at_millis": 1795922748316,
   "history": [
     {"field":"column","value":"next","at":1795920330806},
     {"field":"column","value":"in-progress","at":1795920330843},
     {"field":"column","value":"next","at":1795920396812},
-    {"field":"column","value":"in-progress","at":1795922044640}
+    {"field":"column","value":"in-progress","at":1795922044640},
+    {"field":"column","value":"review","at":1795922748316}
   ]
 }
