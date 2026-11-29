@@ -245,8 +245,11 @@ scripts/check-recipes <output-directory>/aarma.exe [id ...]
 `--offline` validates and lints every recipe's test and checks its files inside the mission
 `workspace new` writes, without the game. The second form does that first and stops there on a
 finding. It then makes one workspace on VR, launches it once, and for each recipe restores the
-empty mission, syncs the recipe's files, runs its test, and reads the verdict's log range for
-script errors. A recipe passes on a `pass` verdict with no logged error. The restore means no
+empty mission, syncs the recipe's files, runs its test, and reads the log for script
+errors, from a mark it takes before the test to the log's end. The verdict's own log range would
+not do: it starts once the mission is running, after `init.sqf`. A recipe passes on a `pass`
+verdict with no logged error. Before the first recipe the script runs a mission whose `init.sqf`
+has an error and stops unless the same reading finds it. The restore means no
 recipe sees another's files.
 
 A recipe that ends its own mission is marked `ends_mission` and runs last. A test cannot watch a
@@ -263,7 +266,7 @@ a recipe for the player's death was dropped. The note `player-death-holds-previe
 
 The script prints each passing recipe's file digest and the game version, which are what a
 recipe's `proof` records. It stops only the game its own launch started, also when it fails
-midway, and keeps every verdict and log excerpt in a folder beside the build.
+midway, and keeps every verdict and logged error in a folder beside the build.
 
 ## Rules
 

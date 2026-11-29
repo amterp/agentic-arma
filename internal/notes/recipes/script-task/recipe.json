@@ -4,7 +4,8 @@
   "does": "Creates tasks for the player, assigns one, and later marks a task succeeded or failed with the on-screen notification.",
   "needs": [
     "A task ID you choose for each task. Every later call names the task by its ID.",
-    "The call that changes a task's state must run after the call that created it."
+    "The call that changes a task's state must run after the call that created it.",
+    "The test passed `objNull` as the destination and an empty third element of the description. For a destination, a marker or the meaning of the priority, read the function's header: `aarma functions BIS_fnc_taskCreate`."
   ],
   "silent_failures": [
     "A state change that names an ID no task has does nothing and raises no error. Keep each ID in one place.",

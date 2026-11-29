@@ -9,12 +9,14 @@
   "silent_failures": [
     "An ending name with no `CfgDebriefing` class still ends the mission, with a debriefing that has none of your text.",
     "The ending call returns at once and the mission closes later: 13 seconds of mission time later in the test. Code after the call still runs, so do not start anything there.",
+    "Every other waiting block keeps running until the mission closes, so a second outcome can still fire after the first. Decide the outcome in one block, as the code does, and change tasks there before the ending call.",
     "Do not end the mission from the player's death. In a preview, the call returned and the mission never ended once the player was dead: see the note `player-death-holds-preview`."
   ],
-  "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: `aarma status` reports `debriefing` once the mission has ended.",
+  "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: `aarma status` reports `debriefing` once the mission has ended. The code sets `endingRequested` after the call only so its test can see that the call returned; a mission does not need it.",
   "not_observed": [
     "The debriefing screen and its text.",
-    "The loss branch: the test ends the mission as a win."
+    "The loss branch: the test ends the mission as a win.",
+    "Whether a task notification shown just before the ending call is seen before the debriefing."
   ],
   "look_up": [
     "aarma functions BIS_fnc_endMission",

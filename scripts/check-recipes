@@ -114,6 +114,53 @@ if [ "$launched" -ne 1 ] || [ -z "$pid" ]; then
 fi
 step ok "bridge ready, pid $pid"
 
+profile=$(sed -n 's/^profile: \(.*[^\r]\)\r*$/\1/p' "$work/launch.out" | head -n 1)
+[ -n "$profile" ] || { echo "The launch named no profile directory: see $work/launch.out" >&2; exit 1; }
+
+# Prints how many script errors the log holds from the mark to its end, and
+# keeps them in the file named. One call reads a bounded part of the log, so
+# this pages until nothing is left; a page that does not advance is a failure.
+logged_errors() {
+    local from=$log_from_byte page next count=0
+    : >"$1"
+    while :; do
+        page=$("$aarma" log --errors --limit 100 --profile-dir "$profile" --file "$log_file" --from-byte "$from") || return 1
+        jq -c '.entries[]' <<<"$page" >>"$1"
+        count=$((count + $(jq '.entries | length' <<<"$page")))
+        if [ "$(jq -r .more <<<"$page")" != true ]; then break; fi
+        next=$(jq -r .next_byte <<<"$page")
+        [ "$next" -gt "$from" ] || return 1
+        from=$next
+    done
+    echo "$count"
+}
+
+# Before trusting an empty log, show that this check sees an error: a
+# mission whose init.sqf reads an undefined variable must leave one.
+id=log-check
+mkdir -p "$work/log-check/mission"
+echo 'logCheckValue = 1 + logCheckUndefinedVariable;' >"$work/log-check/mission/init.sqf"
+cat >"$work/log-check/test.yaml" <<'YAML'
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the mission runs for a few seconds
+    condition: |
+      time > 3
+    true_within_sim_seconds: 10
+YAML
+mark=$("$aarma" log --cursor check-recipes --from-end --profile-dir "$profile")
+log_file=$(jq -r .file <<<"$mark")
+log_from_byte=$(jq -r .next_byte <<<"$mark")
+"$aarma" sync "$name" "$(wslpath -w "$work/log-check/mission")" "${ws[@]}" --pid "$pid" >"$work/log-check.sync.out" 2>&1
+(cd "$work" && "$aarma" test "$(wslpath -w "$work/log-check/test.yaml")" --workspace "$name" "${ws[@]}" --pid "$pid" \
+    >"$work/log-check.test.out" 2>&1) || true
+if [ "$(logged_errors "$work/log-check.errors.jsonl")" -lt 1 ]; then
+    echo "A mission with a script error in init.sqf left none this check can see, so no recipe was run." >&2
+    exit 1
+fi
+step ok "a script error in init.sqf is seen in the log"
+
 game_versions=
 for id in "${ordered[@]}"; do
     mode=$("$aarma" status --pid "$pid" | jq -r .mode) || mode=unreachable
@@ -125,6 +172,11 @@ for id in "${ordered[@]}"; do
         { fail "restore: see $work/$id.restore.out"; continue; }
     "$aarma" sync "$name" "$(wslpath -w "$recipes/$id/mission")" "${ws[@]}" --pid "$pid" >"$work/$id.sync.out" 2>&1 ||
         { fail "sync: see $work/$id.sync.out"; continue; }
+
+    mark=$("$aarma" log --cursor check-recipes --from-end --profile-dir "$profile") ||
+        { fail "could not mark the log before the test"; continue; }
+    log_file=$(jq -r .file <<<"$mark")
+    log_from_byte=$(jq -r .next_byte <<<"$mark")
 
     cp "$recipes/$id/test.yaml" "$work/$id.test.yaml"
     verdict=$work/$id.verdict.json
@@ -155,20 +207,16 @@ for id in "${ordered[@]}"; do
     fi
 
     # Errors in init.sqf, spawned code and event handlers reach only the log.
-    if ! jq -e '.log.file and .log.start_byte != null and .log.end_byte != null and (.log.end_file | not)' "$verdict" >/dev/null; then
-        fail "the verdict names no single log range, so script errors could not be ruled out"
-        continue
-    fi
-    errors=$("$aarma" log --errors --limit 100 --profile-dir "$(jq -r .log.profile_dir "$verdict")" \
-        --file "$(jq -r .log.file "$verdict")" --from-byte "$(jq -r .log.start_byte "$verdict")") ||
-        { fail "could not read the log for script errors"; continue; }
-    echo "$errors" >"$work/$id.errors.json"
-    logged=$(jq --argjson end "$(jq -r .log.end_byte "$verdict")" '[.entries[] | select(.start_byte < $end)] | length' <<<"$errors")
+    # The verdict's own log range starts once the mission is running, after
+    # init.sqf, so the range read here starts at the mark taken before the
+    # test and runs to the end of the log.
+    logged=$(logged_errors "$work/$id.errors.jsonl") ||
+        { fail "could not read the whole log for script errors: see $work/$id.errors.jsonl"; continue; }
     if [ "$logged" -ne 0 ]; then
-        fail "$logged script error(s) logged during the preview: see $work/$id.errors.json"
+        fail "$logged script error(s) logged since the test began: see $work/$id.errors.jsonl"
         continue
     fi
-    step ok "log: no script error during the preview"
+    step ok "log: no script error since the test began"
     step passed "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
 done
 

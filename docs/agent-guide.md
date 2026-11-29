@@ -279,7 +279,7 @@ aarma functions BIS_fnc_taskCreate
 `notes show` prints the proof status first. `PROVEN` names the game build the recipe's test
 passed in. `UNPROVEN` gives the reason: treat that code as a draft and prove it with your own
 test. "Not observed by the test" lists what even a proven recipe did not show, such as text on
-screen. `notes search` matches text in a recipe's files, so a function name finds the recipe
+screen or a branch the test did not take. `notes search` matches text in a recipe's files, so a function name finds the recipe
 that calls it. For an argument a recipe does not use, read the function's own header with
 `functions`, or `wiki search` for a command.
 
@@ -287,6 +287,10 @@ Read `script-init` first. Put the recipe's code in your staging directory, chang
 text, install it with `sync`, and write a test for what it must do in your mission. A script
 error in `init.sqf`, in spawned code or in an event handler stops that code and shows only in the
 log, so read `aarma log --errors` after every preview.
+
+When you combine recipes, decide the mission's outcome in one waiting block: change the tasks
+there, then end. An ending takes seconds to close the mission, and every other waiting block
+keeps running until it does, so an outcome decided in two blocks can fire twice.
 
 No recipe covers the player's death, and no test should cause it. In a preview, a mission whose
 player died kept running, an ending called from the player's `Killed` handler never ended it,
