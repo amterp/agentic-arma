@@ -40,7 +40,13 @@ func TestGame(t *testing.T) {
 }
 
 func runGameCase(t *testing.T, c *snap.Case) {
-	root := t.TempDir()
+	// The long form of the path: hosted Windows runners hand out a temp
+	// directory through an 8.3 short name, and the commands report paths
+	// they resolved, which snapshots could then not match to this root.
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, dir := range []string{"tools/@aarma", "mods/@one", "mods/@two words é", "mods/@semi;colon", "missions/fixture.VR", "local", "tmp"} {
 		if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(dir)), 0o700); err != nil {
 			t.Fatal(err)
