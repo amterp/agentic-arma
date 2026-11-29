@@ -54,7 +54,9 @@ func isWithin(root, name string) bool {
 	return err == nil && filepath.IsLocal(relative)
 }
 
-func windowsName(name string) bool {
+// WindowsName reports whether Windows can hold a file or directory with this
+// name: no reserved device name or character, and no trailing dot or space.
+func WindowsName(name string) bool {
 	if name == "" || strings.HasSuffix(name, ".") || strings.HasSuffix(name, " ") ||
 		strings.ContainsAny(name, `<>:"/\|?*`) || strings.ContainsFunc(name, func(r rune) bool { return r < 32 }) {
 		return false
@@ -108,7 +110,7 @@ func readTree(ctx context.Context, source *os.Root, visitor func(string, fs.DirE
 		if name == "." {
 			return nil
 		}
-		if !windowsName(entry.Name()) || (!entry.IsDir() && !entry.Type().IsRegular()) {
+		if !WindowsName(entry.Name()) || (!entry.IsDir() && !entry.Type().IsRegular()) {
 			return fmt.Errorf("cannot copy or hash %q: need ordinary files and Windows-safe names", name)
 		}
 		return visitor(name, entry)
@@ -253,7 +255,7 @@ func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]st
 	for _, requested := range requested {
 		name := strings.ReplaceAll(requested, `\`, "/")
 		for _, segment := range strings.Split(name, "/") {
-			if !windowsName(segment) {
+			if !WindowsName(segment) {
 				return nil, fmt.Errorf("invalid relative script path %q", requested)
 			}
 		}

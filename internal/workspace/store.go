@@ -160,7 +160,7 @@ func (s Store) lock(name string) (*lockedWorkspace, error) {
 		w.Close()
 		return nil, fmt.Errorf("read workspace %q: %w", name, err)
 	}
-	if w.manifest.Version != formatVersion || !windowsName(w.manifest.Folder) ||
+	if w.manifest.Version != formatVersion || !WindowsName(w.manifest.Folder) ||
 		!identifier.MatchString(w.manifest.ActiveID) {
 		w.Close()
 		return nil, fmt.Errorf("invalid or unsupported workspace %q", name)
@@ -221,7 +221,7 @@ func (s Store) CreateFromSQM(ctx context.Context, name, folder string, sqm []byt
 // create stages a new workspace whose first copy fill writes into the
 // directory it is given, and moves it into place only once it is whole.
 func (s Store) create(ctx context.Context, name, folder string, fill func(root *os.Root, dir string) (string, error)) (Mission, error) {
-	if !windowsName(folder) {
+	if !WindowsName(folder) {
 		return Mission{}, fmt.Errorf("invalid mission folder name %q", folder)
 	}
 	rootPath, err := canonicalPath(s.RootDir)
