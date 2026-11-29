@@ -10,6 +10,7 @@ var (
 	EdenSetAttributes = operation[EdenSetAttributesRequest, EdenSetAttributesReply]("eden_set_attributes", "eden_set_attributes", "aarma_fnc_edenSetAttributes", []Mode{Eden})
 	EdenConnect       = operation[EdenConnectRequest, EdenConnectReply]("eden_connect", "eden_connect", "aarma_fnc_edenConnect", []Mode{Eden})
 	EdenConnections   = read[EdenConnectionsRequest, EdenConnectionsReply]("eden_connections", "aarma_fnc_edenConnections", []Mode{Eden})
+	EdenRoles         = operation[EdenRolesRequest, EdenRolesReply]("eden_roles", "eden_roles", "aarma_fnc_edenRoles", []Mode{Eden})
 )
 
 const (
@@ -17,6 +18,7 @@ const (
 	MaxEdenAttributeName = 64
 	WrongEdenKind        = "the entity is not of the Eden kind the request names"
 	MaxEdenConnections   = 64
+	MaxEdenRoles         = 64
 	UnknownEdenEntity    = "at least one ID does not name an Eden entity"
 	WrongConnectionKinds = "the connection does not join entities of these Eden kinds"
 )
@@ -185,4 +187,49 @@ type EdenConnectionRow struct {
 func (row *EdenConnectionRow) UnmarshalJSON(body []byte) error {
 	type plain EdenConnectionRow
 	return decodeEdenRecord(body, (*plain)(row))
+}
+
+// EdenRolesRequest sets which unit the player is and which units are
+// playable, as one step in the editor's history. PlayerID -1 leaves the
+// player as it is. With nothing asked it only reads.
+type EdenRolesRequest struct {
+	Action
+	PlayerID       int   `json:"player_id"`
+	PlayableIDs    []int `json:"playable_ids"`
+	NotPlayableIDs []int `json:"not_playable_ids"`
+}
+
+// Valid reports whether the request's lists are present, short enough, and
+// name each unit once across both.
+func (request EdenRolesRequest) Valid() bool {
+	named := append(slices.Clone(request.PlayableIDs), request.NotPlayableIDs...)
+	for i, id := range named {
+		if !ValidEdenID(id) || slices.Contains(named[:i], id) {
+			return false
+		}
+	}
+	return (request.PlayerID == -1 || ValidEdenID(request.PlayerID)) && request.PlayableIDs != nil && request.NotPlayableIDs != nil &&
+		len(request.PlayableIDs) <= MaxEdenGroupUnits && len(request.NotPlayableIDs) <= MaxEdenGroupUnits
+}
+
+// EdenRolesReply lists the units the request names, then every other unit
+// that is the player or playable, before the request acted and after.
+// Making one unit the player clears it on the unit that was. More says a
+// list was cut.
+type EdenRolesReply struct {
+	Result
+	RolesBefore []EdenRole `json:"roles_before"`
+	RolesAfter  []EdenRole `json:"roles_after"`
+	More        bool       `json:"more"`
+}
+
+type EdenRole struct {
+	EntityID int  `json:"entity_id,string"`
+	Player   bool `json:"player"`
+	Playable bool `json:"playable"`
+}
+
+func (role *EdenRole) UnmarshalJSON(body []byte) error {
+	type row EdenRole
+	return decodeEdenRecord(body, (*row)(role))
 }

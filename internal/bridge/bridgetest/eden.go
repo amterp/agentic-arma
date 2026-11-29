@@ -26,7 +26,36 @@ func (e *Editor) add(kind, class string, groupID, index int, position protocol.V
 	if kind == "trigger" {
 		maps.Copy(e.Entities[id], eden.TriggerDefaults())
 	}
+	if kind == "object" {
+		e.Entities[id]["init"] = protocol.Value{Kind: "s"}
+	}
+	if class == soldierClass {
+		e.Entities[id][eden.Player] = protocol.Value{Kind: "b"}
+		e.Entities[id][eden.Playable] = protocol.Value{Kind: "b"}
+	}
 	return id
+}
+
+const soldierClass = "B_Soldier_F"
+
+func (e *Editor) roles(named []int) ([]protocol.EdenRole, bool) {
+	ids := slices.Clone(named)
+	more := false
+	for _, id := range slices.Sorted(maps.Keys(e.Entities)) {
+		held := e.Entities[id]
+		if _, isUnit := held[eden.Player]; isUnit && !slices.Contains(named, id) && (held[eden.Player].Bool || held[eden.Playable].Bool) {
+			if len(ids) < protocol.MaxEdenRoles {
+				ids = append(ids, id)
+			} else {
+				more = true
+			}
+		}
+	}
+	roles := make([]protocol.EdenRole, len(ids))
+	for i, id := range ids {
+		roles[i] = protocol.EdenRole{EntityID: id, Player: e.Entities[id][eden.Player].Bool, Playable: e.Entities[id][eden.Playable].Bool}
+	}
+	return roles, more
 }
 
 // edenLink is one connection, under the engine's class name.
@@ -55,6 +84,17 @@ func (e *Editor) hasOwner(triggerID int) bool {
 // then holds: nil under a name the entity has no attribute for.
 func (e *Editor) write(id int, attribute string, value protocol.Value) protocol.Value {
 	attributes := e.Entities[id]
+	if _, isUnit := attributes[eden.Player]; isUnit && (attribute == eden.Player || attribute == eden.Playable) {
+		value = protocol.Value{Kind: "b", Bool: value.Kind == "b" && value.Bool}
+		if attribute == eden.Player && value.Bool {
+			// One unit is the player: the engine clears it on the other.
+			for _, other := range e.Entities {
+				if _, isUnit := other[eden.Player]; isUnit {
+					other[eden.Player] = protocol.Value{Kind: "b"}
+				}
+			}
+		}
+	}
 	if held, known := eden.HeldTrigger(attribute, value, e.hasOwner(id)); known && e.edges[id].kind == "trigger" {
 		attributes[attribute] = held
 	} else if _, known := attributes[attribute]; known {
@@ -333,6 +373,40 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		}
 		e.changeSerial += len(request.FromIDs) + 1
 		reply(answer)
+	case protocol.EdenRoles.Name:
+		request := protocol.EdenRolesRequest{PlayerID: -1}
+		if !valid(json.Unmarshal(body, &request) == nil, request.Valid()) {
+			return
+		}
+		named := append(slices.Clone(request.PlayableIDs), request.NotPlayableIDs...)
+		if request.PlayerID >= 0 && !slices.Contains(named, request.PlayerID) {
+			named = append(named, request.PlayerID)
+		}
+		for _, id := range named {
+			if e.edges[id].class != soldierClass {
+				reject(protocol.UnknownEdenUnit)
+				return
+			}
+		}
+		answer := protocol.EdenRolesReply{Result: result}
+		var moreBefore bool
+		answer.RolesBefore, moreBefore = e.roles(named)
+		yes, no := protocol.Value{Kind: "b", Bool: true}, protocol.Value{Kind: "b"}
+		for _, id := range request.PlayableIDs {
+			e.write(id, eden.Playable, yes)
+		}
+		for _, id := range request.NotPlayableIDs {
+			e.write(id, eden.Playable, no)
+		}
+		if request.PlayerID >= 0 {
+			e.write(request.PlayerID, eden.Player, yes)
+		}
+		if len(named) > 0 {
+			e.changeSerial += len(named) + 1
+		}
+		answer.RolesAfter, answer.More = e.roles(named)
+		answer.More = answer.More || moreBefore
+		reply(answer)
 	case protocol.EdenConnections.Name:
 		request := protocol.EdenConnectionsRequest{EntityID: -1}
 		if !valid(json.Unmarshal(body, &request) == nil, protocol.ValidEdenID(request.EntityID)) {
@@ -438,7 +512,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			return
 		}
 		for _, id := range request.UnitIDs {
-			if e.edges[id].class != "B_Soldier_F" {
+			if e.edges[id].class != soldierClass {
 				reject(protocol.UnknownEdenUnit)
 				return
 			}

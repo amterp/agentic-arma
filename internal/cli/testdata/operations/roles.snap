@@ -1,0 +1,76 @@
+### TITLE ###
+player shows who plays, moves the player to another unit, and playable sets units one by one
+### RUN player ###
+### STDOUT ###
+{"player_id":1,"playable_ids":[],"more":false,"notes":[]}
+### RUN player 3 ###
+### STDOUT ###
+{"asked":{"player_id":3},"player_id_before":1,"player_id_after":3,"playable_ids_before":[],"playable_ids_after":[],"more":false,"match":true,"notes":["Unit 1 is no longer the player: one unit is."]}
+### RUN playable 1 5 ###
+### STDOUT ###
+{"asked":{"playable_ids":[1,5]},"player_id_before":3,"player_id_after":3,"playable_ids_before":[],"playable_ids_after":[1,5],"more":false,"match":true,"notes":[]}
+### RUN player ###
+### STDOUT ###
+{"player_id":3,"playable_ids":[1,5],"more":false,"notes":[]}
+### RUN playable 5 --off ###
+### STDOUT ###
+{"asked":{"not_playable_ids":[5]},"player_id_before":3,"player_id_after":3,"playable_ids_before":[1,5],"playable_ids_after":[1],"more":false,"match":true,"notes":[]}
+### RUN player 3 ###
+### STDOUT ###
+{"asked":{"player_id":3},"player_id_before":3,"player_id_after":3,"playable_ids_before":[1],"playable_ids_after":[1],"more":false,"match":true,"notes":[]}
+### RUN attributes 3 ControlSP ControlMP ###
+### STDOUT ###
+{"entity_id":3,"found":true,"kind":"object","class_name":"B_Soldier_F","attributes":[{"attribute":"ControlSP","held":true},{"attribute":"ControlMP","held":false}],"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+player and playable refuse what is not a unit
+### RUN player 0 ###
+### STDERR ###
+aarma player: the game rejected eden_roles and did nothing: at least one ID does not name an Eden unit
+### EXIT ###
+1
+### RUN player 900 ###
+### STDERR ###
+aarma player: the game rejected eden_roles and did nothing: at least one ID does not name an Eden unit
+### EXIT ###
+1
+### RUN playable 0 ###
+### STDERR ###
+aarma playable: the game rejected eden_roles and did nothing: at least one ID does not name an Eden unit
+### EXIT ###
+1
+### RUN playable 1 1 ###
+### STDERR ###
+aarma playable: give at most 16 distinct unit IDs. Nothing was sent
+### EXIT ###
+2
+### RUN playable ###
+### STDERR ###
+aarma playable: give at least one unit ID. Nothing was sent
+### EXIT ###
+2
+### RUN player ###
+### STDOUT ###
+{"player_id":1,"playable_ids":[],"more":false,"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+attributes with no names lists what the game's config defines for the entity
+### SCENE ###
+editor-attributes
+### RUN attributes 1 ###
+### STDOUT ###
+{"entity_id":1,"found":true,"kind":"object","class_name":"B_Soldier_F","attributes":[{"attribute":"name","category":"Zed_Identity","held":""},{"attribute":"init","category":"Zed_Identity","held":""},{"attribute":"skill","category":"Zed_Identity","held":0.5},{"attribute":"fuel","category":"Zed_State","held":null}],"notes":["These are the attributes the loaded game and mods define for this entity, under the names `edit` takes. A null value is an attribute this entity leaves unset."]}
+### RUN attributes 0 ###
+### STDOUT ###
+{"entity_id":0,"found":true,"kind":"group","class_name":"","attributes":[],"notes":["The game's config defines no editor attributes for this kind of entity.","These are the attributes the loaded game and mods define for this entity, under the names `edit` takes. A null value is an attribute this entity leaves unset."]}
+### RUN attributes 900 ###
+### STDOUT ###
+{"entity_id":900,"found":false,"kind":"","class_name":"","attributes":[],"notes":["No entity has this ID."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;

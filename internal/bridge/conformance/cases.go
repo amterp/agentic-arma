@@ -182,7 +182,7 @@ func validateWire(c WireCase) error {
 		return err
 	}
 	switch op.Name {
-	case protocol.EdenSave.Name, protocol.EdenSetAttribute.Name, protocol.EdenSetAttributes.Name, protocol.EdenConnect.Name, protocol.EdenPlace.Name,
+	case protocol.EdenSave.Name, protocol.EdenSetAttribute.Name, protocol.EdenSetAttributes.Name, protocol.EdenConnect.Name, protocol.EdenRoles.Name, protocol.EdenPlace.Name,
 		protocol.EdenDelete.Name, protocol.EdenGroup.Name, protocol.EdenAddWaypoint.Name:
 		if !c.OwnMission {
 			return fmt.Errorf("sends %s without own_mission", c.Operation)

@@ -348,6 +348,24 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case strings.Contains(script, "aarma_go = true"):
 		h.released = true
 		return value("BOOL", "true")
+	case strings.Contains(script, "switchableUnits"):
+		mode, _ := h.bridge.State()
+		holds := func(unitName, attribute string) bool {
+			for id, held := range h.bridge.Eden.Entities {
+				if held["name"].Text == unitName {
+					return h.bridge.Eden.Entities[id][attribute].Bool
+				}
+			}
+			return false
+		}
+		init := ""
+		for _, held := range h.bridge.Eden.Entities {
+			if held["name"].Text == "aarma_bystander" {
+				init = held["init"].Text
+			}
+		}
+		return value("BOOL", strconv.FormatBool(mode == protocol.Preview && holds("aarma_bystander", eden.Player) && holds("aarma_owner", eden.Playable) &&
+			!holds("aarma_walker", eden.Playable) && init == "aarma_init_ran = this;"))
 	case strings.Contains(script, "aarma_walker"):
 		mode, _ := h.bridge.State()
 		wantsReleased := strings.Contains(script, `!isNil "aarma_go_fired"`)

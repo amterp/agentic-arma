@@ -2,7 +2,7 @@
 status verifies the addon and reports its generations
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections"],"paused":false}
+{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles"],"paused":false}
 
 ### TITLE ###
 exec reads SQF from stdin and polling survives a lost wakeup
@@ -177,7 +177,7 @@ status answers while the simulation is paused
 paused simulation
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections"],"paused":true}
+{"pid":42,"version":"1","operation":"hello","id":"request-1","game_generation":"game-1","editor_generation":"1","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles"],"paused":true}
 
 ### TITLE ###
 encoded input over the frame limit is a usage error

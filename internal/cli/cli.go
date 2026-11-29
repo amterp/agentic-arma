@@ -79,6 +79,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	attributes := registerAttributes(root, stdout)
 	connect := registerConnect(root, stdout)
 	connections := registerConnections(root, stdout)
+	player := registerPlayer(root, stdout)
+	playable := registerPlayable(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -198,6 +200,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *connections.used {
 		return connections.run(ctx, stdout, stderr, deps)
+	}
+	if *player.used {
+		return player.run(ctx, stdout, stderr, deps)
+	}
+	if *playable.used {
+		return playable.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

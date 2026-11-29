@@ -378,20 +378,20 @@ type attributesCommand struct {
 }
 
 func registerAttributes(root *ra.Cmd, stdout io.Writer) attributesCommand {
-	cmd := newCommand("attributes", "Read named attributes of an entity in Eden.", stdout)
+	cmd := newCommand("attributes", "Read attributes of an entity in Eden: the ones named, or every one the game defines for it.", stdout)
 	return attributesCommand{
 		used: must(root.RegisterCmd(cmd)),
 		entity: must(ra.NewInt("entity-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).
 			SetUsage("The entity's Eden ID.").Register(cmd)),
 		names: must(ra.NewStringSlice("attribute").SetVariadic(true).
-			SetUsage("Attribute names as `edit` takes them, such as name, init or skill.").Register(cmd)),
+			SetUsage("Attribute names as `edit` takes them, such as name, init or skill. With none, every attribute the game defines for the entity is listed with its value.").Register(cmd)),
 		bridgeFlags: registerBridgeFlags(cmd, "attributes", "10s"),
 	}
 }
 
 func (c attributesCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
-	if !protocol.ValidEdenAttributeNames(*c.names) {
-		fmt.Fprintf(stderr, "%s attributes: give 1 to %d attribute names, each of at most %d characters. Nothing was sent\n",
+	if len(*c.names) > 0 && !protocol.ValidEdenAttributeNames(*c.names) {
+		fmt.Fprintf(stderr, "%s attributes: give at most %d attribute names, each of at most %d characters. Nothing was sent\n",
 			name, protocol.MaxEdenAttributes, protocol.MaxEdenAttributeName)
 		return exitUsage
 	}
@@ -403,15 +403,15 @@ func (c attributesCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
-	reply, err := drive.Send[protocol.EdenAttributesRequest, protocol.EdenAttributesReply](ctx, d, status, protocol.EdenAttributes,
-		func(action protocol.Action) protocol.EdenAttributesRequest {
-			return protocol.EdenAttributesRequest{Action: action, EntityID: *c.entity, Attributes: *c.names}
-		})
-	if err != nil {
-		return c.fail(stdout, stderr, err)
+	read := func(names []string) (protocol.EdenAttributesReply, error) {
+		return drive.Send[protocol.EdenAttributesRequest, protocol.EdenAttributesReply](ctx, d, status, protocol.EdenAttributes,
+			func(action protocol.Action) protocol.EdenAttributesRequest {
+				return protocol.EdenAttributesRequest{Action: action, EntityID: *c.entity, Attributes: names}
+			})
 	}
 	type held struct {
 		Attribute string `json:"attribute"`
+		Category  string `json:"category,omitempty"`
 		Held      any    `json:"held"`
 	}
 	output := struct {
@@ -421,21 +421,56 @@ func (c attributesCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		ClassName  string   `json:"class_name"`
 		Attributes []held   `json:"attributes"`
 		Notes      []string `json:"notes"`
-	}{*c.entity, reply.Found, reply.Kind, reply.ClassName, []held{}, []string{}}
-	missing := false
-	for _, attribute := range reply.Held {
-		output.Attributes = append(output.Attributes, held{attribute.Attribute, attribute.Held.Display()})
-		missing = missing || attribute.Held.Kind == "nil"
+	}{EntityID: *c.entity, Attributes: []held{}, Notes: []string{}}
+	names, categories := *c.names, map[string]string{}
+	listing := len(names) == 0
+	if listing {
+		// Any one name will do: this read is for the entity's kind and class.
+		entity, err := read([]string{"name"})
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		output.Found, output.Kind, output.ClassName = entity.Found, entity.Kind, entity.ClassName
+		if entity.Found {
+			defined, err := eden.AttributeNames(ctx, configPager(d, status), entity.Kind, entity.ClassName)
+			if err != nil {
+				return c.fail(stdout, stderr, err)
+			}
+			for _, name := range defined {
+				names, categories[name.Attribute] = append(names, name.Attribute), name.Category
+			}
+			if len(names) == 0 {
+				output.Notes = append(output.Notes, "The game's config defines no editor attributes for this kind of entity.")
+			}
+		}
 	}
-	if !reply.Found {
+	missing := false
+	for batch := range slices.Chunk(names, protocol.MaxEdenAttributes) {
+		reply, err := read(batch)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		output.Found, output.Kind, output.ClassName = reply.Found, reply.Kind, reply.ClassName
+		if reply.Found && len(reply.Held) != len(batch) {
+			return c.fail(stdout, stderr, fmt.Errorf("the game answered %d attributes for %d asked", len(reply.Held), len(batch)))
+		}
+		for _, attribute := range reply.Held {
+			output.Attributes = append(output.Attributes, held{attribute.Attribute, categories[attribute.Attribute], attribute.Held.Display()})
+			missing = missing || attribute.Held.Kind == "nil"
+		}
+	}
+	switch {
+	case !output.Found:
 		output.Notes = append(output.Notes, "No entity has this ID.")
-	} else if missing {
+	case listing:
+		output.Notes = append(output.Notes, "These are the attributes the loaded game and mods define for this entity, under the names `edit` takes. A null value is an attribute this entity leaves unset.")
+	case missing:
 		output.Notes = append(output.Notes, "A null value means the entity holds nothing under that name: the name is wrong for this kind of entity, or the attribute is unset.")
 	}
 	if !printJSON(stdout, stderr, "attributes", output) {
 		return exitIncomplete
 	}
-	if !reply.Found {
+	if !output.Found {
 		return exitFailed
 	}
 	return 0
@@ -625,4 +660,167 @@ func (c connectionsCommand) run(ctx context.Context, stdout, stderr io.Writer, d
 		return exitFailed
 	}
 	return 0
+}
+
+// rolesOutput is who plays, before a roles command acted and after.
+type rolesOutput struct {
+	Asked             map[string]any `json:"asked,omitempty"`
+	PlayerIDBefore    *int           `json:"player_id_before"`
+	PlayerIDAfter     *int           `json:"player_id_after"`
+	PlayableIDsBefore []int          `json:"playable_ids_before"`
+	PlayableIDsAfter  []int          `json:"playable_ids_after"`
+	More              bool           `json:"more"`
+	Match             bool           `json:"match"`
+	Notes             []string       `json:"notes"`
+}
+
+func whoPlays(roles []protocol.EdenRole) (*int, []int) {
+	var player *int
+	playable := []int{}
+	for _, role := range roles {
+		if role.Player && player == nil {
+			player = &role.EntityID
+		}
+		if role.Playable {
+			playable = append(playable, role.EntityID)
+		}
+	}
+	slices.Sort(playable)
+	return player, playable
+}
+
+// setRoles sends one roles request and prints who plays before and after.
+// With nothing asked it reads, and the workspace guard is not needed.
+func setRoles(ctx context.Context, stdout, stderr io.Writer, deps Dependencies, bridge bridgeFlags, workspace workspaceFlags,
+	request protocol.EdenRolesRequest, asked map[string]any) int {
+	if !request.Valid() {
+		fmt.Fprintf(stderr, "%s %s: give at most %d distinct unit IDs. Nothing was sent\n", name, bridge.name, protocol.MaxEdenGroupUnits)
+		return exitUsage
+	}
+	d, ok := bridge.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	status, err := d.Status(ctx)
+	if err != nil {
+		return bridge.fail(stdout, stderr, err)
+	}
+	if *workspace.workspace != "" && asked != nil {
+		mission, guarded, err := workspace.hold(ctx, deps, d, status, false, protocol.EdenRoles)
+		if err != nil {
+			return bridge.fail(stdout, stderr, err)
+		}
+		defer mission.Close()
+		d = guarded
+	}
+	reply, err := drive.Send[protocol.EdenRolesRequest, protocol.EdenRolesReply](ctx, d, status, protocol.EdenRoles,
+		func(action protocol.Action) protocol.EdenRolesRequest {
+			request.Action = action
+			return request
+		})
+	if err != nil {
+		return bridge.fail(stdout, stderr, err)
+	}
+	output := rolesOutput{Asked: asked, More: reply.More, Match: true, Notes: []string{}}
+	output.PlayerIDBefore, output.PlayableIDsBefore = whoPlays(reply.RolesBefore)
+	output.PlayerIDAfter, output.PlayableIDsAfter = whoPlays(reply.RolesAfter)
+	if request.PlayerID >= 0 {
+		output.Match = output.PlayerIDAfter != nil && *output.PlayerIDAfter == request.PlayerID
+		if before := output.PlayerIDBefore; output.Match && before != nil && *before != request.PlayerID {
+			output.Notes = append(output.Notes, fmt.Sprintf("Unit %d is no longer the player: one unit is.", *before))
+		}
+	}
+	for _, id := range request.PlayableIDs {
+		output.Match = output.Match && slices.Contains(output.PlayableIDsAfter, id)
+	}
+	for _, id := range request.NotPlayableIDs {
+		output.Match = output.Match && !slices.Contains(output.PlayableIDsAfter, id)
+	}
+	if !output.Match {
+		output.Notes = append(output.Notes, "Eden does not hold what was asked. The writes happened; read `player` again before deciding what to do.")
+	}
+	if output.PlayerIDAfter == nil {
+		output.Notes = append(output.Notes, "No unit is the player.")
+	}
+	if reply.More {
+		output.Notes = append(output.Notes, fmt.Sprintf("More units are playable than the %d listed.", protocol.MaxEdenRoles))
+	}
+	var printed any = output
+	if asked == nil {
+		printed = struct {
+			PlayerID    *int     `json:"player_id"`
+			PlayableIDs []int    `json:"playable_ids"`
+			More        bool     `json:"more"`
+			Notes       []string `json:"notes"`
+		}{output.PlayerIDAfter, output.PlayableIDsAfter, output.More, output.Notes}
+	}
+	if !printJSON(stdout, stderr, bridge.name, printed) {
+		return exitIncomplete
+	}
+	if !output.Match {
+		return exitFailed
+	}
+	return 0
+}
+
+type playerCommand struct {
+	bridgeFlags
+	workspaceFlags
+	cmd    *ra.Cmd
+	used   *bool
+	entity *int
+}
+
+func registerPlayer(root *ra.Cmd, stdout io.Writer) playerCommand {
+	cmd := newCommand("player", "Show which unit the player is and which are playable, or make a unit the player.", stdout)
+	return playerCommand{
+		cmd: cmd, used: must(root.RegisterCmd(cmd)),
+		entity: must(ra.NewInt("unit-id").SetOptional(true).SetMin(0, true).SetMax(protocol.MaxEdenID, true).
+			SetUsage("The Eden ID of the unit to make the player. Without it the command only reads.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "player", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
+	}
+}
+
+func (c playerCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	request := protocol.EdenRolesRequest{PlayerID: -1, PlayableIDs: []int{}, NotPlayableIDs: []int{}}
+	var asked map[string]any
+	if c.cmd.Configured("unit-id") {
+		request.PlayerID = *c.entity
+		asked = map[string]any{"player_id": *c.entity}
+	}
+	return setRoles(ctx, stdout, stderr, deps, c.bridgeFlags, c.workspaceFlags, request, asked)
+}
+
+type playableCommand struct {
+	bridgeFlags
+	workspaceFlags
+	used     *bool
+	entities *[]int
+	off      *bool
+}
+
+func registerPlayable(root *ra.Cmd, stdout io.Writer) playableCommand {
+	cmd := newCommand("playable", "Make units playable, so the player can switch to them, or not playable.", stdout)
+	return playableCommand{
+		used: must(root.RegisterCmd(cmd)),
+		entities: must(ra.NewIntSlice("unit-id").SetVariadic(true).
+			SetUsage("The Eden IDs of the units.").Register(cmd)),
+		off: must(ra.NewBool("off").SetFlagOnly(true).
+			SetUsage("Make the units not playable.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "playable", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
+	}
+}
+
+func (c playableCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	request := protocol.EdenRolesRequest{PlayerID: -1, PlayableIDs: *c.entities, NotPlayableIDs: []int{}}
+	asked := map[string]any{"playable_ids": *c.entities}
+	if *c.off {
+		request.PlayableIDs, request.NotPlayableIDs = []int{}, *c.entities
+		asked = map[string]any{"not_playable_ids": *c.entities}
+	}
+	if len(*c.entities) == 0 {
+		fmt.Fprintf(stderr, "%s playable: give at least one unit ID. Nothing was sent\n", name)
+		return exitUsage
+	}
+	return setRoles(ctx, stdout, stderr, deps, c.bridgeFlags, c.workspaceFlags, request, asked)
 }

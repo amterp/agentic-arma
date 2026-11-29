@@ -45,6 +45,23 @@ func TestOperations(t *testing.T) {
 
 var elapsed = regexp.MustCompile(`"elapsed_ms":\d+`)
 
+// inventedEditorAttributes gives the fake game invented editor attributes
+// for objects and for one module class: one named by its data entry, one by
+// its property entry, one the fake's entities do not hold, and a category
+// with no attributes.
+func inventedEditorAttributes(root *bridgetest.ConfigClass) {
+	categories := root.Class("Cfg3DEN", "").Class("Object", "").Class("AttributeCategories", "")
+	identity := categories.Class("Zed_Identity", "").Class("Attributes", "")
+	identity.Class("Zed_Name", "").Text("data", "name").Text("property", "Zed_NameProperty")
+	identity.Class("Zed_Init", "").Text("property", "init")
+	identity.Class("Zed_Skill", "").Text("data", "skill")
+	categories.Class("Zed_State", "").Class("Attributes", "").Class("Zed_Fuel", "").Text("data", "fuel")
+	categories.Class("Zed_Empty", "")
+	logic := root.Class("Cfg3DEN", "").Class("Logic", "").Class("AttributeCategories", "")
+	logic.Class("Zed_Identity", "").Class("Attributes", "").Class("Zed_Name", "").Text("data", "name")
+	root.Class("CfgVehicles", "").Class("Zed_Module", "").Class("Attributes", "").Class("Zed_Radius", "").Text("property", "#zedRadius")
+}
+
 // inventedCatalog gives the fake game a small modset of invented classes:
 // enough of each kind to tell the kinds, scopes and name tables apart.
 func inventedCatalog(root *bridgetest.ConfigClass) {
@@ -193,6 +210,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			hemtt = true
 		case "catalog":
 			inventedCatalog(&fake.Config)
+		case "editor-attributes":
+			inventedEditorAttributes(&fake.Config)
 		case "config-entries-per-page":
 			fake.ConfigEntriesPerPage, _ = strconv.Atoi(words[1])
 		case "before-run":

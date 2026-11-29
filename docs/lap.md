@@ -129,5 +129,6 @@ the second lap placed its own. It then runs the scenario steps: on units it plac
 builds a route whose first waypoint waits for a trigger and a trigger owned by a unit standing
 outside it, saves, reloads the mission, and in one more preview requires that the unit waits and
 the owned trigger stays quiet for five seconds, then that both respond once `exec` releases
-them. It records each step's result and time under `lap` in its verdict file. A failed step
+them. The same preview checks that the player is the unit the steps named, that a unit they made
+playable can be switched to and another cannot, and that an init they set ran. It records each step's result and time under `lap` in its verdict file. A failed step
 fails the verdict. The times are recorded and never judged.

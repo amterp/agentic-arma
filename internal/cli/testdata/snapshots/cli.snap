@@ -7,7 +7,7 @@ Usage:
   aarma [subcommand] [OPTIONS]
 
 Commands:
-  attributes    Read named attributes of an entity in Eden.
+  attributes    Read attributes of an entity in Eden: the ones named, or every one the game defines for it.
   check         Check mission structure and SQF scripts in an Arma 3 mission folder.
   checkpoint    Copy or list saved workspace mission files.
   classes       Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
@@ -26,6 +26,8 @@ Commands:
   log           Read, search, or list script errors in the Arma 3 log.
   notes         Search reviewed knowledge notes and script recipes, show one, and rerun the notes' SQF probes.
   place         Place an entity in Eden and report its measured position.
+  playable      Make units playable, so the player can switch to them, or not playable.
+  player        Show which unit the player is and which are playable, or make a unit the player.
   preview       Start a single-player preview from Eden, or end one and return to Eden.
   restore       Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
   save          Save the mission Eden has open, and confirm the game reported the save and rewrote the file.

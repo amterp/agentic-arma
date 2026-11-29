@@ -371,15 +371,17 @@ const (
 	ownerStartM  = "[4275,4000,0]"
 )
 
-var scenarioStepNames = []string{"route", "owner", "save", "sync", "connections_reloaded", "preview_start", "held", "released", "preview_end"}
+var scenarioStepNames = []string{"route", "owner", "roles", "save", "sync", "connections_reloaded", "roles_reloaded", "preview_start",
+	"roles_held", "held", "released", "preview_end"}
 
 // scenario proves in one preview that what the scenario commands set up
 // works, beyond reading back: a waypoint waits for the trigger it is tied
-// to, and an owned trigger fires for its owner and not for another unit of
-// the owner's side.
+// to, an owned trigger fires for its owner and not for another unit of the
+// owner's side, the player is the unit named, a playable unit can be
+// switched to, and an init runs.
 func (l *lap) scenario() {
 	const lapName = "scenario"
-	var waitingTriggerID, ownedTriggerID string
+	var waitingTriggerID, ownedTriggerID, bystanderID, ownerID string
 	var revisionSynced, previewSerial, previewRequestID string
 	created := func(args ...string) (string, error) {
 		placed, err := l.inWorkspace(args...)
@@ -422,6 +424,8 @@ func (l *lap) scenario() {
 		` && { isNil "aarma_go_fired" } && { isNil "aarma_owner_fired" }`
 	const released = `currentWaypoint group aarma_walker == 2 && { aarma_walker distance2D [4200,4000] > 5 }` +
 		` && { !isNil "aarma_go_fired" } && { !isNil "aarma_owner_fired" }`
+	const rolesHeld = `player isEqualTo aarma_bystander && { aarma_owner in switchableUnits } && { !(aarma_walker in switchableUnits) }` +
+		` && { (missionNamespace getVariable ["aarma_init_ran", objNull]) isEqualTo aarma_bystander }`
 	steps := map[string]func() (string, error){
 		// The first waypoint is where the unit stands, so nothing but the
 		// trigger keeps the unit from going on to the second.
@@ -447,11 +451,11 @@ func (l *lap) scenario() {
 		// Another unit of the owner's side stands in the area from the
 		// start; the owner stands 25 meters outside it.
 		"owner": func() (string, error) {
-			if _, _, err := soldier(bystanderM, "aarma_bystander"); err != nil {
+			var err error
+			if bystanderID, _, err = soldier(bystanderM, "aarma_bystander"); err != nil {
 				return "", err
 			}
-			ownerID, _, err := soldier(ownerStartM, "aarma_owner")
-			if err != nil {
+			if ownerID, _, err = soldier(ownerStartM, "aarma_owner"); err != nil {
 				return "", err
 			}
 			if ownedTriggerID, err = created("place", "EmptyDetector", bystanderM, "--kind", "trigger"); err != nil {
@@ -462,12 +466,37 @@ func (l *lap) scenario() {
 				matched("trigger", ownedTriggerID, "--size-m", "[8,8]", "--activation", "none", "--owner-activation", "owner",
 					"--condition", "this", "--on-activation", "aarma_owner_fired = true;"))
 		},
+		// The fixture's first unit is the player until now, so the preview
+		// can only pass if the role moved.
+		"roles": func() (string, error) {
+			return "player " + bystanderID + ", playable " + ownerID, errors.Join(
+				matched("player", bystanderID), matched("playable", ownerID),
+				matched("edit", bystanderID, "init", strconv.Quote("aarma_init_ran = this;")))
+		},
 		"save": func() (string, error) {
 			saved, err := l.inWorkspace("save")
 			if err == nil {
 				err = expect(saved, "outcome", "saved")
 			}
 			return "", err
+		},
+		"roles_reloaded": func() (string, error) {
+			shown, err := l.bridge("player")
+			if err != nil {
+				return "", err
+			}
+			playable, _ := shown["playable_ids"].([]any)
+			if fmt.Sprint(shown["player_id"]) != bystanderID || len(playable) != 1 || fmt.Sprint(playable[0]) != ownerID {
+				return "", fmt.Errorf("after the reload Eden holds player %v and playable %v, want %s and [%s]", shown["player_id"], playable, bystanderID, ownerID)
+			}
+			return "", nil
+		},
+		"roles_held": func() (string, error) {
+			waited, err := l.bridge("wait", rolesHeld, "--timeout", "20s")
+			if err == nil {
+				err = expect(waited, "outcome", "held")
+			}
+			return rolesHeld, err
 		},
 		"sync": func() (string, error) {
 			dir := filepath.Join(l.scriptsDir, lapName)

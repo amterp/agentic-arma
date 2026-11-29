@@ -287,24 +287,61 @@ aarma wait 'currentWaypoint group zed_walker == 2' --timeout 30s
 
 ### Attributes
 
-`attributes <id> <name>...` reads up to 16 attributes without writing anything, which `edit`
-cannot do. It reports `kind` and `class_name` with each value. A `null` value means the entity
-holds nothing under that name: the name is wrong for that kind of entity, or the attribute is
-unset.
+`attributes <id>` lists every attribute the loaded game and mods define for that entity, under
+the names `edit` takes, with the editor's category and the value held. Give names to read only
+those, up to 16. Neither form writes anything.
 
 ```sh
+aarma attributes 1
 aarma attributes 1 name init skill
 aarma edit 1 init '"this setVariable [\"zed_role\", \"scout\"];"' --workspace lap
 ```
 
-An object's `init` is SQF the mission runs when the object is created, with `this` as the object.
-The engine takes an attribute's name in any letter case.
+Use the listing before `edit` instead of guessing a name. On Arma 3 2.22.154089 it gave 43
+attributes for a soldier, among them `name`, `init`, `skill`, `rank`, `unitPos`, `Health`, `fuel`,
+`ammo`, `lock`, `presence` and `presenceCondition`; 10 for a group, among them `combatMode`,
+`behaviour`, `formation` and `speedMode`; and 26 for a trigger. The engine takes a name in any
+letter case. A value's shape is not documented anywhere the tools can read, so read the current
+value first and write one of the same shape: the engine accepts a wrong shape and holds garbage.
+In a named read, a `null` value means the entity holds nothing under that name.
 
-The typed commands cover placement, attributes, triggers, connections, membership in existing
-groups, and waypoints. They do not yet assign the player role, crew a vehicle or set the
-mission's date and weather. Use a seed mission with the roles you need, or have the user set and
-save those properties in Eden on the workspace copy. For scripted behavior that starts at mission
-runtime, stage an SQF script and install it with `sync`.
+An object's `init` is SQF the mission runs when the object is created, with `this` as the object.
+
+A module is a logic entity. Its own settings are attributes of its class, and the listing shows
+them after the common ones. Set them with `edit` and tell the module what it applies to with
+`connect sync`:
+
+```sh
+aarma place ModuleShowHide_F '[4300,4100,0]' --kind logic --workspace lap
+aarma attributes 8
+aarma edit 8 ModuleShowHide_F_State 0 --workspace lap
+aarma connect sync 8 3 --workspace lap
+```
+
+In a preview of that mission on Arma 3 2.22.154089, the synchronized unit was hidden and another
+unit was not; with the state at 1 neither was hidden. Each module has its own attributes and
+effect, so prove each one you use the same way.
+
+### Player and playable units
+
+`player` shows which unit the player is and which units are playable. `player <unit-id>` makes
+a unit the player, and `playable <unit-id>...` makes units playable, which in a single-player
+mission means the player can switch to them. `playable --off` undoes it.
+
+```sh
+aarma player
+aarma player 3 --workspace lap
+aarma playable 5 7 --workspace lap
+```
+
+One unit is the player: making another unit the player clears it on the first, and the reply
+names both as `player_id_before` and `player_id_after`. In a preview, check with
+`player isEqualTo <name>` and `<name> in switchableUnits`.
+
+The typed commands cover placement, attributes, triggers, connections, the player and playable
+roles, membership in existing groups, and waypoints. They do not yet crew a vehicle or set the
+mission's date and weather. For scripted behavior that starts at mission runtime, stage an SQF
+script and install it with `sync`.
 
 Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission
 identity first. Run a read-only probe after a write to check the changed state. `exec` gives

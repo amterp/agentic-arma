@@ -3357,6 +3357,14 @@
     }
   },
   {
+    "name": "a module acts on the units synchronized to it, as its own attribute says",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place a ModuleShowHide_F logic entity, set its state attribute through the attribute write, synchronize one unit to it with the connect operation, save and preview; once with the state at 0 and once at 1.",
+      "observed": "The module's own attributes read and wrote under the names its class gives them. With the state at 0, the synchronized unit was hidden and its simulation off two seconds into the preview, and a unit not synchronized was neither. With the state at 1 neither unit was hidden."
+    }
+  },
+  {
     "name": "a new trigger holds no area, no activation and the condition this",
     "wire": {
       "operation": "eden_place",
@@ -5210,6 +5218,271 @@
         ],
         "to_id": 3,
         "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "making a unit the player clears it on the unit that was, and playable is set unit by unit",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": 3,
+        "playable_ids": [],
+        "not_playable_ids": []
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "roles_before.0": {
+          "entity_id": "3",
+          "player": false,
+          "playable": false
+        },
+        "roles_after.0": {
+          "entity_id": "3",
+          "player": true,
+          "playable": false
+        },
+        "more": false
+      },
+      "then": [
+        {
+          "operation": "eden_roles",
+          "fields": {
+            "player_id": -1,
+            "playable_ids": [],
+            "not_playable_ids": []
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "roles_before": [
+              {
+                "entity_id": "3",
+                "player": true,
+                "playable": false
+              }
+            ],
+            "roles_after": [
+              {
+                "entity_id": "3",
+                "player": true,
+                "playable": false
+              }
+            ]
+          }
+        },
+        {
+          "operation": "eden_roles",
+          "fields": {
+            "player_id": -1,
+            "playable_ids": [
+              1
+            ],
+            "not_playable_ids": []
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "roles_after": [
+              {
+                "entity_id": "1",
+                "player": false,
+                "playable": true
+              },
+              {
+                "entity_id": "3",
+                "player": true,
+                "playable": false
+              }
+            ]
+          }
+        },
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "entity_id": 1,
+            "attributes": [
+              "ControlSP",
+              "ControlMP"
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "held_attributes": [
+              {
+                "attribute": "ControlSP",
+                "held": [
+                  "b",
+                  false
+                ]
+              },
+              {
+                "attribute": "ControlMP",
+                "held": [
+                  "b",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "operation": "eden_roles",
+          "fields": {
+            "player_id": 1,
+            "playable_ids": [
+              3
+            ],
+            "not_playable_ids": [
+              1
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "roles_before": [
+              {
+                "entity_id": "3",
+                "player": true,
+                "playable": false
+              },
+              {
+                "entity_id": "1",
+                "player": false,
+                "playable": true
+              }
+            ],
+            "roles_after": [
+              {
+                "entity_id": "3",
+                "player": false,
+                "playable": true
+              },
+              {
+                "entity_id": "1",
+                "player": true,
+                "playable": false
+              }
+            ]
+          }
+        },
+        {
+          "operation": "eden_roles",
+          "fields": {
+            "player_id": -1,
+            "playable_ids": [],
+            "not_playable_ids": [
+              3
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "roles_after": [
+              {
+                "entity_id": "3",
+                "player": false,
+                "playable": false
+              },
+              {
+                "entity_id": "1",
+                "player": true,
+                "playable": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_roles naming a group as the player is refused",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": 0,
+        "playable_ids": [],
+        "not_playable_ids": []
+      },
+      "want_outcome": "rejected",
+      "want_message": "at least one ID does not name an Eden unit",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_roles naming a unit that does not exist is refused",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": -1,
+        "playable_ids": [
+          900000
+        ],
+        "not_playable_ids": []
+      },
+      "want_outcome": "rejected",
+      "want_message": "at least one ID does not name an Eden unit",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_roles naming one unit as playable and not playable is rejected",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": -1,
+        "playable_ids": [
+          1
+        ],
+        "not_playable_ids": [
+          1
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_roles without its lists is rejected",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": 1
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_roles with a player ID that is not a number is rejected",
+    "wire": {
+      "operation": "eden_roles",
+      "fields": {
+        "player_id": "1",
+        "playable_ids": [],
+        "not_playable_ids": []
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_roles is rejected in a preview",
+    "wire": {
+      "operation": "eden_roles",
+      "mode": "preview",
+      "fields": {
+        "player_id": 1,
+        "playable_ids": [],
+        "not_playable_ids": []
       },
       "want_outcome": "rejected",
       "want_message": "operation is not available in this game state",

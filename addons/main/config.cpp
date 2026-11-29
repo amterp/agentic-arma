@@ -60,6 +60,7 @@ class CfgFunctions {
             class edenSetAttributes {};
             class edenConnect {};
             class edenConnections {};
+            class edenRoles {};
         };
     };
 };

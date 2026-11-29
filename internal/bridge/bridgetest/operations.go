@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	edenattributes "github.com/amterp/agentic-arma/internal/eden"
 )
 
 // Editor is the part of Eden the typed operations touch, modeled on what
@@ -77,6 +78,7 @@ func newEditor() Editor {
 		// back like this in the game: the attribute is not the file's number.
 		eden.add("object", "B_Soldier_F", groupID, -1, edenPosition(4000+float32(i)*25, 3999.95, -0.00143909454345703125))
 	}
+	eden.Entities[FixtureEntityID][edenattributes.Player] = protocol.Value{Kind: "b", Bool: true}
 	eden.Entities[FixtureEntityID]["skill"] = protocol.Number(0.5)
 	eden.Entities[FixtureEntityID]["rotation"] = edenPosition(0, 0, 0)
 	return eden
