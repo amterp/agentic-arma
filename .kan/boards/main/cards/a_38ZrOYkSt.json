@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "keep-a-user-s",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795977159190,
+  "creator": "Alexander Terp",
+  "description": "The owner, after playing an agent-built mission (2026-11-29): the helicopter ride was long, the game-over screen came with no time to collapse, and he would rather switch to another soldier in the team than have one life, adding 'I don't think this goes into the project, it's just more of my like preferences on mission making'. The preferences are his, but a place for them belongs in the tool: an aarma preferences command that prints and edits one file in the user's local data folder (never the repo), and a guide line telling an agent to read it before building and to add a preference when the user states one.",
+  "effort": "s",
+  "id": "a_38ZrOYkSt",
+  "position": "aA",
+  "provenance": "agent-approved",
+  "title": "Keep a user's mission-making preferences where every agent reads them",
+  "type": "feature",
+  "updated_at_millis": 1795977159190,
+  "history": [
+    {"field":"column","value":"next","at":1795977159190}
+  ]
+}
