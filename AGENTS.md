@@ -32,8 +32,10 @@ The bridge runs a native library inside a game process and executes script an ag
 rules are recorded as decisions and summarized in the design document's "Trust" section:
 
 - No TCP or HTTP listener, anywhere.
-- The extension moves bytes over one pipe and can do nothing else: no process launch, no URL
-  open, no network, no file writes.
+- The extension moves bytes over one pipe and appends lines to playthrough recordings in its own
+  directory, and can do nothing else: no process launch, no URL open, no network, and no file
+  access beyond creating and appending to those recordings. It takes no path or file name, and
+  never reads, renames or deletes a file.
 - Nothing updates itself or downloads code. Nothing is fetched except by a command the user runs
   for that purpose.
 - No multiplayer code paths.

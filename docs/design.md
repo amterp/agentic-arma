@@ -32,7 +32,7 @@ The bridge has three pieces.
 | Piece | Runs | Does |
 |---|---|---|
 | Addon | inside the game, as SQF in a mod | Executes requests on the game's main thread, reads state back, reports results |
-| Extension | inside the game, as a native library the addon calls | Listens on a local pipe and moves bytes between it and the addon |
+| Extension | inside the game, as a native library the addon calls | Listens on a local pipe and moves bytes between it and the addon; appends playthrough recordings to its own directory |
 | CLI | wherever the agent runs | One command per operation. Connects to the pipe, sends one request, prints the result |
 
 There is no separate daemon to start. Loading the mod is all the setup the game side needs: the
@@ -368,8 +368,22 @@ the rules below prevent is reach from anywhere else.
   alone. The CLI never writes the settings files of any profile.
 - The addon serves requests only in Eden and in single-player missions, and disconnects if the
   game enters multiplayer.
-- The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
-  network, or write files.
+- The extension can move bytes over its one pipe and append lines to playthrough recordings. It
+  cannot start processes, open URLs or touch the network.
+- A recording is a file the extension creates in one directory, `aarma\playthroughs` under the
+  user's Local AppData, under a name it generates from the time and random characters. Nothing
+  gives it a path or a name. It creates the directory and new files there and appends to the one
+  file it has open. It never reads, renames, truncates or deletes a file, and never opens one
+  that already exists. It stops a file at 64 MiB, and opens no new one while the directory holds
+  2 GiB or 4,096 recordings, counting each file as at least 64 KiB. Removing recordings is the
+  CLI's job.
+- The extension cannot tell who calls it. Any script running in the game can ask it to open a
+  recording and append a line, within those limits: the addon's recorder, a mission's own script,
+  a script sent through `exec`, and, if the user joins a multiplayer game with the mod loaded,
+  script a server sends. The addon's recorder itself runs only in single-player missions and
+  previews. So a recording can be filled or forged by a mission, up to the limits above, and
+  every field in one is untrusted game data, feedback text included. A client on the pipe reaches
+  the recorder only by sending script through `exec`; no typed operation does.
 - The reads that carry game data (`game_info`, `config_classes`) read the game's loaded config and
   nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
   by `aarma dump`.

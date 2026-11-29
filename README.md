@@ -54,8 +54,9 @@ otherwise. The linked page has the measurement.
 
 - **No network listener.** The game side listens on one local named pipe that only your Windows
   user can open. Remote use is the CLI run over SSH on the game machine.
-- **The in-game extension only moves bytes** over that pipe. It cannot start programs, open
-  URLs, use the network or write files.
+- **The in-game extension moves bytes** over that pipe and appends playthrough recordings to
+  `aarma\playthroughs` under your Local AppData. It cannot start programs, open URLs or use the
+  network. It names the recording files itself and never reads, renames or deletes a file.
 - **It runs script an agent sends**, in your game, so it serves only Eden and single-player and
   disconnects in multiplayer. `aarma launch` starts the game's own executable, which runs without
   BattlEye.

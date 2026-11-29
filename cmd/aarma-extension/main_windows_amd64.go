@@ -10,18 +10,67 @@ import "C"
 import (
 	"context"
 	"crypto/rand"
+	"errors"
+	"strings"
 	"sync"
+	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/amterp/agentic-arma/internal/bridge/pipeserver"
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/buildversion"
+	"github.com/amterp/agentic-arma/internal/playthrough/recorder"
+	"github.com/amterp/agentic-arma/internal/playthrough/recorder/disk"
 )
 
 var extension = transport.NewExtension(rand.Text(), context.WithTimeout, wake)
 var listenerMu sync.Mutex
 var listenerCancel context.CancelFunc
 var listenerDone chan struct{}
+
+// playthroughs is nil when Local AppData cannot be located, and then no
+// recording opens.
+var playthroughs = newRecorder()
+
+func newRecorder() *recorder.Recorder {
+	dir, err := disk.LocalAppData()
+	if err != nil {
+		return nil
+	}
+	return recorder.New(recorder.Config{
+		FS:  dir,
+		Now: time.Now,
+		// rand.Text is base32 in upper case; a recording's name is lower.
+		RandomName: func() string { return strings.ToLower(rand.Text()[:8]) },
+		QueueLines: recorder.DefaultQueueLines,
+	})
+}
+
+// What rec_open answers when it opens no recording, for the addon to tell a
+// full directory, which the user can fix, from the rest.
+const (
+	recordingFull        = "full"
+	recordingInvalid     = "invalid"
+	recordingUnavailable = "unavailable"
+)
+
+func openRecording(formatVersion, event string) (string, bool) {
+	if playthroughs == nil {
+		return recordingUnavailable, false
+	}
+	header := recorder.Header{PID: syscall.Getpid(), Extension: "aarma " + buildversion.Value, Generation: extension.Generation()}
+	id, err := playthroughs.Open(header, formatVersion, event)
+	switch {
+	case errors.Is(err, recorder.ErrFull):
+		return recordingFull, false
+	case errors.Is(err, recorder.ErrInvalid):
+		return recordingInvalid, false
+	case err != nil:
+		return recordingUnavailable, false
+	}
+	return id, true
+}
 
 func main() {}
 
@@ -116,6 +165,15 @@ func RVExtensionArgs(output *C.char, outputBytes C.int, function *C.char, argv *
 		result, ok = start()
 	case command == "stop" && len(args) == 0:
 		stop()
+		ok = true
+	case command == "rec_open" && len(args) == 2:
+		result, ok = openRecording(args[0], args[1])
+	case command == "rec" && len(args) == 2:
+		ok = playthroughs != nil && playthroughs.Append(args[0], args[1])
+	case command == "rec_close" && len(args) == 0:
+		if playthroughs != nil {
+			playthroughs.Close()
+		}
 		ok = true
 	default:
 		result, ok = extension.Call(command, args, int(outputBytes))

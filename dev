@@ -56,11 +56,14 @@ if not quiet $`command -v {compiler}`.ok:
     print("Skipped Windows extension build: a mingw-w64 compiler is unavailable.")
     exit(0)
 
-// The DLL may do nothing but move bytes over one pipe. Its packages are held to
-// a short list, and none of them may import the network, the file system or a
-// way to start a process.
-allowed_package = r"^.*/(cmd/aarma-extension|internal/buildversion|internal/bridge/(transport|winio|pipeserver))$"
+// The DLL may do nothing but move bytes over one pipe and append lines to
+// playthrough recordings. Its packages are held to a short list, and none of
+// them may import the network or a way to start a process. Only the recorder's
+// disk package may import the file system, and a Go test in that package holds
+// it to making a directory, listing it and creating new files to append to.
+allowed_package = r"^.*/(cmd/aarma-extension|internal/buildversion|internal/bridge/(transport|winio|pipeserver)|internal/playthrough/(format|recorder|recorder/disk))$"
 forbidden_import = r"^(net(/.*)?|os(/exec)?)$"
+disk_package = r"^.*/internal/playthrough/recorder/disk$"
 list_format = r'{{if and .Module .Module.Main}}{{.ImportPath}} {{join .Imports " "}}{{end}}'
 packages = quiet $`GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC={compiler} GOTOOLCHAIN=local go list -deps -f {list_format} ./cmd/aarma-extension`.stdout
 
@@ -69,7 +72,7 @@ for line in packages.split_lines():
     fields = line.trim().split(" ")
     if fields[0] == "":
         continue
-    forbidden = [name for name in fields[1:] if name.matches(forbidden_import)]
+    forbidden = [name for name in fields[1:] if name.matches(forbidden_import) and not (name == "os" and fields[0].matches(disk_package))]
     if not fields[0].matches(allowed_package) or len(forbidden) > 0:
         outside_boundary += [line.trim()]
 
