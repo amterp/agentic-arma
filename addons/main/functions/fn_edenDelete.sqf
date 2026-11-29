@@ -11,14 +11,9 @@ if !([_ticket] call (uiNamespace getVariable "aarma_fnc_claim")) exitWith {};
 
 private _entity = get3DENEntity _id;
 private _found = _entity isNotEqualTo -1;
-private _kinds = AARMA_EDEN_KINDS;
 private _kind = "";
 if (_found) then {
-    private _entities = all3DENEntities;
-    private _index = _entities findIf {_x isEqualType [] && {_entity in _x}};
-    if (_index >= 0) then {
-        _kind = _kinds select _index;
-    };
+    _kind = [_entity] call (uiNamespace getVariable "aarma_fnc_edenKind");
 };
 if (_found && {_kind == ""}) exitWith {
     [_ticket, _response, AARMA_INVALID_ARGUMENTS] call (uiNamespace getVariable "aarma_fnc_reject");

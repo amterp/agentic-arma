@@ -35,6 +35,7 @@ class CfgFunctions {
             class edenSetAttribute {};
             class edenID {};
             class edenCounts {};
+            class edenKind {};
             class edenReadEntity {};
             class edenScene {};
             class edenWaypoints {};

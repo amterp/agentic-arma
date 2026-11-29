@@ -33,7 +33,8 @@ if (_waypoint && {!(_group isEqualType grpNull) || {isNull _group}}) exitWith {
 private _classAvailable = switch (_kind) do {
     case "object": {
         isClass (configFile >> "CfgVehicles" >> _className) &&
-        {!(_className isKindOf "Animal")} && {!(_className isKindOf "Animal_Base_F")}
+        {!(_className isKindOf "Logic")} && {!(_className isKindOf "Animal")} &&
+        {!(_className isKindOf "Animal_Base_F")}
     };
     case "logic": {isClass (configFile >> "CfgVehicles" >> _className) && {_className isKindOf "Logic"}};
     case "trigger": {isClass (configFile >> "CfgNonAIVehicles" >> _className)};
@@ -63,7 +64,10 @@ private _rows = [];
 if (_id >= 0) then {
     private _entity = get3DENEntity _id;
     if (_entity isNotEqualTo -1) then {
-        _rows pushBack ([_entity, _id, _kind] call (uiNamespace getVariable "aarma_fnc_edenReadEntity"));
+        private _heldKind = [_entity] call (uiNamespace getVariable "aarma_fnc_edenKind");
+        if (_heldKind != "") then {
+            _rows pushBack ([_entity, _id, _heldKind] call (uiNamespace getVariable "aarma_fnc_edenReadEntity"));
+        };
     };
 };
 _response set [AARMA_FIELD_CREATED_ID, _id toFixed 0];

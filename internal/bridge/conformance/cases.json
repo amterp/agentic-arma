@@ -1213,6 +1213,20 @@
     }
   },
   {
+    "name": "an Eden logic class is rejected as an object",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Logic",
+        "position_atl_m": [4200, 4201, 2]
+      },
+      "want_outcome": "rejected",
+      "want_message": "the class is unavailable for this Eden entity kind",
+      "own_mission": true
+    }
+  },
+  {
     "name": "placement rejects an incomplete position",
     "wire": {
       "operation": "eden_place",
