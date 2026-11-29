@@ -17,6 +17,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/agentic-arma/internal/scenario"
 	"github.com/amterp/agentic-arma/internal/workspace"
@@ -32,7 +33,7 @@ const (
 )
 
 type testCommand struct {
-	used, validateOnly                               *bool
+	used, validateOnly, lint                         *bool
 	file, workspace, workspaceRoot, verdict, profile *string
 	pid                                              *int64
 }
@@ -53,6 +54,8 @@ func registerTest(root *ra.Cmd, stdout io.Writer) testCommand {
 			SetUsage("The profile directory the game was launched with, for the log range. Default: the last launch's.").Register(cmd)),
 		validateOnly: must(ra.NewBool("validate-only").SetFlagOnly(true).
 			SetUsage("Check the test file and stop. The game is not touched and no verdict is written.").Register(cmd)),
+		lint: must(ra.NewBool("lint").SetFlagOnly(true).
+			SetUsage("Also check the setup and every condition for undefined local variables with HEMTT, before the game is touched.").Register(cmd)),
 	}
 }
 
@@ -69,12 +72,28 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		return refuse("could not read the test file: %v", err)
 	}
 	test, problems := scenario.Parse(body)
+	parsed := len(problems) == 0
+	lintFailure, linted := "", 0
+	if *c.lint && parsed {
+		fmt.Fprintln(stderr, "HEMTT may download its own reference data.")
+		var err error
+		if problems, linted, err = lintTest(ctx, deps.HEMTT, test); err != nil {
+			lintFailure = "--lint could not check the test file's scripts, so they are not known to be clean: " + err.Error()
+		}
+	}
 	if *c.validateOnly {
-		if len(problems) > 0 {
+		switch {
+		case len(problems) > 0:
 			printProblems(stderr, *c.file, problems)
 			return exitFailed
+		case lintFailure != "":
+			fmt.Fprintf(stderr, "%s test: %s\n", name, lintFailure)
+			return exitIncomplete
 		}
 		fmt.Fprintf(stdout, "valid: %d assertions, wall limit %v seconds\n", len(test.Assertions), test.WallLimitSeconds)
+		if *c.lint {
+			fmt.Fprintf(stdout, "lint: no undefined local variables in %d scripts. Global variables are not checked.\n", linted)
+		}
 		return 0
 	}
 
@@ -91,7 +110,7 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	digest := sha256.Sum256(body)
 	record := scenario.NewRecord(deps.NewID(), *c.file, deps.Clock.Now())
 	record.TestFile.SHA256 = hex.EncodeToString(digest[:])
-	if len(problems) == 0 {
+	if parsed {
 		record.List(test)
 	}
 	// Before the game is touched, so a run that dies cannot leave an
@@ -105,7 +124,13 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	reason, revisionProblem := "", ""
 	if len(problems) > 0 {
 		printProblems(stderr, *c.file, problems)
-		reason = fmt.Sprintf("the test file has %d problems, listed on stderr. `%s test --validate-only` lists them without running anything", len(problems), name)
+		listing := "--validate-only"
+		if *c.lint {
+			listing += " --lint"
+		}
+		reason = fmt.Sprintf("the test file has %d problems, listed on stderr. `%s test %s` lists them without running anything", len(problems), name, listing)
+	} else if lintFailure != "" {
+		reason = lintFailure + ". Nothing was run"
 	} else if storeErr != nil {
 		reason = storeErr.Error()
 	} else {
@@ -433,6 +458,37 @@ func readLimited(path string, limitBytes int64) ([]byte, error) {
 		return nil, fmt.Errorf("%q is larger than %d bytes", path, limitBytes)
 	}
 	return body, nil
+}
+
+// lintTest checks the setup and every condition for undefined local
+// variables and returns each finding as a problem at its line of the test
+// file, with the number of scripts checked.
+func lintTest(ctx context.Context, runner check.Runner, test scenario.Test) ([]scenario.Problem, int, error) {
+	type staged struct {
+		what string
+		line int
+	}
+	var scripts []string
+	var where []staged
+	if test.Setup != "" {
+		scripts, where = append(scripts, test.Setup), append(where, staged{"setup", test.SetupLine})
+	}
+	for _, assertion := range test.Assertions {
+		scripts = append(scripts, assertion.Condition)
+		where = append(where, staged{fmt.Sprintf("the condition of %q", assertion.Name), assertion.ConditionLine})
+	}
+	findings, err := check.LintScripts(ctx, runner, scripts)
+	if err != nil {
+		return nil, len(scripts), err
+	}
+	var problems []scenario.Problem
+	for i, found := range findings {
+		for _, finding := range found {
+			problems = append(problems, scenario.Problem{Line: where[i].line + finding.Line,
+				Message: fmt.Sprintf("%s: %s (%s, column %d). A local variable from another script of the test is not defined here.", where[i].what, finding.Message, finding.Code, finding.Column)})
+		}
+	}
+	return problems, len(scripts), nil
 }
 
 func printProblems(stderr io.Writer, file string, problems []scenario.Problem) {

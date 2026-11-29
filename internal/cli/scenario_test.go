@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"github.com/amterp/agentic-arma/internal/check"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -15,6 +17,7 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+	"unicode"
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
@@ -122,6 +125,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 
 	writeLocked := true
 	syncDuringRun := ""
+	var hemtt check.Runner
+	lint := false
 	answers := map[string]answer{}
 	type timed struct {
 		atSeconds float64
@@ -241,6 +246,10 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			fake.Eden.LoseReplyTo = words[1]
 		case "not-write-locked":
 			writeLocked = false
+		case "lint":
+			lint = true
+		case "hemtt":
+			hemtt = fakeHEMTT(t, len(words) > 1 && words[1] == "broken")
 		case "hold-acceleration":
 			fake.Mission.HoldAcceleration = true
 		case "no-report":
@@ -367,8 +376,12 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		},
 		NewID: func() string { return "run1" },
 		Files: cli.FileSystem{WriteLocked: func(string) (bool, error) { return writeLocked, nil }},
+		HEMTT: hemtt,
 	}
 	args := []string{"test", testFile, "--workspace", "lap", "--workspace-root", workspaces, "--profile-dir", filepath.Join(root, "profile")}
+	if lint {
+		args = append(args, "--lint")
+	}
 	if c.Has("ARGS") {
 		args = nil
 		for _, arg := range c.List("ARGS") {
@@ -441,4 +454,33 @@ func TestScenarioScriptPastTheFrameLimit(t *testing.T) {
 	if code != 1 || !strings.Contains(stderr.String(), "line 5: `condition` is too large") {
 		t.Errorf("exit %d, stderr %.300s", code, stderr.String())
 	}
+}
+
+// fakeHEMTT reports every local variable whose name starts with _typo as
+// undefined, at its place in the staged file, as HEMTT prints a finding.
+func fakeHEMTT(t *testing.T, broken bool) check.Runner {
+	return runnerFunc(func(_ context.Context, dir string, _ ...string) (check.ProcessResult, error) {
+		if broken {
+			return check.ProcessResult{ExitCode: 1, Stderr: "error[SPE2]: SQF Syntax could not be parsed\n  ┌─ addons/mission/source/exec.sqf:1:1\n"}, nil
+		}
+		source := filepath.Join(dir, "addons", "mission", "source")
+		entries, err := os.ReadDir(source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var findings strings.Builder
+		for _, entry := range entries {
+			body, err := os.ReadFile(filepath.Join(source, entry.Name()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i, line := range strings.Split(string(body), "\n") {
+				if column := strings.Index(line, "_typo"); column >= 0 {
+					name := strings.FieldsFunc(line[column:], func(r rune) bool { return r != '_' && !unicode.IsLetter(r) })[0]
+					fmt.Fprintf(&findings, "help[L-S13]: Undefined variable `%s`\n  ┌─ addons/mission/source/%s:%d:%d\n", name, entry.Name(), i+1, column+1)
+				}
+			}
+		}
+		return check.ProcessResult{Stdout: fmt.Sprintf("INFO Compiled %d sqf files\n", len(entries)), Stderr: findings.String()}, nil
+	})
 }

@@ -48,12 +48,16 @@ type Test struct {
 	// TimeAcceleration is 0 when the file does not ask for any.
 	TimeAcceleration float64
 	Setup            string
-	Assertions       []Assertion
+	// SetupLine is the file line before the script's first line, so line n
+	// of the script is file line SetupLine+n. ConditionLine is the same.
+	SetupLine  int
+	Assertions []Assertion
 }
 
 type Assertion struct {
 	Name            string
 	Condition       string
+	ConditionLine   int
 	Expect          Expect
 	LimitSimSeconds float64
 }
@@ -161,6 +165,7 @@ func (p *parser) test(root *yaml.Node) Test {
 	}
 	if node, found := fields["setup"]; found {
 		test.Setup = p.script(node, "setup")
+		test.SetupLine = node.Line
 	}
 	list, found := p.required(root, fields, "assertions",
 		"Add `assertions`: a test with no assertion cannot pass, so it is not a test.")
@@ -204,6 +209,7 @@ func (p *parser) assertion(item *yaml.Node) (Assertion, bool) {
 	}
 	if node, found := p.required(item, fields, "condition", "Add `condition: |` with the SQF on the lines below it."); found {
 		assertion.Condition = p.script(node, "condition")
+		assertion.ConditionLine = node.Line
 	}
 	within, hasWithin := fields[string(TrueWithin)]
 	stays, hasStays := fields[string(FalseFor)]

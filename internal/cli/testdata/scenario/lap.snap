@@ -1265,6 +1265,7 @@ Arguments:
       --pid int              (optional) Arma 3 process ID. Range: [1, 4294967295]
       --profile-dir str      (optional) The profile directory the game was launched with, for the log range. Default: the last launch's.
       --validate-only        Check the test file and stop. The game is not touched and no verdict is written.
+      --lint                 Also check the setup and every condition for undefined local variables with HEMTT, before the game is touched.
 
 Global options:
   -h, --help   Print usage string.
@@ -1592,3 +1593,240 @@ verdict file: convoy.verdict.json
 ### GAME ###
 mode eden, saves 1
 sync during the run: another aarma command is using workspace "lap". Retry after it finishes
+
+### TITLE ###
+a run with --lint and an undefined local: the game is not touched
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  private _leader = leader convoy;
+
+  _typoLeader setDamage 0;
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      private _near = _leader distance bridge < 50;
+      _typoNear
+    true_within_sim_seconds: 3
+  - name: the hostage stays alive
+    condition: |
+      !alive hostage
+    false_for_sim_seconds: 4
+### SCENE ###
+hemtt
+lint
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the test file has 2 problems, listed on stderr. `aarma test --validate-only --lint` lists them without running anything
+assertions: 0 passed, 0 failed, 0 unjudged, 2 not run
+verdict file: convoy.verdict.json
+### STDERR ###
+HEMTT may download its own reference data.
+aarma test: <ROOT>/tests/convoy.yaml: line 6: setup: Undefined variable `_typoLeader` (L-S13, column 1). A local variable from another script of the test is not defined here.
+aarma test: <ROOT>/tests/convoy.yaml: line 11: the condition of "the convoy reaches the bridge": Undefined variable `_typoNear` (L-S13, column 1). A local variable from another script of the test is not defined here.
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the test file has 2 problems, listed on stderr. `aarma test --validate-only --lint` lists them without running anything",
+  "counts": {
+    "fail": 0,
+    "not_run": 2,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "ca0160b4e5ab81b70ca5c1965ffc6787fed4ba6eaf70a432d51b7de7a11915c2"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    },
+    {
+      "name": "the hostage stays alive",
+      "expect": "false_for_sim_seconds",
+      "limit_sim_seconds": 4,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a run with --lint that could not finish: the game is not touched
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  private _leader = leader convoy;
+  _leader setDamage 0;
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+lint
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: --lint could not check the test file's scripts, so they are not known to be clean: HEMTT is required. Install hemtt and put it on PATH. Nothing was run
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### STDERR ###
+HEMTT may download its own reference data.
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "--lint could not check the test file's scripts, so they are not known to be clean: HEMTT is required. Install hemtt and put it on PATH. Nothing was run",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "f08e548d5cbb9366ee856b6269c519d3f592bd128849f798349f094c4eb1d19e"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a run with --lint and clean scripts goes on to the game
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  private _leader = leader convoy;
+  _leader setDamage 0;
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+hemtt
+lint
+arrived => true at 1
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### STDERR ###
+HEMTT may download its own reference data.
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "f08e548d5cbb9366ee856b6269c519d3f592bd128849f798349f094c4eb1d19e"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:01Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.257,
+    "judging": 0.787,
+    "preview_end": 0.509
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.04,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 4,
+    "samples_lost": 0
+  },
+  "setup": {
+    "outcome": "completed"
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "pass",
+      "detail": "Seen true at 0.779 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 0.779,
+      "decided_at_wall_seconds": 0.779,
+      "evaluations": 4,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.261,
+      "last_false_at_sim_seconds": 0.522,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
