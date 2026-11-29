@@ -3,13 +3,19 @@
   "alias": "a-preview-whose",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38DRYUBdT",
       "body": "Agent-approved: a defect found while building the recipes the owner asked for; it adds no public interface.",
       "author": "Alexander Terp",
       "created_at_millis": 1795923733748
+    },
+    {
+      "id": "c_38EYU5AMi",
+      "body": "Fixed: the death screen is display 58 and opens about 3.6 s after the player dies; with it open endMission does nothing, and closing it returns the game to the editor. preview end and aarma test now close it when it is open. Proven in the game: the suite's two new cases pass, and a test whose setup kills the player ended its own preview in 2.3 s. Not measured: missions with respawn settings; an ending sent just before the screen opens.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795926383370
     }
   ],
   "created_at_millis": 1795923710151,
@@ -17,13 +23,14 @@
   "description": "Measured in game 2.22.154089: after the player dies in a preview the mission keeps running; an ending function called from a Killed handler returns without ending it, failMission does not end it, and 'aarma preview end' comes back indeterminate after its timeout. Only 'aarma stop' gets out. Find what ends such a preview, make 'preview end' and 'aarma test' do it, and have a test say the player died instead of hanging.",
   "effort": "m",
   "id": "a_38DQwQfl1",
-  "position": "ZY",
+  "position": "ZN",
   "provenance": "agent-approved",
   "title": "A preview whose player died cannot be ended",
   "type": "bug",
-  "updated_at_millis": 1795923733781,
+  "updated_at_millis": 1795926383386,
   "history": [
     {"field":"column","value":"next","at":1795923710151},
-    {"field":"column","value":"in-progress","at":1795923733781}
+    {"field":"column","value":"in-progress","at":1795923733781},
+    {"field":"column","value":"review","at":1795926383386}
   ]
 }

@@ -3,13 +3,19 @@
   "alias": "a-verdict-s-log",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38DRjhLNq",
       "body": "Agent-approved: a defect; a test can pass while init.sqf raised an error the verdict does not cover.",
       "author": "Alexander Terp",
       "created_at_millis": 1795923740697
+    },
+    {
+      "id": "c_38EYU2sGr",
+      "body": "Fixed: aarma test did not read the log for script errors at all. The verdict's log range now runs from just before the preview starts to after it ends, the record counts the script errors in it (log.script_errors, first five entries), and stdout prints a log: line with the command to read them. By the owner's word a logged error does not change the verdict (decision logged-errors-verdict). Proven in game 2.22.154089: a control mission with an error in init.sqf gave a verdict with count 1. The last two commits, which bound the log reading, ran only against the fake.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795926383340
     }
   ],
   "created_at_millis": 1795923733714,
@@ -17,13 +23,14 @@
   "description": "A scenario test's verdict records a log range that begins once the preview is running, so 'aarma log --from-byte \u003cstart_byte\u003e' and the test's own error report miss a script error raised while init.sqf ran. Start the range before the preview starts.",
   "effort": "s",
   "id": "a_38DRYRnvy",
-  "position": "ZX",
+  "position": "ZO",
   "provenance": "agent-approved",
   "title": "A verdict's log range starts after init.sqf has run",
   "type": "bug",
-  "updated_at_millis": 1795923740713,
+  "updated_at_millis": 1795926383357,
   "history": [
     {"field":"column","value":"next","at":1795923733714},
-    {"field":"column","value":"in-progress","at":1795923740713}
+    {"field":"column","value":"in-progress","at":1795923740713},
+    {"field":"column","value":"review","at":1795926383357}
   ]
 }
