@@ -3,18 +3,19 @@
   "alias": "save-a-mission-that",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795910394788,
   "creator": "Alexander Terp",
   "description": "Every save measured so far was of a mission with binarizationWanted=0, which Eden rewrites as text. Save one that asks for binarizing and confirm save's three facts, the workspace revision and aarma check still hold.",
   "effort": "xs",
   "id": "a_387qY2vNw",
-  "position": "aO",
+  "position": "Zq",
   "provenance": "agent-approved",
   "title": "Save a mission that asks for binarized output",
   "type": "research",
-  "updated_at_millis": 1795910394788,
+  "updated_at_millis": 1795910428818,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795910394788}
+    {"field":"column","value":"backlog-hi","at":1795910394788},
+    {"field":"column","value":"in-progress","at":1795910428818}
   ]
 }
