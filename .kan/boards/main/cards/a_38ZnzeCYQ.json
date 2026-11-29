@@ -3,18 +3,19 @@
   "alias": "launch-play-warns",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795977028427,
   "creator": "Alexander Terp",
   "description": "The owner's own profile kept a 16:9 aspect from an older monitor, so on his ultra-wide screen --play opened with the interface in a 16:9 area; he fixed it by setting Aspect Ratio to Auto (non-stretched) in Video options. Another user will hit the same thing and not know why. Once the bridge is up, launch --play can compare the profile's aspect (getResolution) with the screen's and print one line naming the setting to change. Read-only; the CLI writes no profile settings.",
   "effort": "s",
   "id": "a_38ZnzeCYQ",
-  "position": "au",
+  "position": "Zl",
   "provenance": "ai-proposed",
   "title": "launch --play warns when the profile's aspect ratio does not match the screen",
   "type": "enhancement",
-  "updated_at_millis": 1795977028427,
+  "updated_at_millis": 1795987532932,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795977028427}
+    {"field":"column","value":"backlog-hi","at":1795977028427},
+    {"field":"column","value":"in-progress","at":1795987532932}
   ]
 }

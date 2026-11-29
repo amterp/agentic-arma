@@ -3,7 +3,7 @@
   "alias": "multiplayer-what",
   "alias_explicit": false,
   "area": "meta",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "comments": [
     {
       "id": "c_38dvOs1fC",
@@ -17,13 +17,14 @@
   "description": "The owner asked (2026-11-29) what supporting multiplayer would look like, with BattlEye in mind, without sacrificing single player. Questions: missions built today in multiplayer (locality, JIP, respawn) and how a test could cover them; running the addon and extension on the host or a dedicated server only, so friends join without installing anything; what BattlEye does to an unsigned extension on a host and on clients, and what whitelisting would take; how players without the addon send messages (engine chat works in multiplayer); what multiplayer adds to the trust model (script from other machines reaching the host's extension). Research only; the single-player-only decision stands until the owner changes it.",
   "effort": "m",
   "id": "a_38dnQr3HT",
-  "position": "b00",
+  "position": "Zk",
   "provenance": "approved",
   "title": "Multiplayer: what host-side support would take, without changing single player",
   "type": "research",
-  "updated_at_millis": 1795986846299,
+  "updated_at_millis": 1795987532953,
   "history": [
     {"field":"column","value":"uncommitted","at":1795986539982},
-    {"field":"column","value":"backlog-hi","at":1795986846299}
+    {"field":"column","value":"backlog-hi","at":1795986846299},
+    {"field":"column","value":"in-progress","at":1795987532953}
   ]
 }
