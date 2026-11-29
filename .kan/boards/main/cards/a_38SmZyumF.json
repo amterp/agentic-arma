@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "third-scenario-trial",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795960291112,
+  "creator": "Alexander Terp",
+  "description": "Two trials on Stratis each found real gaps. Run a third with a fresh agent and only the release archive: several objectives, a timed defend trigger, a win and a loss, on a terrain other than Stratis, so the workspace new default position and the terrain lookups are tried elsewhere. Every place it guessed or got stuck becomes a card.",
+  "effort": "m",
+  "id": "a_38SmZyumF",
+  "position": "aC",
+  "provenance": "agent-approved",
+  "title": "Third scenario trial: a harder mission on another terrain",
+  "type": "research",
+  "updated_at_millis": 1795960291112,
+  "history": [
+    {"field":"column","value":"next","at":1795960291112}
+  ]
+}
