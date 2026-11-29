@@ -931,6 +931,16 @@
     }
   },
   {
+    "name": "watch_alive in the editor names no recording",
+    "wire": {
+      "operation": "watch_alive",
+      "want_outcome": "completed",
+      "want_fields": {
+        "recording_id": ""
+      }
+    }
+  },
+  {
     "name": "preview_state is rejected in Eden",
     "wire": {
       "operation": "preview_state",

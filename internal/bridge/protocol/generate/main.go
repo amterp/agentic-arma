@@ -63,7 +63,10 @@ func renderRecording() []byte {
 	fmt.Fprintf(&out, "#define AARMA_REC_FAST_PERIOD_S %d\n", format.FastPeriodS)
 	fmt.Fprintf(&out, "#define AARMA_REC_SLOW_PERIOD_S %d\n", format.SlowPeriodS)
 	fmt.Fprintf(&out, "#define AARMA_REC_CUT_MARKER %q\n", format.CutMarker)
-	fmt.Fprintf(&out, "#define AARMA_REC_FEEDBACK_ECHO %q\n", format.FeedbackEchoMark)
+	fmt.Fprintf(&out, "#define AARMA_REC_ECHO_NOTE %q\n", format.EchoNote)
+	fmt.Fprintf(&out, "#define AARMA_REC_ECHO_REQUEST_SENT %q\n", format.EchoRequestSent)
+	fmt.Fprintf(&out, "#define AARMA_REC_ECHO_REQUEST_UNWATCHED %q\n", format.EchoRequestUnwatched)
+	fmt.Fprintf(&out, "#define AARMA_REC_REQUEST_PREFIX %q\n", format.RequestPrefix)
 	for _, kind := range []string{format.EntityUnit, format.EntityVehicle, format.EntityGroup, format.EntityTrigger} {
 		fmt.Fprintf(&out, "#define AARMA_REC_ENTITY_%s %q\n", strings.ToUpper(kind), kind)
 	}
@@ -88,6 +91,7 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_VERSION %q\n", protocol.Version)
 	fmt.Fprintf(&out, "#define AARMA_MAX_BODY_BYTES %d\n", transport.MaxBodyBytes)
 	fmt.Fprintf(&out, "#define AARMA_MAX_TIMEOUT_MS %d\n", protocol.MaxTimeoutMs)
+	fmt.Fprintf(&out, "#define AARMA_WATCH_ALIVE_S %d\n", protocol.WatchAliveSeconds)
 	fmt.Fprintf(&out, "#define AARMA_WAKE %q\n", transport.CallbackFunction)
 
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ID %d\n", protocol.MaxEdenID)

@@ -1,6 +1,7 @@
 package bridgetest_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -102,6 +103,49 @@ func TestAPreviewIsRecordedFromItsStartToItsEnding(t *testing.T) {
 	g.run(2)
 	if again := g.recordings(); strings.Join(again, "\n") != strings.Join(rec, "\n") {
 		t.Fatalf("a closed recording grew: %v", again)
+	}
+}
+
+func TestAMessageSaysWhetherAnAgentWasWatching(t *testing.T) {
+	g := newRecordedGame(t)
+	if id := g.WatchAlive(); id != "" {
+		t.Fatalf("the editor has recording %q open", id)
+	}
+	g.Enter(protocol.Preview)
+	g.run(1)
+	id := g.WatchAlive()
+	if _, err := os.Stat(filepath.Join(g.dir, id+playthrough.FileSuffix)); err != nil {
+		t.Fatalf("the heartbeat named recording %q: %v", id, err)
+	}
+	g.RecordFeedback("! help")
+	g.RecordFeedback("a note")
+	g.Clock.Advance((protocol.WatchAliveSeconds + 1) * time.Second)
+	g.RecordFeedback("! anyone?")
+	g.StopRecording()
+	if id := g.WatchAlive(); id != "" {
+		t.Fatalf("a closed recording is still named: %q", id)
+	}
+
+	data, err := os.Open(filepath.Join(g.dir, id+playthrough.FileSuffix))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer data.Close()
+	rec, err := playthrough.Read(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, event := range playthrough.Build(rec).Events {
+		if event.Kind == string(playthrough.KindFeedback) {
+			got = append(got, fmt.Sprintf("%s %s watched=%t", event.Text, event.Label, *event.Watched))
+		} else if event.Kind == string(playthrough.KindChat) {
+			t.Fatalf("the line shown back to the player is in the timeline: %q", event.Text)
+		}
+	}
+	want := []string{"! help request watched=true", "a note note watched=true", "! anyone? request watched=false"}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("messages:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
 }
 

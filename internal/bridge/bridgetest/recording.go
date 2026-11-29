@@ -2,11 +2,13 @@ package bridgetest
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"math"
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
@@ -22,6 +24,10 @@ type playthroughRecording struct {
 	now      func() time.Time
 	names    int
 	open     bool
+	// id is the open recording's ID, as rec_open answers the addon.
+	id string
+	// watchedUntil is when the last watch_alive request stops counting.
+	watchedUntil time.Time
 	// playerDueS is the mission time of the next player sample.
 	playerDueS float64
 }
@@ -87,10 +93,11 @@ func (g *Game) openRecording() {
 		open.EditorUnsaved = strconv.FormatBool(g.Eden.changeSerial != g.Eden.cleanSerial)
 	}
 	header := recorder.Header{PID: PID, Extension: "aarma fake", Generation: g.generation.Process}
-	if _, err := g.playthrough.recorder.Open(header, strconv.Itoa(format.FormatVersion), eventText(open)); err != nil {
+	id, err := g.playthrough.recorder.Open(header, strconv.Itoa(format.FormatVersion), eventText(open))
+	if err != nil {
 		return
 	}
-	g.playthrough.open, g.playthrough.playerDueS = true, 0
+	g.playthrough.open, g.playthrough.id, g.playthrough.playerDueS = true, id, 0
 	g.RecordEvent(format.Event{K: format.KindEntity, ID: PlayerEntityID, EntityKind: format.EntityUnit,
 		Class: "B_Soldier_F", Name: g.Eden.ProfileName, Side: "WEST"})
 }
@@ -106,7 +113,7 @@ func (g *Game) closeRecording() {
 	}
 	g.RecordEvent(format.Event{K: format.KindClose, SimS: simS(g.Mission.Seconds)})
 	g.playthrough.recorder.Close()
-	g.playthrough.open = false
+	g.playthrough.open, g.playthrough.id = false, ""
 }
 
 // RecordEvent appends an event to the open recording, as a handler of the
@@ -123,9 +130,28 @@ func (g *Game) RecordText(event string) {
 	}
 }
 
-// RecordFeedback is the player submitting the addon's feedback box.
+// RecordFeedback is the player submitting the addon's message box: the
+// event, and the line shown back, which the game's chat handler records too.
 func (g *Game) RecordFeedback(text string) {
-	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text})
+	watched := g.Clock.Now().Before(g.playthrough.watchedUntil)
+	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched)})
+	echo := format.EchoNote
+	if strings.HasPrefix(strings.TrimLeft(text, " \t"), format.RequestPrefix) {
+		echo = format.EchoRequestUnwatched
+		if watched {
+			echo = format.EchoRequestSent
+		}
+	}
+	seconds := int(g.Mission.Seconds)
+	g.RecordEvent(format.Event{K: format.KindChat, SimS: simS(g.Mission.Seconds), Channel: format.SystemChannel, Typed: "false",
+		Text: fmt.Sprintf("[%d:%02d] %s%s", seconds/60, seconds%60, echo, text)})
+}
+
+// WatchAlive is the addon taking a watching agent's heartbeat. It returns
+// the ID of the open recording, or none.
+func (g *Game) WatchAlive() string {
+	g.playthrough.watchedUntil = g.Clock.Now().Add(protocol.WatchAliveSeconds * time.Second)
+	return g.playthrough.id
 }
 
 func (g *Game) recordPlayerSample() {

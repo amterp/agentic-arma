@@ -15,7 +15,10 @@
 #define AARMA_REC_FAST_PERIOD_S 2
 #define AARMA_REC_SLOW_PERIOD_S 5
 #define AARMA_REC_CUT_MARKER "...[cut]"
-#define AARMA_REC_FEEDBACK_ECHO "feedback noted: "
+#define AARMA_REC_ECHO_NOTE "aarma note: "
+#define AARMA_REC_ECHO_REQUEST_SENT "aarma request sent: "
+#define AARMA_REC_ECHO_REQUEST_UNWATCHED "aarma request recorded, no agent is watching: "
+#define AARMA_REC_REQUEST_PREFIX "!"
 #define AARMA_REC_ENTITY_UNIT "unit"
 #define AARMA_REC_ENTITY_VEHICLE "vehicle"
 #define AARMA_REC_ENTITY_GROUP "group"

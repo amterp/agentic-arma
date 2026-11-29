@@ -56,6 +56,7 @@ if (_state == "held") exitWith {
     };
     missionNamespace setVariable ["aarma_rec_state", "open"];
     uiNamespace setVariable ["aarma_rec_open", true];
+    uiNamespace setVariable ["aarma_rec_id", _answer];
     // Set here too, so a recording closed before its next frame does not
     // close on the clock of the mission before it.
     uiNamespace setVariable ["aarma_rec_sim_s", time];

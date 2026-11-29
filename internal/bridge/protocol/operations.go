@@ -17,7 +17,7 @@ var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribu
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
 	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
 	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles,
-	EdenMissionGet, EdenMissionSet, MissionEnding}
+	EdenMissionGet, EdenMissionSet, MissionEnding, WatchAlive}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
@@ -32,7 +32,20 @@ var (
 	DebriefingClose  = operation[PreviewRequest, Result]("debriefing_close", "debriefing_close", "aarma_fnc_debriefingClose", []Mode{Debrief})
 	EdenState        = read[ActionRequest, EdenStateReply]("eden_state", "aarma_fnc_edenState", []Mode{Eden})
 	EdenOpenMission  = operation[EdenOpenMissionRequest, EdenOpenMissionReply]("eden_open_mission", "eden_open_mission", "aarma_fnc_edenOpenMission", []Mode{Eden})
+	WatchAlive       = operation[ActionRequest, WatchAliveReply]("watch_alive", "watch_alive", "aarma_fnc_watchAlive", AllModes)
 )
+
+// WatchAliveSeconds is how long after a watch_alive request the game goes
+// on telling the player that an agent is watching. It covers an agent that
+// polls: it reads a request, acts on it and asks again, and the player's
+// next message in that gap should not be told nobody is there.
+const WatchAliveSeconds = 60
+
+// WatchAliveReply names the recording the game is writing, or none.
+type WatchAliveReply struct {
+	Result
+	RecordingID string `json:"recording_id"`
+}
 
 // ActionRequest is the request of an operation that takes no arguments.
 type ActionRequest struct {

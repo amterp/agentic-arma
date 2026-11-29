@@ -49,6 +49,7 @@ class CfgFunctions {
             class previewOrigin {};
             class missionEnd {};
             class missionEnding {};
+            class watchAlive {};
             class debriefingClose {};
             class editorEvent {};
             class editorState {};
@@ -119,7 +120,7 @@ class aarma_feedback {
     class controlsBackground {
         class Label: RscText {
             idc = -1;
-            text = "Feedback for the agent (Enter sends, Esc cancels)";
+            text = "Message to the agent ( ! first = a request for now. Enter sends, Esc cancels )";
             x = "safeZoneX + safeZoneW * 0.25";
             y = "safeZoneY + safeZoneH * 0.80";
             w = "safeZoneW * 0.5";

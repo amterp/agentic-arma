@@ -243,6 +243,10 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 				MissionTimeS: strconv.FormatFloat(g.Mission.Seconds, 'f', 3, 64)}
 			reply(ending)
 		}
+	case protocol.WatchAlive.Name:
+		if valid() {
+			reply(protocol.WatchAliveReply{Result: result, RecordingID: g.WatchAlive()})
+		}
 	case protocol.PreviewState.Name:
 		if valid() {
 			reply(protocol.PreviewStateReply{Result: result, PreviewSerial: eden.previewSerial,

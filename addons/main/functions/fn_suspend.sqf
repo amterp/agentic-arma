@@ -10,3 +10,4 @@ uiNamespace setVariable ["aarma_debriefAllowed", false];
 uiNamespace setVariable ["aarma_nextStart_s", 0];
 uiNamespace setVariable ["aarma_preview_pending", []];
 uiNamespace setVariable ["aarma_preview_candidate", []];
+uiNamespace setVariable ["aarma_watch_until_tick_s", -1];

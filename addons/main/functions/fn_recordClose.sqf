@@ -7,6 +7,7 @@
 // written all the same.
 if !(uiNamespace getVariable ["aarma_rec_open", false]) exitWith {};
 uiNamespace setVariable ["aarma_rec_open", false];
+uiNamespace setVariable ["aarma_rec_id", ""];
 missionNamespace setVariable ["aarma_rec_state", "off"];
 "aarma" callExtension ["rec", [AARMA_REC_FORMAT, toJSON createHashMapFromArray [
     ["k", AARMA_REC_KIND_CLOSE],
