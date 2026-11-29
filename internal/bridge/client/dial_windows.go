@@ -26,6 +26,9 @@ func DialLocal(ctx context.Context, pid uint32) (transport.Conn, uint32, error) 
 			return nil, 0, err
 		}
 		game, err := gameproc.Only(processes, sid.String())
+		if errors.Is(err, gameproc.ErrNoGame) {
+			return nil, 0, fmt.Errorf("%w: %w", ErrUnavailable, err)
+		}
 		if err != nil {
 			return nil, 0, err
 		}
