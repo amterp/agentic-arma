@@ -16,6 +16,12 @@
       "body": "The owner approved the Trust rule change on 2026-11-29: asked whether the extension may append lines to recording files in its own folder (names it chooses; never reads, renames or deletes; 64 MiB a file, 2 GiB or 4,096 files; any script in the game could append within those limits), he answered 'yes'.",
       "author": "Alexander Terp",
       "created_at_millis": 1795970613143
+    },
+    {
+      "id": "c_38YdSjpoT",
+      "body": "Built in b48bf8d..23a6c9f: the addon records every preview and single-player mission (events, samples, script errors, the ending) and opens a 'Feedback for the agent' box on the player's Chat key; the extension appends recordings to %LOCALAPPDATA%\\aarma\\playthroughs under the rule the owner approved; aarma playthrough list/show/feedback/events/errors/prune reads them, treating every field as untrusted; aarma test links its preview's recording; the CLI prunes old test recordings, never played ones or ones with feedback. Proven in the game: suite 217 passed with a new recording step, recipes pass with the recorder loaded. Reviews: Gemini high on the design (16 findings), Gemini medium on the code (5, incl. a P0), Claude Opus on the range (1 P0, 3 P2), all fixed. Open: the owner's Chat-key test; a played (non-preview) mission and a save/load run are unmeasured.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795974240338
     }
   ],
   "created_at_millis": 1795968017567,
@@ -27,7 +33,7 @@
   "provenance": "approved",
   "title": "Record a human playthrough so an agent can read what happened",
   "type": "feature",
-  "updated_at_millis": 1795970613144,
+  "updated_at_millis": 1795974240339,
   "history": [
     {"field":"column","value":"uncommitted","at":1795968017567},
     {"field":"column","value":"next","at":1795968581579}
