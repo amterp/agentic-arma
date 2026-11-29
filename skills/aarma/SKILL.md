@@ -4,8 +4,8 @@ description: Use when building, editing, testing, or debugging a single-player A
 ---
 
 Run `aarma guide` before editing a mission. Load the topic for your current step with
-`aarma guide <topic>`. Start with `workspace` to copy the mission, `recover` if a live edit or
-preview has an uncertain result, and `test` when you need a scenario verdict.
+`aarma guide <topic>`. Start with `workspace` to copy a mission or start a new one, `recover` if
+a live edit or preview has an uncertain result, and `test` when you need a scenario verdict.
 
 Use the `aarma` binary from the same release as this skill. If it is unavailable, ask for the
 binary or read `docs/agent-guide.md` from the matching source checkout.

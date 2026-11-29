@@ -4,8 +4,8 @@ Work on a copy in a named workspace. Confirm each write by reading back what Arm
 Eden edits before syncing scripts. Preview the saved revision and assert something the scenario
 must do. Report which revision ran and what you observed.
 
-1. Run `aarma guide workspace` to copy a mission and open it in Eden. If there is no saved mission
-   yet, ask the user for one on the intended terrain with a player unit assigned.
+1. Run `aarma guide workspace` to copy a mission, or start a new one on a terrain, and open it in
+   Eden.
 2. Run `aarma guide build` to inspect the scene, edit entities, save, and install scripts.
 3. Run `aarma guide preview` to check a revision manually, read its log, and capture a frame.
 4. Run `aarma guide test` to write assertions, run the test, and report the result.
@@ -21,16 +21,27 @@ The Linux binary can print the guide and run offline checks on files it can read
 
 ## Workspace
 
-The workspace starts from a folder containing `mission.sqm`. If the user starts from an idea,
-ask for a mission saved on their chosen terrain with a player unit assigned in Eden. Keep the
-original mission folder intact. `workspace create` copies the whole folder and selects the first
-copy. `workspace list` reports the selected `mission_path` and `revision_sha256`
-for each workspace. The revision is a digest of paths, entry types, and bytes in the selected
-mission folder. By default, Windows stores workspaces under `%LOCALAPPDATA%/aarma/workspaces`.
-If you choose `--workspace-root`, use the same root on every command that accepts it.
+A workspace starts from a folder containing `mission.sqm`, or from a mission the CLI writes.
+`workspace create` copies the whole folder and selects the first copy. Keep the original mission
+folder intact. If the user starts from an idea, `workspace new <name> <world>` writes a mission
+with one playable `B_Soldier_F` and nothing else, in a folder named `<name>.<world>`. The world is
+the terrain's world name, such as `VR` or `Stratis`. The CLI does not check it, so a wrong name
+shows when `launch` cannot open the mission. `--player-position-asl-m` takes
+`[east,north,height]` with the height above sea level. The default is a spot on VR's ground. On
+another terrain, give a spot on land. After launch, read the soldier with `scene`. If the height
+in its `position_atl_m` is not near 0, move it onto the ground and save:
+`edit <id> position '[east,north,0]' --workspace <name>`. Place everything else through Eden. The
+generated file matches a mission the game has loaded on VR, but the game has not yet loaded a
+generated one. Report it as unverified until a preview has run it.
+
+`workspace list` reports the selected `mission_path` and `revision_sha256` for each workspace.
+The revision is a digest of paths, entry types, and bytes in the selected mission folder. By
+default, Windows stores workspaces under `%LOCALAPPDATA%/aarma/workspaces`. If you choose
+`--workspace-root`, use the same root on every command that accepts it.
 
 ```sh
 aarma workspace create lap missions/fixture.VR
+aarma workspace new demo Stratis --player-position-asl-m '[4715.6,4580.5,158.4]'
 aarma workspace list
 aarma launch --workspace lap
 aarma status

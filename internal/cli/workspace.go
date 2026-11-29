@@ -108,7 +108,7 @@ func (c newMissionCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		return newMissionResult{created, *c.world, mission.PlayerClass, position, []string{
 			"The world name was not checked against the game's terrains. If launch cannot open the mission, check the name.",
 			"The player's height is above sea level and was not fitted to the terrain. Read the unit's position in Eden and edit it onto the ground if it is not there.",
-			"The game has loaded a mission of this form on VR. Other terrains are unverified.",
+			"This mission matches the fixture mission the game has loaded on VR, but the game has not loaded a generated mission yet. Treat it as unverified until a preview has run it.",
 		}}, nil
 	})
 }

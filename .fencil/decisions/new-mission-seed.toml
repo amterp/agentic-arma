@@ -1,0 +1,34 @@
+id = "new-mission-seed"
+question = "What may the CLI write as a mission.sqm when a workspace starts from nothing?"
+tags = ["cli", "offline"]
+paths = ["internal/mission", "internal/cli/workspace.go", "scripts/check-new-mission"]
+
+[[revisions]]
+id = "acr4wh49"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+A seed only: `aarma workspace new <name> <world>` writes one mission.sqm holding one playable
+West B_Soldier_F in its own group, at a position given as east, north and height above sea level
+(default the fixture player's spot on VR), in a folder named `<name>.<world>`, and nothing else.
+The text is the fixture mission's with three of its four units removed. The generator's API takes
+only the name, the world and the player's position, so it cannot write any other entity. This
+does not license writing mission content as text: everything after the seed is placed through
+Eden, as eden-before-text says. The world name is checked only for the characters a folder suffix
+can hold, not against the game's terrains. It is its own subcommand, not a flag on workspace
+create.'''
+why = '''
+An agent given only an idea had no mission to copy, so its first step was to ask a person to save
+one in Eden. eden-before-text keeps mission content in Eden because the format's rules are
+undocumented; the one mission.sqm the game is known to load is the fixture, so the seed copies its
+text and adds nothing it does not have. A test holds the generated VR mission to the fixture's
+classes, keys and values. Heights are above sea level because mission.sqm stores them that way:
+the fixture's soldier at height 5 on VR's 5 m terrain read back at about 0 above the ground. Ground
+height on other terrains is not known offline, so the caller moves the unit with edit after
+launch. No terrain list exists without game data. A flag on create would have made its required
+source folder optional and blurred both help texts. The game has not loaded a generated mission
+yet; scripts/check-new-mission is the check.'''
+review = "This writes a mission.sqm as text, next to the owner's eden-before-text ruling that content goes through Eden first. It is meant as a seed only; confirm that reading, or say the seed should wait."
