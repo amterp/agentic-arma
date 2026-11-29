@@ -73,7 +73,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.807,
       "evaluations": 8,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 1.55,
       "log_end_byte": 90
     }
@@ -634,15 +634,18 @@ lose preview_start
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: the preview did not start: read preview_start reply: context canceled
+reason: the request to start a preview reached the game and its reply was lost: read preview_start reply: context canceled
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+preview: not attempted: a preview may be running that this run cannot identify as its own
 verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: a preview may have started and was left alone. Check `aarma status` and end it with `aarma preview end` before the next command
 ### VERDICT ###
 {
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "the preview did not start: read preview_start reply: context canceled",
+  "reason": "the request to start a preview reached the game and its reply was lost: read preview_start reply: context canceled",
   "counts": {
     "fail": 0,
     "not_run": 1,
@@ -680,7 +683,8 @@ verdict file: convoy.verdict.json
       "evaluations": 0,
       "samples_lost": 0
     }
-  ]
+  ],
+  "preview_end": "not attempted: a preview may be running that this run cannot identify as its own"
 }
 ### EXIT ###
 3
@@ -765,7 +769,7 @@ aarma test: the preview this run started was not ended: the game is in a preview
       "decided_at_wall_seconds": 0.773,
       "evaluations": 3,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 0.522,
       "log_end_byte": 90
     }
@@ -1178,11 +1182,38 @@ verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
 ### STDERR ###
-aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" still holds this run's unfinished record, not a verdict; the summary below is the only record of the result
+aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" is not this run's verdict; the summary below is the only record of the result
 ### VERDICT ###
 (replaced by a directory)
 ### EXIT ###
-1
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a file put at the verdict path during the run is left alone
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true at 2
+at 1 replace-verdict
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+### STDERR ###
+aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" is not this run's verdict; the summary below is the only record of the result
+### VERDICT ###
+notes someone put here during the run
+### EXIT ###
+3
 ### GAME ###
 mode eden, saves 1
 

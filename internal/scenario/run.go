@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
@@ -21,6 +22,13 @@ const (
 	silenceLimit = 30 * time.Second
 	// accelerationTolerance covers the engine printing numbers with six digits.
 	accelerationTolerance = 0.001
+	// clockScript reads mission time to the millisecond. A bare `time`
+	// comes back with six significant digits, which an hour into a mission
+	// is a hundredth of a second and later a tenth.
+	clockScript = "time toFixed 3"
+	// clockMarginSeconds is how far from its limit a clock reading must be
+	// to count as on one side of it, since the reading is rounded.
+	clockMarginSeconds = 0.002
 )
 
 // Judging is what Judge needs to reach the preview it judges.
@@ -90,7 +98,7 @@ func Judge(ctx context.Context, test Test, j Judging, record *Record) string {
 		return fmt.Sprintf("the mission runs at time acceleration %s and the test file does not ask for any. Add `time_acceleration: %s` to the test file if that is intended", seconds(held), seconds(held))
 	}
 
-	start, err := run.number("time")
+	start, err := run.clock()
 	if err != nil {
 		return "the mission clock could not be read: " + run.explain(err)
 	}
@@ -129,7 +137,14 @@ type pending struct {
 	decided   bool
 	// cleanInWindow counts usable samples known to lie inside the limit.
 	cleanInWindow int
-	sampledAt     float64
+	sampledFrom   float64
+	// unplaced is an answer whose evaluation has no clock reading after it yet.
+	unplaced *unplaced
+}
+
+type unplaced struct {
+	reply  protocol.ExecReply
+	before float64
 }
 
 var errLeftPreview = errors.New("the game left the preview")
@@ -260,14 +275,31 @@ func (r *run) round(acceleration float64) string {
 		if assertion.decided {
 			continue
 		}
+		if unplaced := assertion.unplaced; unplaced != nil {
+			// Any later clock reading bounds when that evaluation ended.
+			assertion.unplaced = nil
+			r.sample(assertion, unplaced.reply, unplaced.before, before-r.start)
+			if assertion.decided {
+				continue
+			}
+		}
 		reply, evalErr := r.exec(assertion.condition)
 		if stop, lost := r.unanswered(evalErr, assertion); stop != "" || lost {
 			// Without this evaluation the clock read before it brackets
 			// nothing, so the round ends here.
 			return stop
 		}
+		if _, problem := drive.Condition(reply); problem != "" {
+			// No clock reading is needed to report a condition that
+			// cannot be judged, and a failed one must not hide it.
+			r.sample(assertion, reply, before-r.start, r.last-r.start)
+			continue
+		}
 		after, err := r.clock()
-		if stop, lost := r.unanswered(err, assertion); stop != "" || lost {
+		if stop, lost := r.unanswered(err, nil); stop != "" || lost {
+			// The answer is known and when it was given is not. It is
+			// kept until a clock reading can place it.
+			assertion.unplaced = &unplaced{reply, before - r.start}
 			return stop
 		}
 		r.sample(assertion, reply, before-r.start, after-r.start)
@@ -277,9 +309,16 @@ func (r *run) round(acceleration float64) string {
 }
 
 func (r *run) clock() (float64, error) {
-	now, err := r.number("time")
+	reply, err := r.exec(clockScript)
 	if err != nil {
 		return 0, err
+	}
+	if reply.Outcome != protocol.Completed || reply.ScriptError != protocol.NoErrorsObserved || reply.SQFType != "STRING" || reply.Value == nil {
+		return 0, &unusable{fmt.Sprintf("the mission clock read ended as %q with a value of type %q", reply.Outcome, reply.SQFType)}
+	}
+	now, err := strconv.ParseFloat(strings.Trim(*reply.Value, `"`), 64)
+	if err != nil || math.IsInf(now, 0) || math.IsNaN(now) {
+		return 0, &unusable{"the mission clock read returned something that is not a finite number"}
 	}
 	if now < r.last {
 		return 0, &unusable{fmt.Sprintf("the mission clock went back from %s to %s seconds, so the mission restarted", seconds(r.last), seconds(now))}
@@ -316,11 +355,14 @@ func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64
 		return
 	}
 	a.Evaluations++
-	if gap := after - a.sampledAt; a.MaxGapSimSeconds == nil || gap > *a.MaxGapSimSeconds {
+	// The previous evaluation may have run as early as the clock reading
+	// before it, so the gap is measured from there.
+	if gap := after - a.sampledFrom; a.MaxGapSimSeconds == nil || gap > *a.MaxGapSimSeconds {
 		a.MaxGapSimSeconds = roundedPointer(gap)
 	}
-	a.sampledAt = after
-	inside := after <= limit
+	a.sampledFrom = before
+	inside := after <= limit-clockMarginSeconds
+	past := before >= limit+clockMarginSeconds
 	if inside {
 		a.cleanInWindow++
 	}
@@ -336,11 +378,11 @@ func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64
 			lastFalse = fmt.Sprintf("it was last seen false at %s", seconds(*a.LastFalseAtSimSeconds))
 		}
 		r.decide(a, Unjudged, after, fmt.Sprintf("First seen true in an evaluation that ran between %s and %s sim seconds, and the limit is %s; %s. Which side of the limit it turned true on is not known.", seconds(before), seconds(after), seconds(limit), lastFalse))
-	case before >= limit && a.cleanInWindow == 0:
+	case past && a.cleanInWindow == 0:
 		r.decide(a, Unjudged, after, fmt.Sprintf("False at %s sim seconds, after the limit of %s, and no evaluation inside the limit returned a result, so nothing is known about the time it covers.", seconds(after), seconds(limit)))
-	case before >= limit && a.Expect == TrueWithin:
+	case past && a.Expect == TrueWithin:
 		r.decide(a, Fail, after, fmt.Sprintf("Not seen true within the limit of %s sim seconds: false at each of %s, the last at %s.", seconds(limit), sampled, seconds(after)))
-	case before >= limit:
+	case past:
 		r.decide(a, Pass, after, fmt.Sprintf("False at each of %s, through %s sim seconds (the limit is %s).", sampled, seconds(after), seconds(limit)))
 	}
 	if !held {
@@ -377,6 +419,11 @@ func (r *run) giveUp(reason string) {
 		detail := fmt.Sprintf("Not decided: %s. It had %d usable samples", reason, assertion.Evaluations)
 		if assertion.LastFalseAtSimSeconds != nil {
 			detail += fmt.Sprintf(", the last false at %s sim seconds", seconds(*assertion.LastFalseAtSimSeconds))
+		}
+		if assertion.unplaced != nil {
+			if held, _ := drive.Condition(assertion.unplaced.reply); held {
+				detail += ". Its last evaluation returned true, and the clock could not be read after it"
+			}
 		}
 		r.decide(assertion, Unjudged, r.last-r.start, detail+".")
 	}

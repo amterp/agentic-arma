@@ -17,6 +17,9 @@ type Mission struct {
 	// HoldAcceleration makes the mission ignore setAccTime.
 	HoldAcceleration bool
 
+	// LoseClockReads is how many of the next clock reads lose their reply.
+	LoseClockReads int
+
 	tickedAt time.Time
 }
 
@@ -44,12 +47,16 @@ func (g *Game) missionAnswer(script string) (Result, bool) {
 		return Result{Type: "SCALAR", Value: &text}, true
 	}
 	switch {
-	case script == "time":
-		return scalar(g.Mission.Seconds)
+	case script == "time toFixed 3" && g.Mission.LoseClockReads > 0:
+		g.Mission.LoseClockReads--
+		return Result{LoseReply: true}, true
+	case script == "time toFixed 3":
+		text := strconv.Quote(strconv.FormatFloat(g.Mission.Seconds, 'f', 3, 64))
+		return Result{Type: "STRING", Value: &text}, true
 	case script == "accTime":
 		return scalar(g.Mission.Acceleration)
-	case script == "typeName time":
-		text := `"SCALAR"`
+	case script == "typeName (time toFixed 3)":
+		text := `"STRING"`
 		return Result{Type: "STRING", Value: &text}, true
 	case script == "setAccTime 2; private _held = accTime; setAccTime 1; _held":
 		return scalar(2)

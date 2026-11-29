@@ -117,10 +117,14 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if record.Verdict != scenario.VerdictPass && record.Verdict != scenario.VerdictFail {
 		code = exitIncomplete
 	}
-	writeErr := writeVerdict(verdictPath, record)
+	writeErr := stillOwnRecord(verdictPath, record.RunID)
+	if writeErr == nil {
+		writeErr = writeVerdict(verdictPath, record)
+	}
 	if writeErr != nil {
-		fmt.Fprintf(stderr, "%s test: the verdict could not be written: %v. The file at %q still holds this run's unfinished record, not a verdict; the summary below is the only record of the result\n", name, writeErr, verdictPath)
-		code = max(code, exitFailed)
+		fmt.Fprintf(stderr, "%s test: the verdict could not be written: %v. The file at %q is not this run's verdict; the summary below is the only record of the result\n", name, writeErr, verdictPath)
+		// Without a record no result stands, whatever the assertions said.
+		code = exitIncomplete
 	}
 	fmt.Fprintf(stdout, "verdict: %s\n", record.Verdict)
 	if record.Reason != "" {
@@ -215,9 +219,16 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	began = deps.Clock.Now()
 	preview, owned, err := driver(testPreviewLimit).PreviewStartOwned(ctx, editor)
 	record.SecondsTaken.PreviewStart = took(began)
-	if err != nil {
+	var lostStart *client.Indeterminate
+	switch {
+	case errors.As(err, &lostStart):
+		// Without the reply there is no serial, so nothing this run may end.
+		reason = "the request to start a preview reached the game and its reply was lost: " + err.Error()
+		record.PreviewEnd = "not attempted: a preview may be running that this run cannot identify as its own"
+		fmt.Fprintf(stderr, "%s test: a preview may have started and was left alone. Check `%s status` and end it with `%s preview end` before the next command\n", name, name, name)
+	case err != nil:
 		reason = "the preview did not start: " + err.Error()
-	} else {
+	default:
 		reason = c.judge(ctx, deps, bridge, preview, test, record)
 	}
 
@@ -377,6 +388,24 @@ func refuseTestPaths(testPath, verdictPath string, store workspace.Store, haveSt
 	return ""
 }
 
+// stillOwnRecord checks, before the final record replaces it, that the
+// verdict path still holds the record this run wrote first. Something put
+// there during the run (another run's record, a file someone copied in) is
+// left alone.
+func stillOwnRecord(path, runID string) error {
+	body, err := readLimited(path, testVerdictMaxRead)
+	if err != nil {
+		return err
+	}
+	var current struct {
+		RunID string `json:"run_id"`
+	}
+	if json.Unmarshal(body, &current) != nil || current.RunID != runID {
+		return errors.New("the file there was replaced during the run and is left alone")
+	}
+	return nil
+}
+
 // writeVerdict replaces the verdict file in one step, so a reader never
 // sees half a record.
 func writeVerdict(path string, record scenario.Record) error {
@@ -385,7 +414,16 @@ func writeVerdict(path string, record scenario.Record) error {
 		return err
 	}
 	temporary := path + ".tmp-" + record.RunID
-	if err := os.WriteFile(temporary, append(body, '\n'), 0o644); err != nil {
+	file, err := os.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = file.Write(append(body, '\n'))
+	if closeErr := file.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		_ = os.Remove(temporary)
 		return err
 	}
 	if err := os.Rename(temporary, path); err != nil {

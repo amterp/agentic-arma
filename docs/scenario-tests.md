@@ -86,13 +86,16 @@ A condition must change nothing: it runs many times. Read variables with a defau
 because an undefined variable returns nil without an error, and nil is not false.
 
 Time acceleration widens the gap between samples in mission time. The record gives the largest
-gap for each assertion.
+gap for each assertion, measured from the clock reading before one evaluation to the reading
+after the next, so it covers a stall during an evaluation.
 
 ## How an assertion is decided
 
-Limits count mission time (`time`) from the moment judging begins, after `setup`. The command
-reads the mission clock before and after every evaluation, so it knows a span in which the
-evaluation ran.
+Limits count mission time from the moment judging begins, after `setup`. The command reads the
+mission clock (`time toFixed 3`, to the millisecond) before and after every evaluation, so it
+knows a span in which the evaluation ran. A reading within 0.002 seconds of a limit counts as on
+neither side of it. When the clock cannot be read after an evaluation, its answer is kept and
+placed by the next reading.
 
 | What was observed | `true_within_sim_seconds` | `false_for_sim_seconds` |
 |---|---|---|
@@ -128,6 +131,10 @@ their own limits (20, 90 and 90 seconds).
 
 Exit code 2 means the command refused its arguments, the test file could not be read or the
 verdict path could not be used; nothing was run.
+
+If the final record cannot be written, or something else was put at the verdict path during the
+run, the command says so on stderr, leaves that file alone and exits 3 whatever the assertions
+said.
 
 The record is written to `<test file name>.verdict.json` in the current directory, or to
 `--verdict`. The command writes it only to a new path or over an earlier verdict record. It
@@ -210,10 +217,16 @@ It does not end a preview with another serial, and sends nothing if another game
 `preview_end` in the record and a line on stderr say when the preview could not be confirmed
 ended; check `aarma status` before the next command.
 
+The command knows its preview by the serial the game gives it. Two cases follow from that. When
+the reply to the start request is lost, the command cannot name its preview, so it leaves any
+preview running and says so. And when the game accepts the start and no preview appears, a
+preview that someone else starts in the next 90 seconds carries the expected serial: the command
+would judge and end it. The second case is not guarded.
+
 ## What has not been checked
 
 - The whole command has run against the fake game only.
-- The fake game's answers for `time`, `accTime` and `setAccTime` follow the engine's documented
+- The fake game's answers for `time toFixed 3`, `accTime` and `setAccTime` follow the engine's documented
   behavior. Three conformance cases hold the fake to the game for them, and `aarma game-suite`
   has not run them yet.
 - Which scenario behavior changes under time acceleration is not known.

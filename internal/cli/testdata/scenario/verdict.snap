@@ -81,7 +81,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.835,
       "evaluations": 8,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 1.574,
       "log_end_byte": 90
     },
@@ -90,12 +90,12 @@ verdict file: convoy.verdict.json
       "expect": "false_for_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "False at each of 13 samples, the largest gap between them 0.261 sim seconds, 0 samples lost, through 3.124 sim seconds (the limit is 3).",
+      "detail": "False at each of 13 samples, the largest gap between them 0.265 sim seconds, 0 samples lost, through 3.124 sim seconds (the limit is 3).",
       "decided_at_sim_seconds": 3.124,
       "decided_at_wall_seconds": 3.124,
       "evaluations": 13,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 3.124,
       "log_end_byte": 90
     }
@@ -132,7 +132,7 @@ arrived => false
 run: run1
 verdict: fail
 assertions: 0 passed, 2 failed, 0 unjudged, 0 not run
-fail: the convoy reaches the bridge: Not seen true within the limit of 2 sim seconds: false at each of 9 samples, the largest gap between them 0.261 sim seconds, 0 samples lost, the last at 2.08.
+fail: the convoy reaches the bridge: Not seen true within the limit of 2 sim seconds: false at each of 9 samples, the largest gap between them 0.265 sim seconds, 0 samples lost, the last at 2.08.
 fail: the hostage stays alive: Seen true at 0.795 sim seconds, inside the 4 it had to stay false.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
@@ -185,12 +185,12 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "fail",
-      "detail": "Not seen true within the limit of 2 sim seconds: false at each of 9 samples, the largest gap between them 0.261 sim seconds, 0 samples lost, the last at 2.08.",
+      "detail": "Not seen true within the limit of 2 sim seconds: false at each of 9 samples, the largest gap between them 0.265 sim seconds, 0 samples lost, the last at 2.08.",
       "decided_at_sim_seconds": 2.08,
       "decided_at_wall_seconds": 2.08,
       "evaluations": 9,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 2.08,
       "log_end_byte": 90
     },
@@ -204,7 +204,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 0.795,
       "evaluations": 4,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 0.534,
       "log_end_byte": 90
     }
@@ -238,7 +238,7 @@ arrived => error
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.008 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -271,12 +271,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.014,
+    "judging": 0.012,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -290,9 +290,9 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.008 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "At 0.004 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.006,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -341,7 +341,7 @@ arrived => error
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.008 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -374,12 +374,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.014,
+    "judging": 0.012,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -393,9 +393,9 @@ verdict file: convoy.verdict.json
       "expect": "false_for_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.008 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "At 0.004 sim seconds the condition raised 1 script errors. That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.006,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -444,7 +444,7 @@ arrived => abort
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.009 sim seconds a script error ended the condition before it returned (1 script errors reported). That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds a script error ended the condition before it returned (1 script errors reported). That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -477,12 +477,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.015,
+    "judging": 0.013,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.268,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -496,9 +496,9 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.009 sim seconds a script error ended the condition before it returned (1 script errors reported). That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.009,
-      "decided_at_wall_seconds": 0.009,
+      "detail": "At 0.004 sim seconds a script error ended the condition before it returned (1 script errors reported). That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.007,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -546,7 +546,7 @@ arrived => nil
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.008 sim seconds the condition returned nothing (nil). An undefined variable reads as nil without raising an error. That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds the condition returned nothing (nil). An undefined variable reads as nil without raising an error. That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -579,12 +579,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.014,
+    "judging": 0.012,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -598,9 +598,9 @@ verdict file: convoy.verdict.json
       "expect": "false_for_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.008 sim seconds the condition returned nothing (nil). An undefined variable reads as nil without raising an error. That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "At 0.004 sim seconds the condition returned nothing (nil). An undefined variable reads as nil without raising an error. That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.006,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -641,7 +641,7 @@ arrived => number
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.008 sim seconds the condition returned a value of type SCALAR, not a boolean. That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds the condition returned a value of type SCALAR, not a boolean. That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -674,12 +674,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.014,
+    "judging": 0.012,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -693,9 +693,9 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.008 sim seconds the condition returned a value of type SCALAR, not a boolean. That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "At 0.004 sim seconds the condition returned a value of type SCALAR, not a boolean. That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.006,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -737,7 +737,7 @@ arrived => text
 run: run1
 verdict: incomplete
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: At 0.008 sim seconds the condition returned a value of type STRING, not a boolean. That is neither true nor false. The game's output is in game_output.
+unjudged: the convoy reaches the bridge: At 0.004 sim seconds the condition returned a value of type STRING, not a boolean. That is neither true nor false. The game's output is in game_output.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -770,12 +770,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.006,
     "preview_start": 0.255,
-    "judging": 0.014,
+    "judging": 0.012,
     "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_end_seconds": 0.263,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -789,9 +789,9 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "unjudged",
-      "detail": "At 0.008 sim seconds the condition returned a value of type STRING, not a boolean. That is neither true nor false. The game's output is in game_output.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "At 0.004 sim seconds the condition returned a value of type STRING, not a boolean. That is neither true nor false. The game's output is in game_output.",
+      "decided_at_sim_seconds": 0.004,
+      "decided_at_wall_seconds": 0.006,
       "evaluations": 0,
       "samples_lost": 0,
       "log_end_byte": 90,
@@ -891,7 +891,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 2.064,
       "evaluations": 9,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 1.807,
       "log_end_byte": 90
     }
@@ -982,7 +982,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.293,
       "evaluations": 6,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 1.257,
+      "max_gap_sim_seconds": 1.261,
       "last_false_at_sim_seconds": 1.036,
       "log_end_byte": 90
     }
@@ -1073,7 +1073,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.293,
       "evaluations": 6,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 1.257,
+      "max_gap_sim_seconds": 1.261,
       "last_false_at_sim_seconds": 1.036,
       "log_end_byte": 90
     }
@@ -1158,12 +1158,12 @@ verdict file: convoy.verdict.json
       "expect": "false_for_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "pass",
-      "detail": "False at each of 4 samples, the largest gap between them 10.51 sim seconds, 1 samples lost, through 11.032 sim seconds (the limit is 2).",
+      "detail": "False at each of 4 samples, the largest gap between them 10.514 sim seconds, 1 samples lost, through 11.032 sim seconds (the limit is 2).",
       "decided_at_sim_seconds": 11.032,
       "decided_at_wall_seconds": 11.032,
       "evaluations": 4,
       "samples_lost": 1,
-      "max_gap_sim_seconds": 10.51,
+      "max_gap_sim_seconds": 10.514,
       "last_false_at_sim_seconds": 11.032,
       "log_end_byte": 90
     }
@@ -1195,7 +1195,7 @@ arrived => true from 0.6 to 0.7
 run: run1
 verdict: fail
 assertions: 0 passed, 1 failed, 0 unjudged, 0 not run
-fail: the convoy reaches the bridge: Not seen true within the limit of 1 sim seconds: false at each of 5 samples, the largest gap between them 0.257 sim seconds, 0 samples lost, the last at 1.036.
+fail: the convoy reaches the bridge: Not seen true within the limit of 1 sim seconds: false at each of 5 samples, the largest gap between them 0.261 sim seconds, 0 samples lost, the last at 1.036.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -1247,12 +1247,12 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 1,
       "result": "fail",
-      "detail": "Not seen true within the limit of 1 sim seconds: false at each of 5 samples, the largest gap between them 0.257 sim seconds, 0 samples lost, the last at 1.036.",
+      "detail": "Not seen true within the limit of 1 sim seconds: false at each of 5 samples, the largest gap between them 0.261 sim seconds, 0 samples lost, the last at 1.036.",
       "decided_at_sim_seconds": 1.036,
       "decided_at_wall_seconds": 1.036,
       "evaluations": 5,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 1.036,
       "log_end_byte": 90
     }
@@ -1267,6 +1267,185 @@ verdict file: convoy.verdict.json
 }
 ### EXIT ###
 1
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a true answer whose clock read is lost is kept, and a negative assertion does not pass on later false samples
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    false_for_sim_seconds: 2
+### SCENE ###
+arrived => clock-lost-after-true from 1 to 1.2
+### STDOUT ###
+run: run1
+verdict: incomplete
+assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
+unjudged: the convoy reaches the bridge: First seen true in an evaluation that ran between 0.775 and 11.03 sim seconds, and the limit is 2; it was last seen false at 0.522. Which side of the limit it turned true on is not known.
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "incomplete",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 0,
+    "unjudged": 1
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "8022a36f425d2eec832cba815c2d0429ee8d9ec4f04983f970fa9c0f35147772"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:11Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.255,
+    "judging": 11.036,
+    "preview_end": 0.509
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 11.289,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 5,
+    "samples_lost": 1
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "false_for_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "unjudged",
+      "detail": "First seen true in an evaluation that ran between 0.775 and 11.03 sim seconds, and the limit is 2; it was last seen false at 0.522. Which side of the limit it turned true on is not known.",
+      "decided_at_sim_seconds": 11.03,
+      "decided_at_wall_seconds": 11.03,
+      "evaluations": 4,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 10.512,
+      "last_false_at_sim_seconds": 0.522,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+the gap reported covers a stall during an evaluation that returned false
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    false_for_sim_seconds: 4
+### SCENE ###
+arrived => false at 1 jump 2
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "8b9e22d6717b2a0b3a053051aa13d90c03ff1b0ee86afca40d6d3c27f62d3114"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.255,
+    "judging": 2.07,
+    "preview_end": 0.509
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 4.323,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 9,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "false_for_sim_seconds",
+      "limit_sim_seconds": 4,
+      "result": "pass",
+      "detail": "False at each of 9 samples, the largest gap between them 2.261 sim seconds, 0 samples lost, through 4.064 sim seconds (the limit is 4).",
+      "decided_at_sim_seconds": 4.064,
+      "decided_at_wall_seconds": 2.064,
+      "evaluations": 9,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 2.261,
+      "last_false_at_sim_seconds": 4.064,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
 ### GAME ###
 mode eden, saves 1
 
@@ -1437,7 +1616,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 3.085,
       "evaluations": 12,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 0.741,
       "log_end_byte": 90
     }
@@ -1530,7 +1709,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 2.057,
       "evaluations": 8,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 1.807,
       "log_end_byte": 90
     }
@@ -1629,7 +1808,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 0.269,
       "evaluations": 2,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 0.008,
       "log_end_byte": 90
     },
@@ -1643,7 +1822,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.809,
       "evaluations": 7,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 1.558,
       "log_end_byte": 90
     }
@@ -1739,7 +1918,7 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
       "decided_at_wall_seconds": 31.519,
       "evaluations": 3,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 0.522,
       "log_end_byte": 90
     }
@@ -2011,7 +2190,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 0.779,
       "evaluations": 4,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 1.028,
+      "max_gap_sim_seconds": 1.044,
       "last_false_at_sim_seconds": 2.088,
       "log_end_byte": 90
     }
@@ -2266,7 +2445,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 0.269,
       "evaluations": 2,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 0.008,
       "log_end_byte": 90
     },
@@ -2280,7 +2459,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 1.809,
       "evaluations": 7,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
+      "max_gap_sim_seconds": 0.265,
       "last_false_at_sim_seconds": 1.558,
       "log_end_byte": 90
     }
@@ -2374,7 +2553,7 @@ verdict file: convoy.verdict.json
       "decided_at_wall_seconds": 0.741,
       "evaluations": 3,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.257,
+      "max_gap_sim_seconds": 0.261,
       "last_false_at_sim_seconds": 0.522,
       "log_end_byte": 90
     }

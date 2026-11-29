@@ -76,7 +76,7 @@ type answer struct {
 	// from and to bound the mission time, in seconds, in which the
 	// answer's special behavior applies.
 	from, to float64
-	// jumpSeconds moves the mission clock on when the script is evaluated,
+	// jumpSeconds moves the mission clock on, once, when the script is evaluated,
 	// as a slow frame would between two clock reads.
 	jumpSeconds float64
 }
@@ -148,6 +148,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			return func() { fake.Enter(protocol.Eden) }
 		case "cancel":
 			return cancelRun
+		case "replace-verdict":
+			return func() { write(verdictFile, "notes someone put here during the run\n") }
 		case "block-verdict":
 			// A directory where the verdict file was: the last replacement fails.
 			return func() {
@@ -251,6 +253,7 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		a, scripted := answers[script]
 		switch {
 		case scripted:
+
 		case strings.Contains(script, "productVersion"):
 			return value("STRING", `"Arma 3 fake"`)
 		default:
@@ -260,12 +263,20 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		within := now >= a.from && (a.to == 0 || now < a.to)
 		if within && a.jumpSeconds > 0 {
 			fake.Mission.Seconds += a.jumpSeconds
+			a.jumpSeconds = 0
+			answers[script] = a
 		}
 		switch a.kind {
 		case "true":
 			return value("BOOL", strconv.FormatBool(within))
 		case "false":
 			return value("BOOL", "false")
+		case "clock-lost-after-true":
+			// True in the range, and the clock read that follows is lost.
+			if within {
+				fake.Mission.LoseClockReads = 1
+			}
+			return value("BOOL", strconv.FormatBool(within))
 		case "lost":
 			// False, with the reply lost while the mission time is in range.
 			if within {
@@ -295,8 +306,11 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		for framesCtx.Err() == nil {
 			synctest.Wait()
 			frame.Lock()
+			// The game's clock moves while the command is at rest. Moved
+			// after the frame, it would race the command's reading of it
+			// on waking to the frame's reply.
+			fake.Clock.Advance(time.Millisecond)
 			fake.Frame()
-			frame.Unlock()
 			if mode, _ := fake.State(); mode == protocol.Preview {
 				for i := range events {
 					if events[i].act != nil && fake.Mission.Seconds >= events[i].atSeconds {
@@ -305,7 +319,7 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 					}
 				}
 			}
-			fake.Clock.Advance(time.Millisecond)
+			frame.Unlock()
 			time.Sleep(framePeriod)
 		}
 	}()

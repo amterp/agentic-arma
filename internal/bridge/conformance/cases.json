@@ -80,12 +80,12 @@
     }
   },
   {
-    "name": "mission time in a preview is a number",
+    "name": "mission time in a preview prints with three decimals as text",
     "wire": {
       "mode": "preview",
-      "script": "typeName time",
+      "script": "typeName (time toFixed 3)",
       "want_outcome": "completed",
-      "want_value": "\"SCALAR\""
+      "want_value": "\"STRING\""
     }
   },
   {
