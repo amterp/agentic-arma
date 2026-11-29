@@ -3,18 +3,27 @@
   "alias": "assert-on-a-mission",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38SmPP8C4",
+      "body": "Answered by a_38F1qHAvM: a win fires Ended and goes to the debriefing, a loss stays in the preview on display 58, and missionEnd tells which; tests assert on it with ends_within_sim_seconds and outcome.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795960284555
+    }
+  ],
   "created_at_millis": 1795915168834,
   "creator": "Alexander Terp",
   "description": "endMission leaves the preview, so a scenario test cannot observe that the mission ended, or how. Find what the debriefing exposes and let a test assert on the ending.",
   "effort": "s",
   "id": "a_389qk7SSl",
-  "position": "aU",
+  "position": "ZE",
   "provenance": "ai-proposed",
   "title": "Assert on a mission's own ending",
   "type": "research",
-  "updated_at_millis": 1795915168834,
+  "updated_at_millis": 1795960284573,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795915168834}
+    {"field":"column","value":"backlog-hi","at":1795915168834},
+    {"field":"column","value":"review","at":1795960284573}
   ]
 }

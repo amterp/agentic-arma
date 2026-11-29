@@ -3,18 +3,27 @@
   "alias": "held-samples-are",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "backlog-hi",
+  "column": "next",
+  "comments": [
+    {
+      "id": "c_38SmPb2LN",
+      "body": "Agent-approved: a defect in how a test is judged; no new interface.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795960284670
+    }
+  ],
   "created_at_millis": 1795935874395,
   "creator": "Alexander Terp",
   "description": "A previous round's held samples count whenever a read of the ending did not find the mission ended, including when the read failed; the design says only once a read finds the mission running. A teardown answer could be counted when an ending read fails just as the mission ends. Touches every assertion kind.",
   "effort": "s",
   "id": "a_38IXOBmS3",
-  "position": "aq",
-  "provenance": "ai-proposed",
+  "position": "a9",
+  "provenance": "agent-approved",
   "title": "Held samples are counted after a failed ending read",
   "type": "bug",
-  "updated_at_millis": 1795935874395,
+  "updated_at_millis": 1795960284683,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795935874395}
+    {"field":"column","value":"backlog-hi","at":1795935874395},
+    {"field":"column","value":"next","at":1795960284591}
   ]
 }

@@ -6,13 +6,19 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "backlog-hi",
+  "column": "review",
   "comments": [
     {
       "id": "c_386h2O78F",
       "body": "Conformance half built: 'aarma game-suite' launches the game, runs every wire case through the same code the fake's test uses, writes a verdict file in every outcome and stops the game it started. On the real game over ssh: pass, 25 of 25 runnable cases. The corpus holds 29 wire cases, 5 engine cases and 31 observations. Scenario fixtures remain, and wait on scenario tests.",
       "author": "Alexander Terp",
       "created_at_millis": 1795907645925
+    },
+    {
+      "id": "c_38SmPMRfi",
+      "body": "Scenario half built: the suite's lap now runs a scenario test on its fixture (aarma test) and slot steps for triggers, roles, mission settings and crew; at 78661ca the real game gave 214 passed, 0 failed, lap pass.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795960284523
     }
   ],
   "created_at_millis": 1795894086006,
@@ -20,14 +26,15 @@
   "description": "Run over ssh with nobody at the desk: start the game, wait for the bridge, run the conformance cases and scenario fixtures, write a verdict file, stop the game. Reports clearly, and fails, when there is no desktop session or Steam is not running. It is occasional and observational, not a gate (docs/testing.md): its output feeds the fake game and the conformance cases.",
   "effort": "l",
   "id": "a_3810HYUMD",
-  "position": "aJ",
+  "position": "ZF",
   "provenance": "approved",
   "title": "Game suite: one command runs conformance and scenarios in the real game",
   "type": "feature",
-  "updated_at_millis": 1795907645936,
+  "updated_at_millis": 1795960284542,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795894086006},
     {"field":"column","value":"in-progress","at":1795905888109},
-    {"field":"column","value":"backlog-hi","at":1795907645936}
+    {"field":"column","value":"backlog-hi","at":1795907645936},
+    {"field":"column","value":"review","at":1795960284542}
   ]
 }
