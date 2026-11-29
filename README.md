@@ -24,7 +24,8 @@ otherwise. The linked page has the measurement.
 | Start a mission from nothing: one playable soldier on a named terrain | `workspace new` | VR and Stratis ([testing](docs/testing.md#generated-missions)) |
 | Read Eden's scene and place, edit, delete, group and route entities, each write read back | `scene`, `place`, `edit`, `delete`, `group`, `waypoint` | [Design: Eden entities](docs/design.md#the-laps-operations-in-the-game) |
 | Preview the saved revision, and say which revision ran | `preview` | [The warm lap](docs/lap.md) |
-| Run a scenario test and get a verdict | `test` | One passing test at four times speed ([scenario tests](docs/scenario-tests.md#what-has-not-been-checked)); failing and unjudged runs on the fake game only |
+| Run a scenario test and get a verdict, with the script errors logged during it | `test` | Passing tests at four times speed, and a test that must fail failing ([scenario tests](docs/scenario-tests.md#what-has-not-been-checked)); unjudged runs on the fake game only |
+| Assert that the mission ends as a named ending, as a win or a loss | `test` | A win, a loss and a wrong-ending control ([scenario tests](docs/scenario-tests.md#assert-how-the-mission-ends)) |
 | Look up the modset's classes, a terrain's named places and the game's functions | `dump`, `find`, `classes`, `terrain`, `functions` | [Design: game data](docs/design.md#game-data-in-the-game) |
 | Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
