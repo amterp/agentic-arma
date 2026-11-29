@@ -133,6 +133,13 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		act       func()
 	}
 	var events []timed
+	number := func(text string) float64 {
+		value, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
 	event := func(words []string) func() {
 		switch words[0] {
 		case "pause":
@@ -171,6 +178,32 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 					syncDuringRun = "sync during the run: " + err.Error()
 				}
 			}
+		case "log-error", "log-unfinished-error":
+			// What the game writes to its report for an undefined variable,
+			// whole or cut off before its last line.
+			block := " 1:02:03 Error in expression <logCheckValue = 1 + undefinedValue;>\r\n" +
+				" 1:02:03   Error position: <undefinedValue;>\r\n"
+			if words[0] == "log-error" {
+				block += " 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n" +
+					" 1:02:03 File init.sqf, line 1\r\n"
+			}
+			times := 1
+			if len(words) > 1 {
+				times = int(number(words[1]))
+			}
+			return func() {
+				report, err := os.OpenFile(filepath.Join(root, "profile", "arma3_2000-01-01.rpt"), os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				defer report.Close()
+				if _, err := report.WriteString(strings.Repeat(block, times)); err != nil {
+					t.Error(err)
+				}
+			}
+		case "new-report":
+			return func() { write(filepath.Join(root, "profile", "arma3_2000-01-02.rpt"), "log line\n") }
 		case "write-into-mission":
 			return func() { write(filepath.Join(missionDir, "init.sqf"), "hint 'changed';\n") }
 		case "replace-verdict":
@@ -188,13 +221,6 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		}
 		t.Fatalf("unknown event %q", strings.Join(words, " "))
 		return nil
-	}
-	number := func(text string) float64 {
-		value, err := strconv.ParseFloat(text, 64)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return value
 	}
 	for _, line := range c.List("SCENE") {
 		if script, behavior, found := strings.Cut(line, " => "); found {

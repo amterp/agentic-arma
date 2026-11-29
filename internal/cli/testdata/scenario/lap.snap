@@ -84,7 +84,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -583,6 +588,17 @@ verdict file: convoy.verdict.json
       "samples_lost": 0
     }
   ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
   "preview_end": "nothing to end; the game is in the editor"
 }
 ### EXIT ###
@@ -655,6 +671,17 @@ aarma test: a preview may have started and was left alone. Check `aarma status` 
       "samples_lost": 0
     }
   ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
   "preview_end": "not attempted: a preview may be running that this run cannot identify as its own"
 }
 ### EXIT ###
@@ -750,7 +777,12 @@ aarma test: the preview this run started was not ended: the game is in preview 2
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent"
@@ -849,7 +881,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1405,7 +1442,18 @@ verdict file: convoy.verdict.json
       "evaluations": 0,
       "samples_lost": 0
     }
-  ]
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  }
 }
 ### EXIT ###
 3
@@ -1498,7 +1546,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1591,7 +1644,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1830,7 +1888,12 @@ HEMTT may download its own reference data.
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1914,7 +1977,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2012,7 +2080,12 @@ aarma test: the preview this run started was not ended: another game process ans
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "not ended: another game process answers where the preview was started. Nothing was sent"
@@ -2107,7 +2180,12 @@ aarma test: the preview this run started was not confirmed ended: the game chang
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "not confirmed ended: the game changed state since the command read it; nothing was sent"
@@ -2234,7 +2312,18 @@ verdict file: convoy.verdict.json
       "evaluations": 0,
       "samples_lost": 0
     }
-  ]
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  }
 }
 ### EXIT ###
 3

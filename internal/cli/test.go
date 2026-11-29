@@ -172,6 +172,15 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if record.PreviewEnd != "" {
 		fmt.Fprintf(stdout, "preview: %s\n", record.PreviewEnd)
 	}
+	if record.Log != nil && record.Log.ScriptErrors != nil {
+		logged, read := record.Log.ScriptErrors, fmt.Sprintf("%s log --errors --file %s --from-byte %d", name, record.Log.File, *record.Log.StartByte)
+		switch {
+		case !logged.Complete:
+			fmt.Fprintf(stdout, "log: the game's log was not read whole for script errors (%s). Script errors found in what was read: %d. The verdict does not count them. Read: %s\n", logged.IncompleteReason, logged.Count, read)
+		case logged.Count > 0:
+			fmt.Fprintf(stdout, "log: script errors the game logged during the run: %d. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: %s\n", logged.Count, read)
+		}
+	}
 	if writeErr == nil {
 		fmt.Fprintf(stdout, "verdict file: %s\n", verdictPath)
 	}
@@ -259,6 +268,10 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	if saved.RevisionSHA256, err = mission.Revision(ctx); err != nil {
 		return "the mission's files could not be digested after the save: " + err.Error() + ". No preview was started", ""
 	}
+	// The log range opens before the preview starts, so it holds what
+	// init.sqf logs.
+	logEnd := c.openLog(deps, record)
+	defer func() { closeLog(context.WithoutCancel(ctx), deps, record.Log, logEnd) }()
 	preview, started, ran, err := previewOf(ctx, deps, saved, previewDriver.Expecting(state), editor)
 	record.SecondsTaken.PreviewStart = took(began)
 	if err != nil {
@@ -281,7 +294,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		reason = "the addon in the game did not say that this run's request started the preview, so nothing was set up or judged"
 	default:
 		record.PreviewOrigin = started.Origin
-		reason = c.judge(ctx, deps, bridge, preview, test, record)
+		reason = c.judge(ctx, deps, bridge, preview, test, record, logEnd)
 	}
 
 	if started.Serial != 0 {
@@ -331,33 +344,97 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	return reason, revisionProblem
 }
 
-// judge reads what identifies the run (the game's version, where its log
-// stands) and judges the assertions in the preview.
-func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client.Client, preview client.Status, test scenario.Test, record *scenario.Record) string {
-	pin := client.PinOf(preview)
-	if reply, err := bridge.Exec(ctx, client.Target{PID: pin.PID, Timeout: 10 * time.Second, Pin: &pin}, client.ProductVersionScript); err == nil && reply.Value != nil {
-		record.GameVersion = strings.Trim(*reply.Value, `"`)
-	}
+// logPosition is the game's newest report and its size now, or no size when
+// the log cannot be found.
+type logPosition func() (file string, sizeBytes *int64)
 
-	// The log is evidence. Without it the assertions are judged all the same.
+// openLog starts the record's log range at the end of the game's log. The
+// log is evidence: without it the run goes on all the same.
+func (c testCommand) openLog(deps Dependencies, record *scenario.Record) logPosition {
 	record.Log = &scenario.LogRecord{}
-	logEnd := func() (string, *int64) { return "", nil }
 	profileDir, _, _, err := resolveProfileDir(deps, *c.profile, false)
 	if err == nil {
 		_, _, err = gamelog.End(profileDir)
 	}
 	if err != nil {
 		record.Log.Unavailable = err.Error()
-	} else {
-		logEnd = func() (string, *int64) {
-			file, size, err := gamelog.End(profileDir)
-			if err != nil {
-				return "", nil
-			}
-			return file, &size
+		return func() (string, *int64) { return "", nil }
+	}
+	logEnd := func() (string, *int64) {
+		file, size, err := gamelog.End(profileDir)
+		if err != nil {
+			return "", nil
 		}
-		record.Log.ProfileDir = profileDir
-		record.Log.File, record.Log.StartByte = logEnd()
+		return file, &size
+	}
+	record.Log.ProfileDir = profileDir
+	record.Log.File, record.Log.StartByte = logEnd()
+	return logEnd
+}
+
+const (
+	logPageEntries = 100
+	// logSettleLimit is how long closeLog waits for the game to finish an
+	// error it is in the middle of writing.
+	logSettleLimit = 2 * time.Second
+	logSettlePoll  = 250 * time.Millisecond
+)
+
+// closeLog reads the range for script errors and ends it where the reading
+// stopped, so the errors recorded are the errors in the range.
+func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, logEnd logPosition) {
+	if log.StartByte == nil {
+		return
+	}
+	found := &scenario.LogErrors{Entries: []scenario.LogEntry{}}
+	log.ScriptErrors = found
+	from, omittedBytes := *log.StartByte, int64(0)
+	var waited time.Duration
+	for {
+		var page gamelog.Page
+		err := gamelog.Read(ctx, gamelog.Options{ProfileDir: log.ProfileDir, FileName: log.File, Errors: true,
+			FromByte: &from, Limit: logPageEntries}, nil, func(read gamelog.Page) error { page = read; return nil })
+		if err != nil {
+			log.EndByte = &from
+			found.IncompleteReason = fmt.Sprintf("the report could not be read from byte %d: %v", from, err)
+			return
+		}
+		for _, entry := range page.Entries {
+			found.Add(entry.StartByte, entry.EndByte, entry.Text)
+		}
+		omittedBytes += page.OmittedBytes
+		stuck := page.More && page.NextByte == from
+		if page.More && !stuck {
+			from = page.NextByte
+			continue
+		}
+		if page.Pending && waited < logSettleLimit && deps.Clock.Sleep(ctx, logSettlePoll) == nil {
+			from, waited = page.NextByte, waited+logSettlePoll
+			continue
+		}
+		log.EndByte = &page.NextByte
+		file, _ := logEnd()
+		switch {
+		case stuck:
+			found.IncompleteReason = fmt.Sprintf("the reader could not get past byte %d of the report", from)
+		case page.Pending:
+			found.IncompleteReason = fmt.Sprintf("the game was still writing an entry at byte %d", page.NextByte)
+		case omittedBytes > 0:
+			found.IncompleteReason = fmt.Sprintf("%d bytes of lines too long to read were skipped", omittedBytes)
+		case file != "" && file != log.File:
+			log.EndFile = file
+			found.IncompleteReason = fmt.Sprintf("the game moved on to another report, %s, which was not read", file)
+		}
+		found.Complete = found.IncompleteReason == ""
+		return
+	}
+}
+
+// judge reads the game's version and judges the assertions in the preview.
+func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client.Client, preview client.Status, test scenario.Test, record *scenario.Record, logEnd logPosition) string {
+	pin := client.PinOf(preview)
+	if reply, err := bridge.Exec(ctx, client.Target{PID: pin.PID, Timeout: 10 * time.Second, Pin: &pin}, client.ProductVersionScript); err == nil && reply.Value != nil {
+		record.GameVersion = strings.Trim(*reply.Value, `"`)
 	}
 
 	began := deps.Clock.Now()
@@ -366,12 +443,6 @@ func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client
 		LogEndByte: func() *int64 { _, size := logEnd(); return size },
 	}, record)
 	record.SecondsTaken.Judging = float64(deps.Clock.Now().Sub(began).Milliseconds()) / 1000
-	if file, size := logEnd(); size != nil {
-		record.Log.EndByte = size
-		if file != record.Log.File {
-			record.Log.EndFile = file
-		}
-	}
 	if reason == "" && record.Judging != nil {
 		reason = record.Judging.EndedEarly
 	}

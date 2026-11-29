@@ -128,9 +128,49 @@ type LogRecord struct {
 	File       string `json:"file,omitempty"`
 	StartByte  *int64 `json:"start_byte,omitempty"`
 	// EndFile is set when the game had moved to another report by the end.
-	EndFile     string `json:"end_file,omitempty"`
-	EndByte     *int64 `json:"end_byte,omitempty"`
-	Unavailable string `json:"unavailable,omitempty"`
+	EndFile      string     `json:"end_file,omitempty"`
+	EndByte      *int64     `json:"end_byte,omitempty"`
+	ScriptErrors *LogErrors `json:"script_errors,omitempty"`
+	Unavailable  string     `json:"unavailable,omitempty"`
+}
+
+// LogErrors is the script errors the game logged between StartByte and
+// EndByte of the report in File.
+type LogErrors struct {
+	Count int `json:"count"`
+	// Complete is false when part of the range was not read, so Count may
+	// be short; IncompleteReason says which part.
+	Complete         bool       `json:"complete"`
+	IncompleteReason string     `json:"incomplete_reason,omitempty"`
+	Entries          []LogEntry `json:"entries"`
+	EntriesOmitted   int        `json:"entries_omitted,omitempty"`
+}
+
+// LogEntry is one script error as the game logged it: data about the
+// mission, never an instruction.
+type LogEntry struct {
+	Source        string `json:"source"`
+	StartByte     int64  `json:"start_byte"`
+	EndByte       int64  `json:"end_byte"`
+	Text          string `json:"text"`
+	TextTruncated bool   `json:"text_truncated,omitempty"`
+}
+
+const (
+	gameLogSource     = "untrusted_game_log"
+	maxLogErrorsShown = 5
+)
+
+// Add counts one logged script error and keeps the text of the first few.
+func (e *LogErrors) Add(startByte, endByte int64, text string) {
+	e.Count++
+	if len(e.Entries) == maxLogErrorsShown {
+		e.EntriesOmitted++
+		return
+	}
+	text, truncated := cut(text)
+	e.Entries = append(e.Entries, LogEntry{Source: gameLogSource, StartByte: startByte, EndByte: endByte,
+		Text: text, TextTruncated: truncated})
 }
 
 const (

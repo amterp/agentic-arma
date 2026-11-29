@@ -105,7 +105,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -216,7 +221,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -321,7 +331,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -426,7 +441,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -530,7 +550,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -627,7 +652,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -725,7 +755,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -824,7 +859,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -917,7 +957,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1010,7 +1055,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1103,7 +1153,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1195,7 +1250,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1286,7 +1346,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1379,7 +1444,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1471,7 +1541,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1562,7 +1637,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1658,7 +1738,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1753,7 +1838,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1868,7 +1958,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -1966,7 +2061,12 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "not confirmed ended: read bridge hello: context canceled"
@@ -2065,7 +2165,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2150,7 +2255,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2244,7 +2354,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2323,7 +2438,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2403,7 +2523,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2519,7 +2644,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2615,7 +2745,12 @@ verdict file: convoy.verdict.json
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
     "start_byte": 90,
-    "end_byte": 90
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
   },
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
@@ -2708,5 +2843,640 @@ verdict file: convoy.verdict.json
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a script error logged while the preview starts is counted in a passing verdict
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true
+after preview_start log-error
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.014,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 303
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 303,
+    "script_errors": {
+      "count": 1,
+      "complete": true,
+      "entries": [
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 90,
+          "end_byte": 303,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        }
+      ]
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+script errors logged during judging and while the preview ends are counted
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 5
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true at 2
+at 1 log-error
+after mission_end log-error
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: script errors the game logged during the run: 2. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "74acff91f1865b3a84e7e5cf1b734b4c13b996ae34cc266da8fe4a6b3ccb2b12"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 1.813,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.068,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 8,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 5,
+      "result": "pass",
+      "detail": "Seen true at 1.807 sim seconds, within the limit of 5.",
+      "decided_at_sim_seconds": 1.807,
+      "decided_at_wall_seconds": 1.807,
+      "evaluations": 8,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.261,
+      "last_false_at_sim_seconds": 1.55,
+      "log_end_byte": 303
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 516,
+    "script_errors": {
+      "count": 2,
+      "complete": true,
+      "entries": [
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 90,
+          "end_byte": 303,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        },
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 303,
+          "end_byte": 516,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        }
+      ]
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+only the first logged script errors are kept, and all are counted
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true
+after preview_start log-error 7
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: script errors the game logged during the run: 7. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.014,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 1581
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 1581,
+    "script_errors": {
+      "count": 7,
+      "complete": true,
+      "entries": [
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 90,
+          "end_byte": 303,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        },
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 303,
+          "end_byte": 516,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        },
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 516,
+          "end_byte": 729,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        },
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 729,
+          "end_byte": 942,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        },
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 942,
+          "end_byte": 1155,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        }
+      ],
+      "entries_omitted": 2
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a script error the game has not finished writing leaves the log's count incomplete
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true
+after preview_start log-error
+after mission_end log-unfinished-error
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: the game's log was not read whole for script errors (the game was still writing an entry at byte 303). Script errors found in what was read: 1. The verdict does not count them. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.014,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 303
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 303,
+    "script_errors": {
+      "count": 1,
+      "complete": false,
+      "incomplete_reason": "the game was still writing an entry at byte 303",
+      "entries": [
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 90,
+          "end_byte": 303,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        }
+      ]
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a report the game starts during the run is named and not read
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true
+at 0 new-report
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: the game's log was not read whole for script errors (the game moved on to another report, arma3_2000-01-02.rpt, which was not read). Script errors found in what was read: 0. The verdict does not count them. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.014,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 9
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_file": "arma3_2000-01-02.rpt",
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": false,
+      "incomplete_reason": "the game moved on to another report, arma3_2000-01-02.rpt, which was not read",
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a preview that does not start still records the log range
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+preview-does-not-start
+after preview_start log-error
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the preview did not start: the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+preview: nothing to end; the game is in the editor
+log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the preview did not start: the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:01:29Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 89.755,
+    "judging": 0,
+    "preview_end": 0.001
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 303,
+    "script_errors": {
+      "count": 1,
+      "complete": true,
+      "entries": [
+        {
+          "source": "untrusted_game_log",
+          "start_byte": 90,
+          "end_byte": 303,
+          "text": " 1:02:03 Error in expression \u003clogCheckValue = 1 + undefinedValue;\u003e\r\n 1:02:03   Error position: \u003cundefinedValue;\u003e\r\n 1:02:03   Error Undefined variable in expression: undefinedvalue\r\n 1:02:03 File init.sqf, line 1"
+        }
+      ]
+    }
+  },
+  "preview_end": "nothing to end; the game is in the editor"
+}
+### EXIT ###
+3
 ### GAME ###
 mode eden, saves 1
