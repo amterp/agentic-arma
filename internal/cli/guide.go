@@ -19,7 +19,7 @@ func registerGuide(root *ra.Cmd, stdout io.Writer) guideCommand {
 	return guideCommand{
 		used: must(root.RegisterCmd(cmd)),
 		topic: must(ra.NewString("topic").SetOptional(true).
-			SetEnumConstraint([]string{"workspace", "build", "preview", "test", "recover", "all"}).
+			SetEnumConstraint([]string{"workspace", "lookup", "build", "preview", "test", "recover", "all"}).
 			SetUsage("Which section to print. Omit to see the workflow and topic list.").Register(cmd)),
 	}
 }
