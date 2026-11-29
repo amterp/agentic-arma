@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "workflow",
   "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38F2pA97H",
+      "body": "Approved by the integrator under the owner's instruction to drive version one toward what a good mission needs: it adds a record field and an assertion, which an agent may not approve alone; the owner is told in the morning summary.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795927549645
+    }
+  ],
   "created_at_millis": 1795927511897,
   "creator": "Alexander Terp",
   "description": "Seen in the scenario trial: both tests showed only that the ending function was called. The agent shortened a false_for window because it could not know when the ending would close the preview, and polled status by hand for the debriefing. A verdict that records that the game went to a debriefing and which ending it shows, and an assertion on it, would close the gap. Supersedes the narrower card about the ending's name in status.",
@@ -13,7 +21,7 @@
   "provenance": "approved",
   "title": "A test cannot show that an ending closed the mission, or which ending",
   "type": "feature",
-  "updated_at_millis": 1795927511897,
+  "updated_at_millis": 1795927549645,
   "history": [
     {"field":"column","value":"in-progress","at":1795927511897}
   ]
