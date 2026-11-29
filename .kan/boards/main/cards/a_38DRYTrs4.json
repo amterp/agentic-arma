@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "check-exits-nonzero",
+  "alias_explicit": false,
+  "area": "offline",
+  "column": "backlog-hi",
+  "created_at_millis": 1795923733736,
+  "creator": "Alexander Terp",
+  "description": "A caller has to parse the findings line to tell 'nothing wrong, class names not checked' from a real finding.",
+  "effort": "xs",
+  "id": "a_38DRYTrs4",
+  "position": "ac",
+  "provenance": "ai-proposed",
+  "title": "check exits nonzero when only class names went unchecked",
+  "type": "enhancement",
+  "updated_at_millis": 1795923733736,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795923733736}
+  ]
+}

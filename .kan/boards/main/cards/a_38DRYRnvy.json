@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "a-verdict-s-log",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795923733714,
+  "creator": "Alexander Terp",
+  "description": "A scenario test's verdict records a log range that begins once the preview is running, so 'aarma log --from-byte \u003cstart_byte\u003e' and the test's own error report miss a script error raised while init.sqf ran. Start the range before the preview starts.",
+  "effort": "s",
+  "id": "a_38DRYRnvy",
+  "position": "aA",
+  "provenance": "agent-approved",
+  "title": "A verdict's log range starts after init.sqf has run",
+  "type": "bug",
+  "updated_at_millis": 1795923733714,
+  "history": [
+    {"field":"column","value":"next","at":1795923733714}
+  ]
+}
