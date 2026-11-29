@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/agentic-arma/internal/winfs"
@@ -98,12 +99,14 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 		return fmt.Errorf("read last launch: %w", err)
 	}
 	p.record = record
-	profile := gamelog.ProfilePath(local, false)
-	if err := p.scanProfile(profile); err != nil {
-		return err
+	profiles := []string{gamelog.ProfilePath(local, false), gamelog.PlayProfilePath(local)}
+	if record != nil && record.ManagedProfile && !slices.ContainsFunc(profiles, func(profile string) bool { return sameDir(profile, record.ReportDir) }) {
+		profiles = append(profiles, record.ReportDir)
 	}
-	if record != nil && record.ManagedProfile && !sameDir(profile, record.ReportDir) {
-		return p.scanProfile(record.ReportDir)
+	for _, profile := range profiles {
+		if err := p.scanProfile(profile); err != nil {
+			return err
+		}
 	}
 	return nil
 }

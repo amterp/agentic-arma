@@ -34,7 +34,8 @@ func TestLogUsesLastAcceptedLaunch(t *testing.T) {
 	second := filepath.Join(root, "second profile")
 	own := filepath.Join(root, "local", "Arma 3")
 	fallback := filepath.Join(root, "local", "aarma", "profile")
-	for dir, content := range map[string]string{custom: "first\n", second: "second\n", own: "own\n", fallback: "fallback\n"} {
+	play := filepath.Join(root, "local", "aarma", "play-profile")
+	for dir, content := range map[string]string{custom: "first\n", second: "second\n", own: "own\n", fallback: "fallback\n", play: "play\n"} {
 		writeWorkspaceFile(t, dir, "fixture.RPT", content)
 	}
 	run := func(code int, args ...string) string {
@@ -81,6 +82,12 @@ func TestLogUsesLastAcceptedLaunch(t *testing.T) {
 	run(0, "launch", "--own-profile")
 	if page := log(); page.ProfileDir != own || page.Launch == nil || page.Launch.PID != 43 {
 		t.Fatalf("own-profile launch: %+v", page)
+	}
+	host.taskRan = false
+	host.appears = startedProcess(root, 44)
+	run(0, "launch", "--play")
+	if page := log(); page.ProfileDir != play || page.Launch == nil || page.Launch.PID != 44 {
+		t.Fatalf("play launch: %+v", page)
 	}
 }
 

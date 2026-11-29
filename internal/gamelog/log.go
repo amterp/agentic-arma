@@ -73,6 +73,14 @@ func ProfilePath(localAppData string, ownProfile bool) string {
 	return filepath.Join(localAppData, "aarma", "profile")
 }
 
+// PlayProfilePath is the profile aarma uses when a person launches the
+// game to play it at full size. It is kept apart from the windowed
+// profile because the game fixes a profile's aspect ratio and interface
+// area when it creates the profile, for the size of that first window.
+func PlayProfilePath(localAppData string) string {
+	return filepath.Join(localAppData, "aarma", "play-profile")
+}
+
 func ValidFileName(name string) bool {
 	return filepath.IsLocal(name) && !strings.ContainsAny(name, "/\\:\x00") &&
 		strings.EqualFold(filepath.Ext(name), ".rpt")

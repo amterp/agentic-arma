@@ -104,6 +104,83 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 
 ### TITLE ###
+launch to play starts at full size in the play profile
+### ARGS ###
+launch
+--play
+--allow-original-mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 2
+### STDOUT ###
+Started the game.
+stage: bridge ready (mode eden, after 1.0 seconds)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/local/aarma/play-profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch to play keeps a profile directory it is given
+### ARGS ###
+launch
+--play
+--profile-dir
+my profile
+### HOST ###
+game appears 42 1 0
+### STDOUT ###
+Started the game.
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/my profile"
+mission: none (main menu)
+profile: <ROOT>/my profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/my profile"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch to play with the player's own profile passes no profile argument
+### ARGS ###
+launch
+--play
+--own-profile
+### HOST ###
+game appears 42 1 0
+### STDOUT ###
+Started the game.
+stage: process but no bridge (not waited for: the bridge does not serve at the main menu)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma"
+mission: none (main menu)
+profile: the player's own
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
 launch takes the game directory from the flag
 ### ARGS ###
 launch
@@ -755,6 +832,7 @@ Arguments:
       --bridge-wait-seconds int   How long to wait, once the process is up, for the bridge to answer. Range: [1, 600] (default 120)
       --mod strs                  (optional) A further mod directory to load. Repeatable. No other mod is loaded.
       --own-profile               Use the player's own profile and settings.
+      --play                      For a person who will play: start at the monitor's full size, not in a window, in aarma's play profile unless --profile-dir or --own-profile names another.
 
 Global options:
   -h, --help   Print usage string.

@@ -1,7 +1,7 @@
 id = "launch-defaults"
 question = "Which mods, profile and game arguments does `aarma launch` use?"
 tags = ["cli"]
-paths = ["internal/game/launch.go", "internal/cli/launch.go"]
+paths = ["internal/game/launch.go", "internal/cli/launch.go", "internal/gamelog/log.go"]
 
 [[revisions]]
 id = "t5h14npv"
@@ -13,3 +13,22 @@ reversibility = "two-way"
 answer = "By default only the bridge mod loads and the game uses a profile directory of the CLI's own, kept between launches. --mod adds mods, --profile-dir moves the profile and --own-profile uses the player's. The CLI builds every argument (-noPause, -window, -noSplash, the mods, the profile, and with a mission -skipIntro and its mission.sqm); raw game arguments cannot be passed, and a path containing ';', '\"' or '%' is refused."
 why = "A test run needs a clean, repeatable game and must not change the player's settings, while a scenario author needs their own mods, so the clean case is the default and the author opts in. A raw-argument flag cannot be made safe by forbidding some arguments: the game reads more from a file with -par, and others select multiplayer hosting, which the project rules out. Typed flags are added as needs appear. The refused characters are the game's mod separator, the quote that ends an argument, and the sign Task Scheduler expands in an action."
 review = "A product choice about what a scenario author gets by default; made without the owner."
+
+[[revisions]]
+id = "ch6f3j43"
+base = "t5h14npv"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+By default only the bridge mod loads and the game uses a profile directory of the CLI's own, kept between launches. --mod adds mods, --profile-dir moves the profile and --own-profile uses the player's. The CLI builds every argument (-noPause, -window, -noSplash, the mods, the profile, and with a mission -skipIntro and its mission.sqm); raw game arguments cannot be passed, and a path containing ';', '"' or '%' is refused. launch --play, for a person who will play, leaves out -window and by default uses a second profile directory of the CLI's own, play-profile beside the first; --profile-dir and --own-profile still choose the profile with it. Launches without --play keep -window. The CLI writes nothing into either profile's settings.
+'''
+why = '''
+A test run needs a clean, repeatable game and must not change the player's settings, while a scenario author needs their own mods, so the clean case is the default and the author opts in. A raw-argument flag cannot be made safe by forbidding some arguments: the game reads more from a file with -par, and others select multiplayer hosting, which the project rules out. Typed flags are added as needs appear. The refused characters are the game's mod separator, the quote that ends an argument, and the sign Task Scheduler expands in an action.
+
+Play: measured on game 2.22 with a 3440x1440 monitor, reading getResolution through exec. With -window the game always opens a window at Arma3.cfg's winWidth by winHeight (1024x768 by default), whatever displayMode the profile records, and does not rewrite displayMode. Without it the game uses displayMode, and a new profile starts in exclusive full screen (displayMode=0) at the monitor's resolution and refresh. The game sets a profile's aspect ratio (fovTop, fovLeft) and interface area (uiTopLeftX to uiBottomRightY, IGUIScale, in <name>.Arma3Profile) when it creates the profile, for that first run's size, and keeps them when the resolution changes: a profile made windowed and launched full size ran at 3440x1440 with aspect 1.33 and interface size 0.85, its interface a 4:3 area in the middle; a new profile launched full size had aspect 2.39 and size 0.55. After a switch to full screen in the options, the same profile launched with -window drew aspect 2.39 into a 1024x768 window. So one profile cannot serve both, and a second managed profile, never launched windowed, gives a person the right size and interface from the first frame with no write to the game's settings files. Writing those settings would add a kind of profile write the Trust rules do not allow and parse the game's config format in Go; copying the player's own profile would copy whatever aspect it was made with (on the measured machine, a different monitor's). -x, -y, -posX and -posY set the window's size and position, and the game saves them, but not the aspect or interface. Agent launches stay windowed so that a launch over ssh does not take over the desktop of someone using the machine. In exclusive full screen, exec answered and stop closed the game normally.
+'''
+change = "Adds launch --play, which leaves out -window and uses a second managed profile, after a launch meant for a person to play opened a 1024x768 window and the interface stayed a 4:3 area once switched to full screen."
+review = "Adds a flag and a second managed profile directory, chosen from one machine's measurements without the owner; also confirms that agent launches stay windowed."

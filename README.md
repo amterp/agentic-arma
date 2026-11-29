@@ -210,11 +210,22 @@ may still hold are kept. While Eden could save, a matching selected revision alo
 not qualify an old copy for plain apply.
 
 The result reports eligible or reclaimed file bytes. Windows can hold an old copy open until
-the game exits. Prune checks for junctions in aarma's default profile and the managed profile
-from its latest launch. Junctions left in older custom profiles may need manual cleanup.
+the game exits. Prune checks for junctions in aarma's default and play profiles and the managed
+profile from its latest launch. Junctions left in older custom profiles may need manual cleanup.
 
 `aarma launch` opens a workspace by name or by its active mission path. To look at a mission
 outside the workspace root, pass `--allow-original-mission` with its path.
+
+To play a scenario yourself, add `--play`: the game starts at your monitor's full size instead
+of in a 1024x768 window, in a profile aarma keeps for playing, `%LOCALAPPDATA%/aarma/play-profile`.
+Its first launch starts in exclusive full screen; a display mode you choose in the game's options
+is kept for later `--play` launches. Agent launches without the flag stay windowed and keep their
+own profile, because the game fixes a profile's aspect ratio and interface size for the window it
+first ran in.
+
+```sh
+aarma launch --play --workspace demo
+```
 
 ### Read and edit the Eden scene
 

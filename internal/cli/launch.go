@@ -67,9 +67,9 @@ func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
 
 type launchCommand struct {
 	launchFlags
-	used, ownProfile, allowOriginalMission *bool
-	mission, workspaceName, workspaceRoot  *string
-	mods                                   *[]string
+	used, ownProfile, play, allowOriginalMission *bool
+	mission, workspaceName, workspaceRoot        *string
+	mods                                         *[]string
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
@@ -89,6 +89,8 @@ func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
 			SetUsage("A further mod directory to load. Repeatable. No other mod is loaded.").Register(cmd)),
 		ownProfile: must(ra.NewBool("own-profile").
 			SetUsage("Use the player's own profile and settings.").Register(cmd)),
+		play: must(ra.NewBool("play").
+			SetUsage("For a person who will play: start at the monitor's full size, not in a window, in aarma's play profile unless --profile-dir or --own-profile names another.").Register(cmd)),
 	}
 }
 
@@ -103,7 +105,7 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 		return exitUsage
 	}
 	options := command.options(deps)
-	options.Mission, options.Mods, options.OwnProfile = *command.mission, *command.mods, *command.ownProfile
+	options.Mission, options.Mods, options.OwnProfile, options.Play = *command.mission, *command.mods, *command.ownProfile, *command.play
 	var selected workspace.Mission
 	var active workspace.ActiveMission
 	if options.Mission != "" || *command.workspaceName != "" {

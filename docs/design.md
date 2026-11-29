@@ -81,6 +81,30 @@ file, and some select multiplayer hosting. For a mission, `launch` requires an a
 workspace copy by default. `--workspace` names a workspace directly and `--allow-original-mission`
 permits an external mission path.
 
+`launch --play` is for a person who will play the scenario. It leaves out `-window` and uses a
+second profile directory of the CLI's own, `play-profile` beside the default one. With `-window`
+the game always opens a window at the profile's saved window size, 1024x768 by default, whatever
+display mode the profile records. Without it the game uses the profile's display mode, and a new
+profile starts in exclusive full screen at the monitor's resolution. The second profile is needed
+because the game fixes a profile's aspect ratio (`fovTop`, `fovLeft`) and interface area
+(`uiTopLeftX` to `uiBottomRightY`, `IGUIScale`) when it creates the profile, for the size of that
+first run, and keeps them when the resolution changes later. Measured on a 3440x1440 monitor:
+
+| Profile | `-window` | Resolution | Aspect | Interface size |
+|---|---|---|---|---|
+| New | yes | 1024x768 | 1.33 | 0.85 |
+| The one the row above created | no | 3440x1440 | 1.33 | 0.85 |
+| New | no | 3440x1440 | 2.39 | 0.55 |
+| Switched to full screen in the options, then relaunched | yes | 1024x768 | 2.39 | 0.7 |
+
+So a profile shared by windowed and full-size launches is wrong for one of them: the interface
+of a full-size game on a profile made windowed is a 4:3 area in the middle of the screen, and a
+window on a profile made full size draws a 21:9 view squeezed into 4:3. Agent launches keep
+`-window` so that a launch does not take over the desktop of someone using the machine.
+`-x`, `-y`, `-posX` and `-posY` set the window's size and position, and the game saves them in
+`Arma3.cfg`, but they change neither the aspect ratio nor the interface area. `--profile-dir`
+and `--own-profile` still choose the profile with `--play`; its display settings then apply.
+
 `launch` takes as its game only the process the task started. Task Scheduler names that process
 when the task is told to run (measured: for a task with one action it is the action's own
 process, already started), and `launch` waits for that process ID to be listed as a game of this
@@ -779,9 +803,10 @@ one sample in an earlier launch read 348, a difference the spike did not look in
   confirms that a new file appeared, not one left by an earlier capture, and never trusts the
   command's `true`.
 
-Not tried: a person switching windows with the keyboard, an exclusive full-screen display mode
-(the spike ran with a fresh profile's display settings), a locked desktop, and a display that
-has gone to sleep.
+Not tried: a person switching windows with the keyboard, a locked desktop, and a display that
+has gone to sleep. In exclusive full screen, the mode a new profile starts in without `-window`,
+`exec` answered and `stop` closed the game normally, with the game in front; covering it was not
+tried.
 
 A series of requests drove the whole loop with nobody at the keyboard: start a preview from
 Eden, end the mission, close the debriefing, and, back in the editor, start a second preview.

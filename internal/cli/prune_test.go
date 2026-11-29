@@ -346,6 +346,18 @@ func TestPruneRejectsRedirectedProfileAncestors(t *testing.T) {
 	assertWorkspaceFile(t, link, "mission.sqm", "original mission")
 }
 
+func TestPruneFindsJunctionsInThePlayProfile(t *testing.T) {
+	f := newPruneFixture(t)
+	created := f.create()
+	f.run(0, "sync", "lap", f.scripts)
+	playLink := f.link(filepath.Join(f.root, "local", "aarma", "play-profile"), "old.VR", created.MissionPath)
+	f.host.appears = startedProcess(f.root, 42)
+	f.run(0, "launch", "--profile-dir", filepath.Join(f.root, "agent profile"))
+	f.host.appears = nil
+	pruneOutcome(t, f.prune(0, "--apply"), "test1", "removed")
+	requireAbsent(t, playLink)
+}
+
 func TestPruneRetriesAnInterruptedJunctionRemoval(t *testing.T) {
 	f := newPruneFixture(t)
 	created := f.create()

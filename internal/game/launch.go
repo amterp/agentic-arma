@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/amterp/agentic-arma/internal/gamelog"
 )
 
 const pollInterval = 500 * time.Millisecond
@@ -20,8 +22,11 @@ type LaunchOptions struct {
 	Mods       []string
 	ProfileDir string
 	OwnProfile bool
-	Wait       time.Duration
-	TaskID     string
+	// Play starts the game at full size for a person, in its own profile
+	// unless ProfileDir or OwnProfile names one.
+	Play   bool
+	Wait   time.Duration
+	TaskID string
 	// BridgeReady asks the bridge in one process for its state. Nil means
 	// the launch does not wait for it.
 	BridgeReady  func(ctx context.Context, pid uint32) (BridgeState, error)
@@ -227,7 +232,10 @@ func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
 			if err != nil {
 				return plan, fmt.Errorf("could not find the local application data directory for the default profile: %v. Pass --profile-dir", err)
 			}
-			profile = filepath.Join(local, "aarma", "profile")
+			profile = gamelog.ProfilePath(local, false)
+			if options.Play {
+				profile = gamelog.PlayProfilePath(local)
+			}
 		}
 		if plan.ProfileDir, err = absolute(profile); err != nil {
 			return plan, err
@@ -254,7 +262,12 @@ func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
 	}
 
 	// -noPause keeps the mission running when the window is not in front.
-	arguments := []string{"-noPause", "-window", "-noSplash"}
+	arguments := []string{"-noPause"}
+	if !options.Play {
+		// A window leaves the desktop usable while an agent drives the game.
+		arguments = append(arguments, "-window")
+	}
+	arguments = append(arguments, "-noSplash")
 	if plan.Mission != "" {
 		// Only with a mission: without its background scene the main menu
 		// runs nothing per frame, and the bridge would never answer there.
