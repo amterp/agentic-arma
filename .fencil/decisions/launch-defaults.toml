@@ -32,3 +32,30 @@ Play: measured on game 2.22 with a 3440x1440 monitor, reading getResolution thro
 '''
 change = "Adds launch --play, which leaves out -window and uses a second managed profile, after a launch meant for a person to play opened a 1024x768 window and the interface stayed a 4:3 area once switched to full screen."
 review = "Adds a flag and a second managed profile directory, chosen from one machine's measurements without the owner; also confirms that agent launches stay windowed."
+
+[[revisions]]
+id = "6valq4eh"
+base = "ch6f3j43"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = '''
+By default only the bridge mod loads and the game uses a profile directory of the CLI's own, kept between launches. --mod adds mods, --profile-dir moves the profile and --own-profile uses the player's. The CLI builds every argument (-noPause, -window, -noSplash, the mods, the profile, and with a mission -skipIntro and its mission.sqm); raw game arguments cannot be passed, and a path containing ';', '"' or '%' is refused. launch --play, for a person who will play, leaves out -window and by default uses the player's own profile, passing neither -profiles nor -name, so the game picks the profile as a Steam launch does; --play-profile uses a second profile directory of the CLI's own, play-profile beside the first, and --profile-dir still chooses another. Launches without --play keep -window. The CLI writes no profile's settings files.
+'''
+why = '''
+A test run needs a clean, repeatable game and must not change the player's settings, while a scenario author needs their own mods, so the clean case is the default and the author opts in. A raw-argument flag cannot be made safe by forbidding some arguments: the game reads more from a file with -par, and others select multiplayer hosting, which the project rules out. Typed flags are added as needs appear. The refused characters are the game's mod separator, the quote that ends an argument, and the sign Task Scheduler expands in an action.
+
+Play: a person who plays should get what they get from Steam, their own key bindings, video and display settings, name and difficulty, without choosing anything. Steam's Play opens the Arma 3 Launcher; its game starts on the measured machine passed only the selected workshop mods and -beservice (BattlEye), no -name, -window or -profiles. So leaving out -profiles and -name gives the profile Steam gives. The launcher's mods are not copied, since a run loads only the bridge and the mods named with --mod, and single player needs no BattlEye. Without -profiles the game keeps reports in %LOCALAPPDATA%\Arma 3 and the profile in Documents\Arma 3 (<name>.Arma3Profile, name percent-encoded; Arma3.cfg; missions; Screenshots), a second profile in Documents\Arma 3 - Other Profiles\<name>. Measured on game 2.22: a launch with neither picked the profile named after the Windows user, ran at 3440x1440 in the profile's fullscreen-windowed mode, and bridge, workspace preview, sync, restore, screenshot, log, test and stop all worked. A new profile directory got a profile named after the Windows user, without a prompt, with its .Arma3Profile written at start, which is what a fresh install's first --play gets.
+
+With -window the game always opens a window at Arma3.cfg's winWidth by winHeight (1024x768 by default), whatever displayMode the profile records. Without it the game uses displayMode, and a new profile starts in exclusive full screen at the monitor's resolution. The game sets a profile's aspect ratio (fovTop, fovLeft) and interface area (uiTopLeftX to uiBottomRightY, IGUIScale) when it creates the profile, for that first run's size, and keeps them when the resolution changes; a profile made windowed and launched full size kept aspect 1.33, its interface a 4:3 area in the middle, and after a switch to full screen in the options the same profile launched with -window drew aspect 2.39. A player's own profile made for a 2560x1440 monitor ran at 3440x1440 with aspect 1.78 and a 1419x792 interface area. The game's Video options set those values, and the CLI does not: writing them would parse the game's config format and write a profile's settings. --play-profile keeps the earlier behavior for a player who wants the CLI kept out of their profile: a profile never launched windowed, right for the monitor from its first run. Agent launches stay windowed so that a launch over ssh does not take over the desktop of someone using the machine.
+'''
+change = "launch --play now uses the player's own profile by default, as a Steam launch does; the CLI's play profile moves behind --play-profile."
+review = "The owner asked for the player's Steam settings by default; the flag name --play-profile, keeping --own-profile, and dropping the launcher's mods and BattlEye were chosen without the owner."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-29
+  quote = "we want this to be an open source tool that's reusable by others ... So we need to have some ways to match the settings that the user, whoever uses this, wants, right? Probably their default settings when they're usually playing the game through Steam. That's probably what we should try and automatically aim for by default. Ideally, they don't need to think about this when they're launching to play."
+  note = "Said on seeing launch --play start the game in a fresh profile of the CLI's own instead of the player's."

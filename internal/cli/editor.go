@@ -14,6 +14,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/agentic-arma/internal/winfs"
 	"github.com/amterp/agentic-arma/internal/workspace"
 	"github.com/amterp/ra"
@@ -97,28 +98,43 @@ func unlinkOthers(files FileSystem, missionsDir, keep string, owned func(target 
 	}
 }
 
-// launchedProfile is the profile directory of the running game, if launch
-// started that very process with a profile directory aarma chose.
-func launchedProfile(ctx context.Context, deps Dependencies, pid uint32) string {
+// linkableUserDir is the folder of the running game's profile that aarma
+// may add a link to its missions folder in, or "" if there is none: the
+// game must be the very process launch started, either with a profile
+// directory aarma chose or on the player's own profile to play.
+func linkableUserDir(ctx context.Context, deps Dependencies, pid uint32, profileName string) (string, error) {
 	local, err := deps.appData()
 	if err != nil || deps.Game == nil {
-		return ""
+		return "", nil
 	}
 	record, err := readLaunchRecord(local)
-	if err != nil || record == nil || record.State != launchStarted || record.PID != pid || !record.ManagedProfile {
-		return ""
+	if err != nil || record == nil || record.State != launchStarted || record.PID != pid || !record.ManagedProfile && !record.Play {
+		return "", nil
 	}
 	processes, err := deps.Game.Processes(ctx)
 	if err != nil {
-		return ""
+		return "", nil
 	}
 	for _, process := range processes {
 		// A later process can reuse the pid; its creation time differs.
 		if process.PID == pid && process.CreatedTicks == record.CreatedFiletime100ns {
-			return record.ReportDir
+			return profileUserDir(deps, record, profileName)
 		}
 	}
-	return ""
+	return "", nil
+}
+
+// profileUserDir is the folder holding the named profile's missions and
+// Screenshots folders for the game a launch record describes.
+func profileUserDir(deps Dependencies, record *launchRecord, profileName string) (string, error) {
+	if record.ManagedProfile {
+		return filepath.Join(record.ReportDir, "Users", profileName), nil
+	}
+	documents, err := deps.Game.Documents()
+	if err != nil {
+		return "", fmt.Errorf("could not find the Documents folder that holds the player's own profile: %w", err)
+	}
+	return gamelog.OwnProfileDir(documents, profileName)
 }
 
 // held is a workspace's selected mission while Eden has it open. The
@@ -347,12 +363,12 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if state.ChangeSerial != state.CleanSerial && !o.discardUnsaved {
 		return untouched("Eden holds changes it has not saved, and opening the new copy would drop them. Run `save` first, or pass --discard-unsaved")
 	}
-	profile := launchedProfile(ctx, o.deps, status.PID)
-	if profile != "" {
-		profile = filepath.Join(profile, "Users", state.ProfileName)
+	profile, err := linkableUserDir(ctx, o.deps, status.PID, state.ProfileName)
+	if err != nil {
+		return untouched("this game runs on the player's own profile and its folder was not found (%v), so the new copy has no missions folder to be linked from. Stop the game and run `launch --play --workspace` again, or `launch --workspace` for aarma's own profile", err)
 	}
 	if info, statErr := os.Stat(profile); profile == "" || statErr != nil || !info.IsDir() {
-		return untouched("this game was not started by `launch` with a profile directory of aarma's own, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`")
+		return untouched("this game was not started by `launch` with a profile directory of aarma's own, or with --play on the player's own profile, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`, or `launch --play --workspace` to play")
 	}
 	missions := filepath.Join(profile, "missions")
 	if err := os.MkdirAll(missions, 0700); err != nil {
@@ -405,8 +421,8 @@ func (o *copyOpener) result(stdout, stderr io.Writer, command string, mission wo
 		Scenario     string `json:"scenario,omitempty"`
 		// A new copy costs one full copy of the mission, which stays on disk,
 		// and one mission load in Eden.
-		CopiedBytes   *int64 `json:"copied_bytes,omitempty"`
-		CopyElapsedMS *int64 `json:"copy_elapsed_ms,omitempty"`
+		CopiedBytes   *int64        `json:"copied_bytes,omitempty"`
+		CopyElapsedMS *int64        `json:"copy_elapsed_ms,omitempty"`
 		LoadElapsedMS *int64        `json:"eden_load_elapsed_ms,omitempty"`
 		SettlingSave  *settlingSave `json:"settling_save,omitempty"`
 		Message       string        `json:"message,omitempty"`

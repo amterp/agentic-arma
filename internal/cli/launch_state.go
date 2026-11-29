@@ -36,6 +36,9 @@ type launchRecord struct {
 	// chose. Only such a profile's folders are ever added to; a record
 	// without the mark, as older ones are, does not allow it.
 	ManagedProfile bool `json:"managed_profile,omitempty"`
+	// Play marks a launch for a person to play. On the player's own
+	// profile it is the one case that allows a link in its missions folder.
+	Play bool `json:"play,omitempty"`
 }
 
 func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launched, selected workspace.Mission) error {
@@ -55,7 +58,7 @@ func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launche
 		Version: launchRecordVersion, State: launchIndeterminate, RequestedAt: requestedAt.UTC(),
 		ReportDir: reportDir, Mission: started.Mission,
 		Workspace: selected.Workspace, RevisionSHA256: selected.RevisionSHA256,
-		ManagedProfile: started.ProfileDir != "",
+		ManagedProfile: started.ProfileDir != "", Play: started.Play,
 	}
 	if started.Process.PID != 0 {
 		record.State, record.PID, record.CreatedFiletime100ns = launchStarted, started.Process.PID, started.Process.CreatedTicks

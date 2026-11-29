@@ -24,6 +24,8 @@ type recordedLog struct {
 		State                string `json:"state"`
 		PID                  uint32 `json:"pid"`
 		CreatedFiletime100ns uint64 `json:"created_filetime_100ns,string"`
+		Play                 bool   `json:"play"`
+		ManagedProfile       bool   `json:"managed_profile"`
 	} `json:"launch"`
 }
 
@@ -80,14 +82,20 @@ func TestLogUsesLastAcceptedLaunch(t *testing.T) {
 	host.taskRan = false
 	host.appears = startedProcess(root, 43)
 	run(0, "launch", "--own-profile")
-	if page := log(); page.ProfileDir != own || page.Launch == nil || page.Launch.PID != 43 {
+	if page := log(); page.ProfileDir != own || page.Launch == nil || page.Launch.PID != 43 || page.Launch.Play {
 		t.Fatalf("own-profile launch: %+v", page)
 	}
 	host.taskRan = false
 	host.appears = startedProcess(root, 44)
 	run(0, "launch", "--play")
-	if page := log(); page.ProfileDir != play || page.Launch == nil || page.Launch.PID != 44 {
+	if page := log(); page.ProfileDir != own || page.Launch == nil || page.Launch.PID != 44 || !page.Launch.Play || page.Launch.ManagedProfile {
 		t.Fatalf("play launch: %+v", page)
+	}
+	host.taskRan = false
+	host.appears = startedProcess(root, 45)
+	run(0, "launch", "--play", "--play-profile")
+	if page := log(); page.ProfileDir != play || page.Launch == nil || page.Launch.PID != 45 || !page.Launch.Play {
+		t.Fatalf("play-profile launch: %+v", page)
 	}
 }
 

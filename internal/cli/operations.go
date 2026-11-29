@@ -452,9 +452,10 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		return exitUsage
 	}
 	profileDir := *c.profileDir
+	var launched *launchRecord
 	if profileDir == "" && *c.screenshotsDir == "" {
 		var err error
-		if profileDir, _, _, err = resolveProfileDir(deps, "", false); err != nil {
+		if profileDir, _, launched, err = resolveProfileDir(deps, "", false); err != nil {
 			fmt.Fprintf(stderr, "%s screenshot: could not find aarma's profile directory: %v. Nothing was sent. Pass --profile-dir or --screenshots-dir\n", name, err)
 			return exitIncomplete
 		}
@@ -478,7 +479,16 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		return exitFailed
 	}
 	path := filepath.Join(*c.screenshotsDir, "aarma", fileName)
-	if *c.screenshotsDir == "" {
+	switch {
+	case *c.screenshotsDir != "":
+	case launched != nil && launched.Play && !launched.ManagedProfile:
+		own, err := profileUserDir(deps, launched, reply.ProfileName)
+		if err != nil {
+			fmt.Fprintf(stderr, "%s screenshot: the engine accepted the screenshot, and the player's own profile it went to was not found: %v. Pass --screenshots-dir\n", name, err)
+			return exitIndeterminate
+		}
+		path = filepath.Join(own, "Screenshots", "aarma", fileName)
+	default:
 		path = filepath.Join(profileDir, "Users", reply.ProfileName, "Screenshots", "aarma", fileName)
 	}
 	if absolute, err := filepath.Abs(path); err == nil {

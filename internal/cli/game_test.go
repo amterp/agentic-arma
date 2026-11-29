@@ -637,6 +637,7 @@ func (h *fakeHost) Executable() (string, error) {
 	return filepath.Join(h.root, "tools", "aarma.exe"), nil
 }
 func (h *fakeHost) LocalAppData() (string, error) { return filepath.Join(h.root, "local"), nil }
+func (h *fakeHost) Documents() (string, error)    { return filepath.Join(h.root, "documents"), nil }
 
 func (h *fakeHost) CloseMainWindow(process game.Process) int {
 	fmt.Fprintf(&h.calls, "close main window of pid %d created %d image %s\n", process.PID, process.CreatedTicks, process.Image)

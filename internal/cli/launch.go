@@ -67,9 +67,9 @@ func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
 
 type launchCommand struct {
 	launchFlags
-	used, ownProfile, play, allowOriginalMission *bool
-	mission, workspaceName, workspaceRoot        *string
-	mods                                         *[]string
+	used, ownProfile, play, playProfile, allowOriginalMission *bool
+	mission, workspaceName, workspaceRoot                     *string
+	mods                                                      *[]string
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
@@ -90,7 +90,10 @@ func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
 		ownProfile: must(ra.NewBool("own-profile").
 			SetUsage("Use the player's own profile and settings.").Register(cmd)),
 		play: must(ra.NewBool("play").
-			SetUsage("For a person who will play: start at the monitor's full size, not in a window, in aarma's play profile unless --profile-dir or --own-profile names another.").Register(cmd)),
+			SetUsage("For a person who will play: start at full size, not in a window, on the player's own profile and settings unless --profile-dir or --play-profile names another.").Register(cmd)),
+		playProfile: must(ra.NewBool("play-profile").SetFlagOnly(true).
+			SetRequires([]string{"play"}).SetExcludes([]string{"profile-dir", "own-profile"}).
+			SetUsage("With --play: use aarma's own profile for playing, kept apart from the player's, instead of the player's.").Register(cmd)),
 	}
 }
 
@@ -105,7 +108,9 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 		return exitUsage
 	}
 	options := command.options(deps)
-	options.Mission, options.Mods, options.OwnProfile, options.Play = *command.mission, *command.mods, *command.ownProfile, *command.play
+	options.Mission, options.Mods, options.Play, options.PlayProfile = *command.mission, *command.mods, *command.play, *command.playProfile
+	// A person who plays gets the profile they play with from Steam.
+	options.OwnProfile = *command.ownProfile || options.Play && !options.PlayProfile && options.ProfileDir == ""
 	var selected workspace.Mission
 	var active workspace.ActiveMission
 	if options.Mission != "" || *command.workspaceName != "" {

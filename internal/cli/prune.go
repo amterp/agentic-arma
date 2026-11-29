@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/agentic-arma/internal/winfs"
@@ -108,6 +109,14 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 			return err
 		}
 	}
+	// A launch to play may have linked copies from the player's own profile.
+	if documents, err := p.deps.Game.Documents(); err == nil {
+		for _, profile := range gamelog.OwnProfileDirs(documents) {
+			if err := p.scanOwnProfile(profile); err != nil {
+				return err
+			}
+		}
+	}
 	return nil
 }
 
@@ -117,9 +126,9 @@ func (p *pruneProfiles) gameState(ctx context.Context) (mayRun bool, heldReason 
 		return true, fmt.Sprintf("could not list running games: %v", err)
 	}
 	record := p.record
-	if len(processes) != 0 && (len(processes) != 1 || record == nil || !record.ManagedProfile ||
+	if len(processes) != 0 && (len(processes) != 1 || record == nil || !record.ManagedProfile && !record.Play ||
 		record.PID != processes[0].PID || record.CreatedFiletime100ns != processes[0].CreatedTicks) {
-		return true, "the running game could not be matched to aarma's managed profile"
+		return true, "the running game is not the one launch last started"
 	}
 	mayRun = len(processes) != 0 || record != nil && record.State == launchIndeterminate
 	if mayRun && p.redirectedUsers {
@@ -213,41 +222,67 @@ func (p *pruneProfiles) scanProfile(profile string) error {
 			p.redirectedUsers = p.redirectedUsers || entry.Type()&(os.ModeSymlink|os.ModeIrregular) != 0
 			continue
 		}
-		dir := filepath.Join("Users", entry.Name(), "missions")
-		missions, err := root.Lstat(dir)
+		if err := p.scanMissions(root, profile, filepath.Join("Users", entry.Name(), "missions"), ""); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// scanOwnProfile looks in a missions folder of the player's own profile,
+// and there only at links named as aarma names its own: everything else in
+// it is the player's.
+func (p *pruneProfiles) scanOwnProfile(profile string) error {
+	if err := ordinaryProfilePath(filepath.Join(profile, "missions")); err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	root, err := os.OpenRoot(profile)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return p.scanMissions(root, profile, "missions", linkPrefix)
+}
+
+// scanMissions collects the junctions in a missions folder whose names
+// start with prefix.
+func (p *pruneProfiles) scanMissions(root *os.Root, profile, dir, prefix string) error {
+	missions, err := root.Lstat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !missions.IsDir() {
+		return fmt.Errorf("%q must be an ordinary directory", filepath.Join(profile, dir))
+	}
+	list, err := fs.ReadDir(root.FS(), filepath.ToSlash(dir))
+	if err != nil {
+		return err
+	}
+	for _, item := range list {
+		if item.Type()&(os.ModeSymlink|os.ModeIrregular) == 0 || !strings.HasPrefix(item.Name(), prefix) {
 			continue
 		}
+		path := filepath.Join(profile, dir, item.Name())
+		target, err := winfs.JunctionTarget(path)
 		if err != nil {
 			return err
 		}
-		if !missions.IsDir() {
-			return fmt.Errorf("%q must be an ordinary directory", filepath.Join(profile, dir))
-		}
-		list, err := fs.ReadDir(root.FS(), filepath.ToSlash(dir))
-		if err != nil {
-			return err
-		}
-		for _, item := range list {
-			if item.Type()&(os.ModeSymlink|os.ModeIrregular) == 0 {
-				continue
-			}
-			path := filepath.Join(profile, dir, item.Name())
-			target, err := winfs.JunctionTarget(path)
+		if target != "" {
+			info, err := item.Info()
 			if err != nil {
 				return err
 			}
-			if target != "" {
-				info, err := item.Info()
-				if err != nil {
-					return err
-				}
-				// On Windows SameFile loads a directory entry's file ID.
-				if !os.SameFile(info, info) || !os.SameFile(missions, missions) {
-					return fmt.Errorf("could not identify junction %q and its parent", path)
-				}
-				p.junctions = append(p.junctions, pruneJunction{path, target, info, missions})
+			// On Windows SameFile loads a directory entry's file ID.
+			if !os.SameFile(info, info) || !os.SameFile(missions, missions) {
+				return fmt.Errorf("could not identify junction %q and its parent", path)
 			}
+			p.junctions = append(p.junctions, pruneJunction{path, target, info, missions})
 		}
 	}
 	return nil

@@ -13,6 +13,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/cli"
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/workspace"
 )
@@ -118,6 +119,103 @@ type copyResult struct {
 	Message string `json:"message"`
 }
 
+// runFrames has the fake game run frames until the test ends, as a game
+// does while commands wait on it.
+func runFrames(t *testing.T, host *fakeHost, deps *cli.Dependencies) {
+	t.Helper()
+	framesCtx, stopFrames := context.WithCancel(t.Context())
+	framesDone := make(chan struct{})
+	go func() {
+		defer close(framesDone)
+		for framesCtx.Err() == nil {
+			host.bridge.Frame()
+			host.bridge.Clock.Advance(time.Millisecond)
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	t.Cleanup(func() { stopFrames(); <-framesDone })
+	instant := deps.Clock.Sleep
+	deps.Clock.Sleep = func(ctx context.Context, d time.Duration) error {
+		time.Sleep(2 * time.Millisecond)
+		return instant(ctx, d)
+	}
+}
+
+// The player's own profile gets a link only when launch started the game
+// there for a person to play, and a screenshot is looked for there. The
+// game names the profile's files with the name percent-encoded.
+func TestTheOwnProfileServesAPlayLaunch(t *testing.T) {
+	for _, c := range []struct {
+		name, profileFile string
+		launch            []string
+		wantCode          int
+		wantDiagnostic    string
+	}{
+		{"play", "Arma 3/A%20Player.Arma3Profile", []string{"--play"}, 0, ""},
+		{"play in an Other Profiles folder", "Arma 3 - Other Profiles/A%20Player/A%20Player.Arma3Profile", []string{"--play"}, 0, ""},
+		{"own profile without play", "Arma 3/A%20Player.Arma3Profile", []string{"--own-profile"}, 1, "`launch --play --workspace` to play"},
+		{"play with no profile file", "", []string{"--play"}, 1, "its folder was not found"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			root := t.TempDir()
+			source := filepath.Join(root, "fixture.VR")
+			scripts := filepath.Join(root, "edited")
+			writeWorkspaceFile(t, source, "mission.sqm", "editor data")
+			writeWorkspaceFile(t, scripts, "init.sqf", "new script")
+			host, deps := launchFixture(t, root)
+			copies := 0
+			deps.NewID = func() string { copies++; return "copy" + strconv.Itoa(copies) }
+			deps.Files.WriteLocked = func(string) (bool, error) { return true, nil }
+			runFrames(t, host, &deps)
+			own := filepath.Join(root, "documents")
+			if c.profileFile != "" {
+				writeWorkspaceFile(t, own, c.profileFile, "")
+			}
+			eden := &host.bridge.Eden
+			eden.ProfileName = "A Player"
+			eden.MissionsDir = filepath.Join(filepath.Dir(filepath.Join(own, c.profileFile)), "missions")
+			before := listDir(t, own)
+
+			runLaunchCommand(t, deps, 0, "workspace", "create", "lap", source)
+			host.appears = startedProcess(root, bridgetest.PID)
+			runLaunchCommand(t, deps, 0, append([]string{"launch", "--workspace", "lap"}, c.launch...)...)
+			output, diagnostic := runLaunchCommand(t, deps, c.wantCode, "sync", "lap", scripts)
+			if c.wantCode != 0 {
+				if !strings.Contains(diagnostic, c.wantDiagnostic) || !reflect.DeepEqual(listDir(t, own), before) {
+					t.Fatalf("sync: %s; own profile now holds %v", diagnostic, listDir(t, own))
+				}
+				return
+			}
+			synced := workspaceJSON[copyResult](t, output)
+			links, err := os.ReadDir(eden.MissionsDir)
+			if !synced.OpenedInGame || err != nil || len(links) != 1 || !strings.HasPrefix(links[0].Name(), "aarma-lap-") ||
+				!sameFile(t, filepath.Join(eden.MissionDir, "mission.sqm"), synced.MissionPath) {
+				t.Fatalf("sync: %+v; links %v, %v", synced, links, err)
+			}
+			eden.OnScreenshot = func(name string) bool {
+				writeWorkspaceFile(t, filepath.Join(filepath.Dir(eden.MissionsDir), "Screenshots"), strings.ReplaceAll(name, `\`, "/"), fixedPNG)
+				return true
+			}
+			shot := workspaceJSON[map[string]any](t, func() string { output, _ := runLaunchCommand(t, deps, 0, "screenshot"); return output }())
+			if file, _ := shot["file"].(string); shot["outcome"] != "written" || !strings.HasPrefix(file, filepath.Dir(eden.MissionsDir)) {
+				t.Fatalf("screenshot: %v", shot)
+			}
+		})
+	}
+}
+
+func listDir(t *testing.T, dir string) []string {
+	t.Helper()
+	var names []string
+	_ = filepath.WalkDir(dir, func(path string, _ os.DirEntry, err error) error {
+		if err == nil {
+			names = append(names, path)
+		}
+		return nil
+	})
+	return names
+}
+
 // A sync or a restore beside a running game has Eden open the new copy
 // before the workspace selects it.
 func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
@@ -132,22 +230,7 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	deps.NewID = func() string { copies++; return "copy" + strconv.Itoa(copies) }
 	locked := true
 	deps.Files.WriteLocked = func(string) (bool, error) { return locked, nil }
-	framesCtx, stopFrames := context.WithCancel(t.Context())
-	framesDone := make(chan struct{})
-	go func() {
-		defer close(framesDone)
-		for framesCtx.Err() == nil {
-			host.bridge.Frame()
-			host.bridge.Clock.Advance(time.Millisecond)
-			time.Sleep(time.Millisecond)
-		}
-	}()
-	defer func() { stopFrames(); <-framesDone }()
-	instant := deps.Clock.Sleep
-	deps.Clock.Sleep = func(ctx context.Context, d time.Duration) error {
-		time.Sleep(2 * time.Millisecond)
-		return instant(ctx, d)
-	}
+	runFrames(t, host, &deps)
 	eden := &host.bridge.Eden
 	profile := filepath.Join(root, "profile")
 	eden.MissionsDir = filepath.Join(profile, "Users", eden.ProfileName, "missions")

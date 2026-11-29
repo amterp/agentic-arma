@@ -20,3 +20,8 @@ func Lock(file *os.File) error {
 func AppData() (string, error) {
 	return windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
 }
+
+// Documents is the user's Documents folder, wherever it has been moved.
+func Documents() (string, error) {
+	return windows.KnownFolderPath(windows.FOLDERID_Documents, 0)
+}

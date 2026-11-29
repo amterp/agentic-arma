@@ -81,14 +81,27 @@ file, and some select multiplayer hosting. For a mission, `launch` requires an a
 workspace copy by default. `--workspace` names a workspace directly and `--allow-original-mission`
 permits an external mission path.
 
-`launch --play` is for a person who will play the scenario. It leaves out `-window` and uses a
-second profile directory of the CLI's own, `play-profile` beside the default one. With `-window`
-the game always opens a window at the profile's saved window size, 1024x768 by default, whatever
-display mode the profile records. Without it the game uses the profile's display mode, and a new
-profile starts in exclusive full screen at the monitor's resolution. The second profile is needed
-because the game fixes a profile's aspect ratio (`fovTop`, `fovLeft`) and interface area
-(`uiTopLeftX` to `uiBottomRightY`, `IGUIScale`) when it creates the profile, for the size of that
-first run, and keeps them when the resolution changes later. Measured on a 3440x1440 monitor:
+`launch --play` is for a person who will play the scenario, and starts the game as Steam does. It
+leaves out `-window`, and by default also `-profiles` and `-name`, so the game picks the player's
+own profile itself. Steam's Play button opens the Arma 3 Launcher, whose game starts passed only
+the selected mods and its BattlEye switch; `--play` passes neither, since a run loads only the
+bridge and the mods named with `--mod`, and single player needs no BattlEye. Without `-profiles`
+the game keeps its reports in `%LOCALAPPDATA%\Arma 3` and the profile in `Documents\Arma 3`:
+`<name>.Arma3Profile` with the name percent-encoded (`A%20B`), `Arma3.cfg` with the display
+settings, and the `missions` and `Screenshots` folders. A second profile has its own folder in
+`Documents\Arma 3 - Other Profiles`. On a machine with no profile yet, the game creates one named
+after the Windows user, without asking, and writes its profile file when it starts (measured
+with a new `-profiles` directory). `--play-profile` instead uses a second profile directory of
+the CLI's own, `play-profile` beside the default one, for a player who wants the CLI kept out of
+their profile.
+
+With `-window` the game always opens a window at the profile's saved window size, 1024x768 by
+default, whatever display mode the profile records. Without it the game uses the profile's display
+mode, and a new profile starts in exclusive full screen at the monitor's resolution. The game
+fixes a profile's aspect ratio (`fovTop`, `fovLeft`) and interface area (`uiTopLeftX` to
+`uiBottomRightY`, `IGUIScale`) when it creates the profile, for the size of that first run, and
+keeps them when the resolution changes later; a switch in the game's video options changes them.
+Measured on a 3440x1440 monitor:
 
 | Profile | `-window` | Resolution | Aspect | Interface size |
 |---|---|---|---|---|
@@ -96,6 +109,7 @@ first run, and keeps them when the resolution changes later. Measured on a 3440x
 | The one the row above created | no | 3440x1440 | 1.33 | 0.85 |
 | New | no | 3440x1440 | 2.39 | 0.55 |
 | Switched to full screen in the options, then relaunched | yes | 1024x768 | 2.39 | 0.7 |
+| A player's own, made for a 2560x1440 monitor | no | 3440x1440 | 1.78 | 0.55 |
 
 So a profile shared by windowed and full-size launches is wrong for one of them: the interface
 of a full-size game on a profile made windowed is a 4:3 area in the middle of the screen, and a
@@ -103,7 +117,7 @@ window on a profile made full size draws a 21:9 view squeezed into 4:3. Agent la
 `-window` so that a launch does not take over the desktop of someone using the machine.
 `-x`, `-y`, `-posX` and `-posY` set the window's size and position, and the game saves them in
 `Arma3.cfg`, but they change neither the aspect ratio nor the interface area. `--profile-dir`
-and `--own-profile` still choose the profile with `--play`; its display settings then apply.
+still chooses the profile with `--play`; its display settings then apply.
 
 `launch` takes as its game only the process the task started. Task Scheduler names that process
 when the task is told to run (measured: for a task with one action it is the action's own
@@ -344,11 +358,14 @@ the rules below prevent is reach from anywhere else.
 - No TCP or HTTP listener exists anywhere in the project. Remote use is the client run over ssh.
 - The game can be started any way the user likes, including from Steam. The CLI can also start
   it, which an agent working over ssh needs.
-- The CLI adds one kind of thing to a game profile: a directory junction in the missions folder
-  of a profile directory that `launch` chose, pointing at a workspace copy, so that Eden can open
-  that copy. The CLI makes it, never the extension. It is never made in the player's own profile:
-  for a game started with `--own-profile`, or one `launch` did not start, `sync` and `restore`
-  refuse. A link is removed only if it is a link, and the folder it points at is left alone.
+- The CLI adds one kind of thing to a game profile: a directory junction in its missions folder,
+  pointing at a workspace copy, so that Eden can open that copy. The CLI makes it, never the
+  extension. It is made in a profile directory that `launch` chose, or in the player's own
+  profile when `launch --play` started the running game there; in the player's own profile it is
+  named `aarma-` and `workspace prune` looks there only at links with that name. For a game
+  started with `--own-profile` and no `--play`, or one `launch` did not start, `sync` and
+  `restore` refuse. A link is removed only if it is a link, and the folder it points at is left
+  alone. The CLI never writes the settings files of any profile.
 - The addon serves requests only in Eden and in single-player missions, and disconnects if the
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
@@ -447,8 +464,10 @@ because a typed write can be read back and checked, not because script is forbid
   Eden holds it, and only then select it. With no game running they stage and select.
 - Eden opens a mission from script only by name from the profile's missions folder. The CLI gives
   the new copy a directory junction there, under a name no other copy has had, and sends that
-  name; the addon passes it to the engine as data. This needs a profile directory `launch` chose:
-  for a game on the player's own profile, `sync` and `restore` refuse instead of adding to it.
+  name; the addon passes it to the engine as data. This needs a profile directory `launch` chose,
+  or the player's own profile when `launch --play` started the game there; for any other game on
+  the player's own profile, `sync` and `restore` refuse instead of adding to it. The game names the
+  profile, and the CLI finds its folder by decoding the names of the profile files in Documents.
 - A sync or a restore costs one full copy of the mission, which stays on disk until something
   removes it, and one mission load in Eden. Their output gives the copy's size and both times.
   Copies never share bytes through hard links: an Eden save into one must not reach another.

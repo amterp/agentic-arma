@@ -204,6 +204,10 @@ func (windowsHost) LocalAppData() (string, error) {
 	return localstate.AppData()
 }
 
+func (windowsHost) Documents() (string, error) {
+	return localstate.Documents()
+}
+
 func (host windowsHost) CloseMainWindow(process Process) int {
 	handle, err := host.openVerified(process, 0)
 	if err != nil {

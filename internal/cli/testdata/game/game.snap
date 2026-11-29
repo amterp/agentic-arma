@@ -104,7 +104,7 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 
 ### TITLE ###
-launch to play starts at full size in the play profile
+launch to play starts at full size on the player's own profile
 ### ARGS ###
 launch
 --play
@@ -118,14 +118,14 @@ stage: bridge ready (mode eden, after 1.0 seconds)
 pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
-arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
 mission: <ROOT>/missions/fixture.VR/mission.sqm
-profile: <ROOT>/local/aarma/play-profile
+profile: the player's own
 mods: <ROOT>/tools/@aarma
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/game/arma3_x64.exe
-  arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
 
@@ -156,11 +156,11 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 
 ### TITLE ###
-launch to play with the player's own profile passes no profile argument
+launch to play in aarma's play profile
 ### ARGS ###
 launch
 --play
---own-profile
+--play-profile
 ### HOST ###
 game appears 42 1 0
 ### STDOUT ###
@@ -169,14 +169,14 @@ stage: process but no bridge (not waited for: the bridge does not serve at the m
 pid: 42
 session: 1
 executable: <ROOT>/game/arma3_x64.exe
-arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma"
+arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile"
 mission: none (main menu)
-profile: the player's own
+profile: <ROOT>/local/aarma/play-profile
 mods: <ROOT>/tools/@aarma
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/game/arma3_x64.exe
-  arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma"
+  arguments: -noPause -noSplash -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/play-profile"
   directory: <ROOT>/game
 delete task aarma-launch-id1
 
@@ -215,6 +215,16 @@ launch
 p
 ### STDERR ###
 aarma launch: --own-profile and --profile-dir cannot be used together
+### EXIT ###
+2
+
+### TITLE ###
+launch takes the play profile only to play
+### ARGS ###
+launch
+--play-profile
+### STDERR ###
+aarma: Invalid args: 'play-profile' requires 'play', but 'play' was not set
 ### EXIT ###
 2
 
@@ -832,7 +842,8 @@ Arguments:
       --bridge-wait-seconds int   How long to wait, once the process is up, for the bridge to answer. Range: [1, 600] (default 120)
       --mod strs                  (optional) A further mod directory to load. Repeatable. No other mod is loaded.
       --own-profile               Use the player's own profile and settings.
-      --play                      For a person who will play: start at the monitor's full size, not in a window, in aarma's play profile unless --profile-dir or --own-profile names another.
+      --play                      For a person who will play: start at full size, not in a window, on the player's own profile and settings unless --profile-dir or --play-profile names another.
+      --play-profile              With --play: use aarma's own profile for playing, kept apart from the player's, instead of the player's. Requires: play. Excludes: profile-dir, own-profile
 
 Global options:
   -h, --help   Print usage string.

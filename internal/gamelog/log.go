@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -79,6 +80,43 @@ func ProfilePath(localAppData string, ownProfile bool) string {
 // area when it creates the profile, for the size of that first window.
 func PlayProfilePath(localAppData string) string {
 	return filepath.Join(localAppData, "aarma", "play-profile")
+}
+
+// OwnProfileDirs lists the folders that can hold a profile of the
+// player's own, as the game lays them out without -profiles: the first
+// profiles in Documents\Arma 3 itself, others each in a folder of
+// Documents\Arma 3 - Other Profiles. Each holds its profile's missions
+// and Screenshots folders.
+func OwnProfileDirs(documents string) []string {
+	dirs := []string{filepath.Join(documents, "Arma 3")}
+	others := filepath.Join(documents, "Arma 3 - Other Profiles")
+	entries, _ := os.ReadDir(others)
+	for _, entry := range entries {
+		if entry.IsDir() {
+			dirs = append(dirs, filepath.Join(others, entry.Name()))
+		}
+	}
+	return dirs
+}
+
+// OwnProfileDir finds the folder of the player's own profile with this
+// name. The game percent-encodes a name in its file names ("A%20B"), so
+// the files' names are decoded rather than the name encoded.
+func OwnProfileDir(documents, profileName string) (string, error) {
+	dirs := OwnProfileDirs(documents)
+	for _, dir := range dirs {
+		entries, _ := os.ReadDir(dir)
+		for _, entry := range entries {
+			encoded, ok := strings.CutSuffix(entry.Name(), ".Arma3Profile")
+			if !ok || !entry.Type().IsRegular() {
+				continue
+			}
+			if decoded, err := url.PathUnescape(encoded); err == nil && decoded == profileName {
+				return dir, nil
+			}
+		}
+	}
+	return "", fmt.Errorf("found no file for the profile %q in %s", profileName, strings.Join(dirs, " or "))
 }
 
 func ValidFileName(name string) bool {

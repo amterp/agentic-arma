@@ -93,6 +93,21 @@ func (f pruneFixture) link(profile, name, mission string) string {
 	return link
 }
 
+// ownLink links a mission from a missions folder of the player's own
+// profile, which has no Users folder.
+func (f pruneFixture) ownLink(profile, name, mission string) string {
+	f.t.Helper()
+	missions := filepath.Join(profile, "missions")
+	if err := os.MkdirAll(missions, 0700); err != nil {
+		f.t.Fatal(err)
+	}
+	link := filepath.Join(missions, name)
+	if err := winfs.Link(link, filepath.Dir(mission)); err != nil {
+		f.t.Fatal(err)
+	}
+	return link
+}
+
 func pruneOutcome(t *testing.T, result workspace.PruneResult, id, want string) workspace.PruneCopy {
 	t.Helper()
 	for _, row := range result.Copies {
@@ -184,7 +199,10 @@ func TestPruneKeepsLinkedCopiesUntilGameExits(t *testing.T) {
 	profile := filepath.Join(f.root, "managed profile")
 	oldLink := f.link(profile, "old.VR", created.MissionPath)
 	unrelated := f.link(profile, "aarma-lap-unrelated.VR", filepath.Join(f.source, "mission.sqm"))
-	ownLink := f.link(filepath.Join(f.root, "local", "Arma 3"), "own.VR", created.MissionPath)
+	own := filepath.Join(f.root, "documents", "Arma 3")
+	ownLink := f.ownLink(own, "aarma-lap-own.VR", created.MissionPath)
+	otherProfileLink := f.ownLink(filepath.Join(f.root, "documents", "Arma 3 - Other Profiles", "Second"), "aarma-lap-second.VR", created.MissionPath)
+	playersLink := f.ownLink(own, "own.VR", created.MissionPath)
 	f.host.appears = startedProcess(f.root, 42)
 	f.run(0, "launch", "--profile-dir", profile)
 	pruneOutcome(t, f.prune(0, "--apply"), "test1", "held")
@@ -194,8 +212,10 @@ func TestPruneKeepsLinkedCopiesUntilGameExits(t *testing.T) {
 	pruneOutcome(t, f.prune(0, "--apply"), "test1", "removed")
 	requireAbsent(t, oldLink)
 	assertWorkspaceFile(t, unrelated, "mission.sqm", "original mission")
-	if _, err := os.Lstat(ownLink); err != nil {
-		t.Fatalf("prune touched a junction in the player's own profile: %v", err)
+	requireAbsent(t, ownLink)
+	requireAbsent(t, otherProfileLink)
+	if _, err := os.Lstat(playersLink); err != nil {
+		t.Fatalf("prune removed a link of the player's own in their profile: %v", err)
 	}
 }
 

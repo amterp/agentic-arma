@@ -24,6 +24,7 @@ func (otherHost) Open(Process) (Handle, error)                    { return nil, 
 func (otherHost) GameDir() (string, error)                        { return "", errNeedsWindows }
 func (otherHost) Executable() (string, error)                     { return "", errNeedsWindows }
 func (otherHost) LocalAppData() (string, error)                   { return localstate.AppData() }
+func (otherHost) Documents() (string, error)                      { return localstate.Documents() }
 func (otherHost) CloseMainWindow(Process) int                     { return CloseRefused }
 func (otherHost) RunTask(context.Context, string, string, uint32) (TaskRun, error) {
 	return nil, errNeedsWindows

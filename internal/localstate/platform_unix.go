@@ -23,3 +23,7 @@ func AppData() (string, error) {
 	}
 	return "", errors.New("LOCALAPPDATA is unavailable")
 }
+
+func Documents() (string, error) {
+	return "", errors.New("the player's own Arma 3 profile is in the Windows Documents folder, and this is not Windows")
+}

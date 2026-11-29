@@ -22,11 +22,12 @@ type LaunchOptions struct {
 	Mods       []string
 	ProfileDir string
 	OwnProfile bool
-	// Play starts the game at full size for a person, in its own profile
-	// unless ProfileDir or OwnProfile names one.
-	Play   bool
-	Wait   time.Duration
-	TaskID string
+	// Play starts the game at full size for a person instead of in a window.
+	Play bool
+	// PlayProfile uses aarma's profile for playing instead of the default one.
+	PlayProfile bool
+	Wait        time.Duration
+	TaskID      string
 	// BridgeReady asks the bridge in one process for its state. Nil means
 	// the launch does not wait for it.
 	BridgeReady  func(ctx context.Context, pid uint32) (BridgeState, error)
@@ -46,6 +47,7 @@ type Launched struct {
 	Executable string
 	Arguments  string
 	ProfileDir string // empty when the player's own profile is used
+	Play       bool
 	Mods       []string
 	Mission    string
 	Warnings   []string
@@ -192,7 +194,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 type launchPlan struct{ Launched }
 
 func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
-	var plan launchPlan
+	plan := launchPlan{Launched{Play: options.Play}}
 	var err error
 	if plan.Executable, err = ResolveExecutable(host, options.GameDir); err != nil {
 		return plan, err
@@ -233,7 +235,7 @@ func planLaunch(host Host, options LaunchOptions) (launchPlan, error) {
 				return plan, fmt.Errorf("could not find the local application data directory for the default profile: %v. Pass --profile-dir", err)
 			}
 			profile = gamelog.ProfilePath(local, false)
-			if options.Play {
+			if options.PlayProfile {
 				profile = gamelog.PlayProfilePath(local)
 			}
 		}

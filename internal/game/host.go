@@ -74,6 +74,8 @@ type Host interface {
 	GameDir() (string, error)
 	Executable() (string, error)
 	LocalAppData() (string, error)
+	// Documents holds the player's own profile, which the game keeps there.
+	Documents() (string, error)
 	// CloseMainWindow posts one close request to the process's main window
 	// and returns one of the Close results.
 	CloseMainWindow(process Process) int
