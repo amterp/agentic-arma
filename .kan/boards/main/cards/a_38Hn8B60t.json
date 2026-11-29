@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "guide-gaps-the",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "in-progress",
+  "created_at_millis": 1795934096241,
+  "creator": "Alexander Terp",
+  "description": "workspace new needs a land position before the terrain can be looked up; a fresh install has no wiki index and the guide discourages fetching one; plain check runs no rules and says so only after running; status before launch reads as a bridge fault. Each cost the trial agent a guess.",
+  "effort": "s",
+  "id": "a_38Hn8B60t",
+  "position": "Zs",
+  "provenance": "agent-approved",
+  "title": "Guide gaps the second trial found: start position, the wiki index, plain check",
+  "type": "chore",
+  "updated_at_millis": 1795934096241,
+  "history": [
+    {"field":"column","value":"in-progress","at":1795934096241}
+  ]
+}

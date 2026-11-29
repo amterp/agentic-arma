@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "attributes-gives",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1795934096264,
+  "creator": "Alexander Terp",
+  "description": "The second trial agent guessed a rotation's axis and unit and two enum values. List each attribute's type and, for enums, its names.",
+  "effort": "m",
+  "id": "a_38Hn8Eoai",
+  "position": "ao",
+  "provenance": "ai-proposed",
+  "title": "attributes gives values without their shape or meaning",
+  "type": "enhancement",
+  "updated_at_millis": 1795934096264,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795934096264}
+  ]
+}
