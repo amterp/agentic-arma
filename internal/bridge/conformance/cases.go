@@ -37,16 +37,17 @@ type WireCase struct {
 	// WantFields are reply fields that must equal these values.
 	WantFields map[string]any `json:"want_fields,omitempty"`
 	// WantGreater names two numeric reply fields; the first must exceed the second.
-	WantGreater []string `json:"want_greater,omitempty"`
+	WantGreater []string    `json:"want_greater,omitempty"`
+	WantDelta   *FieldDelta `json:"want_delta,omitempty"`
 	// WantDiffer names two reply fields that must not be equal.
 	WantDiffer []string `json:"want_differ,omitempty"`
 	// OwnMission marks a case that may run only on a mission the run made
 	// for itself: it changes or saves the open mission, sends a request
 	// that would if the addon wrongly admitted it, or expects the fixture's
 	// own contents.
-	OwnMission bool `json:"own_mission,omitempty"`
+	OwnMission bool       `json:"own_mission,omitempty"`
+	Then       []WireCase `json:"then,omitempty"`
 	// FakeOnly says why the case cannot be set up in the real game.
-	Then             []WireCase     `json:"then,omitempty"`
 	FakeOnly         string         `json:"fake_only,omitempty"`
 	Mode             protocol.Mode  `json:"mode,omitempty"`
 	Body             string         `json:"body,omitempty"`
@@ -64,6 +65,12 @@ type WireCase struct {
 	WantPositionBytes string `json:"want_position_bytes,omitempty"`
 	// WantErrorMessage is the message of every script error in the reply.
 	WantErrorMessage string `json:"want_error_message,omitempty"`
+}
+
+type FieldDelta struct {
+	Before string `json:"before"`
+	After  string `json:"after"`
+	By     int    `json:"by"`
 }
 
 type Probe struct {

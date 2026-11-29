@@ -185,13 +185,18 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			reject(protocol.UnknownEdenGroup)
 			return
 		}
+		className := strings.ToUpper(request.ClassName)
+		if className != "MOVE" {
+			reject(protocol.UnknownEdenClass)
+			return
+		}
 		before, index := e.counts(), 0
 		for _, entity := range e.edges {
 			if entity.kind == "waypoint" && entity.groupID == request.GroupID {
 				index = max(index, entity.index+1)
 			}
 		}
-		id := e.add("waypoint", strings.ToUpper(request.ClassName), request.GroupID, index, e.placePosition(position))
+		id := e.add("waypoint", className, request.GroupID, index, e.placePosition(position))
 		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)},
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	case protocol.EdenDelete.Name:

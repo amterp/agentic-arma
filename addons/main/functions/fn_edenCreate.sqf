@@ -39,7 +39,10 @@ private _classAvailable = switch (_kind) do {
     case "logic": {isClass (configFile >> "CfgVehicles" >> _className) && {_className isKindOf "Logic"}};
     case "trigger": {isClass (configFile >> "CfgNonAIVehicles" >> _className)};
     case "marker": {isClass (configFile >> "CfgMarkers" >> _className)};
-    default {true};
+    case "waypoint": {
+        ("true" configClasses (configFile >> "CfgWaypoints")) findIf {isClass (_x >> _className)} >= 0
+    };
+    default {false};
 };
 if (!_classAvailable) exitWith {
     [_ticket, _response, AARMA_UNKNOWN_EDEN_CLASS] call _reject;

@@ -100,7 +100,7 @@ func (p *edenPage) append(row protocol.EdenEntity) bool {
 }
 
 func (c sceneCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
-	var area []*float64
+	var area []*float32
 	if *c.areaM != "" {
 		if err := json.Unmarshal([]byte(*c.areaM), &area); err != nil || len(area) != 4 ||
 			slices.Contains(area, nil) || *area[0] > *area[2] || *area[1] > *area[3] {
@@ -130,7 +130,7 @@ func (c sceneCommand) run(ctx context.Context, stdout, stderr io.Writer, deps De
 			return false
 		}
 		x, y := edenAxisM(row.PositionATLM, 0), edenAxisM(row.PositionATLM, 1)
-		return x >= *area[0] && x <= *area[2] && y >= *area[1] && y <= *area[3]
+		return float32(x) >= *area[0] && float32(x) <= *area[2] && float32(y) >= *area[1] && float32(y) <= *area[3]
 	}
 	afterID := *c.afterID
 	page := edenPage{Entities: []edenEntity{}}

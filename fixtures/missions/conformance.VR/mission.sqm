@@ -106,7 +106,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]=(4000, 5, {4025});
+						position[]={4025,5,4000};
 					};
 					side="West";
 					flags=7;
@@ -135,7 +135,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]=(4000, 5, {4050});
+						position[]={4050,5,4000};
 					};
 					side="West";
 					flags=7;
@@ -164,7 +164,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]=(4000, 5, {4075});
+						position[]={4075,5,4000};
 					};
 					side="West";
 					flags=7;

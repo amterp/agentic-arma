@@ -55,6 +55,14 @@
     }
   },
   {
+    "name": "a large UTF-8 result fits the reply frame",
+    "wire": {
+      "script": "界",
+      "literal_copies": 60000,
+      "want_outcome": "completed"
+    }
+  },
+  {
     "name": "single player supports exec",
     "wire": {
       "mode": "single_player",
@@ -1384,10 +1392,11 @@
           ]
         ]
       },
-      "want_greater": [
-        "counts_after.object",
-        "counts_before.object"
-      ]
+      "want_delta": {
+        "before": "counts_before.object",
+        "after": "counts_after.object",
+        "by": 1
+      }
     }
   },
   {
@@ -1606,6 +1615,40 @@
           "want_fields": {
             "entities.0.entity_id": "7",
             "entities.0.group_id": "6"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "waypoint creation rejects an unknown class before it acts",
+    "wire": {
+      "operation": "eden_add_waypoint",
+      "fields": {
+        "group_id": 0,
+        "class_name": "aarma_nonexistent_waypoint",
+        "position_atl_m": [
+          4200,
+          4255,
+          2
+        ]
+      },
+      "want_outcome": "rejected",
+      "own_mission": true,
+      "want_message": "the class is unavailable for this Eden entity kind",
+      "then": [
+        {
+          "operation": "eden_waypoints",
+          "fields": {
+            "group_id": 0,
+            "after_id": -1,
+            "limit": 2
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "entities": [],
+            "more": false
           }
         }
       ]

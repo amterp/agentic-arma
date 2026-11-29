@@ -55,14 +55,12 @@ place and edit are visible in the scene and deletion checks absence
 ### RUN place Land_HelipadEmpty_F [4250,4200,0] ###
 ### STDOUT ###
 {"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"object","layer_id":-1,"name":"","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
-### RUN edit 8 name \"landing\" ###
-### STDERR ###
-aarma edit: invalid character '/' looking for beginning of value. Nothing was sent
-### EXIT ###
-2
+### RUN edit 8 name "landing" ###
+### STDOUT ###
+{"entity_id":8,"attribute":"name","asked":"landing","received":"landing","held":"landing","found":true,"accepted":true,"match":true,"notes":[]}
 ### RUN scene --name Landing ###
 ### STDOUT ###
-{"entities":[],"next_after_id":null}
+{"entities":[{"entity_id":8,"kind":"object","layer_id":-1,"name":"landing","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]}],"next_after_id":null}
 ### RUN delete 8 ###
 ### STDOUT ###
 {"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"entity_id":8,"kind":"object","found_before":true,"found_after":false,"source_groups":[]}
@@ -197,5 +195,16 @@ aarma group: give between 1 and 16 distinct unit IDs. Nothing was sent
 aarma place: position must be three finite coordinates in meters above terrain. Nothing was sent
 ### EXIT ###
 2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+an inclusive scene area accepts an exact decimal copied from scene output
+### RUN edit 1 position [4000.123456,4000,0] ###
+### STDOUT ###
+{"entity_id":1,"attribute":"position","asked":[4000.123456,4000,0],"received":[4000.1235,4000,0],"held":[4000.1235,4000,0],"found":true,"accepted":true,"match":true,"notes":["The engine keeps numbers as 32-bit floats, so it received a rounded number. match compares what it received with what it holds."]}
+### RUN scene --area-m [4000.1235,4000,4000.1235,4000] ###
+### STDOUT ###
+{"entities":[{"entity_id":1,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4000.1235,4000,0],"group_id":0}],"next_after_id":null}
 ### GAME ###
 mode eden, saves 0, mission file version=1;

@@ -272,6 +272,16 @@ func checkTyped(c WireCase, op protocol.Operation, body, reply []byte) error {
 			return fmt.Errorf("reply field %q is not greater than %q: %s", c.WantGreater[0], c.WantGreater[1], clip(reply))
 		}
 	}
+	if delta := c.WantDelta; delta != nil {
+		before, _ := fieldAt(fields, delta.Before)
+		after, _ := fieldAt(fields, delta.After)
+		first, beforeOK := before.(float64)
+		second, afterOK := after.(float64)
+		if !beforeOK || !afterOK || second-first != float64(delta.By) {
+			return fmt.Errorf("reply field %q did not increase by %d from %q: %s",
+				delta.After, delta.By, delta.Before, clip(reply))
+		}
+	}
 	return nil
 }
 
