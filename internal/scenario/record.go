@@ -50,7 +50,10 @@ type Record struct {
 	Setup            *SetupRecord      `json:"setup,omitempty"`
 	Assertions       []AssertionRecord `json:"assertions"`
 	Log              *LogRecord        `json:"log,omitempty"`
-	PreviewEnd       string            `json:"preview_end,omitempty"`
+	// PreviewOrigin is "confirmed" when the game said this run's request
+	// started the preview that was judged.
+	PreviewOrigin string `json:"preview_origin,omitempty"`
+	PreviewEnd    string `json:"preview_end,omitempty"`
 }
 
 type FileRecord struct {

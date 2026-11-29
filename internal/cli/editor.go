@@ -174,26 +174,28 @@ type revisionRan struct {
 // and says whether it ran the revision the held mission names. The caller
 // keeps the workspace held, so no other command can stage or select a copy
 // while the preview starts.
-func previewOf(ctx context.Context, deps Dependencies, mission held, guarded drive.Driver, status client.Status) (client.Status, int, revisionRan, error) {
+func previewOf(ctx context.Context, deps Dependencies, mission held, guarded drive.Driver, status client.Status) (client.Status, drive.Started, revisionRan, error) {
 	before := mission.RevisionSHA256
 	ran := revisionRan{RevisionSHA256: before, Ran: revisionConfirmed}
 	// The game refuses writers on every mission file it has read, which is
 	// what keeps the file Eden loaded from changing behind it.
 	locked, lockErr := deps.Files.orDefault().WriteLocked(mission.MissionPath)
-	status, serial, err := guarded.PreviewStartFrom(ctx, status)
+	status, started, err := guarded.PreviewStartFrom(ctx, status)
 	if err != nil {
-		return status, serial, ran, err
+		return status, started, ran, err
 	}
 	after, afterErr := mission.Revision(ctx)
 	switch {
 	case mission.state.ChangeSerial != mission.state.CleanSerial:
 		ran.Ran, ran.Why = "editor_unsaved", "Eden held changes it had not saved, and a preview runs what Eden holds. No file has what this preview is running. Run `save`, then start the preview again."
+	case started.Origin != drive.OriginConfirmed:
+		ran.Ran, ran.Why = "unknown", "The addon in the game is older than this program and cannot say which request started the preview, so the preview may be one someone else started."
 	case lockErr != nil || !locked:
 		ran.Ran, ran.Why = "unknown", "The game does not hold the mission file against writers, so the file could have changed since Eden read it."
 	case afterErr != nil || after != before:
 		ran.Ran, ran.Why = "unknown", "The workspace's files or its selected mission changed while the preview was starting."
 	}
-	return status, serial, ran, nil
+	return status, started, ran, nil
 }
 
 // copyOpener asks the running game to open a staged mission copy.

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
@@ -187,18 +188,66 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 	return status, err
 }
 
-// PreviewStartFrom starts a preview from the editor state the status
-// describes, and also returns the new preview's serial.
-func (d Driver) PreviewStartFrom(ctx context.Context, status client.Status) (client.Status, int, error) {
-	if status.Mode != protocol.Eden {
-		return status, 0, &WrongState{status.Mode, "a preview starts from the editor"}
+const (
+	OriginConfirmed = "confirmed"
+	OriginUnknown   = "unknown"
+)
+
+// Started is the preview a start request asked for. Serial and RequestID
+// name it to PreviewEndOf.
+type Started struct {
+	Serial    int
+	RequestID string
+	// Origin is OriginConfirmed when the addon says this request started
+	// the running preview, and OriginUnknown when the addon is too old to
+	// say. It is empty when the start did not get that far.
+	Origin string
+}
+
+// NotOwnPreview means the addon does not name the caller's request as the
+// one that started the running preview. Nothing was sent to that preview.
+type NotOwnPreview struct{ RequestID, Named string }
+
+func (e *NotOwnPreview) Error() string {
+	started := "no bridge request started it"
+	if e.Named != "" {
+		started = fmt.Sprintf("request %s started it", e.Named)
 	}
-	started, err := Send[protocol.ActionRequest, protocol.PreviewStartReply](ctx, d, status, protocol.PreviewStart, plain,
+	return fmt.Sprintf("the running preview is not the one request %s asked for: %s. It was left alone", e.RequestID, started)
+}
+
+func tellsOrigin(status client.Status) bool {
+	return slices.Contains(status.Capabilities, protocol.PreviewOrigin.Capability)
+}
+
+// ownPreview reports whether the addon names the request as the one that
+// started the preview with the serial. It reads under the status the
+// caller's next request is pinned to.
+func (d Driver) ownPreview(ctx context.Context, status client.Status, serial int, requestID string) error {
+	origin, err := Send[protocol.ActionRequest, protocol.PreviewOriginReply](ctx, d, status, protocol.PreviewOrigin, plain)
+	if err != nil {
+		return err
+	}
+	if origin.PreviewSerial != serial || origin.StartRequestID != requestID {
+		return &NotOwnPreview{RequestID: requestID, Named: origin.StartRequestID}
+	}
+	return nil
+}
+
+// PreviewStartFrom starts a preview from the editor state the status
+// describes. The preview it returns is named also when the wait for it
+// fails, so the caller can still end it; a preview some other start made is
+// never named.
+func (d Driver) PreviewStartFrom(ctx context.Context, status client.Status) (client.Status, Started, error) {
+	if status.Mode != protocol.Eden {
+		return status, Started{}, &WrongState{status.Mode, "a preview starts from the editor"}
+	}
+	reply, err := Send[protocol.ActionRequest, protocol.PreviewStartReply](ctx, d, status, protocol.PreviewStart, plain,
 		protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose)
 	if err != nil {
-		return status, 0, err
+		return status, Started{}, err
 	}
-	serial := started.PreviewSerial + 1
+	started := Started{Serial: reply.PreviewSerial + 1, RequestID: reply.ID}
 	sent := "the request to start a preview"
 	var last *client.Status
 	for {
@@ -207,20 +256,35 @@ func (d Driver) PreviewStartFrom(ctx context.Context, status client.Status) (cli
 			last = seen
 		}
 		if err != nil {
-			return status, serial, &Unconfirmed{sent, "the preview to start", last, err}
+			return status, started, &Unconfirmed{sent, "the preview to start", last, err}
 		}
 		state, err := Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, settled, protocol.PreviewState, plain)
-		if err == nil && state.PreviewSerial != serial {
-			return status, serial, &Unconfirmed{sent, "the preview it started", last, errors.New("the game is in a later preview than the one this request started")}
+		if err == nil && state.PreviewSerial != started.Serial {
+			return status, started, &Unconfirmed{sent, "the preview it started", last, errors.New("the game is in a later preview than the one this request started")}
+		}
+		if err == nil && started.Origin == "" {
+			switch {
+			case !tellsOrigin(settled):
+				started.Origin = OriginUnknown
+			default:
+				err = d.ownPreview(ctx, settled, started.Serial, started.RequestID)
+				var other *NotOwnPreview
+				if errors.As(err, &other) {
+					return status, Started{RequestID: started.RequestID}, err
+				}
+				if err == nil {
+					started.Origin = OriginConfirmed
+				}
+			}
 		}
 		if err == nil && state.FromEditor && state.ClockStarted {
-			return settled, serial, nil
+			return settled, started, nil
 		}
 		if d.Deadline.Sub(d.Now()) <= pollInterval {
-			return status, serial, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+			return status, started, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
 		}
 		if err := d.Sleep(ctx, pollInterval); err != nil {
-			return status, serial, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+			return status, started, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
 		}
 	}
 }
@@ -248,6 +312,18 @@ type Owned struct {
 	// started in. A process ID can be reused, and a new game counts its
 	// previews from one again.
 	Process string
+	// RequestID is the preview_start request that asked for the preview.
+	// With it, the addon must name that request as the preview's origin,
+	// and an addon too old to say ends nothing.
+	RequestID string
+}
+
+// OriginUnchecked means the caller named a request and the addon cannot
+// say which request started a preview. Nothing was sent.
+type OriginUnchecked struct{}
+
+func (e *OriginUnchecked) Error() string {
+	return "the addon in the game is older than this program and cannot say which request started the preview. Nothing was sent"
 }
 
 // OtherProcess means the game answering is not the process the caller's
@@ -279,6 +355,14 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 	}
 	if serial != 0 && state.PreviewSerial != serial {
 		return status, &OtherPreview{Running: state.PreviewSerial, Asked: serial}
+	}
+	if owned.RequestID != "" {
+		if !tellsOrigin(status) {
+			return status, &OriginUnchecked{}
+		}
+		if err := d.ownPreview(ctx, status, state.PreviewSerial, owned.RequestID); err != nil {
+			return status, err
+		}
 	}
 	if !state.FromEditor {
 		return status, errors.New("the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent")

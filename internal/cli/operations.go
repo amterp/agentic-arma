@@ -72,7 +72,8 @@ func (flags bridgeFlags) fail(stdout, stderr io.Writer, err error) int {
 	case errors.As(err, &unconfirmed):
 		printJSON(stdout, stderr, flags.name, map[string]any{"outcome": "indeterminate", "message": unconfirmed.Error()})
 		return exitIndeterminate
-	case errors.As(err, &rejected), errors.As(err, &wrongState), errors.As(err, new(*refused)):
+	case errors.As(err, &rejected), errors.As(err, &wrongState), errors.As(err, new(*refused)),
+		errors.As(err, new(*drive.NotOwnPreview)), errors.As(err, new(*drive.OriginUnchecked)):
 		fmt.Fprintf(stderr, "%s %s: %s\n", name, flags.name, err.Error())
 		return exitFailed
 	}
@@ -470,9 +471,10 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 type previewCommand struct {
 	bridgeFlags
 	workspaceFlags
-	used   *bool
-	action *string
-	serial *int
+	used      *bool
+	action    *string
+	serial    *int
+	requestID *string
 }
 
 func registerPreview(root *ra.Cmd, stdout io.Writer) previewCommand {
@@ -483,6 +485,8 @@ func registerPreview(root *ra.Cmd, stdout io.Writer) previewCommand {
 			SetUsage("start: from Eden, returns once the preview's mission clock runs. end: from a preview or its debriefing, returns once Eden is back.").Register(cmd)),
 		serial: must(ra.NewInt("preview-serial").SetOptional(true).SetFlagOnly(true).SetDefault(0).SetMin(0, true).
 			SetUsage("With end: end only the preview with this serial, as `preview start` printed it.").Register(cmd)),
+		requestID: must(ra.NewString("request-id").SetOptional(true).SetFlagOnly(true).
+			SetUsage("With end: end the preview only if the game says this request started it, as `preview start` printed it.").Register(cmd)),
 		bridgeFlags: registerBridgeFlags(cmd, "preview", "90s"), workspaceFlags: registerWorkspaceFlags(cmd),
 	}
 }
@@ -502,8 +506,22 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		}
 		return code
 	}
+	named := func(preview drive.Started) {
+		output["preview_serial"], output["preview_request_id"], output["preview_origin"] = preview.Serial, preview.RequestID, preview.Origin
+	}
+	// A start that was acknowledged and not seen through still names its
+	// preview, so the caller can end exactly that one later.
+	failStart := func(preview drive.Started, err error) int {
+		var unconfirmed *drive.Unconfirmed
+		if !errors.As(err, &unconfirmed) || preview.Serial == 0 {
+			return c.fail(stdout, stderr, err)
+		}
+		printJSON(stdout, stderr, "preview", map[string]any{"outcome": "indeterminate", "message": err.Error(),
+			"preview_serial": preview.Serial, "preview_request_id": preview.RequestID})
+		return exitIndeterminate
+	}
 	if *c.action == "end" {
-		status, err := d.PreviewEndOf(ctx, drive.Owned{Serial: *c.serial})
+		status, err := d.PreviewEndOf(ctx, drive.Owned{Serial: *c.serial, RequestID: *c.requestID})
 		if err != nil {
 			return c.fail(stdout, stderr, err)
 		}
@@ -514,11 +532,11 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return c.fail(stdout, stderr, err)
 	}
 	if *c.workspace == "" {
-		status, serial, err := d.PreviewStartFrom(ctx, status)
+		status, preview, err := d.PreviewStartFrom(ctx, status)
 		if err != nil {
-			return c.fail(stdout, stderr, err)
+			return failStart(preview, err)
 		}
-		output["preview_serial"] = serial
+		named(preview)
 		return finish(status, 0)
 	}
 
@@ -527,11 +545,12 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return c.fail(stdout, stderr, err)
 	}
 	defer mission.Close()
-	status, serial, ran, err := previewOf(ctx, deps, mission, guarded, status)
+	status, preview, ran, err := previewOf(ctx, deps, mission, guarded, status)
 	if err != nil {
-		return c.fail(stdout, stderr, err)
+		return failStart(preview, err)
 	}
-	output["preview_serial"], output["workspace"], output["revision_sha256"] = serial, mission.Workspace, ran.RevisionSHA256
+	named(preview)
+	output["workspace"], output["revision_sha256"] = mission.Workspace, ran.RevisionSHA256
 	output["revision_ran"] = ran.Ran
 	if ran.Ran != revisionConfirmed {
 		output["message"] = ran.Why + " The preview is running."

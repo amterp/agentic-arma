@@ -117,7 +117,7 @@ func (l *lap) once(lapName, value string) {
 	var placedID string
 	var logByte string
 	var revisionBefore, revisionSaved, revisionSynced string
-	var previewSerial string
+	var previewSerial, previewRequestID string
 	steps := map[string]func() (string, error){
 		"log_cursor": func() (string, error) {
 			page, err := l.command("log", "--from-end", "--cursor", lapLogCursor)
@@ -225,6 +225,7 @@ func (l *lap) once(lapName, value string) {
 			if serial, isNumber := started["preview_serial"].(float64); isNumber {
 				previewSerial = strconv.Itoa(int(serial))
 			}
+			previewRequestID, _ = started["preview_request_id"].(string)
 			if err == nil {
 				err = errors.Join(expect(started, "revision_ran", "confirmed"), expect(started, "revision_sha256", revisionSynced))
 			}
@@ -282,7 +283,7 @@ func (l *lap) once(lapName, value string) {
 			if previewSerial == "" {
 				return "", errors.New("no preview of this lap's own is known to be running")
 			}
-			ended, err := l.bridge("preview", "end", "--preview-serial", previewSerial)
+			ended, err := l.bridge("preview", "end", "--preview-serial", previewSerial, "--request-id", previewRequestID)
 			if err == nil {
 				err = expect(ended, "mode", "eden")
 			}

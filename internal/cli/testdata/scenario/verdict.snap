@@ -54,13 +54,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 3.132,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 3.385,
+    "mission_time_at_start_seconds": 0.263,
+    "mission_time_at_end_seconds": 3.387,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -107,6 +107,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -167,13 +168,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 2.086,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.339,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.341,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -217,6 +218,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -273,13 +275,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.012,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -321,6 +323,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -377,13 +380,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.012,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -425,6 +428,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -481,13 +485,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.013,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -528,6 +532,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -584,13 +589,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.012,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -624,6 +629,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -680,13 +686,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.012,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -721,6 +727,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -777,13 +784,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.012,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.263,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.265,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -819,6 +826,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -875,13 +883,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 2.07,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.323,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.325,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -911,6 +919,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -967,13 +976,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.299,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.552,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.554,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1003,6 +1012,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1059,13 +1069,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.299,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.552,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.554,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1095,6 +1105,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1150,13 +1161,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 11.038,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 11.291,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 11.293,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1186,6 +1197,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -1240,13 +1252,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.042,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 1.295,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.297,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1276,6 +1288,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1332,13 +1345,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 11.036,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 11.289,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 11.291,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1368,6 +1381,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1423,13 +1437,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 2.07,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 4.323,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 4.325,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1459,6 +1473,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -1513,13 +1528,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 10.267,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 10.52,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 10.522,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1549,6 +1564,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1572,9 +1588,9 @@ at 1 pause
 ### STDOUT ###
 run: run1
 verdict: incomplete
-reason: the wall-clock limit of 3 seconds passed with the mission clock at 0.741 sim seconds; the game reports that it is paused, and mission time stands still while it is
+reason: the wall-clock limit of 3 seconds passed with the mission clock at 0.739 sim seconds; the game reports that it is paused, and mission time stands still while it is
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: Not decided: the wall-clock limit of 3 seconds passed with the mission clock at 0.741 sim seconds; the game reports that it is paused, and mission time stands still while it is. It had 12 usable samples, the last false at 0.741 sim seconds.
+unjudged: the convoy reaches the bridge: Not decided: the wall-clock limit of 3 seconds passed with the mission clock at 0.739 sim seconds; the game reports that it is paused, and mission time stands still while it is. It had 12 usable samples, the last false at 0.739 sim seconds.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -1582,7 +1598,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "incomplete",
-  "reason": "the wall-clock limit of 3 seconds passed with the mission clock at 0.741 sim seconds; the game reports that it is paused, and mission time stands still while it is",
+  "reason": "the wall-clock limit of 3 seconds passed with the mission clock at 0.739 sim seconds; the game reports that it is paused, and mission time stands still while it is",
   "counts": {
     "fail": 0,
     "not_run": 0,
@@ -1608,19 +1624,19 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 3,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 3.089,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_start_seconds": 0.261,
     "mission_time_at_end_seconds": 1,
     "time_acceleration": {
       "at_start": 1
     },
     "poll_rounds": 12,
     "samples_lost": 0,
-    "ended_early": "the wall-clock limit of 3 seconds passed with the mission clock at 0.741 sim seconds; the game reports that it is paused, and mission time stands still while it is"
+    "ended_early": "the wall-clock limit of 3 seconds passed with the mission clock at 0.739 sim seconds; the game reports that it is paused, and mission time stands still while it is"
   },
   "assertions": [
     {
@@ -1628,13 +1644,13 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 5,
       "result": "unjudged",
-      "detail": "Not decided: the wall-clock limit of 3 seconds passed with the mission clock at 0.741 sim seconds; the game reports that it is paused, and mission time stands still while it is. It had 12 usable samples, the last false at 0.741 sim seconds.",
-      "decided_at_sim_seconds": 0.741,
+      "detail": "Not decided: the wall-clock limit of 3 seconds passed with the mission clock at 0.739 sim seconds; the game reports that it is paused, and mission time stands still while it is. It had 12 usable samples, the last false at 0.739 sim seconds.",
+      "decided_at_sim_seconds": 0.739,
       "decided_at_wall_seconds": 3.085,
       "evaluations": 12,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.741,
+      "last_false_at_sim_seconds": 0.739,
       "log_end_byte": 90
     }
   ],
@@ -1644,6 +1660,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1702,13 +1719,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 2,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 2.061,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.066,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.068,
     "time_acceleration": {
       "at_start": 1
     },
@@ -1738,6 +1755,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1802,13 +1820,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.814,
-    "preview_end": 0.256
+    "preview_end": 0.258
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 1.817,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.819,
     "time_acceleration": {
       "at_start": 1
     },
@@ -1852,6 +1870,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1913,13 +1932,13 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
   "wall_limit_seconds": 600,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 41.522,
     "preview_end": 10
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.781,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.783,
     "time_acceleration": {
       "at_start": 1
     },
@@ -1949,6 +1968,7 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "not confirmed ended: read bridge hello: context canceled"
 }
 ### EXIT ###
@@ -2009,9 +2029,9 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.002,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "setup": {
     "outcome": "completed",
@@ -2047,6 +2067,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2107,9 +2128,9 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 10,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "setup": {
     "outcome": "unknown"
@@ -2131,6 +2152,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2187,13 +2209,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.787,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.273,
-    "mission_time_at_end_seconds": 3.389,
+    "mission_time_at_start_seconds": 0.275,
+    "mission_time_at_end_seconds": 3.391,
     "time_acceleration": {
       "requested": 4,
       "at_start": 4,
@@ -2224,6 +2246,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -2281,9 +2304,9 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.004,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "assertions": [
     {
@@ -2302,6 +2325,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2360,9 +2384,9 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.002,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "assertions": [
     {
@@ -2381,6 +2405,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2445,13 +2470,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.815,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 1.817,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.819,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 2
@@ -2496,6 +2521,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2555,13 +2581,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
-    "judging": 0.745,
-    "preview_end": 0.509
+    "preview_start": 0.259,
+    "judging": 0.743,
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.781,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.783,
     "time_acceleration": {
       "at_start": 1
     },
@@ -2577,7 +2603,7 @@ verdict file: convoy.verdict.json
       "result": "unjudged",
       "detail": "Not decided: the run was interrupted. It had 3 usable samples, the last false at 0.522 sim seconds.",
       "decided_at_sim_seconds": 0.522,
-      "decided_at_wall_seconds": 0.741,
+      "decided_at_wall_seconds": 0.739,
       "evaluations": 3,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.261,
@@ -2591,6 +2617,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -2647,13 +2674,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.014,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -2678,6 +2705,7 @@ verdict file: convoy.verdict.json
   "log": {
     "unavailable": "no RPT in \"<ROOT>/profile\". Use --profile-dir to select the running or last game's directory, or --own-profile for the player's default."
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###

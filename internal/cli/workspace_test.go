@@ -197,6 +197,17 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 		t.Fatalf("preview: %v", ran)
 	}
 	run(0, "preview", "end")
+	// An addon that cannot say which request started a preview.
+	for _, op := range protocol.Operations {
+		if op.Name != protocol.PreviewOrigin.Name {
+			host.bridge.Capabilities = append(host.bridge.Capabilities, op.Capability)
+		}
+	}
+	if unnamed := workspaceJSON[map[string]any](t, run(1, "preview", "start", "--workspace", "lap")); unnamed["revision_ran"] != "unknown" || unnamed["preview_origin"] != "unknown" {
+		t.Fatalf("preview on an addon that does not report a preview's origin: %v", unnamed)
+	}
+	host.bridge.Capabilities = nil
+	run(0, "preview", "end")
 	locked = false
 	if unheld := workspaceJSON[map[string]any](t, run(1, "preview", "start", "--workspace", "lap")); unheld["revision_ran"] != "unknown" {
 		t.Fatalf("preview of a file the game does not hold: %v", unheld)

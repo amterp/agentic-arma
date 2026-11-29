@@ -147,6 +147,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 				t.Fatal(err)
 			}
 			return func() { fake.Mission.Acceleration = factor }
+		case "someone-starts-preview":
+			return func() { fake.Enter(protocol.Preview) }
 		case "new-preview":
 			return func() { fake.Enter(protocol.Eden); fake.Enter(protocol.Preview) }
 		case "edit":
@@ -240,6 +242,12 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			fake.Enter(protocol.Mode(words[1]))
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
+		case "addon-without-origin":
+			for _, op := range protocol.Operations {
+				if op.Name != protocol.PreviewOrigin.Name {
+					fake.Capabilities = append(fake.Capabilities, op.Capability)
+				}
+			}
 		case "eden-has-another-mission":
 			fake.Eden.MissionDir = filepath.Join(root, "elsewhere.vr")
 		case "save-writes-nothing":

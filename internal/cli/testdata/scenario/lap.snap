@@ -50,13 +50,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.813,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.066,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.068,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -86,6 +86,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -715,13 +716,13 @@ aarma test: the preview this run started was not ended: the game is in preview 2
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.778,
     "preview_end": 0.003
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.781,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.783,
     "time_acceleration": {
       "at_start": 1
     },
@@ -751,6 +752,7 @@ aarma test: the preview this run started was not ended: the game is in preview 2
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent"
 }
 ### EXIT ###
@@ -814,13 +816,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.014,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.267,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -849,6 +851,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -1461,13 +1464,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.785,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 1.038,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.04,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1497,6 +1500,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1553,13 +1557,13 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 1.813,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 2.066,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 2.068,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1589,6 +1593,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -1788,13 +1793,13 @@ HEMTT may download its own reference data.
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.787,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 1.04,
+    "mission_time_at_start_seconds": 0.263,
+    "mission_time_at_end_seconds": 1.042,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1827,6 +1832,7 @@ HEMTT may download its own reference data.
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### GAME ###
@@ -1886,9 +1892,9 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 10,
-    "preview_end": 0.509
+    "preview_end": 0.511
   },
   "setup": {
     "outcome": "unknown"
@@ -1910,6 +1916,7 @@ verdict file: convoy.verdict.json
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
 ### EXIT ###
@@ -1971,13 +1978,13 @@ aarma test: the preview this run started was not ended: another game process ans
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.778,
     "preview_end": 0.001
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 0.781,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.783,
     "time_acceleration": {
       "at_start": 1
     },
@@ -2007,6 +2014,7 @@ aarma test: the preview this run started was not ended: another game process ans
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "not ended: another game process answers where the preview was started. Nothing was sent"
 }
 ### EXIT ###
@@ -2065,13 +2073,13 @@ aarma test: the preview this run started was not confirmed ended: the game chang
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.257,
+    "preview_start": 0.259,
     "judging": 0.785,
     "preview_end": 0.004
   },
   "judging": {
-    "mission_time_at_start_seconds": 0.259,
-    "mission_time_at_end_seconds": 1.038,
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.04,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -2101,7 +2109,134 @@ aarma test: the preview this run started was not confirmed ended: the game chang
     "start_byte": 90,
     "end_byte": 90
   },
+  "preview_origin": "confirmed",
   "preview_end": "not confirmed ended: the game changed state since the command read it; nothing was sent"
 }
+### GAME ###
+mode preview, saves 1
+
+### TITLE ###
+an addon that cannot say a preview's origin: nothing is saved or started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true
+addon-without-origin
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: the addon in the game does not serve "preview_origin"; it is older than this program. Nothing was sent
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: the addon in the game does not serve \"preview_origin\"; it is older than this program. Nothing was sent",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "be7b0a41bf5a1e6be6d21d718cc8827a63ccdb359e086685150cc3583070e773"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a preview someone else starts after this run's start produced none is not judged or ended
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true
+preview-does-not-start
+after preview_start someone-starts-preview
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the preview did not start: the running preview is not the one request request-7 asked for: no bridge request started it. It was left alone
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the preview did not start: the running preview is not the one request request-7 asked for: no bridge request started it. It was left alone",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "be7b0a41bf5a1e6be6d21d718cc8827a63ccdb359e086685150cc3583070e773"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
 ### GAME ###
 mode preview, saves 1

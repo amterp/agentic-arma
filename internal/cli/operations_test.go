@@ -205,6 +205,12 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			beforeRun[step] = append(beforeRun[step], words[2])
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
+		case "addon-without-origin":
+			for _, op := range protocol.Operations {
+				if op.Name != protocol.PreviewOrigin.Name {
+					fake.Capabilities = append(fake.Capabilities, op.Capability)
+				}
+			}
 		case "lose":
 			fake.Eden.LoseReplyTo = words[1]
 		case "hold-clock":
@@ -223,6 +229,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			switch words[2] {
 			case "eden-reopens":
 				event = func() { fake.Enter(protocol.Eden) }
+			case "someone-starts-preview":
+				event = func() { fake.Enter(protocol.Preview) }
 			case "preview-restarts":
 				event = func() { fake.Enter(protocol.Eden); fake.Enter(protocol.Preview) }
 			case "someone-saves":

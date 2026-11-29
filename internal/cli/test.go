@@ -220,7 +220,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	// anything else.
 	flags := workspaceFlags{workspace: &workspaceName, root: c.workspaceRoot}
 	mission, guarded, err := flags.hold(ctx, deps, d, editor, false,
-		protocol.EdenSave, protocol.PreviewStart, protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose)
+		protocol.EdenSave, protocol.PreviewStart, protocol.PreviewState, protocol.PreviewOrigin, protocol.MissionEnd, protocol.DebriefingClose)
 	if errors.Is(err, fs.ErrNotExist) {
 		return fmt.Sprintf("there is no workspace named %s under the workspace root. `%s workspace list` names the ones there are", workspaceName, name), ""
 	}
@@ -259,7 +259,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	if saved.RevisionSHA256, err = mission.Revision(ctx); err != nil {
 		return "the mission's files could not be digested after the save: " + err.Error() + ". No preview was started", ""
 	}
-	preview, serial, ran, err := previewOf(ctx, deps, saved, previewDriver.Expecting(state), editor)
+	preview, started, ran, err := previewOf(ctx, deps, saved, previewDriver.Expecting(state), editor)
 	record.SecondsTaken.PreviewStart = took(began)
 	if err != nil {
 		// No preview is known to have run anything.
@@ -276,16 +276,19 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	case err != nil:
 		reason = "the preview did not start: " + err.Error()
 	default:
+		// Setup and judging change the preview, so they run only in one
+		// the addon says this run's request started.
+		record.PreviewOrigin = started.Origin
 		reason = c.judge(ctx, deps, bridge, preview, test, record)
 	}
 
-	if serial != 0 {
+	if started.Serial != 0 {
 		// An interrupted run still ends its preview. Only the process the
 		// preview was started in is asked, and only for that preview.
 		began = deps.Clock.Now()
 		ending := driver(testPreviewLimit)
 		ending.PID = editor.PID
-		_, err := ending.PreviewEndOf(context.WithoutCancel(ctx), drive.Owned{Serial: serial, Process: editor.Generation.Process})
+		_, err := ending.PreviewEndOf(context.WithoutCancel(ctx), drive.Owned{Serial: started.Serial, RequestID: started.RequestID, Process: editor.Generation.Process})
 		record.SecondsTaken.PreviewEnd = took(began)
 		var wrongState *drive.WrongState
 		var other *drive.OtherPreview
@@ -295,7 +298,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 			record.PreviewEnd = "ended; the game is back in the editor"
 		case errors.As(err, &wrongState) && wrongState.Mode == protocol.Eden:
 			record.PreviewEnd, err = "nothing to end; the game is in the editor", nil
-		case errors.As(err, &other), errors.As(err, &replaced):
+		case errors.As(err, &other), errors.As(err, &replaced), errors.As(err, new(*drive.NotOwnPreview)):
 			record.PreviewEnd = "not ended: " + err.Error()
 		default:
 			record.PreviewEnd = "not confirmed ended: " + err.Error()
