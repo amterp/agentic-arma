@@ -7806,5 +7806,69 @@
         }
       ]
     }
+  },
+  {
+    "name": "kbTell resolves a .bikb sound path only with a leading backslash",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "A .bikb loaded with kbAddTopic, its sentences naming 1.00 s and 4.50 s 440 Hz tones, 16-bit mono WAV at 22050, 24000 and 44100 Hz, and a 4.50 s stereo Vorbis .ogg, in a preview's mission folder as speech[] = {\"sound\\x.wav\"} and as speech[] = {\"\\sound\\x.wav\"}. A unit 25 m away kbTells each to the player.",
+      "observed": "Without the leading backslash every sentence logged \"unable to get word:'sound\\x.wav' in protocol:'radioprotocoleng'\" and played nothing. With it, each file played from the mission folder and no line was logged."
+    }
+  },
+  {
+    "name": "kbWasSaid turns true when a sentence finishes",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "kbTell each sentence of 1.00 s and 4.50 s 440 Hz tones, 16-bit mono WAV at 22050, 24000 and 44100 Hz, and a 4.50 s stereo Vorbis .ogg, in a preview's mission folder, with speech[] paths that resolve, then poll kbWasSaid [player, topic, sentence, 1] every frame and time it with diag_tickTime and time.",
+      "observed": "kbWasSaid turned true 1.29-1.34 s after kbTell for the 1.00 s tones and 4.75-4.83 s after it for the 4.50 s tones, at every sample rate and for the Vorbis file: the sound's length plus about 0.3 s. The same held on the direct channel (forceRadio false)."
+    }
+  },
+  {
+    "name": "kbWasSaid turns true at once for a missing sound file",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "kbTell a sentence whose speech[] names a file that is not in the mission folder, and poll kbWasSaid every frame.",
+      "observed": "kbWasSaid turned true 0.15 s after kbTell, with no script error. The log held \"Sound: Error: File: sound\\nothere.wav not found !!!\"."
+    }
+  },
+  {
+    "name": "kbTell queues a second sentence behind the first",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "kbTell a 4.50 s sentence, and 1 s later kbTell a 1.00 s sentence from the same unit.",
+      "observed": "The second sentence's kbWasSaid turned true 5.75 s after the first kbTell: it played after the first, not in its place. soundParams -1 listed no sounds while the sentences played."
+    }
+  },
+  {
+    "name": "kbTell under time acceleration ends early",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "setAccTime 4, then kbTell the 4.50 s 22050 Hz sentence and poll kbWasSaid.",
+      "observed": "kbWasSaid turned true after 0.50 s of real time and 1.99 s of mission time, well short of the sound's 4.50 s by either clock."
+    }
+  },
+  {
+    "name": "playSound3D plays mission WAV and Vorbis at their own rates",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "playSound3D [getMissionPath file, player] for 1.00 s and 4.50 s 440 Hz tones, 16-bit mono WAV at 22050, 24000 and 44100 Hz, and a 4.50 s stereo Vorbis .ogg, in a preview's mission folder, reading soundParams on the returned id every frame until it is empty.",
+      "observed": "soundParams reported length 4.5 for every 4.50 s file whatever its rate (4.50032 for the Vorbis file) and 1 for the 1.00 s file, and became empty 4.50-4.57 s and 1.00 s after the call."
+    }
+  },
+  {
+    "name": "playSound3D on a missing file ends at once",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "playSound3D [getMissionPath \"sound\\nothere.wav\", player] and read soundParams on the id every frame.",
+      "observed": "soundParams first returned the path with length 1, then was empty 0.003 s later. The log held \"Sound: Error: File: ...\\sound\\nothere.wav not found !!!\"."
+    }
+  },
+  {
+    "name": "a radio kbTell sentence is a chat line with its subtitle",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "kbTell 13 sentences whose text is \"OK\" from a B_Soldier_F 25 m from the player, with forceRadio true and once false, and read the playthrough recording's HandleChatMessage events.",
+      "observed": "Each sentence gave one chat event at its start with text \"OK\", channel 1, typed false, from the speaker's group callsign (\"Alpha 1-2\") and the speaker's unit. The sentence sent with forceRadio false also arrived on channel 1."
+    }
   }
 ]
