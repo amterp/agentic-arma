@@ -360,6 +360,7 @@ func TestWorkspaceNewStartsFromAGeneratedMission(t *testing.T) {
 		{"workspace", "new", "bad", "VR.Stratis"},
 		{"workspace", "new", "bad", "VR", "--player-position-asl-m", "[1,2]"},
 		{"workspace", "new", "bad", "VR", "--player-position-asl-m", `["a",2,3]`},
+		{"workspace", "new", "bad", "VR", "--player-position-asl-m", "[4000,4000,null]"},
 	} {
 		run(2, args...)
 	}

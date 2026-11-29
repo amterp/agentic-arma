@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 
 	"github.com/amterp/agentic-arma/internal/localstate"
 	"github.com/amterp/agentic-arma/internal/mission"
@@ -114,11 +115,12 @@ func (c newMissionCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 }
 
 func parseTriple(text string) ([3]float64, error) {
-	var values []float64
-	if err := json.Unmarshal([]byte(text), &values); err != nil || len(values) != 3 {
+	// Pointers, because JSON null would otherwise decode as 0.
+	var values []*float64
+	if err := json.Unmarshal([]byte(text), &values); err != nil || len(values) != 3 || slices.Contains(values, nil) {
 		return [3]float64{}, fmt.Errorf("want a JSON array of three numbers such as [4000,4000,5], got %q", text)
 	}
-	return [3]float64(values), nil
+	return [3]float64{*values[0], *values[1], *values[2]}, nil
 }
 
 func positionText(position [3]float64) string {
