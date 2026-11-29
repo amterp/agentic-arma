@@ -1,0 +1,1280 @@
+### TITLE ###
+the mission's files changing during the run makes the verdict incomplete, even over a pass
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true at 2
+at 1 sync
+### STDOUT ###
+run: run1
+verdict: incomplete
+reason: the mission's files changed during the run, so no result can be tied to one revision
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "incomplete",
+  "reason": "the mission's files changed during the run, so no result can be tied to one revision",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "be7b0a41bf5a1e6be6d21d718cc8827a63ccdb359e086685150cc3583070e773"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "77da22f50da94506ab5b62c3dd51bd53a01518f9f525e68654c36ec88d1556ee",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.255,
+    "judging": 1.813,
+    "preview_end": 0.509
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 2.066,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 8,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "pass",
+      "detail": "Seen true at 1.807 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 1.807,
+      "decided_at_wall_seconds": 1.807,
+      "evaluations": 8,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.257,
+      "last_false_at_sim_seconds": 1.55,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+Eden with another mission open: nothing is saved or started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+eden-has-another-mission
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: Eden has another mission folder open (<ROOT>/elsewhere.vr), not the mission of workspace lap. Nothing was saved or started. Open the workspace with `aarma launch --workspace lap`
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "Eden has another mission folder open (<ROOT>/elsewhere.vr), not the mission of workspace lap. Nothing was saved or started. Open the workspace with `aarma launch --workspace lap`",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+another mission opening between the save and the start: nothing is started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+after eden_mission#2 eden-reopens
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the preview did not start: the game changed state since the command read it; nothing was sent
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the preview did not start: the game changed state since the command read it; nothing was sent",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.001,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+another mission opening while the save is confirmed: nothing is started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+after eden_save eden-reopens
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the mission was not confirmed saved, so there is no revision to test: another save completed, or the editor changed state, while this one was being confirmed, so the file cannot be credited to this save. No preview was started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the mission was not confirmed saved, so there is no revision to test: another save completed, or the editor changed state, while this one was being confirmed, so the file cannot be credited to this save. No preview was started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.005,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a save the file does not show means no preview
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+save-writes-nothing
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the mission was not confirmed saved, so there is no revision to test: the game reported a completed save and the mission file had not changed when this command stopped looking. No preview was started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the mission was not confirmed saved, so there is no revision to test: the game reported a completed save and the mission file had not changed when this command stopped looking. No preview was started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:19Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 19.004,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a save whose reply is lost means no preview
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+lose eden_save
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the mission was not confirmed saved, so there is no revision to test: read eden_save reply: context canceled. No preview was started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the mission was not confirmed saved, so there is no revision to test: read eden_save reply: context canceled. No preview was started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:10Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 10.002,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a game that is not in the editor: nothing is saved or started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+mode preview
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the game is in "preview"; a test starts from the editor. Nothing was saved or started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the game is in \"preview\"; a test starts from the editor. Nothing was saved or started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 0
+
+### TITLE ###
+an older addon is named before anything is sent
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+old-addon
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the mission Eden has open could not be read: the addon in the game does not serve "eden_mission"; it is older than this program. Nothing was sent. Nothing was saved or started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the mission Eden has open could not be read: the addon in the game does not serve \"eden_mission\"; it is older than this program. Nothing was sent. Nothing was saved or started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a preview that is acknowledged and never appears: nothing is judged or ended
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+preview-does-not-start
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the preview did not start: the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the preview did not start: the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:01:29Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 89.753,
+    "judging": 0,
+    "preview_end": 0.001
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ],
+  "preview_end": "ended; the game is back in the editor"
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a preview start whose reply is lost: nothing is judged, and the preview it may have started is left alone
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+lose preview_start
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the preview did not start: read preview_start reply: context canceled
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the preview did not start: read preview_start reply: context canceled",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:10Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 10,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 1
+
+### TITLE ###
+another preview replacing the test's is not ended by the test
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 30
+### SCENE ###
+arrived => false
+at 1 new-preview
+### STDOUT ###
+run: run1
+verdict: incomplete
+reason: the game left the preview this run started and is now in "preview"
+assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.522 sim seconds.
+preview: not ended: the game is in a preview this command did not start. Nothing was sent to it (it is preview 2; this command started preview 1)
+verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: the preview this run started was not ended: the game is in a preview this command did not start. Nothing was sent to it (it is preview 2; this command started preview 1). Check `aarma status` before the next command
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "incomplete",
+  "reason": "the game left the preview this run started and is now in \"preview\"",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 0,
+    "unjudged": 1
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "d343a469961cefd9c5ede4e7d707a080449d0481b9325a2e99dfea6a63cfb5fd"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:01Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.255,
+    "judging": 0.778,
+    "preview_end": 0.003
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 0.781,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 4,
+    "samples_lost": 0,
+    "ended_early": "the game left the preview this run started and is now in \"preview\""
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 30,
+      "result": "unjudged",
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.522 sim seconds.",
+      "decided_at_sim_seconds": 0.522,
+      "decided_at_wall_seconds": 0.773,
+      "evaluations": 3,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.257,
+      "last_false_at_sim_seconds": 0.522,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "not ended: the game is in a preview this command did not start. Nothing was sent to it (it is preview 2; this command started preview 1)"
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 1
+
+### TITLE ###
+the workspace defaults to the one the last launch opened
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+launched-workspace
+arrived => true
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--workspace-root
+<ROOT>/workspaces
+--profile-dir
+<ROOT>/profile
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.006,
+    "preview_start": 0.255,
+    "judging": 0.014,
+    "preview_end": 0.509
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 0.267,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+no workspace named and none launched
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--workspace-root
+<ROOT>/workspaces
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a workspace that does not exist
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--workspace
+missing
+--workspace-root
+<ROOT>/workspaces
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: there is no workspace named missing under the workspace root. `aarma workspace list` names the ones there are
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "there is no workspace named missing under the workspace root. `aarma workspace list` names the ones there are",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+an earlier verdict is replaced before the game is touched, also when the run cannot start
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+verdict-exists earlier-pass
+mode preview
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the game is in "preview"; a test starts from the editor. Nothing was saved or started
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the game is in \"preview\"; a test starts from the editor. Nothing was saved or started",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 0
+
+### TITLE ###
+a verdict path holding some other file is refused and the file is kept
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+verdict-exists not-a-verdict
+### STDERR ###
+aarma test: the verdict path "convoy.verdict.json" holds a file that is not a verdict record, and it is left alone. Choose another --verdict path. Nothing was run
+### VERDICT ###
+notes someone wants to keep
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a verdict path naming the test file is refused
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--verdict
+<ROOT>/tests/convoy.yaml
+--workspace
+lap
+--workspace-root
+<ROOT>/workspaces
+### STDERR ###
+aarma test: the verdict path "<ROOT>/tests/convoy.yaml" is the test file. Nothing was run
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a verdict path inside the workspace root is refused, however it is spelled
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--verdict
+<ROOT>/out/../workspaces/ws-lap/v.json
+--workspace
+lap
+--workspace-root
+<ROOT>/workspaces
+### STDERR ###
+aarma test: the verdict path "<ROOT>/out/../workspaces/ws-lap/v.json" is inside the workspace root. A mission's revision covers every file in its folder, so tests and verdicts are kept outside it. Nothing was run
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a test file inside the workspace root is refused
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm
+--workspace
+lap
+--workspace-root
+<ROOT>/workspaces
+### STDERR ###
+aarma test: the test file "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm" is inside the workspace root. A mission's revision covers every file in its folder, so tests and verdicts are kept outside it. Nothing was run
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a final verdict that cannot be written leaves the unfinished record's place known
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true at 2
+at 1 block-verdict
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+### STDERR ###
+aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" still holds this run's unfinished record, not a verdict; the summary below is the only record of the result
+### VERDICT ###
+(replaced by a directory)
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+an invalid test file is not run, and the record says so
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions: []
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the test file has 1 problems, listed on stderr. `aarma test --validate-only` lists them without running anything
+assertions: 0 passed, 0 failed, 0 unjudged, 0 not run
+verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 3: `assertions` must be a list with at least one entry, each starting with `- name:`.
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the test file has 1 problems, listed on stderr. `aarma test --validate-only` lists them without running anything",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "262c4ce694262fef971ff6d13a0a7168040b09dd1802e0f18541a5b7339eb770"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "assertions": []
+}
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a test file that does not exist
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/missing.yaml
+### STDERR ###
+aarma test: there is no test file at "<ROOT>/tests/missing.yaml"
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+help
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+--help
+### STDOUT ###
+Run a scenario test: preview the workspace's mission, judge each named assertion, and write a verdict record.
+
+Usage:
+  test <test-file> [OPTIONS]
+
+Arguments:
+      --test-file str        The scenario test file. Keep it outside the workspace.
+      --workspace str        (optional) The workspace whose mission Eden has open. Default: the one the last launch opened.
+      --workspace-root str   (optional) Directory holding mission workspaces. Default: aarma/workspaces under Local AppData.
+      --verdict str          (optional) Where to write the verdict record. Default: the test file's name with .verdict.json, in the current directory. Only a new file or an earlier verdict record is written over.
+      --pid int              (optional) Arma 3 process ID. Range: [1, 4294967295]
+      --profile-dir str      (optional) The profile directory the game was launched with, for the log range. Default: the last launch's.
+      --validate-only        Check the test file and stop. The game is not touched and no verdict is written.
+
+Global options:
+  -h, --help   Print usage string.
+### GAME ###
+mode eden, saves 0

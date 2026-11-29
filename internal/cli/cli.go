@@ -68,6 +68,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	preview := registerPreview(root, stdout)
 	wait := registerWait(root, stdout)
 	restore := registerRestore(root, stdout)
+	test := registerTest(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -154,6 +155,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *restore.used {
 		return restore.run(ctx, stdout, stderr, deps)
+	}
+	if *test.used {
+		return test.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

@@ -1,0 +1,367 @@
+### TITLE ###
+a valid file is described
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 1
+  - name: the hostage stays alive
+    condition: |
+      !alive hostage
+    false_for_sim_seconds: 4
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDOUT ###
+valid: 2 assertions, wall limit 60 seconds
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+SQF outside a literal block is rejected, with the YAML features that would change its meaning
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: hint "x"
+assertions:
+  - name: plain scalar
+    condition: !alive hostage
+    true_within_sim_seconds: 5
+  - name: quoted
+    condition: "alive hostage"
+    true_within_sim_seconds: 5
+  - name: folded
+    condition: >
+      alive hostage
+    true_within_sim_seconds: 5
+  - name: tagged block
+    condition: !!str |
+      alive hostage
+    true_within_sim_seconds: 5
+  - name: &shared anchored
+    condition: |
+      alive hostage
+    true_within_sim_seconds: 5
+  - name: alias
+    condition: *shared
+    true_within_sim_seconds: 5
+  - name: empty block
+    condition: |
+
+    true_within_sim_seconds: 5
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 3: `setup` must be a literal block: write `setup: |` and put the SQF on the lines below, indented. Other YAML styles misread SQF such as `!alive unit` or `{...}`.
+aarma test: <ROOT>/tests/convoy.yaml: line 6: `condition` carries a YAML tag (`!alive`). Remove it.
+aarma test: <ROOT>/tests/convoy.yaml: line 9: `condition` must be a literal block: write `condition: |` and put the SQF on the lines below, indented. Other YAML styles misread SQF such as `!alive unit` or `{...}`.
+aarma test: <ROOT>/tests/convoy.yaml: line 12: `condition` must be a literal block: write `condition: |` and put the SQF on the lines below, indented. Other YAML styles misread SQF such as `!alive unit` or `{...}`.
+aarma test: <ROOT>/tests/convoy.yaml: line 16: `condition` carries a YAML tag (`!!str`). Remove it.
+aarma test: <ROOT>/tests/convoy.yaml: line 19: `name` carries a YAML anchor (`&shared`). Remove it.
+aarma test: <ROOT>/tests/convoy.yaml: line 24: `condition` is a YAML alias (`*shared`). Write the value out.
+aarma test: <ROOT>/tests/convoy.yaml: line 27: `condition` is empty. Put the SQF on the lines below `condition: |`, indented.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+numbers have one spelling
+### TEST ###
+version: 1.0
+wall_limit_seconds: 010
+time_acceleration: .inf
+assertions:
+  - name: octal
+    condition: |
+      a
+    true_within_sim_seconds: 0x10
+  - name: negative
+    condition: |
+      a
+    false_for_sim_seconds: -1
+  - name: zero
+    condition: |
+      a
+    true_within_sim_seconds: 0
+  - name: exponent
+    condition: |
+      a
+    true_within_sim_seconds: 1e3
+  - name: quoted
+    condition: |
+      a
+    true_within_sim_seconds: "5"
+  - name: too long
+    condition: |
+      a
+    true_within_sim_seconds: 86401
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 1: `version` must be 1, the only version of the format this program reads.
+aarma test: <ROOT>/tests/convoy.yaml: line 2: `wall_limit_seconds` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 3: `time_acceleration` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 8: `true_within_sim_seconds` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 12: `false_for_sim_seconds` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 16: `true_within_sim_seconds` must be above 0.
+aarma test: <ROOT>/tests/convoy.yaml: line 20: `true_within_sim_seconds` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 24: `true_within_sim_seconds` must be a plain decimal number such as 300 or 0.5, without quotes, sign, exponent or leading zero.
+aarma test: <ROOT>/tests/convoy.yaml: line 28: `true_within_sim_seconds` must be at most 86400.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+the wall-clock limit is required and bounded
+### TEST ###
+version: 1
+assertions:
+  - name: a
+    condition: |
+      a
+    true_within_sim_seconds: 5
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 1: `wall_limit_seconds` is missing. Add `wall_limit_seconds`: how long the run may take by the wall clock before undecided assertions are given up on.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a wall-clock limit above an hour is refused
+### TEST ###
+version: 1
+wall_limit_seconds: 3601
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 2: `wall_limit_seconds` must be at most 3600.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+unknown, repeated and missing fields are named
+### TEST ###
+version: 1
+version: 1
+wall_limit_seconds: 60
+captures: []
+<<: {a: 1}
+assertions:
+  - name: both limits
+    condition: |
+      a
+    true_within_sim_seconds: 5
+    false_for_sim_seconds: 5
+  - name: no limit
+    condition: |
+      a
+  - condition: |
+      a
+    true_within_sim_seconds: 5
+    timeout: 3
+  - name: no condition
+    true_within_sim_seconds: 5
+  - just text
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 2: the field `version` appears twice. Keep one.
+aarma test: <ROOT>/tests/convoy.yaml: line 4: unknown field "captures" in the file. The fields are: version, wall_limit_seconds, time_acceleration, setup, assertions.
+aarma test: <ROOT>/tests/convoy.yaml: line 5: unknown field "<<" in the file. The fields are: version, wall_limit_seconds, time_acceleration, setup, assertions.
+aarma test: <ROOT>/tests/convoy.yaml: line 11: an assertion takes one of `true_within_sim_seconds` and `false_for_sim_seconds`, not both. Write two assertions.
+aarma test: <ROOT>/tests/convoy.yaml: line 12: the assertion has no limit. Add `true_within_sim_seconds: N` (the condition must be seen true within N seconds of mission time) or `false_for_sim_seconds: N` (it must stay false for N).
+aarma test: <ROOT>/tests/convoy.yaml: line 15: `name` is missing. Add `name`: what the assertion claims, in a few words.
+aarma test: <ROOT>/tests/convoy.yaml: line 18: unknown field "timeout" in an assertion. The fields are: name, condition, true_within_sim_seconds, false_for_sim_seconds.
+aarma test: <ROOT>/tests/convoy.yaml: line 19: `condition` is missing. Add `condition: |` with the SQF on the lines below it.
+aarma test: <ROOT>/tests/convoy.yaml: line 21: an assertion must be a set of `field: value` lines with these fields: name, condition, true_within_sim_seconds, false_for_sim_seconds.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+names are unique one-line strings
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: same
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: same
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: 12
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: true
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: "12"
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: ""
+    condition: |
+      a
+    true_within_sim_seconds: 5
+  - name: [a, b]
+    condition: |
+      a
+    true_within_sim_seconds: 5
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 8: the name "same" is already used by the assertion at line 4. Give each assertion its own name.
+aarma test: <ROOT>/tests/convoy.yaml: line 12: `name` must be one line of text. Put it in double quotes if it looks like a number, true, false or null.
+aarma test: <ROOT>/tests/convoy.yaml: line 16: `name` must be one line of text. Put it in double quotes if it looks like a number, true, false or null.
+aarma test: <ROOT>/tests/convoy.yaml: line 24: `name` is empty. Say what the assertion claims.
+aarma test: <ROOT>/tests/convoy.yaml: line 28: `name` must be one line of text. Put it in double quotes if it looks like a number, true, false or null.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a test with no assertions is not a test
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions: []
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 3: `assertions` must be a list with at least one entry, each starting with `- name:`.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+another version is refused
+### TEST ###
+version: 2
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 1: `version` must be 1, the only version of the format this program reads.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+text that is not YAML gives the line
+### TEST ###
+version: 1
+assertions: [
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 2: the file is not valid YAML: did not find expected node content.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+an empty file
+### TEST ###
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: the file is empty. Start with `version: 1`.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a second document is refused
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+---
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 8: the file holds a second YAML document. Keep one test per file and remove the `---`.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a list at the top is refused
+### TEST ###
+- a
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 1: the file must be a set of `field: value` lines with these fields: version, wall_limit_seconds, time_acceleration, setup, assertions.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
