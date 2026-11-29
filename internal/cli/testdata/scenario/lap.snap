@@ -713,7 +713,7 @@ run: run1
 verdict: incomplete
 reason: the game left the preview this run started and is now in "preview"
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.537 sim seconds.
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: the game is in "preview" and recorded no ending for the preview; it read false.
 ending: How the mission ended is not known: the game is in "preview" and recorded no ending for the preview.
 preview: not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent
 verdict file: convoy.verdict.json
@@ -770,13 +770,13 @@ aarma test: the preview this run started was not ended: the game is in preview 2
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 30,
       "result": "unjudged",
-      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.537 sim seconds.",
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: the game is in \"preview\" and recorded no ending for the preview; it read false.",
       "decided_at_sim_seconds": 0.537,
       "decided_at_wall_seconds": 10.625,
-      "evaluations": 3,
+      "evaluations": 2,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
-      "last_false_at_sim_seconds": 0.537,
+      "last_false_at_sim_seconds": 0.275,
       "log_end_byte": 90
     }
   ],
@@ -2054,7 +2054,7 @@ run: run1
 verdict: incomplete
 reason: the game left the preview this run started and is now in "preview"
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.537 sim seconds.
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: another game process answers where the preview was started; it read false.
 ending: How the mission ended is not known: another game process answers where the preview was started.
 preview: not ended: another game process answers where the preview was started. Nothing was sent
 verdict file: convoy.verdict.json
@@ -2111,13 +2111,13 @@ aarma test: the preview this run started was not ended: another game process ans
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "unjudged",
-      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.537 sim seconds.",
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: another game process answers where the preview was started; it read false.",
       "decided_at_sim_seconds": 0.537,
       "decided_at_wall_seconds": 10.541,
-      "evaluations": 3,
+      "evaluations": 2,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
-      "last_false_at_sim_seconds": 0.537,
+      "last_false_at_sim_seconds": 0.275,
       "log_end_byte": 90
     }
   ],

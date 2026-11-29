@@ -368,6 +368,12 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 				fake.Eden.LoseReplyTo, fake.Eden.LoseReplyTimes = "mission_ending", 1
 			}
 			return value("BOOL", strconv.FormatBool(within))
+		case "ending-lost-after-true":
+			// True in the range; the next read of the mission's ending is lost.
+			if within {
+				fake.Eden.LoseReplyTo, fake.Eden.LoseReplyTimes = "mission_ending", 1
+			}
+			return value("BOOL", strconv.FormatBool(within))
 		case "lost":
 			// False, with the reply lost while the mission time is in range.
 			if within {

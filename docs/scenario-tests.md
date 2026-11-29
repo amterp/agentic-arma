@@ -151,21 +151,23 @@ last sample and how many seconds before the ending were not observed.
 | How the mission ended could not be read, or judging stopped first for another reason | `unjudged` |
 
 No sample taken after the mission ends is used: mission state changes there (`alive player` is
-false in a debriefing), so such a sample says nothing about the mission while it ran. The game
-goes on answering scripts for a while after an ending, so the command counts a round's samples
-only once its next reading finds the mission still running. Samples from the last round before
-an ending are therefore not counted. For a `false_until_ending` assertion each such answer is set
-aside: the record lists what it read in `set_aside_answers`, and the `detail` says so. The answer
-began after the last counted sample, so it falls inside the seconds the `detail` names as not
-observed. One that read true does not stop a pass, since the mission's own closing can make a
-condition true (`!alive <unit>` once the units are removed). The command prints a `passed with a
-true answer set aside` line for it, so the author can judge whether the condition could have
-turned true before the ending. An answer whose closing clock reading was lost is treated the same
-way, unless a later reading found the mission still running: then it came before the ending, and
-a true one fails. Every other
-assertion still undecided when the mission ends is `unjudged`, and its `detail` names the ending
-and when it came. Give such an assertion a limit shorter than the time to the ending, or make it
-`false_until_ending`.
+false in a debriefing), so such a sample says nothing about the mission while it ran. The game goes
+on answering scripts for a while after an ending, so the command counts a round's samples only once
+its next reading finds the mission still running. Samples from the last round before an ending are
+therefore not counted. For a `false_until_ending` assertion each such answer is set aside: the
+record lists what it read in `set_aside_answers`, and the `detail` says so. The answer began after
+the last counted sample, so it falls inside the seconds the `detail` names as not observed. One
+that read true does not stop a pass, since the mission's own closing can make a condition true
+(`!alive <unit>` once the units are removed). The command prints a `passed with a true answer set
+aside` line for it, so the author can judge whether the condition could have turned true before the
+ending. An answer whose closing clock reading was lost is treated the same way, unless a later
+reading found the mission still running: then it came before the ending, and a true one fails. A
+reading that fails counts nothing: the samples it would have counted wait for a later reading that
+finds the mission running, and those no such reading follows before judging stops are never
+counted. The `detail` of an assertion left `unjudged` says how many there were and whether one read
+true. Every other assertion still undecided when the mission ends is `unjudged`, and its `detail`
+names the ending and when it came. Give such an assertion a limit shorter than the time to the
+ending, or make it `false_until_ending`.
 
 The player's death is not an ending. The engine reports it as `KILLED` while the mission runs
 on, and an ending assertion goes on waiting. A mission that calls `failMission` after the player

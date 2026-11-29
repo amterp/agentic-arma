@@ -632,17 +632,19 @@ late, or is still running past the limit. The limit counts to the moment the mis
 assertion, so write the win and the loss as two test files.
 
 `false_until_ending: true` requires its condition false at every sample known to come before the
-mission ends as the ending assertion says, with at least one such sample. Use it for what must
-hold up to the ending when you cannot say how long that is. It samples, so its detail names the
-last sample and how many seconds before the ending went unobserved. The game answers scripts
-while a mission closes, with units already removed, so `!alive hostage` can read true then. An
-answer that cannot be placed before the ending is set aside and listed in `set_aside_answers`.
-A set-aside answer that read true still lets the assertion pass, and the command prints a
-`passed with a true answer set aside` line for it. Check whether your condition could have
-turned true in the unobserved seconds. Every other assertion still undecided when the mission
-ends comes back `unjudged`
-with the ending named, so give `true_within_sim_seconds` and `false_for_sim_seconds` limits
-shorter than the time to the ending.
+mission ends as the ending assertion says, with at least one such sample. Use it for what must hold
+up to the ending when you cannot say how long that is. It samples, so its detail names the last
+sample and how many seconds before the ending went unobserved. The game answers scripts while a
+mission closes, with units already removed, so `!alive hostage` can read true then. An answer that
+cannot be placed before the ending is set aside and listed in `set_aside_answers`. A set-aside
+answer that read true still lets the assertion pass, and the command prints a `passed with a true
+answer set aside` line for it. Check whether your condition could have turned true in the
+unobserved seconds. Every other assertion still undecided when the mission ends comes back
+`unjudged` with the ending named, so give `true_within_sim_seconds` and `false_for_sim_seconds`
+limits shorter than the time to the ending. An answer counts only once a later read finds the
+mission still running. When that read fails the answer waits for the next one, and an answer no
+read places before judging stops is not counted: its assertion comes back `unjudged`, and the
+detail says how many answers were not counted and whether one read true.
 
 Every verdict record has an `ending` object, and the command prints an `ending:` line, whether
 or not the test asserted an ending: `mission_ended` and `debriefing` are each `yes`, `no` or
