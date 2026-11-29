@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "confirm-in-the-game",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "next",
+  "created_at_millis": 1795922044625,
+  "creator": "Alexander Terp",
+  "description": "Build the bridge mod at two commits (now byte-identical), launch each, dump classes: the second dump should compare as match.",
+  "effort": "xs",
+  "id": "a_38Cjc64PP",
+  "position": "a8",
+  "provenance": "agent-approved",
+  "title": "Confirm in the game that identical mod bytes give the same reported hash",
+  "type": "research",
+  "updated_at_millis": 1795922044625,
+  "history": [
+    {"field":"column","value":"next","at":1795922044625}
+  ]
+}

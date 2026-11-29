@@ -3,19 +3,28 @@
   "alias": "the-bridge-mod-s",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38Cjbz4sE",
+      "body": "Fixed: HEMTT stamps the current commit into the PBO whenever it builds inside a Git repository, so any commit changed the mod. scripts/build-windows now builds the addon from a copy of its sources outside the repository; builds at different commits are byte-identical. Release archives were already reproducible. Still unverified in the game: that identical bytes give the same reported hash.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795922044555
+    }
+  ],
   "created_at_millis": 1795920297978,
   "creator": "Alexander Terp",
   "description": "Rebuilding the mod from unchanged source changes the hash the game reports for it, and the modset fingerprint includes it. Make the addon build reproducible, or leave the bridge's own mod out of the fingerprint if the game can say which one it is.",
   "effort": "xs",
   "id": "a_38C0AvED1",
-  "position": "ZY",
+  "position": "ZT",
   "provenance": "agent-approved",
   "title": "The bridge mod's build is not byte-reproducible, so each rebuild makes dumps compare as differs",
   "type": "bug",
-  "updated_at_millis": 1795921226117,
+  "updated_at_millis": 1795922044570,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795920297978},
-    {"field":"column","value":"in-progress","at":1795921226117}
+    {"field":"column","value":"in-progress","at":1795921226117},
+    {"field":"column","value":"review","at":1795922044570}
   ]
 }

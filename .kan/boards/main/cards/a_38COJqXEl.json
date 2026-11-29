@@ -3,19 +3,28 @@
   "alias": "rehearse-the-release",
   "alias_explicit": false,
   "area": "offline",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38Cjc2ArH",
+      "body": "Done from disposable clones with a throwaway tag: checksums, layout, versions, the guide, notes, workspace new and test --validate-only all work from both extracted archives, natively on Windows too; launch looks for @aarma beside the binary; the pinned Rad installs as CI does. Fixed: the docs now say check needs HEMTT and how to install Rad. Thin spots are listed for the docs pass.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795922044585
+    }
+  ],
   "created_at_millis": 1795921226064,
   "creator": "Alexander Terp",
   "description": "Before the first tag, build both release archives from the tip, extract them into empty directories, and do what the README and docs/releases.md tell a stranger to do, using only what the archive holds. Check the checksum step, that @aarma, the skill and the guide are where the docs say, that aarma guide and the offline commands run from the extracted binary on Linux and Windows, and that the skill installs where the docs say. Fix every mismatch.",
   "effort": "s",
   "id": "a_38COJqXEl",
-  "position": "ZZ",
+  "position": "ZS",
   "provenance": "agent-approved",
   "title": "Rehearse the release: build the archives and follow the docs from an extracted archive only",
   "type": "chore",
-  "updated_at_millis": 1795921226101,
+  "updated_at_millis": 1795922044602,
   "history": [
     {"field":"column","value":"next","at":1795921226064},
-    {"field":"column","value":"in-progress","at":1795921226101}
+    {"field":"column","value":"in-progress","at":1795921226101},
+    {"field":"column","value":"review","at":1795922044602}
   ]
 }
