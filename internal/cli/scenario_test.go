@@ -82,7 +82,7 @@ type answer struct {
 }
 
 func runScenarioCase(t *testing.T, c *snap.Case) {
-	root := t.TempDir()
+	root := longTempDir(t)
 	write := func(path, body string) {
 		t.Helper()
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {

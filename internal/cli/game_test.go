@@ -39,14 +39,21 @@ func TestGame(t *testing.T) {
 	snap.Run(t, "testdata/game", &suite)
 }
 
-func runGameCase(t *testing.T, c *snap.Case) {
-	// The long form of the path: hosted Windows runners hand out a temp
-	// directory through an 8.3 short name, and the commands report paths
-	// they resolved, which snapshots could then not match to this root.
-	root, err := filepath.EvalSymlinks(t.TempDir())
+// longTempDir is t.TempDir in its long form. Hosted Windows runners hand
+// out the temp directory through an 8.3 short name, and the commands
+// report paths they resolved, which a snapshot could then not match to
+// the test's root.
+func longTempDir(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
+	return dir
+}
+
+func runGameCase(t *testing.T, c *snap.Case) {
+	root := longTempDir(t)
 	for _, dir := range []string{"tools/@aarma", "mods/@one", "mods/@two words é", "mods/@semi;colon", "missions/fixture.VR", "local", "tmp"} {
 		if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(dir)), 0o700); err != nil {
 			t.Fatal(err)
