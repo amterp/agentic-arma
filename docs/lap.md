@@ -5,7 +5,7 @@ bring in edited scripts, preview exactly that revision, check one condition and 
 take a screenshot, and return to the editor. It runs without restarting the game. This page
 records what the lap is, how long each step took in the game, and whether that is fast enough.
 
-**It is fast enough.** A lap in a running game took 7.3 to 8.5 seconds. Restarting the game for
+**It is fast enough.** A lap in a running game took 7.3 to 9.4 seconds. Restarting the game for
 every lap would add about 24 seconds: 20 to start it and 4.5 to 5 to stop it. Of a lap,
 about 7 are three waits on the engine that the lap cannot shorten: Eden reopening the mission after a
 sync, the preview starting, and the preview ending. The commands themselves, the workspace's
@@ -79,9 +79,10 @@ Preview start varied most, from 2.1 to 3.1 seconds, and was not reliably slower 
 
 The suite's lap has since gained the place, group and waypoint steps, which the tables above do
 not include. Its condition now also requires the placed unit in the fixture unit's group and the
-new waypoint on that group's route in the preview. In two runs with them, a lap took 7.4 to 8.5
-seconds; place (with naming the unit) took 39 to 48 milliseconds, and group and waypoint 33 to 41
-each.
+new waypoint on that group's route in the preview. In four runs with them, a lap took 7.4 to 9.4
+seconds; place (with naming the unit) took 39 to 48 milliseconds, and group and waypoint 33 to 42
+each. The 9.4 was one lap whose sync, preview start and preview end each ran long: 2.5, 2.8 and
+3.2 seconds.
 
 ## What limits it
 
@@ -107,6 +108,6 @@ each.
 ## Repeating it
 
 `aarma game-suite` runs the lap twice on a workspace it makes from the fixture, then restores the
-first lap's checkpoint and checks that Eden holds the first lap's placed unit and not the
-second's. It records each step's result and time under `lap` in its verdict file.
+first lap's checkpoint and checks that Eden holds the first lap's placed unit and nothing where
+the second lap placed its own. It records each step's result and time under `lap` in its verdict file.
 A failed step fails the verdict. The times are recorded and never judged.

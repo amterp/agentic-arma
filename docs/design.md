@@ -774,7 +774,7 @@ mission. The game suite passed with 54 cases run there. What the game showed:
   the binary form. `save` reported its three facts as before, the workspace's revision changed,
   a preview of it was confirmed, a restore of its checkpoint opened in Eden, and `aarma check`
   read it.
-- **The whole lap**, with the workspace steps, took 7.3 to 8.5 seconds in a running game.
+- **The whole lap**, with the workspace steps, took 7.3 to 9.4 seconds in a running game.
   [The warm lap](lap.md) has every step.
 - **One lap** on the fixture, without the workspace steps: change an attribute, save, start a
   preview, wait for a condition, capture a frame, end the preview and return to Eden took 6.9
@@ -866,7 +866,7 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 1. **One warm lap**, driven from the command line over ssh on a tiny fixture mission. Done:
    change an attribute, read it back, save, sync a script, preview that exact revision, check
    one named condition and its log range, take a screenshot, and return to the editor without
-   restarting the game, twice. A lap in a running game takes 7.3 to 8.5 seconds, which is fast
+   restarting the game, twice. A lap in a running game takes 7.3 to 9.4 seconds, which is fast
    enough to be worth the rest; [The warm lap](lap.md) has the steps and the timings. The game
    suite repeats it.
 2. **Eden**: the full read, place, edit, group and waypoint operations.

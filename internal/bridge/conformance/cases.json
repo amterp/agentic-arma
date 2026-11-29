@@ -2070,21 +2070,26 @@
     }
   },
   {
-    "name": "a placement counts as an editor change",
+    "name": "a placement after a save leaves the editor holding unsaved changes",
     "wire": {
-      "operation": "eden_place",
-      "fields": {
-        "kind": "object",
-        "class_name": "Land_HelipadEmpty_F",
-        "position_atl_m": [
-          4310,
-          4300,
-          0
-        ]
-      },
+      "operation": "eden_save",
       "want_outcome": "completed",
       "own_mission": true,
       "then": [
+        {
+          "operation": "eden_place",
+          "fields": {
+            "kind": "object",
+            "class_name": "Land_HelipadEmpty_F",
+            "position_atl_m": [
+              4310,
+              4300,
+              0
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
         {
           "operation": "eden_state",
           "want_outcome": "completed",
@@ -2098,21 +2103,26 @@
     }
   },
   {
-    "name": "a new waypoint counts as an editor change",
+    "name": "a new waypoint after a save leaves the editor holding unsaved changes",
     "wire": {
-      "operation": "eden_add_waypoint",
-      "fields": {
-        "group_id": 0,
-        "class_name": "Move",
-        "position_atl_m": [
-          4320,
-          4300,
-          0
-        ]
-      },
+      "operation": "eden_save",
       "want_outcome": "completed",
       "own_mission": true,
       "then": [
+        {
+          "operation": "eden_add_waypoint",
+          "fields": {
+            "group_id": 0,
+            "class_name": "Move",
+            "position_atl_m": [
+              4320,
+              4300,
+              0
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
         {
           "operation": "eden_state",
           "want_outcome": "completed",
@@ -2153,7 +2163,7 @@
     "name": "which Eden events the entity writes raise",
     "probe": {
       "game_version": "2.22.154089",
-      "input": "Count OnHistoryChange and the attribute events around one create3DENEntity of a soldier, one of a waypoint, one delete3DENEntities, one undo, and moving one unit into another group inside collect3DENHistory.",
+      "input": "Read the addon's change count, which adds up Eden's history, undo, redo, attribute and parent-changed events, around one create3DENEntity of a soldier, one of a waypoint, one delete3DENEntities, one undo, and moving one unit into another group inside collect3DENHistory.",
       "observed": "The count rose by 1 for the soldier, 2 for the waypoint, 1 for the delete, 1 for the undo and 3 for the regrouping. A rejected write did not change it."
     }
   },

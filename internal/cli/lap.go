@@ -101,6 +101,9 @@ func expect(output map[string]any, field string, want any) error {
 	return nil
 }
 
+// lapEastM is how far east a lap places its unit and its waypoint.
+func lapEastM(lap int) int { return 4100 + 10*lap }
+
 // placedName is the name a lap gives the unit it places.
 func placedName(value string) string { return "placed_" + value }
 
@@ -109,7 +112,7 @@ func placedName(value string) string { return "placed_" + value }
 func (l *lap) once(lapName, value string) {
 	// Each lap places its unit and its waypoint somewhere of its own.
 	l.laps++
-	eastM := 4100 + 10*l.laps
+	eastM := lapEastM(l.laps)
 	waypointM := fmt.Sprintf("[%d,4150,0]", eastM)
 	var placedID string
 	var logByte string
@@ -232,7 +235,7 @@ func (l *lap) once(lapName, value string) {
 		// placed is in that unit's group, whose route has this lap's waypoint.
 		"wait": func() (string, error) {
 			condition := fmt.Sprintf(`(missionNamespace getVariable ["aarma_fixture_init", ""]) isEqualTo %q && { !isNil %q } && { !isNil %q }`+
-				` && { group %s isEqualTo group %s } && { (waypoints group %s) findIf { (waypointPosition _x) distance2D [%d,4150] < 1 } >= 0 }`,
+				` && { group %s isEqualTo group %s } && { (waypoints group %s) findIf { waypointType _x == "MOVE" && { (waypointPosition _x) distance2D [%d,4150] < 1 } } >= 0 }`,
 				value, value, placedName(value), placedName(value), value, value, eastM)
 			waited, err := l.bridge("wait", condition, "--timeout", "30s")
 			if err == nil {
@@ -308,16 +311,25 @@ func (l *lap) fixtureGroup() (string, error) {
 	return "", fmt.Errorf("the scene's first object is not entity 1 in a group: %v", page)
 }
 
-// named counts the entities Eden holds whose name contains the text.
-func (l *lap) named(text string) (int, error) {
-	page, err := l.bridge("scene", "--name", text)
+// placedAt lists the names of the objects Eden holds within a meter of
+// where a lap placed its unit. A unit loaded from a mission file reads back
+// a few centimeters from where it was placed.
+func (l *lap) placedAt(lap int) ([]string, error) {
+	eastM := lapEastM(lap)
+	page, err := l.bridge("scene", "--kind", "object", "--area-m", fmt.Sprintf("[%d,4099,%d,4101]", eastM-1, eastM+1))
+	names := []string{}
 	entities, _ := page["entities"].([]any)
-	return len(entities), err
+	for _, entity := range entities {
+		unit, _ := entity.(map[string]any)
+		name, _ := unit["name"].(string)
+		names = append(names, name)
+	}
+	return names, err
 }
 
 // restore returns the editor to the first lap's checkpoint and reads back
 // from Eden what that lap had saved and what the later one added.
-func (l *lap) restore(checkpoint, value, later string) {
+func (l *lap) restore(checkpoint, value string) {
 	l.step("after", "restore", func() (string, error) {
 		restored, err := l.bridge("restore", l.workspace, checkpoint, "--workspace-root", l.workspaceRoot)
 		if err == nil {
@@ -333,14 +345,14 @@ func (l *lap) restore(checkpoint, value, later string) {
 		return "", err
 	})
 	l.step("after", "restored_scene", func() (string, error) {
-		kept, err := l.named(placedName(value))
+		kept, err := l.placedAt(1)
 		if err != nil {
 			return "", err
 		}
-		gone, err := l.named(placedName(later))
-		if err == nil && (kept != 1 || gone != 0) {
-			err = fmt.Errorf("after the restore Eden holds %d entities named %s and %d named %s, want 1 and 0",
-				kept, placedName(value), gone, placedName(later))
+		gone, err := l.placedAt(2)
+		if err == nil && (len(kept) != 1 || kept[0] != placedName(value) || len(gone) != 0) {
+			err = fmt.Errorf("after the restore Eden holds %q where the first lap placed its unit and %q where the second did, want only %q at the first",
+				kept, gone, placedName(value))
 		}
 		return "", err
 	})
@@ -352,6 +364,6 @@ func runLap(ctx context.Context, deps Dependencies, pid uint32, workspaceRoot, w
 		workspace: workspaceName, scriptsDir: scriptsDir}
 	l.once("first", "lap_first")
 	l.once("second", "lap_second")
-	l.restore("lap-first", "lap_first", "lap_second")
+	l.restore("lap-first", "lap_first")
 	return gamesuite.NewLap(launchMS, l.steps)
 }

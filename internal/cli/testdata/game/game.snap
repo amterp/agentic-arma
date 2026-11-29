@@ -1025,8 +1025,8 @@ not_applicable: eden_place expecting an earlier load is rejected: runs only on a
 not_applicable: eden_delete expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_group expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_add_waypoint expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a placement counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a new waypoint counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a placement after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new waypoint after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
@@ -1187,8 +1187,8 @@ not_applicable: eden_place expecting an earlier load is rejected: runs only on a
 not_applicable: eden_delete expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_group expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_add_waypoint expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a placement counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a new waypoint counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a placement after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new waypoint after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 ### EXIT ###
 1
@@ -1366,8 +1366,8 @@ not_applicable: eden_place expecting an earlier load is rejected: runs only on a
 not_applicable: eden_delete expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_group expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_add_waypoint expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a placement counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a new waypoint counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a placement after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new waypoint after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
@@ -1499,8 +1499,8 @@ not_applicable: eden_place expecting an earlier load is rejected: runs only on a
 not_applicable: eden_delete expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_group expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_add_waypoint expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a placement counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: a new waypoint counts as an editor change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a placement after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new waypoint after a save leaves the editor holding unsaved changes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###

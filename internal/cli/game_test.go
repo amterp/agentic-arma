@@ -380,11 +380,22 @@ func (h *fakeHost) placedUnitIsOnRoute(condition, placedName string) bool {
 	}
 	for _, row := range rows {
 		if row.Kind == "waypoint" && row.GroupID == fixtureGroup && row.PositionATLM.Kind == "a" &&
-			strings.HasPrefix(row.PositionATLM.Items[0].Text, at[1]+".") && strings.HasPrefix(row.PositionATLM.Items[1].Text, at[2]+".") {
+			strings.Contains(condition, `waypointType _x == "MOVE"`) && row.ClassName == "Move" &&
+			wholeMeters(row.PositionATLM.Items[0]) == at[1] && wholeMeters(row.PositionATLM.Items[1]) == at[2] {
 			onRoute = true
 		}
 	}
 	return fixtureGroup == placedGroup && onRoute
+}
+
+// wholeMeters is a coordinate as the condition writes it, or "" when the
+// coordinate is not a whole number of meters.
+func wholeMeters(axis protocol.Value) string {
+	whole, fraction, _ := strings.Cut(axis.Text, ".")
+	if strings.Trim(fraction, "0") != "" {
+		return ""
+	}
+	return whole
 }
 
 func (h *fakeHost) Lock(context.Context) (func(), error) {
