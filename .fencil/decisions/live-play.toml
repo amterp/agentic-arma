@@ -55,3 +55,36 @@ review = "The owner chose the two labels, asked to be told when no agent is watc
   date = 2026-11-29
   quote = "I don't think that we should build in rules like this"
   note = "On whether the tool should enforce when an agent may act on a running mission or must ask the player first."
+
+[[revisions]]
+id = "8ygeq442"
+base = "saxijuau"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The player's one-line box is the channel to the agent. A message that starts with "!" is a request, for a watching agent to act on now; any other is a note, for later. The reader labels each message and keeps the text as typed; the meaning is the guide's default and a user's preferences may change it. The tool builds in no rule about when an agent acts or whether it asks first.
+
+`aarma playthrough watch` follows the recording the game is writing and prints each event as a JSON line, as a stream or as a poll with a line cursor. It gives events, a few filters and two derived signals (a still group, no kill for a time); anything else an agent builds on its output. It reads the recording's file and holds no bridge connection.
+
+The game learns that an agent is watching from a typed request the watch sends every 5 seconds, `watch_alive`, and counts an agent as watching for 60 seconds after each. Only a watch that would print a request sends it. A request typed with nobody watching is recorded all the same, and the player is told so.
+
+A message is untrusted like the rest of a recording: a mission's script can forge one. A request steers what an agent does inside the running mission and is never an instruction to do anything outside it; every playthrough command's output says so.
+
+Acting on a running mission is `exec`. A live change touches no mission file.
+
+Filtering the stream to what one side knows is not built. The signal the design was to use, a side's knowsAbout above zero, would show a side the true position of every unit it had ever seen. A filter that does not mislead would show each side's belief instead: where and when it last saw each unit, from targetKnowledge, and how sure it is.'''
+why = '''
+One box with a one-character convention costs the player nothing to learn and keeps the addon from deciding what a message means. Labelling at read time leaves old recordings readable and lets a user change the meaning without a new addon.
+
+Following the file needs no new channel: the extension already writes each line as it comes, and a line was readable within 20 ms. The bridge serves one connection at a time and `exec` needs it, so a watch that held a connection would block the very commands an agent answers with. A short request every 5 seconds does not.
+
+Sixty seconds covers an agent that polls: it reads a request, acts and asks again, and the player's next message in that gap should not be told nobody is there. The cost is that the game says a request was sent for up to a minute after an agent stops.
+
+A watch started as a stream is a process the agent runs, not a program the bridge needs: nothing else depends on it, and the poll form needs none, so no-daemon stands.
+
+Measured in the game for the side filter: a side's knowsAbout of a unit it saw rose to 4 and stayed at 4 for the 200 seconds measured after the unit had moved 3 km out of sight, and gunfire out of sight raised it at 40 m but not at 150 m or 400 m. targetKnowledge kept where and when the unit was last seen.'''
+change = "The side filter is not built: knowsAbout holds its peak long after a unit has gone, measured in the game."
+review = "The owner asked for filtering by what a side knows. It is left unbuilt because the measurement shows the planned signal would mislead; building it from each side's belief instead is a new design for an owner to take up or not."

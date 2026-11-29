@@ -7386,6 +7386,22 @@
     }
   },
   {
+    "name": "a side's knowsAbout does not fall after the unit it saw has gone",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a VR preview, an EAST rifleman alone in its group, holding fire, unable to move and facing north. A WEST rifleman, also holding fire, set down 60 m in front of it, and moved 3,000 m away 15 seconds later. Read every second for 200 seconds: east knowsAbout, the group's and the observer's knowsAbout, the observer's targetKnowledge of the target, and the target's entry in the observer's nearTargets.",
+      "observed": "All three knowsAbout values read 0 until 7 seconds after the target appeared, then 4, the side's a second after the group's; the observer went from AWARE to COMBAT. After the move all three stayed exactly 4 for the 200 seconds measured. targetKnowledge kept the time the target was last seen and the place it was last seen, 3 km from where it stood, except in the first two seconds after the move, when it gave the new position. nearTargets gave the last-seen place with an accuracy that grew steadily from 0 to 56 m."
+    }
+  },
+  {
+    "name": "gunfire out of sight raises knowsAbout only close by",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Three EAST observers as above, each 5 km or more from the others. Behind each, a WEST rifleman facing away from it behind a row of VR blocks 6 m in front of it, at 150 m, 400 m and 40 m; checkVisibility from the observer's eyes to the rifleman's read 0. After 12 seconds or more of quiet, each rifleman fired five single shots away from its observer, which took its magazine from 30 rounds to 25.",
+      "observed": "At 150 m and at 400 m knowsAbout stayed 0 and the observer stayed AWARE for the 20 seconds measured after the shots. At 40 m it rose to 1.35 within 3 seconds of the first shot and the observer went to COMBAT; targetKnowledge gave a position 19 m from the rifleman with an error margin of 44.5 m. Read over the 7 units in the mission, east knowsAbout took 0.0021 ms, one observer's targetKnowledge 0.0047 ms, and its nearTargets 0.0015 ms."
+    }
+  },
+  {
     "name": "a win overtaken by a failure is a failure",
     "probe": {
       "game_version": "2.22.154089",

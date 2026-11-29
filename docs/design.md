@@ -262,12 +262,18 @@ appear. Two signals are built in because each needs state across many lines: `st
 group whose leader has moved less than 10 m in the time asked, judged on the unit samples since
 a group's own sample is written only when it changes; and `quiet`, no kill for the time asked.
 
-Filtering the stream to what one side knows is designed and not built. The recorder would
-sample, per side, which other units `knowsAbout` puts above zero, and `watch --knows-as <side>`
-would keep a side's own events and hide entities it does not know. `knowsAbout` read 0 for an
-enemy 1,489 m away and 4 with it in sight at 60 m, at 0.0003 ms a read. How the value decays
-and whether it rises on sound alone are not measured, and both decide whether the filter would
-mislead.
+Filtering the stream to what one side knows is not built, because `knowsAbout`, the value the
+design was to use, does not say what a side knows now. A side's `knowsAbout` of a unit it saw
+rose to 4 and stayed at exactly 4 for the 200 seconds measured after the unit had gone 3 km out
+of sight. Gunfire out of sight raised it at 40 m and not at 150 m. A filter that passed every
+unit with `knowsAbout` above zero would show an adversary agent the true position of every unit
+its side had ever seen or heard close by, which is the seeing through walls the filter exists
+to prevent. What a side believes is readable: `targetKnowledge` kept when a unit was last seen
+and where, and `nearTargets` gave that place with an accuracy that grew as time passed. A filter
+that does not mislead would replace another side's sample rows with that belief, where and when
+the side last saw each unit and how sure it is, instead of keeping or dropping the true rows. It
+would need a sample of beliefs per side, at about 0.0007 ms for each observer and unit, and it
+has been measured with one observer at a time only.
 
 **Which mission and revision.** The addon cannot hash files and the extension must not read
 them, so the `open` line records what the game knows and the CLI works out the rest when it
@@ -1340,6 +1346,11 @@ Measured in game 2.22.154089, in previews of a one-soldier VR mission.
   strings only and ignored case, and `count` gave a string's bytes. `regexReplace` took `&` in
   a replacement as itself, so the direct channel's escape gives the subtitle the markup it
   expects; the subtitle's text could not be read back from any display.
+- **What a side knows.** A side's `knowsAbout` of a rifleman it saw at 60 m rose from 0 to 4
+  after 7 seconds and stayed at 4 for the 200 seconds measured after it moved 3 km away, while
+  `targetKnowledge` kept where and when it was last seen. Five shots from behind a wall raised
+  it to 1.35 at 40 m, with an error margin of 44.5 m, and not at all at 150 m or 400 m. A read
+  of `knowsAbout` cost 0.0003 ms and of `targetKnowledge` 0.0007 ms, for one unit each.
 
 Not checked: how a line spoken with `say`, the direct channel's subtitle and the box's title
 look on screen, since a screenshot shows the scene without them and no person has looked;
