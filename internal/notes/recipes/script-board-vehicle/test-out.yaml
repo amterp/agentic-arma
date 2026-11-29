@@ -11,10 +11,14 @@ setup: |
     player action ["GetOut", boardTruck];
   };
 assertions:
+  - name: the squad boards with the player
+    condition: |
+      missionNamespace getVariable ["testSquadAboard", false]
+    true_within_sim_seconds: 15
   - name: nobody in the squad gets out before the player does
     condition: |
       (missionNamespace getVariable ["testSquadAboard", false]) && { !(missionNamespace getVariable ["testPlayerOut", false]) } && { ({ _x in boardTruck } count boardSquad) < 2 }
-    false_for_sim_seconds: 14
+    false_for_sim_seconds: 30
   - name: the squad gets out when the player does
     condition: |
       (missionNamespace getVariable ["testPlayerOut", false]) && { !(player in boardTruck) } && { ({ _x in boardTruck } count boardSquad) == 0 }

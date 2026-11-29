@@ -14,7 +14,7 @@
   ],
   "check": "Count the squad aboard with `{ _x in <vehicle> } count <squad>` from `aarma exec` or an assertion, after the player gets in and after the player gets out.",
   "not_observed": [
-    "How the units walk to the vehicle, and how long that takes from farther than the 15 m the test used."
+    "How the units walk to the vehicle, and how long that takes from farther than the about 25 m the test used."
   ],
   "look_up": [
     "aarma wiki search action",
@@ -26,6 +26,6 @@
     "status": "proven",
     "game_version": "2.22.154089",
     "checked_on": "2026-11-29",
-    "files_sha256": "54eb54c505f28419b0934df6dd2972195966c35fa976fa76e83615606dd09e38"
+    "files_sha256": "9115161fc04efcb890e6203c9c736a190ea79018dfc21d784f8afc83fd952e2b"
   }
 }
