@@ -3,13 +3,19 @@
   "alias": "a-manual-playthrough",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38cr91Kw6",
       "body": "The owner noticed Eden show 'scenario saved' right after launch --play --workspace opened the editor, before he pressed Play.",
       "author": "Alexander Terp",
       "created_at_millis": 1795984299395
+    },
+    {
+      "id": "c_38dLx2iEJ",
+      "body": "Done in 6b46370. Measured: on aarma's profile neither the debriefing, the return to Eden nor aarma stop writes mission.sqm; in the owner's session the write came 2 s before the game shut down, 6 s after the mission ended, and his copy differs from its checkpoint only in sourceName, so it was a re-save of the same scene. launch's settling save and save now append {time, digest} to a capped per-copy list, and the reader reports files_same_as_before_start when the copy's digest matches the entry before the recording began. Checked in the game. Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795985483604
     }
   ],
   "created_at_millis": 1795983727656,
@@ -17,13 +23,14 @@
   "description": "The owner's second playthrough of altis_air_assault reports revision status files_changed_since although he only launched with --play and pressed Play. Find what wrote to the copy after the recording opened (launch's settle save timing, Eden's autosave on preview, the debriefing) and make the status say what ran.",
   "effort": "s",
   "id": "a_38ccGrcRv",
-  "position": "Zn",
+  "position": "Yzy",
   "provenance": "agent-approved",
   "title": "A manual playthrough reads files_changed_since with nothing edited",
   "type": "bug",
-  "updated_at_millis": 1795984299395,
+  "updated_at_millis": 1795985483625,
   "history": [
     {"field":"column","value":"next","at":1795983727656},
-    {"field":"column","value":"in-progress","at":1795984299339}
+    {"field":"column","value":"in-progress","at":1795984299339},
+    {"field":"column","value":"review","at":1795985483625}
   ]
 }

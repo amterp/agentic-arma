@@ -3,19 +3,28 @@
   "alias": "playthrough-feedback",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38dLwyfQ7",
+      "body": "Done in 205b8ac: text-less radio messages are left out of feedback and events windows by default, with a count and a flag to show them. Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795985483568
+    }
+  ],
   "created_at_millis": 1795983727629,
   "creator": "Alexander Terp",
   "description": "In the owner's second playthrough most events around each feedback message were chat lines with no text (the AI's radio protocol), which buried the kills and waypoints an agent needs. Collapse or omit text-less chat in feedback and events by default, with a count and a flag to show them.",
   "effort": "s",
   "id": "a_38ccGoU0Z",
-  "position": "Zo",
+  "position": "Yzz",
   "provenance": "agent-approved",
   "title": "Playthrough feedback windows are flooded with radio lines that carry no text",
   "type": "enhancement",
-  "updated_at_millis": 1795984299319,
+  "updated_at_millis": 1795985483589,
   "history": [
     {"field":"column","value":"next","at":1795983727629},
-    {"field":"column","value":"in-progress","at":1795984299319}
+    {"field":"column","value":"in-progress","at":1795984299319},
+    {"field":"column","value":"review","at":1795985483589}
   ]
 }
