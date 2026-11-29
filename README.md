@@ -232,8 +232,10 @@ Eden's scenarios, until another copy is selected and prune removes this one. aar
 else to your profile.
 
 The game sets a profile's aspect ratio and interface size for the monitor it was created on, so a
-profile made on another monitor can draw its interface in a box in the middle of the screen. Set
-Aspect Ratio and Interface Size in the game's Options > Video to fix it; the profile keeps them.
+profile made on another monitor can draw its interface in a box in the middle of the screen. Once
+the bridge answers, `launch --play` compares the profile's aspect ratio with the screen's and
+prints a warning when they differ by more than 1%. Set Aspect Ratio to Auto, and Interface Size to
+taste, in the game's Options > Video to fix it; the profile keeps them.
 
 To keep aarma out of your profile, add `--play-profile` as well. The game then uses
 `%LOCALAPPDATA%/aarma/play-profile`, a profile aarma keeps for playing, which starts in exclusive

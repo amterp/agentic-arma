@@ -233,6 +233,10 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 		}
 		return uint32(n)
 	}
+	if words[0] == "resolution" {
+		h.bridge.Resolution = words[1]
+		return
+	}
 	switch strings.Join(words[:2], " ") {
 	case "desktop nobody":
 		h.session = game.Session{ID: 1}

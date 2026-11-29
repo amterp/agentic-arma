@@ -2,9 +2,11 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"path/filepath"
 	"strings"
 	"time"
@@ -142,6 +144,9 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	}
 	fmt.Fprintf(stdout, "Started the game.\nstage: %s\n", launchStage(launched, err))
 	printLaunched(stdout, launched)
+	if options.Play && err == nil && launched.Bridge != (game.BridgeState{}) {
+		warnProfileAspect(ctx, stderr, deps, launched.Process.PID)
+	}
 	if selected.Workspace != "" {
 		revision, readNow := selected.RevisionSHA256, false
 		if err == nil && launched.Bridge.Mode == string(protocol.Eden) {
@@ -194,6 +199,61 @@ func (command launchCommand) selectMission(ctx context.Context, deps Dependencie
 		return workspace.ActiveMission{}, fmt.Errorf("mission %q is outside the workspace root. Use --workspace or pass --allow-original-mission explicitly", filepath.Clean(*command.mission))
 	}
 	return active, err
+}
+
+// aspectTolerance is how far the profile's aspect ratio may be from the
+// screen's before launch warns. A profile made for the screen agreed with
+// it to the five decimals getResolution prints.
+const aspectTolerance = 0.01
+
+// warnProfileAspect warns when the profile the game started on was made for
+// a screen of another shape, so the game draws its interface in part of
+// the screen. The profile keeps the aspect ratio of the first run that made
+// it, whatever size the game opens at later.
+func warnProfileAspect(ctx context.Context, stderr io.Writer, deps Dependencies, pid uint32) {
+	bridge := deps.Bridge
+	if bridge.Dial == nil {
+		bridge = client.NewLocal()
+	}
+	reply, err := bridge.Exec(ctx, client.Target{PID: pid, Timeout: 10 * time.Second}, client.ResolutionScript)
+	var screen screenShape
+	if err == nil {
+		screen, err = readScreenShape(reply)
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "%s launch: warning: the profile's aspect ratio was not compared with the screen's: %v. If the game's interface fills only part of the screen, set Options > Video > Aspect Ratio to Auto in the game.\n", name, err)
+		return
+	}
+	if math.Abs(screen.profileAspect/screen.aspect()-1) > aspectTolerance {
+		fmt.Fprintf(stderr, "%s launch: warning: the profile's aspect ratio is %.2f but the screen's is %.2f (%.0fx%.0f), so the game draws its interface in part of the screen. Set Options > Video > Aspect Ratio to Auto in the game; %s changes no profile setting.\n",
+			name, screen.profileAspect, screen.aspect(), screen.width, screen.height, name)
+	}
+}
+
+type screenShape struct {
+	width, height, profileAspect float64
+}
+
+func (s screenShape) aspect() float64 { return s.width / s.height }
+
+func readScreenShape(reply protocol.ExecReply) (screenShape, error) {
+	if reply.Outcome != protocol.Completed || reply.Value == nil {
+		return screenShape{}, fmt.Errorf("the game did not answer getResolution (%s)", reply.Outcome)
+	}
+	var values []json.RawMessage
+	if err := json.Unmarshal([]byte(*reply.Value), &values); err != nil || len(values) < 5 {
+		return screenShape{}, fmt.Errorf("getResolution returned %q, not the array of ten values the game gives", *reply.Value)
+	}
+	var shape screenShape
+	for _, item := range []struct {
+		i     int
+		field *float64
+	}{{0, &shape.width}, {1, &shape.height}, {4, &shape.profileAspect}} {
+		if i, field := item.i, item.field; json.Unmarshal(values[i], field) != nil || *field <= 0 {
+			return screenShape{}, fmt.Errorf("getResolution returned %q, whose item %d is not a positive number", *reply.Value, i)
+		}
+	}
+	return shape, nil
 }
 
 // settleSeconds bounds the settling save after a launch; a save of a

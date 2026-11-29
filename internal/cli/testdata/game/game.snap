@@ -130,6 +130,90 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
 delete task aarma-launch-id1
 
 ### TITLE ###
+launch to play warns when the profile was made for a screen of another shape
+### ARGS ###
+launch
+--play
+--allow-original-mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 2
+resolution [3440,1440,2924,1224,1.33333,0.85,0.75,1,false,0.8]
+### STDOUT ###
+Started the game.
+stage: bridge ready (mode eden, after 1.0 seconds)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: the player's own
+mods: <ROOT>/tools/@aarma
+### STDERR ###
+aarma launch: warning: the profile's aspect ratio is 1.33 but the screen's is 2.39 (3440x1440), so the game draws its interface in part of the screen. Set Options > Video > Aspect Ratio to Auto in the game; aarma changes no profile setting.
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch to play says when it could not compare the aspect ratios
+### ARGS ###
+launch
+--play
+--allow-original-mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 2
+resolution [3440,1440]
+### STDOUT ###
+Started the game.
+stage: bridge ready (mode eden, after 1.0 seconds)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: the player's own
+mods: <ROOT>/tools/@aarma
+### STDERR ###
+aarma launch: warning: the profile's aspect ratio was not compared with the screen's: getResolution returned "[3440,1440]", not the array of ten values the game gives. If the game's interface fills only part of the screen, set Options > Video > Aspect Ratio to Auto in the game.
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
+launch for an agent does not compare the aspect ratios
+### ARGS ###
+launch
+--allow-original-mission
+missions/fixture.VR
+### HOST ###
+game appears 42 1 2
+resolution [3440,1440,2924,1224,1.33333,0.85,0.75,1,false,0.8]
+### STDOUT ###
+Started the game.
+stage: bridge ready (mode eden, after 1.0 seconds)
+pid: 42
+session: 1
+executable: <ROOT>/game/arma3_x64.exe
+arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+mission: <ROOT>/missions/fixture.VR/mission.sqm
+profile: <ROOT>/local/aarma/profile
+mods: <ROOT>/tools/@aarma
+### CALLS ###
+register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+  command: <ROOT>/game/arma3_x64.exe
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
+  directory: <ROOT>/game
+delete task aarma-launch-id1
+
+### TITLE ###
 launch to play keeps a profile directory it is given
 ### ARGS ###
 launch

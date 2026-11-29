@@ -119,6 +119,13 @@ window on a profile made full size draws a 21:9 view squeezed into 4:3. Agent la
 `Arma3.cfg`, but they change neither the aspect ratio nor the interface area. `--profile-dir`
 still chooses the profile with `--play`; its display settings then apply.
 
+Once the bridge answers, `launch --play` reads `getResolution` and warns, naming Options > Video >
+Aspect Ratio, when the profile's aspect ratio (its fifth element) differs from the screen's width
+over height by more than 1%. On the same monitor, a profile made by a windowed launch then opened
+at full size read `[3440,1440,2924,1224,1.33333,...]`, and the play profile, made at full size,
+read 2.38889 for 3440x1440, so a profile made for the screen agrees with it to the five decimals
+the game prints. The check only reads; the CLI writes no profile setting.
+
 `launch` takes as its game only the process the task started. Task Scheduler names that process
 when the task is told to run (measured: for a task with one action it is the action's own
 process, already started), and `launch` waits for that process ID to be listed as a game of this

@@ -21,6 +21,10 @@ const EngineOutputBytes = 20_480
 const CallbackSlots = 100
 const PID = 42
 
+// MatchingResolution is getResolution's value on a 1920x1080 screen with a
+// profile made for it.
+const MatchingResolution = `[1920,1080,1056,792,1.77778,0.55,0.75,1.33333,false,0.8]`
+
 // MainMenu is the menu the game returns to when the editor closes.
 const MainMenu = protocol.Mode("main_menu")
 
@@ -32,6 +36,8 @@ type Game struct {
 	Paused        bool
 	FramesStopped bool
 	Evaluate      func(string) Result
+	// Resolution is the value of getResolution, as the game writes it.
+	Resolution string
 	// Capabilities, when set, replaces the full list in the hello, as an
 	// older addon would send.
 	Capabilities []string
@@ -84,7 +90,7 @@ type assembly struct {
 
 func NewGame() *Game {
 	clock := NewClock()
-	g := &Game{Clock: clock, OutputBytes: EngineOutputBytes, Version: protocol.Version}
+	g := &Game{Clock: clock, OutputBytes: EngineOutputBytes, Version: protocol.Version, Resolution: MatchingResolution}
 	g.Extension = transport.NewExtension("game-1", clock.WithTimeout, func() { g.QueueCallback() })
 	g.Eden = newEditor()
 	g.Config, g.Info = newConfig(), newGameInfo()
@@ -351,6 +357,10 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 		return
 	}
 	result, answered := g.missionAnswer(request.Script)
+	if request.Script == client.ResolutionScript {
+		value := g.Resolution
+		result, answered = Result{Type: "ARRAY", Value: &value}, true
+	}
 	if request.Script == `do3DENAction "Undo"; nil` && g.mode == protocol.Eden && g.Eden.undoDelete != nil {
 		g.Eden.undoDelete()
 		g.Eden.changeSerial++
