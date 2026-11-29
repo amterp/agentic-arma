@@ -3,18 +3,19 @@
   "alias": "the-classname-rule",
   "alias_explicit": false,
   "area": "offline",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795909999296,
   "creator": "Alexander Terp",
   "description": "aarma check has a classname rule that reports 'catalog unavailable'. Once the game-data dump exists, feed it the placeable classes and the loaded modset's fingerprint, and report a stale or absent dump as incomplete coverage.",
   "effort": "s",
   "id": "a_387gG9rhU",
-  "position": "aN",
+  "position": "Zj",
   "provenance": "agent-approved",
   "title": "The classname rule reads the dumped catalog",
   "type": "feature",
-  "updated_at_millis": 1795909999296,
+  "updated_at_millis": 1795916366051,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795909999296}
+    {"field":"column","value":"backlog-hi","at":1795909999296},
+    {"field":"column","value":"in-progress","at":1795916366051}
   ]
 }
