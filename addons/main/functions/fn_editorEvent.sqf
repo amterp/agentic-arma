@@ -3,6 +3,9 @@
 params ["_kind"];
 private _count = { uiNamespace setVariable [_this, (uiNamespace getVariable [_this, 0]) + 1] };
 private _changes = (uiNamespace getVariable ["aarma_changes", 0]) - (uiNamespace getVariable ["aarma_preview_changes", 0]);
+// Numbers are 32-bit floats: from 16777216 on, neighboring frames compare
+// equal, so no frame number is taken as evidence.
+private _frameIsExact = diag_frameNo < 16777216;
 switch (_kind) do {
     case "change": { "aarma_changes" call _count };
     // Returning from a preview, Eden adds every entity again and reports a
@@ -22,16 +25,24 @@ switch (_kind) do {
     case "load": {
         "aarma_loads" call _count;
         uiNamespace setVariable ["aarma_clean", _changes];
-        uiNamespace setVariable ["aarma_preview_candidate", ""];
+        uiNamespace setVariable ["aarma_preview_pending", []];
+        uiNamespace setVariable ["aarma_preview_candidate", []];
     };
     case "save": { "aarma_saves" call _count; uiNamespace setVariable ["aarma_clean", _changes] };
     // Starting a preview raises a history change of its own. Whatever was
     // counted between these two events is the preview's, not an edit.
     case "before_preview": {
         uiNamespace setVariable ["aarma_before_preview", uiNamespace getVariable ["aarma_changes", 0]];
-        // Every announcement replaces the last, so one nobody asked the
-        // bridge for erases a request whose preview never came.
-        uiNamespace setVariable ["aarma_preview_candidate", uiNamespace getVariable ["aarma_preview_calling", ""]];
+        // Every announcement replaces the last and uses up the pending
+        // start, so one nobody asked the bridge for names no request.
+        private _pending = uiNamespace getVariable ["aarma_preview_pending", []];
+        uiNamespace setVariable ["aarma_preview_pending", []];
+        private _startRequestID = "";
+        if (count _pending == 3 && {_frameIsExact} && {(_pending select 1) isEqualTo diag_frameNo} &&
+            {(_pending select 2) isEqualTo (uiNamespace getVariable ["aarma_changes", 0])}) then {
+            _startRequestID = _pending select 0;
+        };
+        uiNamespace setVariable ["aarma_preview_candidate", [_startRequestID, diag_frameNo]];
     };
     case "preview": {
         "aarma_previews" call _count;
@@ -40,7 +51,14 @@ switch (_kind) do {
         uiNamespace setVariable ["aarma_preview_changes", (uiNamespace getVariable ["aarma_preview_changes", 0]) + _during];
         uiNamespace setVariable ["aarma_before_preview", nil];
         uiNamespace setVariable ["aarma_in_preview", true];
-        uiNamespace setVariable ["aarma_preview_origin", uiNamespace getVariable ["aarma_preview_candidate", ""]];
-        uiNamespace setVariable ["aarma_preview_candidate", ""];
+        // The frame counter stands still while a preview loads, so the
+        // announcement of this preview was made on this frame.
+        private _candidate = uiNamespace getVariable ["aarma_preview_candidate", []];
+        private _startRequestID = "";
+        if (count _candidate == 2 && {_frameIsExact} && {(_candidate select 1) isEqualTo diag_frameNo}) then {
+            _startRequestID = _candidate select 0;
+        };
+        uiNamespace setVariable ["aarma_preview_origin", _startRequestID];
+        uiNamespace setVariable ["aarma_preview_candidate", []];
     };
 };

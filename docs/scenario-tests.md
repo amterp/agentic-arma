@@ -260,13 +260,11 @@ preview, and only such a preview is ended. Three cases follow:
 ## What has not been checked
 
 - The whole command has run against the fake game only.
-- A preview's origin rests on Eden announcing a preview while the request's own start call is
-  still running. Only the fake game has confirmed that. If the game announces it later, no
-  preview names its request and every run stops as `could_not_run`; three conformance cases
-  settle it when `aarma game-suite` next runs.
-- The fake game's answers for `time toFixed 3`, `accTime` and `setAccTime` follow the engine's documented
-  behavior. Three conformance cases hold the fake to the game for them, and `aarma game-suite`
-  has not run them yet.
+- A preview's origin rests on three events sharing one frame number: the start call, Eden's
+  announcement of the preview, and the preview's start. That was measured in game 2.22 for a
+  start sent through `exec`. The addon's own handling of it has run against the fake game only.
+  Where the frame numbers differ, no preview names its request and every run stops as
+  `could_not_run`; three conformance cases settle it when `aarma game-suite` next runs.
 - Which scenario behavior changes under time acceleration is not known.
 - Camera captures, which the design lists as evidence, are not part of this version.
 - A mission that ends itself leaves the preview, so no assertion can observe its ending. Assert

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "preview-events-after-start-call",
+  "claim": "In Eden, do3DENAction \"MissionPreview\" returned before either preview event ran, in 3 runs of 3 with the call made unscheduled. The before-preview event ran 3 to 5 ms later on the same diag_frameNo, after the calling script had ended. The preview event ran about 1.8 s later and reported that same diag_frameNo, so the frame counter did not advance while the preview loaded.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."
+}

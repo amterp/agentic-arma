@@ -8,3 +8,5 @@ uiNamespace setVariable ["aarma_hello", []];
 uiNamespace setVariable ["aarma_execution", createHashMap];
 uiNamespace setVariable ["aarma_debriefAllowed", false];
 uiNamespace setVariable ["aarma_nextStart_s", 0];
+uiNamespace setVariable ["aarma_preview_pending", []];
+uiNamespace setVariable ["aarma_preview_candidate", []];

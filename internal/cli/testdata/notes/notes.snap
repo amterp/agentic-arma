@@ -2,10 +2,10 @@
 search matches case-insensitively and continues at the requested offset
 ### RUN notes search EDEN --limit 1 ###
 ### STDOUT ###
-{"notes":[{"version":1,"id":"fromjson-malformed","claim":"In Eden, fromJSON returned nil and raised no ScriptError for an unclosed JSON array.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, Bridge protocol. internal/bridge/conformance/cases.json, JSON malformed inputs.","probe":{"modes":["eden"],"script":"isNil { fromJSON \"[\" } \u0026\u0026 { !isNil { fromJSON \"[]\" } }","expect":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"}}}],"offset":0,"total":2,"more":true}
+{"notes":[{"version":1,"id":"fromjson-malformed","claim":"In Eden, fromJSON returned nil and raised no ScriptError for an unclosed JSON array.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, Bridge protocol. internal/bridge/conformance/cases.json, JSON malformed inputs.","probe":{"modes":["eden"],"script":"isNil { fromJSON \"[\" } \u0026\u0026 { !isNil { fromJSON \"[]\" } }","expect":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"}}}],"offset":0,"total":3,"more":true}
 ### RUN notes search EDEN --limit 1 --offset 1 ###
 ### STDOUT ###
-{"notes":[{"version":1,"id":"undefined-local-unscheduled","claim":"Reading an undefined local in an unscheduled arithmetic expression in Eden returned nil without a ScriptError.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, What the engine does, Script errors. internal/bridge/conformance/cases.json, undefined variable in unscheduled SQF can be silent.","probe":{"modes":["eden"],"script":"private _read = { _aarmaNotesOperand + 1 }; private _missing = call _read; private _aarmaNotesOperand = 4; isNil \"_missing\" \u0026\u0026 { (call _read) isEqualTo 5 }","expect":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"}}}],"offset":1,"total":2,"more":false}
+{"notes":[{"version":1,"id":"preview-events-after-start-call","claim":"In Eden, do3DENAction \"MissionPreview\" returned before either preview event ran, in 3 runs of 3 with the call made unscheduled. The before-preview event ran 3 to 5 ms later on the same diag_frameNo, after the calling script had ended. The preview event ran about 1.8 s later and reported that same diag_frameNo, so the frame counter did not advance while the preview loaded.","game_version":"2.22.154089","checked_on":"2026-11-28","source":"docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."}],"offset":1,"total":3,"more":true}
 ### RUN notes search nothing-like-this ###
 ### STDOUT ###
 {"notes":[],"offset":0,"total":0,"more":false}
@@ -17,6 +17,7 @@ source-only notes are skipped and verified probes include the game version
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-3"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
 
 ### TITLE ###
@@ -28,6 +29,7 @@ mismatch
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"mismatch","request_id":"request-3","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"false"}}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
 ### EXIT ###
 1
@@ -41,6 +43,7 @@ errors unavailable
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"probe ended as \"completed\" with error state \"unavailable\"","request_id":"request-3","expected":{"outcome":"completed","script_errors":"none_observed","sqf_type":"BOOL","value":"true"},"actual":{"outcome":"completed","script_errors":"unavailable","sqf_type":"BOOL","value":"true"}}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
 ### EXIT ###
 3
@@ -54,6 +57,7 @@ lost reply
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"indeterminate","reason":"read exec reply: context canceled","request_id":"request-3"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"pass","request_id":"request-4"}
 ### EXIT ###
 4
@@ -67,6 +71,7 @@ changed session
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","target_game_version":"Arma 3 fake","pid":42,"mode":"eden","result":"unavailable","reason":"the game changed state since the command read it; nothing was sent"}
 ### EXIT ###
 3
@@ -80,6 +85,7 @@ no version
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"unavailable","reason":"could not read a complete product version from the game"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","pid":42,"mode":"eden","result":"unavailable","reason":"could not read a complete product version from the game"}
 ### EXIT ###
 3
@@ -93,6 +99,7 @@ incompatible mode
 {"id":"extension-reply-buffer","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
 {"id":"fromjson-malformed","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
 {"id":"no-pause-unfocused","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
+{"id":"preview-events-after-start-call","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"source only"}
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
 ### EXIT ###
 3

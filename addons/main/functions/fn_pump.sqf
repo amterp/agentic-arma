@@ -31,6 +31,10 @@ if (uiNamespace getVariable ["aarma_process", ""] == "") exitWith {};
 
 if (count (uiNamespace getVariable ["aarma_execution", createHashMap]) > 0) exitWith {};
 
+// A request handled on the frame of a preview start could edit the mission
+// or start a preview before Eden announces the one that was asked for.
+if (diag_frameNo isEqualTo (uiNamespace getVariable ["aarma_preview_start_frame", -1])) exitWith {};
+
 for "_chunkIndex" from 1 to 4 do {
     private _reply = "aarma" callExtension ["poll", []];
     private _chunk = _reply select 0;
