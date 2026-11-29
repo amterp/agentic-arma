@@ -3,18 +3,27 @@
   "alias": "launch-play-uses-the",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38YKsiHJv",
+      "body": "Done in 3c6028c: launch --play now starts on the player's own profile (no -profiles, -name or -window, as a Steam launch through the Arma 3 Launcher does); --play-profile keeps the separate profile. The workspace junction may be made in the own profile's missions folder for a --play launch only, and prune removes aarma-* junctions there. Checked in the game: bridge, preview, sync, restore, screenshot, log, test and stop on the own profile; a new profile directory got a profile named after the Windows user with no prompt. Unmeasured: whether the game's Video options fix an old profile's aspect for later launches (owner to try). Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795973526088
+    }
+  ],
   "created_at_millis": 1795971510098,
   "creator": "Alexander Terp",
   "description": "The owner, 2026-11-29: 'we want this to be an open source tool that's reusable by others ... So we need to have some ways to match the settings that the user, whoever uses this, wants, right? Probably their default settings when they're usually playing the game through Steam. That's probably what we should try and automatically aim for by default. Ideally, they don't need to think about this when they're launching to play.' Make --play default to the player's own profile (what a Steam launch uses), keep the separate play profile behind a flag, and allow the workspace junction in the player's own missions folder for --play only (named aarma-*, removed by prune). Measure: what a Steam launch passes and reads; whether a profile made at another size is fixed by the game's aspect ratio and interface size options; that the junction and bridge work in the own profile.",
   "effort": "s",
   "id": "a_38XUR7s2j",
-  "position": "aA",
+  "position": "Z3",
   "provenance": "approved",
   "title": "launch --play uses the player's own profile and settings by default",
   "type": "enhancement",
-  "updated_at_millis": 1795971510098,
+  "updated_at_millis": 1795973526107,
   "history": [
-    {"field":"column","value":"next","at":1795971510098}
+    {"field":"column","value":"next","at":1795971510098},
+    {"field":"column","value":"review","at":1795973526107}
   ]
 }
