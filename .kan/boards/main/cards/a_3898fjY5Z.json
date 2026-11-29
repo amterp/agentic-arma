@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "knowledge",
   "column": "uncommitted",
+  "comments": [
+    {
+      "id": "c_38C0B1jp1",
+      "body": "What the game can give a picture, measured on Stratis: heights (16,641 samples on a 129 by 129 grid in 23 ms), buildings and other terrain objects by area, roads (see the roads card), surface type and water at a point, and 41 named places. Each can be paged by map cell. The engine's own map export exists only in the diagnostic executable.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795920298037
+    }
+  ],
   "created_at_millis": 1795913474759,
   "creator": "Alexander Terp",
   "description": "The owner's idea, not yet defined: a way to see a mission or scenario without the game, useful to a person working with an agent and possibly to the agent itself. What it shows and how is open.\n\nDirections noted when it was raised, none chosen:\n- A top-down map: entities, groups, waypoint routes, trigger areas and markers drawn over the terrain's roads and named locations. The entity layer can come from the mission files offline or from the scene read in a running game; the terrain layer needs the per-terrain dump.\n- A logic view: triggers, synchronizations and waypoints as a graph.\n- A replay of a scenario test: where units went and when each assertion was decided.\nAn agent can read an image, so a rendered map may let it check spatial layout that coordinates alone hide (the design's first lessons).",
@@ -12,7 +20,7 @@
   "provenance": "human-raised",
   "title": "Visualize a mission outside the game, for the user and the agent",
   "type": "feature",
-  "updated_at_millis": 1795913474759,
+  "updated_at_millis": 1795920298037,
   "history": [
     {"field":"column","value":"uncommitted","at":1795913474759}
   ]

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "terrain-roads-by-map",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795920297956,
+  "creator": "Alexander Terp",
+  "description": "Measured on Stratis: 2,635 segments; a whole-map road query takes 292 ms, too long for a frame, a 500 m radius under 1 ms; each segment gives type, width, both ends and a bridge flag. Add one read that pages by map cell, keeping a segment by the cell its position falls in, and aarma terrain roads over the dump.",
+  "effort": "m",
+  "id": "a_38C0AtZME",
+  "position": "aW",
+  "provenance": "agent-approved",
+  "title": "Terrain roads by map cell",
+  "type": "feature",
+  "updated_at_millis": 1795920297956,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795920297956}
+  ]
+}

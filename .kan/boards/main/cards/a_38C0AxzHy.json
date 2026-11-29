@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "compare-what-eden-s",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795920298000,
+  "creator": "Alexander Terp",
+  "description": "find treats a class as placeable by its config scope. That was not compared with what Eden's asset browser actually offers.",
+  "effort": "xs",
+  "id": "a_38C0AxzHy",
+  "position": "aY",
+  "provenance": "agent-approved",
+  "title": "Compare what Eden's asset browser lists with config scope",
+  "type": "research",
+  "updated_at_millis": 1795920298000,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795920298000}
+  ]
+}

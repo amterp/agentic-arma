@@ -6,19 +6,31 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38C0AnyC1",
+      "body": "Landed and run in the game (2.22; game-suite 130 cases pass): aarma dump classes|terrain|functions, find, classes, terrain, functions. Dumps live in the user's cache, one file per modset fingerprint; every lookup works with the game closed and says which dump answered and whether a running game matches. Measured: 8,939 classes in under 2 s; Stratis names 41 places; 1,768 of 1,814 function headers read. function_heads is the first operation that reads files inside the game: it opens only files inside addons shipped with the game, the client sends no path, and a review found and closed a case where a mission file could shadow a game function's file (confirmed in the game). Roads are not built: see the follow-up card.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795920297890
+    }
+  ],
   "created_at_millis": 1795889050000,
   "creator": "Alexander Terp",
   "description": "Through the bridge, dump every placeable class in the loaded modset (display name, side, faction, editor category), per-terrain data (named locations, roads), and the documented headers of the game's BIS functions. Key each dump by a fingerprint of the modset or terrain so a stale one is detectable. Confirm first that function source and headers can be read from a running game.",
   "effort": "l",
   "id": "a_37ytGxJLx",
-  "position": "Zk",
+  "labels": [
+    "security"
+  ],
+  "position": "ZZ",
   "provenance": "approved",
   "title": "Dump game data: placeable classes, terrain, and function reference",
   "type": "feature",
-  "updated_at_millis": 1795916366037,
+  "updated_at_millis": 1795920297904,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889050000},
-    {"field":"column","value":"in-progress","at":1795916366037}
+    {"field":"column","value":"in-progress","at":1795916366037},
+    {"field":"column","value":"review","at":1795920297904}
   ]
 }
