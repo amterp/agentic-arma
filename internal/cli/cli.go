@@ -12,6 +12,8 @@ import (
 	"github.com/amterp/agentic-arma/internal/buildversion"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/voice"
+	"github.com/amterp/agentic-arma/internal/voice/fetch"
 	"github.com/amterp/agentic-arma/internal/wiki"
 	"github.com/amterp/ra"
 )
@@ -38,6 +40,10 @@ type Dependencies struct {
 	// AppData overrides where the launch record and workspaces are kept.
 	// Default: the host's Local AppData.
 	AppData func() (string, error)
+	// VoiceHTTP downloads the speech engine. Default: fetch.NewClient.
+	VoiceHTTP fetch.Downloader
+	// VoiceRunner starts speech engine programs. Default: voice.ExecRunner.
+	VoiceRunner voice.Runner
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
@@ -85,6 +91,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	playthroughs := registerPlaythrough(root, stdout)
 	say := registerSay(root, stdout)
 	preferences := registerPreferences(root, stdout)
+	voiceCmd := registerVoice(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -222,6 +229,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *preferences.used {
 		return preferences.run(stdout, stderr, deps)
+	}
+	if *voiceCmd.used {
+		return voiceCmd.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

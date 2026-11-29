@@ -88,23 +88,9 @@ func Build(ctx context.Context, in BuildInput) (BuildResult, error) {
 	manifest := Manifest{Version: ManifestFormatVersion, Topic: topic}
 	audio := map[string][]byte{}
 	for _, item := range planned {
-		id, err := item.backend.ID()
-		if err != nil {
-			return BuildResult{}, fmt.Errorf("line %s: %w", item.line.ID, err)
-		}
-		key, err := CacheKey(id, item.request)
-		if err != nil {
-			return BuildResult{}, err
-		}
-		speech, cached, err := in.speech(ctx, item, key)
+		speech, key, cached, err := in.render(ctx, item)
 		if err != nil {
 			return BuildResult{}, fmt.Errorf("line %d (%s): %w", item.line.FileLine, item.line.ID, err)
-		}
-		if item.speaker.Radio {
-			seed, _ := hex.DecodeString(key[:16])
-			if speech, err = Radio(speech, binary.BigEndian.Uint64(seed)); err != nil {
-				return BuildResult{}, fmt.Errorf("line %s: %w", item.line.ID, err)
-			}
 		}
 		data, err := EncodeWAV(speech)
 		if err != nil {
@@ -124,6 +110,9 @@ func Build(ctx context.Context, in BuildInput) (BuildResult, error) {
 		return BuildResult{}, err
 	}
 	result.Removed = removed
+	if result.Removed == nil {
+		result.Removed = []string{}
+	}
 	return result, nil
 }
 
@@ -218,6 +207,29 @@ func quoteList(words []string) string {
 		quoted[i] = "`" + word + "`"
 	}
 	return strings.Join(quoted, ", ")
+}
+
+// render makes one line's audio: from the cache or the backend, then through
+// the radio effect when the speaker has one. The cache holds the dry engine
+// output, so changing the effect never speaks a line again.
+func (in BuildInput) render(ctx context.Context, item plannedLine) (speech Speech, key string, cached bool, err error) {
+	id, err := item.backend.ID()
+	if err != nil {
+		return Speech{}, "", false, err
+	}
+	if key, err = CacheKey(id, item.request); err != nil {
+		return Speech{}, "", false, err
+	}
+	if speech, cached, err = in.speech(ctx, item, key); err != nil {
+		return Speech{}, "", false, err
+	}
+	if item.speaker.Radio {
+		seed, _ := hex.DecodeString(key[:16])
+		if speech, err = Radio(speech, binary.BigEndian.Uint64(seed)); err != nil {
+			return Speech{}, "", false, err
+		}
+	}
+	return speech, key, cached, nil
 }
 
 func (in BuildInput) speech(ctx context.Context, item plannedLine, key string) (Speech, bool, error) {

@@ -1,0 +1,218 @@
+### TITLE ###
+with nothing installed or configured, list says how to install Kokoro
+### LIST ###
+### STDOUT ###
+{"backends":[{"name":"kokoro","ready":false,"problem":"the Kokoro engine and model are not installed. Ask the user to run `aarma voice fetch`, which downloads about 165 MB","voices":[{"name":"af_alloy","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_aoede","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_bella","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_heart","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_jessica","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_kore","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_nicole","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_nova","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_river","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_sarah","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_sky","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"am_adam","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_echo","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_eric","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_fenrir","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_liam","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_michael","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_onyx","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_puck","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_santa","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"bf_alice","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_emma","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_isabella","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_lily","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bm_daniel","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_fable","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_george","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_lewis","language":"en-GB","gender":"male","license":"Apache-2.0"}]}],"config":"<ROOT>/local/aarma/voice.json"}
+### STAGING ###
+<absent>
+
+### TITLE ###
+a configured program is listed beside Kokoro, and --backend narrows the list
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### LIST --backend mytts ###
+### STDOUT ###
+{"backends":[{"name":"mytts","ready":true,"voices":[{"name":"sergeant","language":"en-US","gender":"male","license":"CC0"}]}],"config":"<ROOT>/local/aarma/voice.json"}
+### LIST --backend nothere ###
+### STDERR ###
+aarma voice list: no backend is named "nothere". Kokoro is installed by `aarma voice fetch`; other backends are configured in voice.json
+### EXIT ###
+1
+### STAGING ###
+<absent>
+
+### TITLE ###
+a voice.json with a relative program is refused
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "mytts.exe", "voices": [{"name": "sergeant"}]}}}
+### LIST ###
+### STDERR ###
+aarma voice list: voice.json: backend mytts: program must be an absolute path, not "mytts.exe"
+### EXIT ###
+1
+### STAGING ###
+<absent>
+
+### TITLE ###
+say writes a WAV, and saying it again uses the cache, with or without the radio effect
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### SAY mytts/sergeant ###
+Contact left, 200 meters!
+### STDOUT ###
+{"file":"<ROOT>/work/line.wav","duration_ms":500,"sample_rate_hz":16000,"cached":false}
+### ENGINE_RUNS ###
+1
+### SAY mytts/sergeant --radio ###
+Contact left, 200 meters!
+### STDOUT ###
+{"file":"<ROOT>/work/line.wav","duration_ms":820,"sample_rate_hz":16000,"cached":true}
+### SAY mytts/sergeant --no-cache ###
+Contact left, 200 meters!
+### STDOUT ###
+{"file":"<ROOT>/work/line.wav","duration_ms":500,"sample_rate_hz":16000,"cached":false}
+### ENGINE_RUNS ###
+1
+### STAGING ###
+<absent>
+
+### TITLE ###
+say refuses a voice that is not set up and an out file that is not a WAV
+### SAY kokoro/am_michael ###
+Contact left.
+### STDERR ###
+aarma voice say: the backend "kokoro" is not set up. Run `aarma voice list` to see what is ready
+### EXIT ###
+1
+### RUN voice say mytts/sergeant hello --out line.mp3 ###
+### STDERR ###
+aarma voice say: --out must name a .wav file
+### EXIT ###
+2
+### STAGING ###
+<absent>
+
+### TITLE ###
+build writes the audio, the conversation file and the manifest, and a rebuild uses the cache
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### DIALOGUE ###
+version: 1
+topic: m01
+speakers:
+  hq: {voice: mytts/sergeant, radio: true}
+  lead: {voice: mytts/sergeant}
+lines:
+  - id: order_move
+    speaker: hq
+    text: Bravo Two, move to grid 047 132.
+    spoken: Bravo Two, move to grid zero four seven, one three two.
+  - id: reply
+    speaker: lead
+    text: Moving.
+### BUILD ###
+### STDOUT ###
+{"topic":"m01","lines":[{"id":"order_move","duration_ms":1420,"cached":false,"file":"sound/dialogue/m01/order_move.wav"},{"id":"reply","duration_ms":100,"cached":false,"file":"sound/dialogue/m01/reply.wav"}],"conversation":"dialogue/m01.bikb","manifest":"dialogue/m01.json","removed":[],"next":"Sync the staging directory into the mission with `aarma sync`, then play a line with kbAddTopic and kbTell; each line's duration_ms says how long it speaks."}
+### ENGINE_RUNS ###
+2
+### BUILD ###
+### STDOUT ###
+{"topic":"m01","lines":[{"id":"order_move","duration_ms":1420,"cached":true,"file":"sound/dialogue/m01/order_move.wav"},{"id":"reply","duration_ms":100,"cached":true,"file":"sound/dialogue/m01/reply.wav"}],"conversation":"dialogue/m01.bikb","manifest":"dialogue/m01.json","removed":[],"next":"Sync the staging directory into the mission with `aarma sync`, then play a line with kbAddTopic and kbTell; each line's duration_ms says how long it speaks."}
+### STAGING ###
+dialogue/m01.bikb 443
+dialogue/m01.json 740
+sound/dialogue/m01/order_move.wav 45484
+sound/dialogue/m01/reply.wav 3244
+
+### TITLE ###
+build refuses every line that cannot be spoken and writes nothing
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### DIALOGUE ###
+version: 1
+topic: m01
+speakers:
+  hq: {voice: kokoro/bm_george}
+  lead: {voice: mytts/sergeant}
+lines:
+  - id: order
+    speaker: hq
+    text: Move.
+  - id: reply
+    speaker: lead
+    text: Moving 200m.
+### BUILD ###
+### STDERR ###
+aarma voice build: 2 line(s) in <ROOT>/work/m01.yaml cannot be spoken as written; nothing was built:
+  line 7 (order): the speaker hq uses the backend "kokoro", which is not set up. Run `aarma voice list` to see what is ready.
+  line 10 (reply): `200m` cannot be read aloud one way only. Write the line's `spoken` field with the words to say.
+### EXIT ###
+1
+
+### TITLE ###
+build reports dialogue file problems by line
+### DIALOGUE ###
+version: 1
+topic: m01
+speakers:
+  hq: {voice: mytts/sergeant, speed_ratio: 3}
+lines:
+  - id: order
+    speaker: nobody
+    text: Move.
+### BUILD ###
+### STDERR ###
+aarma voice build: <ROOT>/work/m01.yaml has 2 problem(s); nothing was built:
+  line 4: `speed_ratio` must be at most 2.
+  line 7: the speaker "nobody" is not under `speakers`.
+### EXIT ###
+1
+### STAGING ###
+<absent>
+
+### TITLE ###
+an engine failure names the line and the program's error
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### DIALOGUE ###
+version: 1
+topic: m01
+speakers:
+  lead: {voice: mytts/sergeant}
+lines:
+  - id: reply
+    speaker: lead
+    text: Engine crash now.
+### BUILD ###
+### STDERR ###
+aarma voice build: line 6 (reply): backend mytts: <ROOT>/work/mytts.exe exited with code 1: model failed. The staging directory may hold part of this build; run it again once the cause is fixed
+### EXIT ###
+1
+### ENGINE_RUNS ###
+1
+
+### TITLE ###
+fetch downloads nothing when the engine and model are installed
+### SETUP ###
+kokoro installed
+### FETCH ###
+### STDOUT ###
+{"store":"<ROOT>/cache/aarma/voice","assets":[{"asset":{"name":"sherpa-onnx","version":"2.0.3","url":"<ENGINE_URL>","size_bytes":<ENGINE_BYTES>,"sha256":"<ENGINE_SHA256>","license":"Apache-2.0 (sherpa-onnx), MIT (onnxruntime)"},"path":"<ROOT>/cache/aarma/voice/sherpa-onnx-2.0.3-<ENGINE_SHA256_12>","downloaded":false},{"asset":{"name":"kokoro","version":"kokoro-int8-multi-lang-v1_0","url":"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2","size_bytes":132353410,"sha256":"72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653","license":"Apache-2.0"},"path":"<ROOT>/cache/aarma/voice/kokoro-kokoro-int8-multi-lang-v1_0-72c347230107","downloaded":false}],"note":"Each download was checked against the size and SHA-256 pinned in this aarma build before it was unpacked. Nothing was fetched for an asset already installed."}
+### LIST --backend kokoro ###
+### STDOUT ###
+{"backends":[{"name":"kokoro","ready":true,"voices":[{"name":"af_alloy","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_aoede","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_bella","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_heart","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_jessica","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_kore","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_nicole","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_nova","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_river","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_sarah","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"af_sky","language":"en-US","gender":"female","license":"Apache-2.0"},{"name":"am_adam","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_echo","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_eric","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_fenrir","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_liam","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_michael","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_onyx","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_puck","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"am_santa","language":"en-US","gender":"male","license":"Apache-2.0"},{"name":"bf_alice","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_emma","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_isabella","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bf_lily","language":"en-GB","gender":"female","license":"Apache-2.0"},{"name":"bm_daniel","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_fable","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_george","language":"en-GB","gender":"male","license":"Apache-2.0"},{"name":"bm_lewis","language":"en-GB","gender":"male","license":"Apache-2.0"}]}],"config":"<ROOT>/local/aarma/voice.json"}
+### STAGING ###
+<absent>
+
+### TITLE ###
+fetch reports a release it cannot download
+### SETUP ###
+release missing
+### FETCH ###
+### STDERR ###
+aarma voice fetch: downloading sherpa-onnx 2.0.3 (<ENGINE_MB> MB) from <ENGINE_URL>
+aarma voice fetch: download sherpa-onnx: <ENGINE_URL> answered 404 Not Found. Kokoro voices stay unavailable until a fetch succeeds; run it again, and check the network if it fails the same way
+### EXIT ###
+1
+### STAGING ###
+<absent>
+
+### TITLE ###
+help lists the voice commands
+### RUN voice --help ###
+### STDOUT ###
+Make spoken mission dialogue with a local text-to-speech engine.
+
+Usage:
+  voice [subcommand] [OPTIONS]
+
+Commands:
+  build   Turn a dialogue file into WAVs, a conversation file and a manifest in a staging directory, ready to sync into the mission.
+  fetch   Download and install the pinned Kokoro speech engine and model, about 165 MB. Only the user runs this.
+  list    List the voices of every installed or configured backend, and whether each backend is ready.
+  say     Speak one line to a WAV file, to hear a voice.
+
+Global options:
+  -h, --help   Print usage string.
+### STAGING ###
+<absent>

@@ -43,6 +43,7 @@ Commands:
   terrain       List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.
   test          Run a scenario test: preview the workspace's mission, judge each named assertion, and write a verdict record.
   trigger       Show an Eden trigger's settings, or set the ones given and report what the engine holds afterward.
+  voice         Make spoken mission dialogue with a local text-to-speech engine.
   wait          Run an SQF condition again and again until it returns true or the time runs out.
   waypoint      Add or read a group's waypoints in Eden.
   wiki          Read the local SQF command and event reference.

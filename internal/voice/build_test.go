@@ -197,3 +197,32 @@ func TestWordsSplitsWhereSherpaOnnxDoes(t *testing.T) {
 		}
 	}
 }
+
+func TestSayUsesTheCacheAndChecksTheLine(t *testing.T) {
+	backend := &toneBackend{name: "tone", language: "en-US", known: []string{"move", "up", "two"}}
+	in := SayInput{Backends: map[string]Backend{"tone": backend}, Cache: Cache{Dir: t.TempDir()}, Voice: "tone/sergeant", Text: "Move up 2", SpeedRatio: 1}
+	speech, cached, err := Say(context.Background(), in)
+	if err != nil || cached || speech.Duration().Milliseconds() != 300 {
+		t.Fatalf("first say: %v, cached %v, %v", speech.Duration(), cached, err)
+	}
+	if backend.calls[0].Text != "Move up two" {
+		t.Errorf("the number was not spelled out: %q", backend.calls[0].Text)
+	}
+	if _, cached, _ := Say(context.Background(), in); !cached || len(backend.calls) != 1 {
+		t.Errorf("a second say was not served from the cache")
+	}
+	in.Radio = true
+	if _, cached, err := Say(context.Background(), in); !cached || err != nil {
+		t.Errorf("the radio effect spoke the line again: %v", err)
+	}
+	for text, want := range map[string]string{"Move out": "does not know `out`", "": "empty", "Move\tup": "one line"} {
+		in.Text = text
+		if _, _, err := Say(context.Background(), in); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("Say(%q): %v, want %q", text, err, want)
+		}
+	}
+	in.Text, in.Voice = "Move up", "sergeant"
+	if _, _, err := Say(context.Background(), in); err == nil || !strings.Contains(err.Error(), "<backend>/<voice>") {
+		t.Errorf("a bare voice name gave %v", err)
+	}
+}
