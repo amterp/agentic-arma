@@ -487,9 +487,18 @@ func (t *Timeline) About(event TimelineEvent, text string) bool {
 	return false
 }
 
-// Count returns how many events of a kind the timeline holds.
-func (t *Timeline) Count(kind string) int {
-	return len(slices.DeleteFunc(slices.Clone(t.Events), func(event TimelineEvent) bool { return event.Kind != kind }))
+// Counts returns how many events of each kind the timeline holds.
+func (t *Timeline) Counts() map[string]int {
+	counts := map[string]int{}
+	for _, event := range t.Events {
+		counts[event.Kind]++
+	}
+	return counts
+}
+
+// IsAbout reports whether one of the entities an event is about has this ID.
+func (e TimelineEvent) IsAbout(id string) bool {
+	return id != "" && slices.Contains(e.entityIDs, id)
 }
 
 // WallTime writes the extension's clock for a line as UTC.

@@ -16,6 +16,7 @@ var Kinds = format.Kinds
 
 const (
 	FormatVersion        = format.FormatVersion
+	MaxScriptErrors      = format.MaxScriptErrors
 	MaxLineBytes         = format.MaxLineBytes
 	MaxFileBytes         = format.MaxFileBytes
 	MaxStoreBytes        = format.MaxStoreBytes

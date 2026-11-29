@@ -24,12 +24,12 @@ func TestEveryCopyOfEveryWorkspaceIsListedWithTheSelectedOneMarked(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	copies, busy, err := store.Copies(t.Context())
-	if err != nil || len(busy) != 0 {
-		t.Fatalf("copies: %v, busy %v", err, busy)
+	all, err := store.Inventory(t.Context())
+	if err != nil || len(all.Busy) != 0 || fmt.Sprint(all.Workspaces) != "[mission other]" {
+		t.Fatalf("inventory: %v, %+v", err, all)
 	}
 	got := map[string]string{}
-	for _, c := range copies {
+	for _, c := range all.Copies {
 		got[c.MissionDir] = fmt.Sprintf("%s selected=%t", c.Workspace, c.Selected)
 	}
 	want := map[string]string{
@@ -46,9 +46,9 @@ func TestEveryCopyOfEveryWorkspaceIsListedWithTheSelectedOneMarked(t *testing.T)
 		t.Fatal(err)
 	}
 	defer held.Close()
-	copies, busy, err = store.Copies(t.Context())
-	if err != nil || len(copies) != 2 || fmt.Sprint(busy) != "[other]" {
-		t.Fatalf("with a workspace held: %d copies, busy %v, %v", len(copies), busy, err)
+	all, err = store.Inventory(t.Context())
+	if err != nil || len(all.Copies) != 2 || fmt.Sprint(all.Busy) != "[other]" || len(all.Workspaces) != 2 {
+		t.Fatalf("with a workspace held: %+v, %v", all, err)
 	}
 }
 
@@ -58,8 +58,8 @@ func TestACopyIsComparedWithAMomentInThePast(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	copies, _, _ := store.Copies(t.Context())
-	id, dir := copies[0].ID, filepath.Dir(created.MissionPath)
+	all, _ := store.Inventory(t.Context())
+	id, dir := all.Copies[0].ID, filepath.Dir(created.MissionPath)
 	start := time.Now()
 	setTimes := func(at time.Time) {
 		t.Helper()

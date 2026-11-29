@@ -80,12 +80,18 @@ type framed struct {
 // ReadHeader parses only the first line: the extension's frame and the
 // addon's open event.
 func ReadHeader(r io.Reader) (Line, Event, error) {
-	reader := bufio.NewReaderSize(r, maxFramedLineBytes)
-	text, _, err := readLine(reader)
-	if err != nil && len(text) == 0 {
+	return readHeader(bufio.NewReaderSize(r, maxFramedLineBytes))
+}
+
+// readHeader reads the first line. A first line longer than any the
+// extension writes ends the read there, so a large file that is no
+// recording is not read through in search of its first line break.
+func readHeader(reader *bufio.Reader) (Line, Event, error) {
+	text, err := reader.ReadSlice('\n')
+	if errors.Is(err, bufio.ErrBufferFull) || len(text) == 0 {
 		return Line{}, Event{}, ErrNotRecording
 	}
-	return parseHeader(text)
+	return parseHeader(bytes.TrimRight(text, "\r\n"))
 }
 
 func parseHeader(text []byte) (Line, Event, error) {
@@ -108,11 +114,7 @@ func parseHeader(text []byte) (Line, Event, error) {
 // reported in Problems and the rest is still read.
 func Read(r io.Reader) (*Recording, error) {
 	reader := bufio.NewReaderSize(r, maxFramedLineBytes)
-	text, _, err := readLine(reader)
-	if err != nil && len(text) == 0 {
-		return nil, ErrNotRecording
-	}
-	header, open, err := parseHeader(text)
+	header, open, err := readHeader(reader)
 	if err != nil {
 		return nil, err
 	}
