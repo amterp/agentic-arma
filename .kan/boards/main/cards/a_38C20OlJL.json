@@ -3,19 +3,28 @@
   "alias": "reviewed-recipes-for",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38DQwNhqo",
+      "body": "Landed: recipes are a second kind of note, a folder of real mission files plus the scenario test that ran them, shown by 'aarma notes show \u003cid\u003e' and listed by 'aarma guide script'. Eight ship: seven proven in game 2.22.154089 by a passing test and a log with no script error from before the test to its end; the message recipe is unproven because nothing can read the screen back. The player-death recipe was dropped: a dead player wedges a preview. scripts/check-recipes reruns them all, with a control mission whose init error the check must see.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795923710115
+    }
+  ],
   "created_at_millis": 1795920368331,
   "creator": "Alexander Terp",
   "description": "Tasks, a briefing, win and lose endings and respawn are written as SQF and description.ext. Give agents reviewed notes for each, every one proven by a scenario test in the real game, so they do not invent function names and arguments.",
   "effort": "m",
   "id": "a_38C20OlJL",
-  "position": "Za",
+  "position": "ZQ",
   "provenance": "approved",
   "title": "Reviewed recipes for what a mission does in script: tasks, briefing, endings, respawn",
   "type": "feature",
-  "updated_at_millis": 1795921014448,
+  "updated_at_millis": 1795923710131,
   "history": [
     {"field":"column","value":"next","at":1795920368331},
-    {"field":"column","value":"in-progress","at":1795921014448}
+    {"field":"column","value":"in-progress","at":1795921014448},
+    {"field":"column","value":"review","at":1795923710131}
   ]
 }
