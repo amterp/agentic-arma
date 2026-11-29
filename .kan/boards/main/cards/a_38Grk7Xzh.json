@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "show-the-ending-in",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1795931890237,
+  "creator": "Alexander Terp",
+  "description": "In a manual preview status goes on saying preview for a failed mission, which misled the trial agent's polling.",
+  "effort": "s",
+  "id": "a_38Grk7Xzh",
+  "position": "am",
+  "provenance": "ai-proposed",
+  "title": "Show the ending in status and preview end output",
+  "type": "enhancement",
+  "updated_at_millis": 1795931890237,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795931890237}
+  ]
+}

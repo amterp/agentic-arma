@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "assert-that-the",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1795931890216,
+  "creator": "Alexander Terp",
+  "description": "Today 'still running' is only in the record.",
+  "effort": "s",
+  "id": "a_38Grk5iCq",
+  "position": "al",
+  "provenance": "ai-proposed",
+  "title": "Assert that the mission must not end within a time",
+  "type": "enhancement",
+  "updated_at_millis": 1795931890216,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795931890216}
+  ]
+}

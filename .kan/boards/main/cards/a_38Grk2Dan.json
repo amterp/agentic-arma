@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "recipe-lose-the-mission",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795931890191,
+  "creator": "Alexander Terp",
+  "description": "A mission that calls its loss ending after the player died does fail, and a test can kill the player in setup and assert outcome loss. Write and prove the recipe. Replaces the earlier research card.",
+  "effort": "s",
+  "id": "a_38Grk2Dan",
+  "position": "ak",
+  "provenance": "ai-proposed",
+  "title": "Recipe: lose the mission when the player dies, now provable",
+  "type": "feature",
+  "updated_at_millis": 1795931890191,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795931890191}
+  ]
+}
