@@ -180,7 +180,7 @@ a snapshot with the last one of its kind, to skip an equal one.
 | Event | Written |
 |---|---|
 | `open` | On the first frame with a player: the mission's name, folder and world, whether it is a preview and which bridge request started it, whether Eden held unsaved changes, the game version, the loaded mods |
-| `entity` | The first time a unit, vehicle, group or trigger is seen: its class, names and side |
+| `entity` | The first time a unit, vehicle, group or trigger is seen: its class, names and side. Its ID is `hashValue` for an object and `netId` for a group |
 | `player` | Every mission second: position, heading, vehicle, damage, time acceleration, frames a second |
 | `vehicles`, `tasks`, `triggers` | Every 2 mission seconds; tasks and triggers only when changed |
 | `units`, `groups` | Every 5 mission seconds; groups only when changed |
@@ -188,7 +188,7 @@ a snapshot with the last one of its kind, to skip an equal one.
 | `chat` | What the mission says to the player (`sideChat`, `systemChat` and the rest) |
 | `feedback` | What the player typed into the feedback box |
 | `script_error` | Each script error, the first 200 |
-| `ended`, `mission_end` | The engine's `Ended` event, and each change of what `missionEnd` reports |
+| `ended`, `mission_end` | The engine's `Ended` event, and each change of what `missionEnd` reports, read every frame because a failed mission stops its clock |
 | `bridge_end` | The bridge was asked to end the mission, as `aarma test` and `aarma preview end` do |
 | `close` | The mission's display unloaded, or Eden reported the preview's end |
 
@@ -1215,8 +1215,17 @@ Measured in game 2.22.154089, in previews of a one-soldier VR mission.
   sampled. `EntityCreated` also fires for dropped-weapon holders, and `KnowsAboutChanged` fired
   18 times in 20 seconds for one group; neither is used. A unit killed with `setDamage` names
   itself as its killer.
-- **Identity.** `hashValue` gives every object and group a short text that stayed the same
-  across calls. `str` of a vehicle with no variable name is not stable.
+- **Identity.** `hashValue` gives every unit and vehicle a short text of its own that stayed
+  the same across calls, and a unit created after a deletion got a new one. It does not tell
+  groups apart: the first group of every side has the same one, and a rename keeps it. `netId`
+  is different for every group, so a group's ID is its `netId`. `str` of a vehicle with no
+  variable name is not stable.
+- **A failure stops the clock.** A mission that calls `failMission` in the frame the player
+  dies pauses there: `time` stood still, display 58 was open and frames went on. A recorder
+  that samples only by the mission clock writes nothing after the death, so `missionEnd` is
+  read every frame.
+- **Radio messages.** A played mission's `chat` events included radio messages with empty
+  text, which are recorded as they are.
 - **A whole recording.** Two previews driven by script recorded every kind of line from `open`
   to `close`. In one the mission ended as a win. In the other the player died and `failMission`
   followed 4 seconds later: the recording held `mission_end` `KILLED` with the failed flag

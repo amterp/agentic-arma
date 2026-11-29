@@ -32,19 +32,6 @@ if (_which == "player") exitWith {
         [AARMA_REC_FIELD_ACC_TIME, accTime toFixed 2],
         [AARMA_REC_FIELD_FPS, diag_fps toFixed 0]
     ]] call _record;
-
-    // Empty until the mission ends or the player dies. Written on every
-    // change, since a failure can follow the player's death.
-    private _end = missionEnd;
-    private _endText = str _end;
-    private _last = missionNamespace getVariable "aarma_rec_last";
-    if ((_end param [0, ""]) != "" && {(_last getOrDefault [AARMA_REC_KIND_MISSION_END, ""]) isNotEqualTo _endText}) then {
-        _last set [AARMA_REC_KIND_MISSION_END, _endText];
-        [AARMA_REC_KIND_MISSION_END, [
-            [AARMA_REC_FIELD_ENDING, [_end param [0, ""], AARMA_REC_MAX_NAME_CHARS] call _cut],
-            [AARMA_REC_FIELD_FAILED, str (_end param [1, false])]
-        ]] call _record;
-    };
 };
 
 if (_which == "fast") exitWith {

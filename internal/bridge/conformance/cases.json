@@ -6946,6 +6946,22 @@
     }
   },
   {
+    "name": "a group's hashValue is its place within its side, and netId tells groups apart",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, create one group on each of four sides and a second on one side, and read side, groupId, hashValue and netId of each and of the player's group. Rename one with setGroupId and read it again. Create two units and two vehicles of one class each, delete a unit and create another, and read hashValue of each.",
+      "observed": "The first group of every side had the same hashValue, and so had the second group of two sides; renaming a group did not change it. netId was different for all six groups. The units and vehicles each had a hashValue of their own, and the unit created after the deletion had one no earlier unit had."
+    }
+  },
+  {
+    "name": "a mission failed in the frame the player dies stops its clock while frames go on",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, add a Killed handler to the player that calls failMission, kill the player, and read time, missionEnd, isGamePaused, display 58 and diag_frameNo 5 and 8 seconds later.",
+      "observed": "time stood 0.02 seconds after the death at both readings while diag_frameNo rose by 1254. missionEnd read [name, true, false], isGamePaused was true and display 58 was open. A recorder that sampled by the mission clock wrote nothing after the death; one that read missionEnd every frame recorded the failure, and its third value changed a frame later."
+    }
+  },
+  {
     "name": "a win overtaken by a failure is a failure",
     "probe": {
       "game_version": "2.22.154089",

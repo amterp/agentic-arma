@@ -6,7 +6,9 @@
 // spawned and killed between two samples still has its line.
 params ["_entity"];
 if (isNull _entity) exitWith {""};
-private _id = hashValue _entity;
+// hashValue tells objects apart but not groups: the first group of every
+// side has the same one. netId is different for every group.
+private _id = if (_entity isEqualType grpNull) then {netId _entity} else {hashValue _entity};
 private _seen = missionNamespace getVariable ["aarma_rec_seen", createHashMap];
 if (_id in _seen) exitWith {_id};
 _seen set [_id, true];

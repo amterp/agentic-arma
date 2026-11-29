@@ -126,6 +126,11 @@ type lastLine struct {
 	simS   float64
 	values map[string]string
 	seen   bool
+	// inSnapshot holds the keys of the snapshot being read. A key that
+	// comes twice in one snapshot is two things the recording could not
+	// tell apart, and comparing them with each other would report a
+	// change at every snapshot, so only the first is followed.
+	inSnapshot map[string]bool
 }
 
 type builder struct {
@@ -142,6 +147,8 @@ type builder struct {
 	boarded    map[string]float64
 	missionEnd float64
 	hasEnded   bool
+	// taskCurrentAt is where the last task_current event sits in Events.
+	taskCurrentAt *int
 	// bridgeEndS is the mission time the bridge was asked to end the mission.
 	bridgeEndS  *float64
 	lossBetween *[2]float64
@@ -249,6 +256,15 @@ func (b *builder) add(record Record) {
 		b.emit(out)
 	case KindTaskCurrent:
 		out.Task = firstNonEmpty(b.taskTitle[event.TaskID], event.TaskID)
+		// A script that ends several tasks at once makes the engine change
+		// the current task once for each, all at one mission time. Only
+		// the last is what the player was left with.
+		if b.taskCurrentAt != nil && b.t.Events[*b.taskCurrentAt].AtSimS == simS {
+			b.t.Events[*b.taskCurrentAt].Task = out.Task
+			return
+		}
+		at := len(b.t.Events)
+		b.taskCurrentAt = &at
 		b.emit(out)
 	case KindChat:
 		// The addon echoes accepted feedback into the chat so the player
@@ -403,6 +419,9 @@ func (b *builder) changes(last *lastLine, event Event, simS float64, periodS flo
 	if last.seen && last.simS == simS {
 		// A snapshot too long for one line continues on the next.
 		for _, row := range event.Rows {
+			if !last.first(row[keyColumn]) {
+				continue
+			}
 			b.changed(last, row[keyColumn], row[valueColumn], [2]float64{math.Max(0, millis(simS-periodS)), simS}, report)
 		}
 		return
@@ -412,10 +431,22 @@ func (b *builder) changes(last *lastLine, event Event, simS float64, periodS flo
 		between[0] = math.Max(0, millis(simS-periodS))
 		last.values = map[string]string{}
 	}
-	last.seen, last.simS = true, simS
+	last.seen, last.simS, last.inSnapshot = true, simS, map[string]bool{}
 	for _, row := range event.Rows {
+		if !last.first(row[keyColumn]) {
+			continue
+		}
 		b.changed(last, row[keyColumn], row[valueColumn], between, report)
 	}
+}
+
+// first reports whether a key has not come before in the snapshot being read.
+func (l *lastLine) first(key string) bool {
+	if l.inSnapshot[key] {
+		return false
+	}
+	l.inSnapshot[key] = true
+	return true
 }
 
 func (b *builder) changed(last *lastLine, id, now string, between [2]float64, report func(id, was, now string, between [2]float64)) {

@@ -73,6 +73,27 @@ if (!isNull _display && {!(_display getVariable ["aarma_rec_hooked", false])}) t
     }];
 };
 
+// Read every frame and not with the samples: a mission that fails stops the
+// mission clock, and no sample is due on a stopped clock. missionEnd is empty
+// until the mission ends or the player dies, and is written on every change,
+// since a failure can follow the player's death.
+private _end = missionEnd;
+if ((_end param [0, ""]) != "") then {
+    // The third value changes after the first two and is not recorded.
+    private _endText = str (_end select [0, 2]);
+    private _last = missionNamespace getVariable "aarma_rec_last";
+    if ((_last getOrDefault [AARMA_REC_KIND_MISSION_END, ""]) isNotEqualTo _endText) then {
+        _last set [AARMA_REC_KIND_MISSION_END, _endText];
+        [AARMA_REC_KIND_MISSION_END, [
+            [AARMA_REC_FIELD_ENDING, [_end param [0, ""], AARMA_REC_MAX_NAME_CHARS] call (uiNamespace getVariable "aarma_fnc_recordCut")],
+            [AARMA_REC_FIELD_FAILED, str (_end param [1, false])]
+        ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
+    };
+};
+// Kept for the close line, which Eden's preview-end event writes after the
+// mission's own variables are gone.
+uiNamespace setVariable ["aarma_rec_sim_s", time];
+
 private _due = missionNamespace getVariable "aarma_rec_due";
 private _sample = uiNamespace getVariable "aarma_fnc_recordSample";
 {

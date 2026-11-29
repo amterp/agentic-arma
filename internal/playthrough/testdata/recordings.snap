@@ -1,4 +1,61 @@
 ### TITLE ###
+a mission that fails in the frame the player dies is a loss, though its clock stops there and no sample follows
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Sgt. Player","side":"WEST"}
+{"k":"player","sim_s":"265.000","pos_asl":["1.0","2.0","3.0"],"dir":"0","damage":"0.40"}
+{"k":"kill","sim_s":"265.900","killed_id":"p1","killer_id":""}
+{"k":"mission_end","sim_s":"265.900","ending":"PlayerDown","failed":"true"}
+{"k":"close","sim_s":"265.900"}
+### TIMELINE ###
+{"index":1,"at_sim_s":265.9,"kind":"kill","unit":"Sgt. Player (B_Soldier_F)"}
+{"index":2,"at_sim_s":265.9,"kind":"mission_end","ending":"PlayerDown","failed":true}
+### ENDING ###
+{"state":"loss","name":"PlayerDown","at_sim_s":265.9,"between_sim_s":[264.9,265.9]}
+
+### TITLE ###
+tasks ended together leave one change of the current task, the last
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"tasks","sim_s":"10.000","rows":[["Task hold (id 3)","Hold the crossing","Assigned",""],["Task out (id 4)","Reach the boats","Created",""]]}
+{"k":"task_current","sim_s":"12.000","task_id":"Task hold (id 3)"}
+{"k":"task_current","sim_s":"40.500","task_id":"No task"}
+{"k":"task_current","sim_s":"40.500","task_id":"Task out (id 4)"}
+{"k":"task_current","sim_s":"40.500","task_id":"No task"}
+### TIMELINE ###
+{"index":1,"at_sim_s":10,"between_sim_s":[8,10],"kind":"task_state","derived":true,"task":"Hold the crossing","state":"Assigned"}
+{"index":2,"at_sim_s":10,"between_sim_s":[8,10],"kind":"task_state","derived":true,"task":"Reach the boats","state":"Created"}
+{"index":3,"at_sim_s":12,"kind":"task_current","task":"Hold the crossing"}
+{"index":4,"at_sim_s":40.5,"kind":"task_current","task":"No task"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:40 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+two groups the recording gave one ID are not compared with each other at every snapshot
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"g1","entity_kind":"group","name":"Alpha 1-1","side":"EAST"}
+{"k":"groups","sim_s":"0.000","rows":[["g1","u1","SAFE","YELLOW","0","4"],["g1","u9","CARELESS","BLUE","0","1"]]}
+{"k":"groups","sim_s":"5.000","rows":[["g1","u1","COMBAT","RED","0","4"],["g1","u9","CARELESS","BLUE","0","1"]]}
+{"k":"groups","sim_s":"10.000","rows":[["g1","u1","COMBAT","RED","1","4"],["g1","u9","CARELESS","BLUE","0","1"]]}
+### TIMELINE ###
+{"index":1,"at_sim_s":5,"between_sim_s":[0,5],"kind":"behaviour","derived":true,"group":"Alpha 1-1 (EAST)","behaviour":"COMBAT"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:10 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+a radio message with no text is an event, not a bad line
+### EVENTS ###
+{"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"chat","sim_s":"194.600","channel":"3","from":"2","text":"","typed":"false"}
+{"k":"chat","sim_s":"206.800","channel":"3","from":"Alpha 1-1","text":"Contact, north","typed":"false"}
+### TIMELINE ###
+{"index":1,"at_sim_s":194.6,"kind":"chat","from":"2","channel":"3"}
+{"index":2,"at_sim_s":206.8,"kind":"chat","text":"Contact, north","from":"Alpha 1-1","channel":"3"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 3:26 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
 positions too far apart to measure leave the distance out, and the timeline still prints
 ### EVENTS ###
 {"k":"open","mission_name":"far","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
