@@ -36,7 +36,9 @@ const UnknownKind = "unknown"
 const ChatNoText = "chat_no_text"
 
 type TimelineEvent struct {
-	Index       int         `json:"index"`
+	// Index is the event's place in a finished recording's timeline. An
+	// event of a followed recording has none.
+	Index       int         `json:"index,omitempty"`
 	AtSimS      float64     `json:"at_sim_s"`
 	BetweenSimS *[2]float64 `json:"between_sim_s,omitempty"`
 	Kind        string      `json:"kind"`
@@ -74,6 +76,9 @@ type TimelineEvent struct {
 	Failed     *bool    `json:"failed,omitempty"`
 	DamageFrom *float64 `json:"damage_from,omitempty"`
 	DamageTo   *float64 `json:"damage_to,omitempty"`
+
+	// PosASLM is where a still group's leader stands.
+	PosASLM *[3]float64 `json:"pos_asl_m,omitempty"`
 
 	CrewCount       *int     `json:"crew_count,omitempty"`
 	PlayerAboard    *bool    `json:"player_aboard,omitempty"`

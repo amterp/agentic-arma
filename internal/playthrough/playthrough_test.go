@@ -13,9 +13,10 @@ import (
 
 // A case gives a recording either as EVENTS, one event per line, which the
 // test frames as the extension would, or as RAW, the file's own text, for
-// cases about the frame. A FOLLOW line also reads the recording as a
-// follower would, line by line, and FOLLOWED shows each event with the file
-// line that produced it; "FOLLOW side WEST" keeps the events about that side.
+// cases about the frame. FOLLOW also reads the recording as a watch would,
+// a few bytes at a time, and FOLLOWED shows what it gives, each event after
+// the number of the file line that produced it. FOLLOW holds the watch's
+// options as JSON; {} asks for everything.
 func TestRecordings(t *testing.T) {
 	suite := snap.Suite{
 		Inputs:  []snap.Input{{Name: "EVENTS", List: true}, {Name: "RAW"}, {Name: "FOLLOW"}},
@@ -37,17 +38,7 @@ func TestRecordings(t *testing.T) {
 			}
 			c.Out("TIMELINE", strings.Join(lines, "\n"))
 			if c.Has("FOLLOW") {
-				_, side, _ := strings.Cut(strings.TrimSpace(c.Text("FOLLOW")), "side ")
-				follower := playthrough.NewFollower(rec.Header, rec.Open)
-				var followed []string
-				for _, record := range rec.Records {
-					for _, event := range follower.Add(record) {
-						if side == "" || follower.Timeline().OnSide(event, side) {
-							followed = append(followed, fmt.Sprintf("%d %s", event.FileLine, compact(t, event)))
-						}
-					}
-				}
-				c.Out("FOLLOWED", strings.Join(followed, "\n"))
+				c.Out("FOLLOWED", strings.Join(follow(t, text, c.Text("FOLLOW")), "\n"))
 			}
 			c.Out("ENDING", compact(t, timeline.Ending))
 			if !rec.Problems.None() {
@@ -56,6 +47,36 @@ func TestRecordings(t *testing.T) {
 		},
 	}
 	snap.Run(t, "testdata", &suite)
+}
+
+// follow feeds a recording to a watch seven bytes at a time, so every line
+// arrives in pieces.
+func follow(t *testing.T, text, optionsJSON string) []string {
+	t.Helper()
+	var options playthrough.WatchOptions
+	if err := json.Unmarshal([]byte(optionsJSON), &options); err != nil {
+		t.Fatalf("FOLLOW: %v", err)
+	}
+	var tail playthrough.Tail
+	var watcher *playthrough.Watcher
+	var followed []string
+	for len(text) > 0 {
+		piece := text[:min(7, len(text))]
+		text = text[len(piece):]
+		records, err := tail.Feed([]byte(piece))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if watcher == nil && tail.Started() {
+			watcher = playthrough.NewWatcher(tail.Recording().Header, tail.Recording().Open, options)
+		}
+		for _, record := range records {
+			for _, event := range watcher.Add(record) {
+				followed = append(followed, fmt.Sprintf("%d %s", event.FileLine, compact(t, event)))
+			}
+		}
+	}
+	return followed
 }
 
 const startWallMs = 1764432913000

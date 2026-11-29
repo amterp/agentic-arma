@@ -100,6 +100,16 @@ func (s Store) path(id string) (string, error) {
 	return filepath.Join(s.Dir, id+format.FileSuffix), nil
 }
 
+// Open opens a recording's file for reading, whether or not the game is
+// still writing it.
+func (s Store) Open(id string) (*os.File, error) {
+	path, err := s.path(id)
+	if err != nil {
+		return nil, err
+	}
+	return os.Open(path)
+}
+
 // Header reads a recording's first line and nothing more.
 func (s Store) Header(id string) (Line, Event, error) {
 	path, err := s.path(id)

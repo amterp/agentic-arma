@@ -135,52 +135,19 @@ func Read(r io.Reader) (*Recording, error) {
 	if missing := requiredMissing(open); missing != "" {
 		rec.bad(1, "the open event has no "+missing)
 	}
-	last := int64(0)
+	parser := lineParser{rec: rec}
 	for number := 2; ; number++ {
 		text, complete, err := readLine(reader)
 		if len(text) == 0 && err != nil {
 			break
 		}
-		var line framed
-		if json.Unmarshal(text, &line) != nil {
-			if !complete {
-				rec.Problems.IncompleteLastLine = true
-				break
-			}
-			rec.bad(number, "the line is not a JSON object")
-			continue
+		if !complete && !json.Valid(text) {
+			rec.Problems.IncompleteLastLine = true
+			break
 		}
-		if line.N > last+1 {
-			rec.Problems.MissingLines += line.N - last - 1
+		if record, ok := parser.parse(number, text); ok {
+			rec.Records = append(rec.Records, record)
 		}
-		if line.N > last {
-			last = line.N
-		}
-		rec.Problems.Dropped += line.Dropped
-		if line.Cut != "" {
-			rec.Problems.Cut = line.Cut
-			continue
-		}
-		var event Event
-		if json.Unmarshal(line.E, &event) != nil || event.K == "" {
-			rec.bad(number, "the event is not an object with a kind")
-			continue
-		}
-		spec, known := Kinds[event.K]
-		if !known {
-			rec.Problems.UnknownKindLines++
-			rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, FileLine: number, UnknownKind: true})
-			continue
-		}
-		if missing := requiredMissing(event); missing != "" {
-			rec.bad(number, fmt.Sprintf("a %s event has no %s", event.K, missing))
-			continue
-		}
-		if reason := badRows(event, spec); reason != "" {
-			rec.bad(number, reason)
-			continue
-		}
-		rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, FileLine: number})
 		if err != nil {
 			break
 		}
@@ -188,6 +155,116 @@ func Read(r io.Reader) (*Recording, error) {
 	rec.Problems.OverSizeLimit = limited.N <= 0
 	return rec, nil
 }
+
+// lineParser reads the lines after the first into records, and notes in the
+// recording's problems whatever it could not use.
+type lineParser struct {
+	rec *Recording
+	// last is the highest line number the extension's frames have named.
+	last int64
+}
+
+// parse reads one whole line. It returns no record for a line that is bad,
+// or that is the extension's own mark and not an event.
+func (p *lineParser) parse(number int, text []byte) (Record, bool) {
+	rec := p.rec
+	var line framed
+	if json.Unmarshal(text, &line) != nil {
+		rec.bad(number, "the line is not a JSON object")
+		return Record{}, false
+	}
+	if line.N > p.last+1 {
+		rec.Problems.MissingLines += line.N - p.last - 1
+	}
+	if line.N > p.last {
+		p.last = line.N
+	}
+	rec.Problems.Dropped += line.Dropped
+	if line.Cut != "" {
+		rec.Problems.Cut = line.Cut
+		return Record{}, false
+	}
+	var event Event
+	if json.Unmarshal(line.E, &event) != nil || event.K == "" {
+		rec.bad(number, "the event is not an object with a kind")
+		return Record{}, false
+	}
+	spec, known := Kinds[event.K]
+	if !known {
+		rec.Problems.UnknownKindLines++
+		return Record{Line: line.Line, Event: event, FileLine: number, UnknownKind: true}, true
+	}
+	if missing := requiredMissing(event); missing != "" {
+		rec.bad(number, fmt.Sprintf("a %s event has no %s", event.K, missing))
+		return Record{}, false
+	}
+	if reason := badRows(event, spec); reason != "" {
+		rec.bad(number, reason)
+		return Record{}, false
+	}
+	return Record{Line: line.Line, Event: event, FileLine: number}, true
+}
+
+// Tail reads a recording that may still be growing, as its bytes arrive.
+// It gives the records Read gives for the same bytes, and holds back a last
+// line that has no line break yet.
+type Tail struct {
+	rec     Recording
+	parser  lineParser
+	pending []byte
+	lines   int
+	// skipping is set while the bytes of a line longer than any the
+	// extension writes go by.
+	skipping bool
+}
+
+// Feed takes the bytes added to the file since the last call and returns
+// the records of the whole lines they complete. It fails only when the
+// first line is not a recording's.
+func (t *Tail) Feed(data []byte) ([]Record, error) {
+	var records []Record
+	for len(data) > 0 {
+		end := bytes.IndexByte(data, '\n')
+		if end < 0 {
+			if t.pending = append(t.pending, data...); len(t.pending) > maxFramedLineBytes {
+				t.pending, t.skipping = nil, true
+			}
+			break
+		}
+		text := bytes.TrimRight(append(t.pending, data[:end]...), "\r")
+		data, t.pending = data[end+1:], nil
+		t.lines++
+		switch {
+		case t.lines == 1:
+			if t.skipping {
+				return nil, ErrNotRecording
+			}
+			header, open, err := parseHeader(text)
+			if err != nil {
+				return nil, err
+			}
+			t.rec.Header, t.rec.Open, t.parser.rec = header, open, &t.rec
+		case t.skipping:
+			t.skipping = false
+			t.rec.bad(t.lines, "the line is not a JSON object")
+		default:
+			if record, ok := t.parser.parse(t.lines, text); ok {
+				records = append(records, record)
+			}
+		}
+	}
+	return records, nil
+}
+
+// Started reports whether the first line has been read.
+func (t *Tail) Started() bool { return t.lines > 0 }
+
+// Lines is how many whole lines have been read: the number of the last one.
+func (t *Tail) Lines() int { return t.lines }
+
+// Recording is the first line and the problems found so far. Its records
+// are the ones Feed returned.
+func (t *Tail) Recording() *Recording { return &t.rec }
 
 const maxBadLines = 20
 

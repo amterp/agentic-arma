@@ -64,6 +64,10 @@ if (_entity isKindOf "CAManBase") exitWith {
 };
 
 _fields pushBack [AARMA_REC_FIELD_ENTITY_KIND, AARMA_REC_ENTITY_VEHICLE];
+// An empty vehicle reports the civilian side, which says nothing about it.
+if (crew _entity isNotEqualTo []) then {
+    _fields pushBack [AARMA_REC_FIELD_SIDE, str side _entity];
+};
 [AARMA_REC_KIND_ENTITY, _fields] call _record;
 // The engine's vehicles list also holds crates and dropped-weapon holders,
 // which nobody boards.
