@@ -3,19 +3,28 @@
   "alias": "run-the-eden-entity",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38ALEyBGO",
+      "body": "Done in the game (2.22.154089): game-suite passes with 98 cases and the lap. The game disagreed in four places, all fixed: markers and comments hold height above sea level, not above terrain; an entity loaded from the file reads back slightly off its stored position; a waypoint type reads back in the config's spelling; and Eden reports a new parent for each waypoint when a preview ends, which the addon counted as an edit, so a saved mission with a waypoint looked unsaved after every preview. place, delete, group and waypoint add take --workspace and are guarded like edit. The suite's lap now places a unit, names it, groups it and gives it a waypoint. Unmeasured: positions on sloped ground, and layers.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795916341162
+    }
+  ],
   "created_at_millis": 1795914480593,
   "creator": "Alexander Terp",
   "description": "scene, place, delete, group and waypoint were built against the fake game; their 27 wire cases have not run in the real one. Run game-suite, and where the game disagrees, record the observation and fix the handler or the fake. Then give place, delete, group and waypoint add the editor guard and a --workspace form, as edit and save have.",
   "effort": "m",
   "id": "a_389Yq35gI",
-  "position": "Zm",
+  "position": "Zg",
   "provenance": "agent-approved",
   "title": "Run the Eden entity operations in the real game and guard their writes",
   "type": "feature",
-  "updated_at_millis": 1795914507064,
+  "updated_at_millis": 1795916341176,
   "history": [
     {"field":"column","value":"next","at":1795914480593},
-    {"field":"column","value":"in-progress","at":1795914507064}
+    {"field":"column","value":"in-progress","at":1795914507064},
+    {"field":"column","value":"review","at":1795916341176}
   ]
 }

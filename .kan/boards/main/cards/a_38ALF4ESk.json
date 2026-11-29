@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "measure-entity",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795916341226,
+  "creator": "Alexander Terp",
+  "description": "The fixture terrain is flat and has no layers. Measure what scene and place report for height on a slope, and what layer_id holds for entities in nested layers.",
+  "effort": "xs",
+  "id": "a_38ALF4ESk",
+  "position": "aV",
+  "provenance": "agent-approved",
+  "title": "Measure entity positions on sloped ground and layer membership",
+  "type": "research",
+  "updated_at_millis": 1795916341226,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795916341226}
+  ]
+}

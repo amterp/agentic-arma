@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "wire-cases-compare-a",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-lo",
+  "created_at_millis": 1795916341207,
+  "creator": "Alexander Terp",
+  "description": "A conformance case cannot say 'this write raised the change count by one': it can only assert a value changed since a save. Add a want_delta across steps so the fake's counts are held to the game's exactly.",
+  "effort": "s",
+  "id": "a_38ALF2WGX",
+  "position": "a1",
+  "provenance": "agent-approved",
+  "title": "Wire cases compare a field across two steps",
+  "type": "enhancement",
+  "updated_at_millis": 1795916341207,
+  "history": [
+    {"field":"column","value":"backlog-lo","at":1795916341207}
+  ]
+}
