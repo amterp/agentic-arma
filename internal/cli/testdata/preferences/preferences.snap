@@ -110,3 +110,14 @@ aarma preferences add: preferences.md holds 65537 bytes, more than 65536. The pr
 1
 ### FILE_AFTER ###
 "<large>"
+
+### TITLE ###
+a first add too large for the file is refused and creates no file
+### ADD ###
+<64 KiB>
+### STDERR ###
+aarma preferences add: preferences.md would grow past 65536 bytes. The preference was not added, so later agents will not see it. Check the file at <PREFERENCES>, or edit it by hand
+### EXIT ###
+1
+### FILE_AFTER ###
+"<absent>"

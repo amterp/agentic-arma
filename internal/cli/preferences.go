@@ -71,7 +71,7 @@ func readPreferences(dir string) (string, bool, error) {
 		return "", false, err
 	}
 	defer root.Close()
-	file, size, err := openPreferences(root, os.O_RDONLY)
+	file, _, err := openPreferences(root, os.O_RDONLY)
 	if errors.Is(err, fs.ErrNotExist) {
 		return "", false, nil
 	}
@@ -79,9 +79,12 @@ func readPreferences(dir string) (string, bool, error) {
 		return "", false, err
 	}
 	defer file.Close()
-	body, err := io.ReadAll(io.LimitReader(file, size+1))
+	body, err := io.ReadAll(io.LimitReader(file, preferencesMaxBytes+1))
 	if err != nil {
 		return "", false, err
+	}
+	if len(body) > preferencesMaxBytes {
+		return "", false, fmt.Errorf("%s grew past %d bytes while it was read", preferencesFile, preferencesMaxBytes)
 	}
 	return string(body), true, nil
 }
@@ -142,15 +145,20 @@ func appendPreference(dir, text string) error {
 	}
 	defer lock.Close()
 
+	item := "- " + text + "\n"
+	tooLarge := fmt.Errorf("%s would grow past %d bytes", preferencesFile, preferencesMaxBytes)
 	var prefix string
 	file, size, err := openPreferences(root, os.O_RDWR|os.O_APPEND)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
+		prefix = preferencesHeading
+		if len(prefix)+len(item) > preferencesMaxBytes {
+			return tooLarge
+		}
 		file, err = root.OpenFile(preferencesFile, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 		if err != nil {
 			return err
 		}
-		prefix = preferencesHeading
 	case err != nil:
 		return err
 	case size > 0:
@@ -163,10 +171,10 @@ func appendPreference(dir, text string) error {
 			prefix = "\n"
 		}
 	}
-	line := prefix + "- " + text + "\n"
+	line := prefix + item
 	if size+int64(len(line)) > preferencesMaxBytes {
 		file.Close()
-		return fmt.Errorf("%s would grow past %d bytes", preferencesFile, preferencesMaxBytes)
+		return tooLarge
 	}
 	_, err = io.WriteString(file, line)
 	if closeErr := file.Close(); err == nil {

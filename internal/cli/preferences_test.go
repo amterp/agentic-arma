@@ -69,7 +69,11 @@ func runPreferencesCase(t *testing.T, c *snap.Case) {
 		args := []string{"preferences"}
 		switch step.Name {
 		case "ADD":
-			args = append(args, "add", step.Body)
+			text := step.Body
+			if text == "<64 KiB>" {
+				text = strings.Repeat("x", 64<<10)
+			}
+			args = append(args, "add", text)
 		case "RUN":
 			args = step.Args
 		}
