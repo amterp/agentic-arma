@@ -31,8 +31,10 @@ otherwise. The linked page has the measurement.
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
 | Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Seven of eight proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
-<!-- Rows for commands landing before version one (triggers, connections, attributes, mission
-settings, the player role, crew) go above this line. -->
+| Configure triggers and tie them to units and waypoints | `trigger`, `connect`, `connections` | Fired, and held a waypoint, in a preview (`aarma game-suite`) |
+| Set who the player is, which units are playable, and any other attribute an entity has | `player`, `playable`, `attributes`, `edit` | The roles and an init seen in a preview (`aarma game-suite`) |
+| Set the mission's date, time and weather | `mission` | Read back in a preview (`aarma game-suite`) |
+| Place a vehicle with its crew | `place --crewed` | A driver in a preview; other units are seated by init (`aarma game-suite`) |
 
 ## What version one leaves out
 
@@ -229,8 +231,9 @@ order.
 
 Positions are `[east, north, height above terrain]` in meters. A scene row whose entity has no
 position returns JSON null. `place` takes an object class by default. Use `--kind` for a trigger,
-logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
-type is found whatever its case and reads back as the game spells it, such as `Move`.
+logic, or marker. Vehicles are placed empty unless you add `--crewed`. Placing a unit can also
+create a group. A waypoint's type is found whatever its case and reads back as the game spells it,
+such as `Move`.
 
 Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger`, `connect`, `player`, `playable`,
 `mission` or `waypoint add`, and the game refuses the write unless Eden still has that workspace's
