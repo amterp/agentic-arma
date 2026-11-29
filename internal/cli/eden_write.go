@@ -38,12 +38,13 @@ func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEde
 		command.kind = must(ra.NewString("kind").SetFlagOnly(true).SetDefault("object").
 			SetEnumConstraint(protocol.EdenPlaceKinds).SetUsage("Eden entity kind.").Register(cmd))
 	}
-	classFlag := "class"
+	classFlag, classUsage := "class", "The class name registered in the game."
 	if waypoint {
 		classFlag = "type"
+		classUsage = "The waypoint type, such as MOVE."
 		cmdName = "waypoint add"
 	}
-	command.className = must(ra.NewString(classFlag).SetUsage("The class name registered in the game.").Register(cmd))
+	command.className = must(ra.NewString(classFlag).SetUsage(classUsage).Register(cmd))
 	command.positionM = must(ra.NewString("position-atl-m").
 		SetUsage("JSON triple [east,north,height above terrain], in meters.").Register(cmd))
 	command.bridgeFlags = registerBridgeFlags(cmd, cmdName, "10s")

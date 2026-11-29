@@ -36,7 +36,7 @@ func registerLog(root *ra.Cmd, stdout io.Writer) logCommand {
 		used: must(root.RegisterCmd(cmd)),
 		cmd:  cmd,
 		profileDir: must(ra.NewString("profile-dir").SetOptional(true).SetFlagOnly(true).
-			SetExcludes([]string{"own-profile"}).SetUsage("Directory containing the game reports.").Register(cmd)),
+			SetExcludes([]string{"own-profile"}).SetUsage("Directory containing game reports. Default: the last launch's report directory, else aarma's own.").Register(cmd)),
 		ownProfile: must(ra.NewBool("own-profile").SetFlagOnly(true).
 			SetUsage("Use the player's default Arma 3 report directory.").Register(cmd)),
 		fileName: must(ra.NewString("file").SetOptional(true).SetFlagOnly(true).
