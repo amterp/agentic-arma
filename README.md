@@ -2,25 +2,111 @@
 
 Tools that let an AI coding agent build single-player Arma 3 scenarios and check that they work.
 
-The CLI can run SQF, read game logs, manage mission copies, look up reference and notes, and
-check mission scripts.
-[docs/design.md](docs/design.md) describes how the parts fit together.
+An agent drives the game's Eden editor through one CLI, `aarma`: it copies or starts a mission,
+places and edits entities, saves, previews the mission, asserts what must happen in it, and reads
+the game's log. A mod loaded in the game carries the requests. Offline checks and lookups of the
+game's own data run without it. [docs/design.md](docs/design.md) describes how the parts fit
+together.
 
 Run `aarma guide` for the scenario workflow, or read the [agent guide](docs/agent-guide.md).
 Both [release archives](docs/releases.md) include a skill you can install in an agent harness.
 
-The project has three parts:
+## What works today
 
-- **A live bridge** into the running game and its Eden editor, so an agent can place units, run
-  script, read the game's log, take screenshots and run scripted tests of a scenario.
-- **Offline checks** that find defects in a mission folder in seconds, without starting the game.
-- **A knowledge base**: a locally built index of the Bohemia Interactive wiki, data dumped from
-  the game (the classes in your modset, terrain), and reviewed notes.
+Each row has run in the real game, Arma 3 version 2.22.154089 on Windows, unless it says
+otherwise. The linked page has the measurement.
 
-It covers the Eden editor and single-player missions on Windows. Multiplayer is out of scope.
+| What | Commands | Shown by |
+| --- | --- | --- |
+| Start and stop the game, with the bridge ready in Eden | `launch`, `status`, `stop` | [The warm lap](docs/lap.md) |
+| Run SQF and wait for a condition, with the script errors it raised | `exec`, `wait` | [Design: script errors](docs/design.md#script-errors) |
+| Work on copies of a mission, never the original; save, sync scripts, checkpoint, restore, prune | `workspace`, `save`, `sync`, `checkpoint`, `restore` | [The warm lap](docs/lap.md): one lap in 7.3 to 9.4 seconds |
+| Start a mission from nothing: one playable soldier on a named terrain | `workspace new` | VR and Stratis ([testing](docs/testing.md#generated-missions)) |
+| Read Eden's scene and place, edit, delete, group and route entities, each write read back | `scene`, `place`, `edit`, `delete`, `group`, `waypoint` | [Design: Eden entities](docs/design.md#the-laps-operations-in-the-game) |
+| Preview the saved revision, and say which revision ran | `preview` | [The warm lap](docs/lap.md) |
+| Run a scenario test and get a verdict | `test` | One passing test at four times speed ([scenario tests](docs/scenario-tests.md#what-has-not-been-checked)); failing and unjudged runs on the fake game only |
+| Look up the modset's classes, a terrain's named places and the game's functions | `dump`, `find`, `classes`, `terrain`, `functions` | [Design: game data](docs/design.md#game-data-in-the-game) |
+| Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
+| Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
+| Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
+| Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
+<!-- Rows for commands landing before version one (triggers, connections, attributes, mission
+settings, the player role, crew, script recipes) go above this line. -->
 
-Get the Windows bridge and CLI or the Linux CLI from [GitHub Releases](https://github.com/amterp/agentic-arma/releases).
-See [release verification](docs/releases.md) to check a download or rebuild it from its tag.
+## What version one leaves out
+
+- A picture of the mission or a visualizer, camera captures, and a `look` command.
+- Writing mission content as text. `workspace new` writes only a seed mission with one soldier;
+  everything else is placed through Eden.
+- Standalone single-player outside the editor. Every run is an Eden preview.
+- Roads, terrain heights and buildings in the game-data lookups. Read them with an `exec` probe.
+- Multiplayer and dedicated servers, which are out of scope for good.
+
+## What it does on your machine
+
+- **No network listener.** The game side listens on one local named pipe that only your Windows
+  user can open. Remote use is the CLI run over SSH on the game machine.
+- **The in-game extension only moves bytes** over that pipe. It cannot start programs, open
+  URLs, use the network or write files.
+- **It runs script an agent sends**, in your game, so it serves only Eden and single-player and
+  disconnects in multiplayer. `aarma launch` starts the game's own executable, which runs without
+  BattlEye.
+- **Nothing updates itself or downloads code.** The only downloads are `aarma wiki fetch`, which
+  you run, and HEMTT's own reference data when you lint with it.
+- **It works on copies.** Workspaces hold full copies of a mission under Local AppData; your
+  original mission folder is never edited.
+- **To start or stop the game** it registers one scheduled task with no trigger, runs it once in
+  your desktop session, and deletes it.
+- **Game data stays on your machine**, in your user cache. The only game files the addon reads
+  are function files shipped with the game.
+
+The [design's Trust rules](docs/design.md#design-rules) give each rule and why.
+
+## From a release archive to a verified lap
+
+You need Windows with 64-bit Arma 3, logged in at the desktop with Steam running. Every command
+below is the Windows binary, `aarma.exe`, run as that user.
+
+1. Download the Windows archive and `SHA256SUMS` from
+   [GitHub Releases](https://github.com/amterp/agentic-arma/releases) and check the archive as
+   [docs/releases.md](docs/releases.md#check-the-download) says.
+2. Extract it into its own directory and keep `@aarma` beside `aarma.exe`; `launch` loads the
+   mod from there.
+3. Start a mission and open it in Eden. `workspace new` prints the copy's `mission_path`, and
+   `launch` waits until it prints `stage: bridge ready`.
+
+   ```sh
+   aarma workspace new demo VR
+   aarma launch --workspace demo
+   aarma status
+   ```
+
+   `status` should report `mode: eden`.
+4. Look up a class and place it. `find` lists `class_name` values to place; `place` reports
+   `match: true` and where Eden put it.
+
+   ```sh
+   aarma dump classes
+   aarma find helipad --kind object
+   aarma place Land_HelipadEmpty_F '[4010,4000,0]' --workspace demo
+   ```
+
+5. Save, preview the saved revision, check one condition, and return to Eden. `save` reports
+   `outcome: saved`; `preview start` reports `revision_ran: confirmed` when the preview runs what
+   the file holds; `wait` reports `outcome: held` once the condition is true.
+
+   ```sh
+   aarma save --workspace demo
+   aarma preview start --workspace demo
+   aarma wait 'alive player'
+   aarma preview end
+   aarma stop
+   ```
+
+To hand the work to an agent, copy `skills/aarma` from the archive into a skills directory your
+harness reads, put `aarma.exe` on its `PATH`, and give it the scenario in one line. The agent
+reads `aarma guide`. [docs/releases.md](docs/releases.md) covers the Linux archive, which runs the
+guide, offline checks and lookups.
 
 ## Live bridge
 
@@ -160,7 +246,7 @@ for. `aarma test` saves the workspace's mission from Eden, previews it, evaluate
 ends the preview and writes a verdict record. Exit code 0 means every assertion passed, 1 that
 one failed, and 3 that the run could not decide. `--lint` checks the file's SQF for undefined
 local variables with HEMTT first. [docs/scenario-tests.md](docs/scenario-tests.md)
-has the format and the rules. The command has run against the fake game only.
+has the format and the rules, and what has run in the game.
 
 ### Read the game log
 
@@ -193,10 +279,9 @@ and any unread bytes still available. Use `--file` with `--from-byte` to read th
 Exit code 0 means the log page was read, including pages with script errors, 2 means invalid
 arguments, and 3 means the read or cursor update could not complete.
 
-## Command reference
+## Command index from the wiki
 
-Install `aarma` with `go install ./cmd/aarma` from the repository root. Fetch the data once and
-search the local index.
+Fetch the data once and search the local index.
 
 ```sh
 aarma wiki fetch
@@ -273,6 +358,14 @@ dump (see "Game data"). `check` reports an incomplete result if parsing fails, a
 preprocessing could change an embedded script, or class names could not be checked: no dump, a dump
 of other mods than the running game's, or a mission that needs addons the dump lacks. Exit codes are
 0 for a clean run, 1 for findings, 2 for invalid arguments, and 3 for an incomplete check.
+
+## Build from source
+
+Install the Go version named in `go.mod` and run `go install ./cmd/aarma` from the repository
+root for the CLI alone. `scripts/build-windows` builds the Windows layout with the mod, and needs
+HEMTT and MinGW-w64 as well. The local gate, `./dev`, is a Rad script; [docs/testing.md](docs/testing.md)
+says how to install Rad and what the gate runs. [docs/releases.md](docs/releases.md#rebuild-from-the-tag)
+rebuilds a release byte for byte from its tag.
 
 ## Prior art
 
