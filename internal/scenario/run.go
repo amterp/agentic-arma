@@ -289,7 +289,7 @@ func (r *run) round(acceleration float64) string {
 			// nothing, so the round ends here.
 			return stop
 		}
-		if _, problem := drive.Condition(reply); problem != "" {
+		if _, kind := drive.Condition(reply); kind != drive.ConditionUsable {
 			// No clock reading is needed to report a condition that
 			// cannot be judged, and a failed one must not hide it.
 			r.sample(assertion, reply, before-r.start, r.last-r.start)
@@ -348,8 +348,9 @@ func (r *run) unanswered(err error, assertion *pending) (stop string, lost bool)
 
 func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64) {
 	limit := a.LimitSimSeconds
-	held, problem := drive.Condition(reply)
-	if problem != "" {
+	held, kind := drive.Condition(reply)
+	if kind != drive.ConditionUsable {
+		problem := unusableCondition(reply, kind)
 		a.GameOutput = gameOutput(reply)
 		r.decide(a, Unjudged, after, fmt.Sprintf("At %s sim seconds %s. That is neither true nor false. The game's output is in game_output.", seconds(after), problem))
 		return
@@ -388,6 +389,25 @@ func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64
 	if !held {
 		a.LastFalseAtSimSeconds = roundedPointer(after)
 	}
+}
+
+// unusableCondition says why a reply is neither true nor false.
+func unusableCondition(reply protocol.ExecReply, kind drive.ConditionKind) string {
+	switch {
+	case reply.Outcome == protocol.Aborted:
+		return fmt.Sprintf("a script error ended the condition before it returned (%d script errors reported)", len(reply.Errors))
+	case reply.Outcome == protocol.ResultTooLarge:
+		return "the condition returned a value too large to send, so not a boolean"
+	case reply.Outcome != protocol.Completed:
+		return fmt.Sprintf("the condition ended as %q", reply.Outcome)
+	case reply.ScriptError == protocol.ErrorsObserved:
+		return fmt.Sprintf("the condition raised %d script errors", max(len(reply.Errors), 1))
+	case kind == drive.ConditionScriptFailed:
+		return "the game could not say whether the condition raised script errors"
+	case kind == drive.ConditionNil:
+		return "the condition returned nothing (nil). An undefined variable reads as nil without raising an error"
+	}
+	return fmt.Sprintf("the condition returned a value of type %s, not a boolean", reply.SQFType)
 }
 
 func (r *run) decide(a *pending, result string, at float64, detail string) {

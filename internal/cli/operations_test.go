@@ -80,6 +80,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			return bridgetest.Result{Aborted: true, Errors: []protocol.ScriptError{{Message: "Generic error in expression", Line: "1", PositionBytes: "2"}}}
 		case "five":
 			return value("SCALAR", "5")
+		case "maybe":
+			return value("BOOL", "maybe")
 		case "lost":
 			return bridgetest.Result{LoseReply: true}
 		}

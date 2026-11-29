@@ -641,15 +641,17 @@ func (c waitCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		default:
 			output.Polls++
 			output.LastValue = reply.Value
-			switch {
-			case reply.Outcome != protocol.Completed || reply.ScriptError != protocol.NoErrorsObserved:
+			switch held, kind := drive.Condition(reply); {
+			case kind == drive.ConditionScriptFailed:
 				output.ID = reply.ID
 				return finish("condition_failed", fmt.Sprintf("The condition ended as %s with %d script errors, so it cannot be waited on. Run it with `aarma exec` to see them.", reply.Outcome, len(reply.Errors)), exitFailed)
-			case reply.SQFType == "nil":
+			case kind == drive.ConditionNil:
 				return finish("condition_failed", "The condition returned nil and must return a boolean. "+undefinedVariableNote, exitFailed)
-			case reply.SQFType != "BOOL":
+			case kind == drive.ConditionNotBoolean && reply.SQFType == "BOOL":
+				return finish("condition_failed", "The game's reply called the value a boolean, and it was neither true nor false.", exitFailed)
+			case kind == drive.ConditionNotBoolean:
 				return finish("condition_failed", fmt.Sprintf("The condition returned a value of type %s, not a boolean.", reply.SQFType), exitFailed)
-			case reply.Value != nil && *reply.Value == "true":
+			case held:
 				return finish("held", "", 0)
 			}
 		}
