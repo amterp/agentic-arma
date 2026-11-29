@@ -3,13 +3,19 @@
   "alias": "multiplayer-what",
   "alias_explicit": false,
   "area": "meta",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38dvOs1fC",
       "body": "Owner, 2026-11-29: single player stays the main priority and he is 'very unlikely to want to sacrifice single player in any way for multiplayer', but the single-player-only decision can be overturned 'if there are easy ways to make things work nicely for multiplayer'; aim for a low barrier for friends playing together, 'even if it's just one host running the agentic layer'; safety needs thought for a player who sends malicious code to your machine, without costing single player. Research approved.",
       "author": "Alexander Terp",
       "created_at_millis": 1795986846262
+    },
+    {
+      "id": "c_38etDpLaZ",
+      "body": "Research done (report kept outside the repo). Go with conditions: one host mode, for a player hosting friends from the game, never a dedicated server or a client. Measured on this machine alone: a hosted LAN session started by script; the bridge stayed suspended (today's rule); mission script on the host reaches the extension; no CfgRemoteExec means the engine default (mode 2), so by default any client can run arbitrary script on the host and from there answer the CLI's requests or forge recording lines. Rules that close it, each a no-op in single player: host mode off unless asked; requires the mission's CfgRemoteExec at mode 0 or an allowlist the project checks; recorder state out of missionNamespace; serve only where isServer \u0026\u0026 hasInterface; every friend's line labeled with its sender. Friends need no mod (missions name no addon class); BattlEye off on the host. Needs a second machine before building: a vanilla client joining, a friend's typed chat with sender fields, BattlEye-enabled client joining, a whitelist refusing a client's call. Decision text for the owner in the report, narrowing single-player-only.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795989145813
     }
   ],
   "created_at_millis": 1795986539982,
@@ -17,14 +23,18 @@
   "description": "The owner asked (2026-11-29) what supporting multiplayer would look like, with BattlEye in mind, without sacrificing single player. Questions: missions built today in multiplayer (locality, JIP, respawn) and how a test could cover them; running the addon and extension on the host or a dedicated server only, so friends join without installing anything; what BattlEye does to an unsigned extension on a host and on clients, and what whitelisting would take; how players without the addon send messages (engine chat works in multiplayer); what multiplayer adds to the trust model (script from other machines reaching the host's extension). Research only; the single-player-only decision stands until the owner changes it.",
   "effort": "m",
   "id": "a_38dnQr3HT",
-  "position": "Zk",
+  "labels": [
+    "needs-decision"
+  ],
+  "position": "Yzs",
   "provenance": "approved",
   "title": "Multiplayer: what host-side support would take, without changing single player",
   "type": "research",
-  "updated_at_millis": 1795987532953,
+  "updated_at_millis": 1795989145851,
   "history": [
     {"field":"column","value":"uncommitted","at":1795986539982},
     {"field":"column","value":"backlog-hi","at":1795986846299},
-    {"field":"column","value":"in-progress","at":1795987532953}
+    {"field":"column","value":"in-progress","at":1795987532953},
+    {"field":"column","value":"review","at":1795989145834}
   ]
 }
