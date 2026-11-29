@@ -20,6 +20,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/gamelog"
+	"github.com/amterp/agentic-arma/internal/playthrough"
 	"github.com/amterp/agentic-arma/internal/scenario"
 	"github.com/amterp/agentic-arma/internal/workspace"
 	"github.com/amterp/ra"
@@ -183,6 +184,9 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if record.PreviewEnd != "" {
 		fmt.Fprintf(stdout, "preview: %s\n", record.PreviewEnd)
 	}
+	if recording := record.Playthrough; recording != nil && recording.ID != "" {
+		fmt.Fprintf(stdout, "playthrough: the game recorded the preview. Read: %s playthrough show %s\n", name, recording.ID)
+	}
 	if record.Log != nil && record.Log.ScriptErrors != nil {
 		logged, read := record.Log.ScriptErrors, fmt.Sprintf("%s log --errors --profile-dir '%s' --file '%s' --from-byte %d", name, record.Log.ProfileDir, record.Log.File, *record.Log.StartByte)
 		switch {
@@ -195,7 +199,45 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if writeErr == nil {
 		fmt.Fprintf(stdout, "verdict file: %s\n", verdictPath)
 	}
+	// Every run adds a recording, so every run also clears old ones of its
+	// own kind, and a person's playthroughs keep their room in the store.
+	if local, err := deps.appData(); err == nil {
+		if store, err := playthrough.OpenStore(local); err == nil {
+			reportRemoved(stderr, store.PruneTestRecordings(deps.Clock.Now()))
+		}
+	}
 	return code
+}
+
+// recentPlaythroughs bounds the search for a run's recording, which is among
+// the newest: the run has just made it.
+const recentPlaythroughs = 50
+
+// playthroughOf finds the recording the game made of the preview a request
+// started, by the request and the game process its first line names.
+func playthroughOf(deps Dependencies, requestID, process string) *scenario.PlaythroughRecord {
+	missing := func(why string) *scenario.PlaythroughRecord {
+		return &scenario.PlaythroughRecord{Status: "not_found", Detail: why}
+	}
+	local, err := deps.appData()
+	if err != nil {
+		return missing("Local AppData could not be located: " + err.Error())
+	}
+	store, err := playthrough.OpenStore(local)
+	if err != nil {
+		return missing(err.Error())
+	}
+	entries, err := store.Entries()
+	if err != nil {
+		return missing("the playthrough directory could not be read: " + err.Error())
+	}
+	for _, entry := range entries[:min(len(entries), recentPlaythroughs)] {
+		header, open, err := store.Header(entry.ID)
+		if err == nil && open.PreviewRequestID == requestID && header.Generation == process {
+			return &scenario.PlaythroughRecord{ID: entry.ID}
+		}
+	}
+	return missing("the game made no recording that names this run's preview. `" + name + " playthrough list` shows whether the playthrough directory has room")
 }
 
 // lap saves the workspace's mission, previews it, judges the test and ends
@@ -338,6 +380,10 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		if err != nil {
 			fmt.Fprintf(stderr, "%s test: the preview this run started was %s. Check `%s status` before the next command\n", name, record.PreviewEnd, name)
 		}
+	}
+
+	if started.Serial != 0 {
+		record.Playthrough = playthroughOf(deps, started.RequestID, editor.Generation.Process)
 	}
 
 	after, err := mission.Revision(context.WithoutCancel(ctx))

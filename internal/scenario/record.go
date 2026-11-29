@@ -57,6 +57,17 @@ type Record struct {
 	// started the preview that was judged.
 	PreviewOrigin string `json:"preview_origin,omitempty"`
 	PreviewEnd    string `json:"preview_end,omitempty"`
+	// Playthrough names the recording the game made of the preview this
+	// run started, for `aarma playthrough`. No verdict depends on it.
+	Playthrough *PlaythroughRecord `json:"playthrough,omitempty"`
+}
+
+// PlaythroughRecord is the recording of a run's preview: its ID, or why
+// there is none.
+type PlaythroughRecord struct {
+	ID     string `json:"id,omitempty"`
+	Status string `json:"status,omitempty"`
+	Detail string `json:"detail,omitempty"`
 }
 
 type FileRecord struct {

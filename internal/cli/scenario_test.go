@@ -24,6 +24,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/cli"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/playthrough"
 	"github.com/amterp/agentic-arma/internal/workspace"
 	snap "github.com/amterp/go-snap"
 )
@@ -36,6 +37,9 @@ import (
 //	after <operation> <event>
 //	<setting>                how the game or the files start out
 //
+// The setting "recording" loads the addon's recorder, and PLAYTHROUGHS then
+// says what each recording the game made holds.
+//
 // ARGS replaces the command's arguments; <ROOT> in them is the case's
 // directory.
 func TestScenario(t *testing.T) {
@@ -43,7 +47,7 @@ func TestScenario(t *testing.T) {
 	suite := snap.Suite{
 		Inputs: []snap.Input{{Name: "TEST"}, {Name: "SCENE", List: true}, {Name: "ARGS", List: true}},
 		Outputs: []snap.Output{{Name: "STDOUT"}, {Name: "STDERR"}, {Name: "VERDICT"},
-			{Name: "EXIT", Int: true}, {Name: "GAME"}},
+			{Name: "EXIT", Int: true}, {Name: "GAME"}, {Name: "PLAYTHROUGHS"}},
 		Run: func(t *testing.T, c *snap.Case) {
 			synctest.Test(t, func(t *testing.T) { runScenarioCase(t, c) })
 		},
@@ -151,6 +155,12 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			return func() { fake.EndMission(words[1], words[2] == "loss") }
 		case "player-dies":
 			return fake.KillPlayer
+		case "feedback":
+			// The player typing into the addon's feedback box.
+			return func() { fake.RecordFeedback(strings.Join(words[1:], " ")) }
+		case "record":
+			// A line a mission's own script sends to the extension.
+			return func() { fake.RecordText(strings.Join(words[1:], " ")) }
 		case "frames-stop":
 			return func() { fake.FramesStopped = true }
 		case "accelerate":
@@ -271,6 +281,10 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			}
 		case "mode":
 			fake.Enter(protocol.Mode(words[1]))
+		case "recording":
+			// The addon's recorder is loaded: the game records every
+			// mission into the playthrough directory.
+			fake.Record(filepath.Join(root, "local", "aarma", "playthroughs"), time.Now)
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
 		case "addon-without-origin", "addon-without-ending":
@@ -509,6 +523,37 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		game += "\n" + clean(syncDuringRun)
 	}
 	c.Out("GAME", game)
+	c.Out("PLAYTHROUGHS", describePlaythroughs(t, filepath.Join(root, "local", "aarma", "playthroughs")))
+}
+
+// describePlaythroughs reads every recording the fake game made, oldest
+// first, and says in one line each what it holds.
+func describePlaythroughs(t *testing.T, dir string) string {
+	t.Helper()
+	files, _ := os.ReadDir(dir)
+	var out []string
+	for _, file := range files {
+		data, err := os.Open(filepath.Join(dir, file.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec, err := playthrough.Read(data)
+		data.Close()
+		if err != nil {
+			t.Fatalf("%s: %v", file.Name(), err)
+		}
+		timeline := playthrough.Build(rec)
+		line := []string{strings.TrimSuffix(file.Name(), playthrough.FileSuffix) + ":", playthrough.Origin(rec.Open),
+			"by " + rec.Open.PreviewRequestID + ",", "ending " + timeline.Ending.State + ","}
+		for _, event := range timeline.Events {
+			line = append(line, strings.TrimSpace(event.Kind+" "+event.Text))
+		}
+		if !rec.Problems.None() {
+			line = append(line, fmt.Sprintf("problems %+v", rec.Problems))
+		}
+		out = append(out, strings.Join(line, " "))
+	}
+	return strings.Join(out, "\n")
 }
 
 // A script is checked at the size it has inside a request, where JSON

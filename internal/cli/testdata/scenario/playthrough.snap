@@ -1,0 +1,331 @@
+### TITLE ###
+a run's verdict names the recording the game made of its preview, feedback and a mission's own line included
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 5
+### SCENE ###
+recording
+arrived => true at 3
+at 1 feedback the convoy is slow to start
+at 2 record {"k":"chat","sim_s":"2.000","text":"a line the mission's script wrote"}
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
+preview: ended; the game is back in the editor
+playthrough: the game recorded the preview. Read: aarma playthrough show 20000101T000000Z-aaaaaaab
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "f4614fdb0eca661383455864ba55d27d8c969d8bec1110e7b1b2f5e3e67b102f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:03Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 3.16,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 3.156,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 13,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 5,
+      "result": "pass",
+      "detail": "Seen true at 2.895 sim seconds, within the limit of 5.",
+      "decided_at_sim_seconds": 2.895,
+      "decided_at_wall_seconds": 3.149,
+      "evaluations": 12,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 2.633,
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor",
+  "playthrough": {
+    "id": "20000101T000000Z-aaaaaaab"
+  }
+}
+### GAME ###
+mode eden, saves 1
+### PLAYTHROUGHS ###
+20000101T000000Z-aaaaaaab: bridge_preview by request-7, ending none, feedback the convoy is slow to start chat a line the mission's script wrote
+
+### TITLE ###
+a preview someone else started while the run's preview was up gets its own recording, and the verdict names only the run's
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 5
+### SCENE ###
+recording
+arrived => true at 3
+at 1 someone-starts-preview
+### STDOUT ###
+run: run1
+verdict: incomplete
+reason: the game left the preview this run started and is now in "preview"
+assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: the game is in "preview" and recorded no ending for the preview; it read false.
+ending: How the mission ended is not known: the game is in "preview" and recorded no ending for the preview.
+preview: not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent
+playthrough: the game recorded the preview. Read: aarma playthrough show 20000101T000000Z-aaaaaaab
+verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: the preview this run started was not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent. Check `aarma status` before the next command
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "incomplete",
+  "reason": "the game left the preview this run started and is now in \"preview\"",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 0,
+    "unjudged": 1
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "f4614fdb0eca661383455864ba55d27d8c969d8bec1110e7b1b2f5e3e67b102f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:10Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 10.633,
+    "preview_end": 0.003
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.798,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 4,
+    "samples_lost": 0,
+    "ended_early": "the game left the preview this run started and is now in \"preview\""
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 5,
+      "result": "unjudged",
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 2 usable samples, the last false at 0.275 sim seconds. 1 answer taken after the last read that found the mission running was not counted, because how the mission stood could not be read after them: the game is in \"preview\" and recorded no ending for the preview; it read false.",
+      "decided_at_sim_seconds": 0.537,
+      "decided_at_wall_seconds": 10.625,
+      "evaluations": 2,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.275,
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "unknown",
+    "debriefing": "unknown",
+    "detail": "How the mission ended is not known: the game is in \"preview\" and recorded no ending for the preview."
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent",
+  "playthrough": {
+    "id": "20000101T000000Z-aaaaaaab"
+  }
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 1
+### PLAYTHROUGHS ###
+20000101T000000Z-aaaaaaab: bridge_preview by request-7, ending none,
+20000101T000001Z-aaaaaaac: manual_preview by , ending none,
+
+### TITLE ###
+a game whose recorder is not loaded leaves the verdict saying no recording was found
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 5
+### SCENE ###
+arrived => true at 3
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "f4614fdb0eca661383455864ba55d27d8c969d8bec1110e7b1b2f5e3e67b102f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:03Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 3.16,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 3.156,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 13,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 5,
+      "result": "pass",
+      "detail": "Seen true at 2.895 sim seconds, within the limit of 5.",
+      "decided_at_sim_seconds": 2.895,
+      "decided_at_wall_seconds": 3.149,
+      "evaluations": 12,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 2.633,
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor",
+  "playthrough": {
+    "status": "not_found",
+    "detail": "the game made no recording that names this run's preview. `aarma playthrough list` shows whether the playthrough directory has room"
+  }
+}
+### GAME ###
+mode eden, saves 1
