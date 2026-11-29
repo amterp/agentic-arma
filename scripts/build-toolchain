@@ -8,3 +8,5 @@ mingw_packages=(
 )
 hemtt_version=1.23.1
 hemtt_sha256=fff5546fa8bf187b27fe6667958fe23b5c40f13ece5e3013a8c537d4f882d5d6
+# The dev gate is a Rad script. The version is a commit of github.com/amterp/rad.
+rad_version=v0.12.2-0.20261106223233-abb87bcd27d4

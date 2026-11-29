@@ -43,3 +43,26 @@ installed version avoids an automatic toolchain download. Native Windows runs th
 and cross-compiling from Linux checks the same DLL build users can run from WSL.
 '''
 change = "Require the same exact Go release in the local gate as in hosted CI."
+
+[[revisions]]
+id = "chdj626g"
+base = "glwikx3e"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "GitHub Actions runs the repository's dev gate on Linux with pinned HEMTT and MinGW-w64, and runs its Go checks on native Windows. The gate is a Rad script; both jobs install Rad with go install at the commit scripts/build-toolchain names. The gate on both platforms requires the exact Go version in go.mod on PATH and disables automatic toolchain downloads. The workflow pins actions by commit and uses a read-only repository token. The real-game suite runs separately."
+why = '''
+Using dev keeps the hosted and local checks in sync. A newer standard library can produce
+different test results, so the local gate uses the same patch release as CI. Requiring the
+installed version avoids an automatic toolchain download. Native Windows runs the pipe tests,
+and cross-compiling from Linux checks the same DLL build users can run from WSL.
+'''
+change = "The dev gate is now a Rad script, at the owner's request, so both CI jobs install a pinned Rad before running it."
+review = "The gate's language changed and CI gained a pinned tool install."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "i'd like the ./dev script to be written in Rad instead"

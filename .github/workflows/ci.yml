@@ -22,6 +22,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - name: Install Rad
+        shell: bash
+        env:
+          GOFLAGS: ""
+        run: |
+          source scripts/build-toolchain
+          go install "github.com/amterp/rad@$rad_version"
+          printf '%s\n' "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Install MinGW-w64 and HEMTT
         run: |
           bin_dir="$RUNNER_TEMP/hemtt-bin"
@@ -50,6 +58,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - name: Install Rad
+        shell: bash
+        env:
+          GOFLAGS: ""
+        run: |
+          source scripts/build-toolchain
+          go install "github.com/amterp/rad@$rad_version"
+          printf '%s\n' "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Run native Go gate
         shell: bash
         run: ./dev --go-only

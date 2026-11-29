@@ -1,59 +1,77 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env rad
+---
+Runs the checks a change must pass before it is committed: build, vet and
+test every Go package, check the generated addon header, lint the addon with
+HEMTT, and build the Windows extension. Run it from the repository root.
+---
+args:
+    go_only bool  # Run only the Go checks, skipping the addon lint and the extension build.
 
-case "$#:${1:-}" in
-    0:|1:--go-only) ;;
-    *) printf '%s\n' 'Usage: ./dev [--go-only]' >&2; exit 2 ;;
-esac
+if not get_path("go.mod").exists:
+    print_err("dev: run this from the repository root.")
+    exit(1)
 
-cd "$(dirname "$0")"
+// Every Go command runs with GOTOOLCHAIN=local: a build must not silently fetch
+// a newer toolchain than the one go.mod names, because an encoder or a standard
+// library fix can change bytes the snapshots record.
 
-export GOTOOLCHAIN=local
-required_go_version=$(awk '$1 == "go" { sub(/\r$/, "", $2); print $2; exit }' go.mod)
-if [ -z "$required_go_version" ]; then
-    printf '%s\n' 'dev: go.mod has no Go version.' >&2
-    exit 1
-fi
-if ! installed_go_version=$(go env GOVERSION 2>/dev/null); then
-    installed_go_version=unavailable
-fi
-if [ "$installed_go_version" != "go$required_go_version" ]; then
-    printf 'dev: go.mod requires Go %s (detected: %s).\n' "$required_go_version" "$installed_go_version" >&2
-    printf '%s\n' 'Install it from https://go.dev/dl/ and put its bin directory first on PATH.' >&2
-    exit 1
-fi
+required_go = ""
+for line in read_file("go.mod").content.split_lines():
+    fields = line.trim().split(" ")
+    if fields[0] == "go" and len(fields) > 1:
+        required_go = fields[1].trim()
+        break
+if required_go == "":
+    print_err("dev: go.mod has no Go version.")
+    exit(1)
 
-scripts/go-build ./...
-go vet ./...
-go test ./...
-go run ./internal/bridge/protocol/generate -check
+installed_go = quiet $`GOTOOLCHAIN=local go env GOVERSION`.stdout.trim() catch "unavailable"
+if installed_go != "go{required_go}":
+    print_err("dev: go.mod requires Go {required_go} (detected: {installed_go}).")
+    print_err("Install it from https://go.dev/dl/ and put its bin directory first on PATH.")
+    exit(1)
 
-if [ "${1:-}" = --go-only ]; then
-    exit 0
-fi
+$`GOTOOLCHAIN=local scripts/go-build ./...`
+$`GOTOOLCHAIN=local go vet ./...`
+$`GOTOOLCHAIN=local go test ./...`
+$`GOTOOLCHAIN=local go run ./internal/bridge/protocol/generate -check`
 
-if command -v hemtt >/dev/null 2>&1; then
-    printf '%s\n' 'Checking addon with HEMTT. HEMTT may download its own reference data.'
-    CI=1 hemtt check -e
-else
-    printf '%s\n' 'Skipped addon lint: hemtt is unavailable.'
-fi
+if go_only:
+    exit(0)
 
-if command -v "${CC:-x86_64-w64-mingw32-gcc}" >/dev/null 2>&1; then
-    out_dir=.hemttout/extension-check
-    deps=$(GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC="${CC:-x86_64-w64-mingw32-gcc}" \
-        go list -deps -f '{{if and .Module .Module.Main}}{{.ImportPath}} {{join .Imports " "}}{{end}}' \
-        ./cmd/aarma-extension)
-    if printf '%s\n' "$deps" | awk '
-        NF && ($1 !~ /\/(cmd\/aarma-extension|internal\/buildversion|internal\/bridge\/(transport|winio|pipeserver))$/ ||
-               $0 ~ / (net(\/[^ ]*)?|os(\/exec)?)( |$)/) { print; found = 1 }
-        END { exit !found }
-    '; then
-        printf '%s\n' 'The DLL imports dependencies outside its transport boundary.' >&2
-        exit 1
-    fi
-    scripts/build-extension "$out_dir"
-    printf '%s\n' 'Built the Windows extension.'
-else
-    printf '%s\n' 'Skipped Windows extension build: a mingw-w64 compiler is unavailable.'
-fi
+if quiet $`command -v hemtt`.ok:
+    print("Checking addon with HEMTT. HEMTT may download its own reference data.")
+    $`CI=1 hemtt check -e`
+else:
+    print("Skipped addon lint: hemtt is unavailable.")
+
+compiler = get_env("CC") or "x86_64-w64-mingw32-gcc"
+if not quiet $`command -v {compiler}`.ok:
+    print("Skipped Windows extension build: a mingw-w64 compiler is unavailable.")
+    exit(0)
+
+// The DLL may do nothing but move bytes over one pipe. Its packages are held to
+// a short list, and none of them may import the network, the file system or a
+// way to start a process.
+allowed_package = r"^.*/(cmd/aarma-extension|internal/buildversion|internal/bridge/(transport|winio|pipeserver))$"
+forbidden_import = r"^(net(/.*)?|os(/exec)?)$"
+list_format = r'{{if and .Module .Module.Main}}{{.ImportPath}} {{join .Imports " "}}{{end}}'
+packages = quiet $`GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC={compiler} GOTOOLCHAIN=local go list -deps -f {list_format} ./cmd/aarma-extension`.stdout
+
+outside_boundary = []
+for line in packages.split_lines():
+    fields = line.trim().split(" ")
+    if fields[0] == "":
+        continue
+    forbidden = [name for name in fields[1:] if name.matches(forbidden_import)]
+    if not fields[0].matches(allowed_package) or len(forbidden) > 0:
+        outside_boundary += [line.trim()]
+
+if len(outside_boundary) > 0:
+    for line in outside_boundary:
+        print(line)
+    print_err("The DLL imports dependencies outside its transport boundary.")
+    exit(1)
+
+$`CC={compiler} scripts/build-extension .hemttout/extension-check`
+print("Built the Windows extension.")
