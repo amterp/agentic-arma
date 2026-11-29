@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "script-reinforcements",
+  "does": "Lets the player call reinforcements from the radio menu: a squad appears out of sight and runs to where the player asked from.",
+  "needs": [
+    "A side and a class for each unit of the squad. Check the classes with `aarma classes`.",
+    "Room 300 m behind the player for the squad to appear; on a real map pick a road or open ground instead."
+  ],
+  "silent_failures": [
+    "A radio trigger made by script with no trigger text shows no entry in the radio menu.",
+    "BIS_fnc_spawnGroup with a class that does not exist creates no unit for it and raises no error. Count the group's units.",
+    "The squad goes to where the player was when the request came, not to where the player is later. Add another waypoint to follow the player."
+  ],
+  "check": "Read `reinforcementsRequested`, `count units reinforcements` and the leader's distance to `reinforcementsMeet` from `aarma exec` or an assertion.",
+  "not_observed": [
+    "The radio menu entry itself: the test sets reinforcementsRequested as the trigger's statement does."
+  ],
+  "look_up": [
+    "aarma functions BIS_fnc_spawnGroup",
+    "aarma wiki search setTriggerActivation",
+    "aarma wiki search addWaypoint"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-29",
+    "files_sha256": "b01867dce018ff939605561f1434251c2e11efeb25aa751d2d508b0728a395c6"
+  }
+}

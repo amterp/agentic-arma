@@ -1,0 +1,15 @@
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the comm menu has no air support before the link
+    condition: |
+      (missionNamespace getVariable ["BIS_fnc_addCommMenuItem_menu", []]) findIf { (_x select 0) == "CAS (helicopter attack)" } != -1
+    false_for_sim_seconds: 4
+  - name: the player can call air support from the comm menu
+    condition: |
+      (missionNamespace getVariable ["BIS_fnc_addCommMenuItem_menu", []]) findIf { (_x select 0) == "CAS (helicopter attack)" } != -1
+    true_within_sim_seconds: 20
+  - name: the requester holds the provider
+    condition: |
+      !isNil "supportProvider" && { supportProvider in (player getVariable ["bis_supp_allprovidermodules", []]) }
+    true_within_sim_seconds: 20

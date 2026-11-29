@@ -363,7 +363,8 @@ A module is a behavior the game already ships: support on request, civilian life
 tasks, sectors, random patrols, weather and many more. Before writing script for a behavior like
 that, look for a module that does it. In game version 2.22.154089 with only the bridge mod loaded,
 `dump modules` read 203 modules in 23 categories, with 1,201 settings, in 23 seconds. A
-module is not always the answer: no vanilla module fills buildings with enemies.
+module is not always the answer: no vanilla module fills buildings with enemies, and the
+`script-garrison` recipe does that with a function.
 
 ```sh
 aarma modules support
@@ -536,6 +537,9 @@ test that proves it.
 | `script-description-ext` | Name the mission and its author, and set the loading-screen text |
 | `script-message` | Show the player a hint, system text or radio text |
 | `script-dialogue` | Play spoken lines with subtitles, one after another (see Spoken dialogue) |
+| `script-garrison` | Put a group's units at a building's positions and keep them there |
+| `script-reinforcements` | Let the player call reinforcements from the radio menu |
+| `module-support` | Let the player call air support from the comm menu, through the support modules |
 
 ```sh
 aarma notes show script-task

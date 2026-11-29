@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "script-garrison",
+  "does": "Puts a group's units at the positions inside a building and keeps them there, so enemies hold houses instead of standing in the open.",
+  "needs": [
+    "A building whose model defines positions: BIS_fnc_buildingPositions returns an empty list for one that does not. Check the count before relying on it.",
+    "A group with at most as many units as the building has positions; the rest stay where they are."
+  ],
+  "silent_failures": [
+    "Without disableAI \"PATH\" the units walk back to their group's formation within seconds.",
+    "A building with no positions, such as a wall or a ruin, places nobody and raises no error. The function returns how many it placed."
+  ],
+  "check": "The function's return value, and for each unit the distance from its getPosATL to the nearest of the building's positions, from `aarma exec` or an assertion.",
+  "look_up": [
+    "aarma functions BIS_fnc_buildingPositions",
+    "aarma wiki search buildingPos",
+    "aarma wiki search disableAI",
+    "aarma wiki search nearestObjects"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-29",
+    "files_sha256": "1105b4b1534971d7ad892d50871581e7b503b8f03e8acc435abebd57ff4e0335"
+  }
+}

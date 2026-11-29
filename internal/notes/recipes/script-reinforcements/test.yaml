@@ -1,0 +1,21 @@
+version: 1
+wall_limit_seconds: 180
+setup: |
+  [] spawn { sleep 6; reinforcementsRequested = true; };
+assertions:
+  - name: no squad comes before the request
+    condition: |
+      !isNil "reinforcements"
+    false_for_sim_seconds: 5
+  - name: a squad of four arrives on the player's side
+    condition: |
+      !isNil "reinforcements" && { side reinforcements == west } && { { alive _x } count units reinforcements == 4 }
+    true_within_sim_seconds: 15
+  - name: the squad starts out of sight of the player
+    condition: |
+      !isNil "reinforcements" && { (leader reinforcements) distance2D reinforcementsMeet < 200 }
+    false_for_sim_seconds: 10
+  - name: the squad reaches the player
+    condition: |
+      !isNil "reinforcements" && { (leader reinforcements) distance2D reinforcementsMeet < 40 }
+    true_within_sim_seconds: 150

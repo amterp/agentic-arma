@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "module-support",
+  "does": "Lets the player call close air support from the comm menu, through the game's Support Requester and virtual CAS provider modules.",
+  "needs": [
+    "The player unit to call support, and one provider module per kind of support: `aarma modules Support` lists them, and the virtual ones need no unit.",
+    "In Eden instead of script: the requester synchronized with the player and with each provider, which is what the requester's own description asks for."
+  ],
+  "silent_failures": [
+    "A module created by script does nothing until it is linked: BIS_fnc_addSupportLink does that for supports, after each module's own function has run.",
+    "The requester reads a limit for every kind of support. With only the CAS limit set, its refresh script logged an undefined variable for each of the others.",
+    "A request set by script on the player, as the menu item's own code sets it, was not taken up in the game: the menu opens a choice of provider that script cannot answer. Try the strike in a preview by hand."
+  ],
+  "check": "Read the comm menu entries (`BIS_fnc_addCommMenuItem_menu`) and `player getVariable \"bis_supp_allprovidermodules\"` from `aarma exec` or an assertion.",
+  "not_observed": [
+    "The air strike itself: the test proves the player can call it, not what the helicopter does."
+  ],
+  "look_up": [
+    "aarma modules SupportRequester",
+    "aarma modules SupportProvider_Virtual_CAS_Heli",
+    "aarma functions BIS_fnc_addSupportLink"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "In game 2.22.154089 the script-made requester held the provider with no logged error, but the comm menu entry did not appear, where the same pair placed in Eden and synchronized gave the player an entry. Place the modules in Eden until a run proves the script route."
+  }
+}

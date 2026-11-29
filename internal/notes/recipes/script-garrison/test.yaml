@@ -1,0 +1,22 @@
+version: 1
+wall_limit_seconds: 90
+assertions:
+  - name: the house has positions for every unit
+    condition: |
+      count ([garrisonHouse] call BIS_fnc_buildingPositions) >= 4
+    true_within_sim_seconds: 3
+  - name: nobody is inside before the garrison order
+    condition: |
+      { _x distance2D garrisonHouse < 6 } count units garrisonGroup > 0
+    false_for_sim_seconds: 4
+  - name: every unit stands at a position of the house
+    condition: |
+      !isNil "garrisoned" && { garrisoned == 4 } && {
+        private _positions = [garrisonHouse] call BIS_fnc_buildingPositions;
+        units garrisonGroup findIf { private _unit = _x; _positions findIf { (getPosATL _unit) distance _x < 1.5 } == -1 } == -1
+      }
+    true_within_sim_seconds: 15
+  - name: the units stay in the house
+    condition: |
+      !isNil "garrisoned" && { units garrisonGroup findIf { _x distance2D garrisonHouse > 8 } != -1 }
+    false_for_sim_seconds: 40
