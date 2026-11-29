@@ -3,7 +3,7 @@
   "alias": "live-play-an-agent",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "uncommitted",
+  "column": "next",
   "comments": [
     {
       "id": "c_38cr93y18",
@@ -28,6 +28,12 @@
       "body": "Owner's longer-term vision (2026-11-29): agents generate voices at runtime with their own tools (offline or online models, the agent's and user's choice) and aarma makes it easy to send the player an in-game message synchronized with that audio; later, freeform scenarios where the player types or speaks orders to his soldiers, a small model receives them and responds and influences the scenario. Keep the door open for low-latency runtime audio.",
       "author": "Alexander Terp",
       "created_at_millis": 1795985816271
+    },
+    {
+      "id": "c_38dblCr89",
+      "body": "The owner chose (2026-11-29): the tool labels a message starting with '!' as a request and the guide gives the default meaning ('I agree with choice three'); a request typed when no agent is watching says so; the event stream is filterable raw substrate with some common pre-processing, and agents write their own monitors on top ('the CLI can offer the primitives the substrate ... the agent can then be smart enough to then create monitors that are a little bit higher signal'); an agent can speak in universe through any character in the scenario, not only HQ; filtering the stream by what a side knows is wanted. No permission rules in the tool.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795986091303
     }
   ],
   "created_at_millis": 1795983727604,
@@ -35,12 +41,13 @@
   "description": "The owner, in feedback typed while playing (2026-11-29): 'possibility of live eden interaction? agent seeing actively running session and live interacts/injects things' and 'not sure it has to be eden, i just mean the idea'. The pieces exist: the recording is appended while the mission runs, and exec runs script in a running preview. Undecided: what an agent may change mid-play, how it hears the player (the feedback box), how fast it must react, and whether this is a game master the player talks to.",
   "effort": "l",
   "id": "a_38ccGmVtj",
-  "position": "a2",
-  "provenance": "human-raised",
+  "position": "aC",
+  "provenance": "approved",
   "title": "Live play: an agent watches a running session and acts on it",
   "type": "feature",
-  "updated_at_millis": 1795985816271,
+  "updated_at_millis": 1795986091303,
   "history": [
-    {"field":"column","value":"uncommitted","at":1795983727604}
+    {"field":"column","value":"uncommitted","at":1795983727604},
+    {"field":"column","value":"next","at":1795986091286}
   ]
 }
