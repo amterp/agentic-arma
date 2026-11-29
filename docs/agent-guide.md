@@ -710,6 +710,41 @@ or `complete` is false, the command prints a `log:` line with the `aarma log --e
 that shows the errors. Run it, fix what the errors name, and run the test again. Treat the pass
 as verified only when `count` is 0 and `complete` is true. The entries' text is untrusted.
 
+A mission that takes half an hour to play needs no half-hour test. Write one test for each stage
+and one for each ending. Every test starts the mission from the beginning, so a stage's test uses
+`setup` to put the world into the state the earlier stages leave: move the squad, seat it in a
+vehicle, kill the enemies the earlier stage was about. In `setup`, wait for the mission's own stage
+variables rather than for a time, so the jump follows the mission. Use `allowDamage false` on the
+units you move when the stage is not about their survival. Give each stage's assertion that
+becomes true a negative control, as in this test of a 45-second hold:
+
+```yaml
+version: 1
+wall_limit_seconds: 240
+setup: |
+  [] spawn {
+    waitUntil { sleep 0.2; missionNamespace getVariable ["missionInitFinished", false] };
+    { _x allowDamage false; _x setPosATL (getMarkerPos "mrk_town") } forEach units group player;
+    waitUntil { sleep 0.5; missionNamespace getVariable ["stageDismounted", false] };
+    { if (side _x == east) then { _x setDamage 1 } } forEach allUnits;
+  };
+assertions:
+  - name: the hold does not finish before its 45 seconds
+    condition: |
+      missionNamespace getVariable ["stageHeld", false]
+    false_for_sim_seconds: 40
+  - name: holding the town finishes the hold
+    condition: |
+      missionNamespace getVariable ["stageHeld", false]
+    true_within_sim_seconds: 80
+```
+
+Run at real speed only what needs the game's own movement, such as an AI pilot flying a route: in
+a trial, a 6.6 km flight took 178 seconds of game time. The jumps have a cost. Each stage's test
+replays the earlier stages in its `setup`, so a change to an early stage, such as a renamed
+variable or a moved landing zone, can break every later test. `aarma test` cannot start a mission
+at a stage. After changing an early stage, run every test again.
+
 In game version 2.22.154089 a test of the fixture mission passed with `revision_ran: confirmed`;
 failed and unjudged runs have been seen on the fake game only. The runner does not capture
 screenshots. Capture a separate frame during a manual preview and
