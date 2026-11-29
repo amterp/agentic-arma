@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "screenshot-misses",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795981349239,
+  "creator": "Alexander Terp",
+  "description": "In the fourth trial, aarma screenshot of display 58 did not show its buttons although allControls reported them shown. Measure what the screenshot captures of the UI layer.",
+  "effort": "s",
+  "id": "a_38bcOhMp9",
+  "position": "aw",
+  "provenance": "ai-proposed",
+  "title": "screenshot misses the death screen's buttons",
+  "type": "research",
+  "updated_at_millis": 1795981349239,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795981349239}
+  ]
+}

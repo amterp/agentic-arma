@@ -3,18 +3,27 @@
   "alias": "fourth-scenario",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38bcOVQza",
+      "body": "Done. Gemini 4 Neon high, given the owner's recording and his words, used playthrough show/feedback/errors/events to find he died at 4:25 to a marksman after a 6.6 km flight, saved his three preferences with aarma preferences add, shortened the flight to 1.8 km, made the squad playable with team switch, and moved the loss to a 4 s pause after the whole squad dies; six tests pass. A supervisor probe found the mission never ended if the helicopter died while the player lay dead; given a user-style report, the agent found the cause from the probe's recording and the game's own function (BIS_fnc_endMission's alive guard) in 9 minutes, fixed it and added a test; seven tests and the probe pass. 22 + 9 minutes, no questions, no help.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795981349119
+    }
+  ],
   "created_at_millis": 1795977159214,
   "creator": "Alexander Terp",
   "description": "Give a fresh agent the release build, the owner's recorded playthrough of altis_air_assault (20261129T182400Z-j44nofsm) and his feedback in his words, and have it revise the mission: shorter transport flight, a pause before the game-over screen, and switching to a squadmate when the player dies. It also records his preferences with aarma preferences. Tests the loop the recording exists for.",
   "effort": "m",
   "id": "a_38ZrObMGI",
-  "position": "aB",
+  "position": "Z1",
   "provenance": "agent-approved",
   "title": "Fourth scenario trial: revise a mission from the owner's playthrough",
   "type": "research",
-  "updated_at_millis": 1795977159214,
+  "updated_at_millis": 1795981349138,
   "history": [
-    {"field":"column","value":"next","at":1795977159214}
+    {"field":"column","value":"next","at":1795977159214},
+    {"field":"column","value":"review","at":1795981349138}
   ]
 }

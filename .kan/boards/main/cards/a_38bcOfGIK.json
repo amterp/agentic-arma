@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "a-failed-compound",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1795981349214,
+  "creator": "Alexander Terp",
+  "description": "The fourth trial's test 06 had a nine-clause condition that stayed false; the verdict did not say which clause, so the agent printed each in a preview. Long \u0026\u0026 conditions are normal in these tests. Consider reporting each top-level clause's value at the last sample when an assertion fails.",
+  "effort": "s",
+  "id": "a_38bcOfGIK",
+  "position": "av",
+  "provenance": "ai-proposed",
+  "title": "A failed compound assertion does not say which part was false",
+  "type": "enhancement",
+  "updated_at_millis": 1795981349214,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795981349214}
+  ]
+}
