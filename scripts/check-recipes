@@ -1,7 +1,6 @@
 #!/bin/bash
 # Proves the script recipes in the real game: for each recipe, put its files
-# into a fresh one-soldier mission, run its scenario test in a preview, and
-# read the game's log for script errors the test cannot see.
+# into a fresh one-soldier mission and run its scenario test in a preview.
 #
 #   scripts/check-recipes --offline [id ...]
 #   scripts/check-recipes <aarma.exe> [id ...]
@@ -12,8 +11,8 @@
 # Steam running, no game running, and an aarma.exe from scripts/build-windows.
 # It needs Go and HEMTT on this side.
 #
-# A recipe passes when its verdict is `pass` and the log holds no script
-# error for the preview. A recipe marked "ends_mission" ends its own
+# A recipe passes when its verdict is `pass` and counts no script error in
+# the game's log. A recipe marked "ends_mission" ends its own
 # mission, which a test cannot watch from inside: its last assertion is one
 # that can never be decided, and the recipe passes when every other
 # assertion passed and that one was cut short by the game going to the
@@ -114,29 +113,8 @@ if [ "$launched" -ne 1 ] || [ -z "$pid" ]; then
 fi
 step ok "bridge ready, pid $pid"
 
-profile=$(sed -n 's/^profile: \(.*[^\r]\)\r*$/\1/p' "$work/launch.out" | head -n 1)
-[ -n "$profile" ] || { echo "The launch named no profile directory: see $work/launch.out" >&2; exit 1; }
-
-# Prints how many script errors the log holds from the mark to its end, and
-# keeps them in the file named. One call reads a bounded part of the log, so
-# this pages until nothing is left; a page that does not advance is a failure.
-logged_errors() {
-    local from=$log_from_byte page next count=0
-    : >"$1"
-    while :; do
-        page=$("$aarma" log --errors --limit 100 --profile-dir "$profile" --file "$log_file" --from-byte "$from") || return 1
-        jq -c '.entries[]' <<<"$page" >>"$1"
-        count=$((count + $(jq '.entries | length' <<<"$page")))
-        if [ "$(jq -r .more <<<"$page")" != true ]; then break; fi
-        next=$(jq -r .next_byte <<<"$page")
-        [ "$next" -gt "$from" ] || return 1
-        from=$next
-    done
-    echo "$count"
-}
-
-# Before trusting an empty log, show that this check sees an error: a
-# mission whose init.sqf reads an undefined variable must leave one.
+# Before trusting a verdict that counts no script error, show that a verdict
+# counts one: a mission whose init.sqf reads an undefined variable.
 id=log-check
 mkdir -p "$work/log-check/mission"
 echo 'logCheckValue = 1 + logCheckUndefinedVariable;' >"$work/log-check/mission/init.sqf"
@@ -149,17 +127,14 @@ assertions:
       time > 3
     true_within_sim_seconds: 10
 YAML
-mark=$("$aarma" log --cursor check-recipes --from-end --profile-dir "$profile")
-log_file=$(jq -r .file <<<"$mark")
-log_from_byte=$(jq -r .next_byte <<<"$mark")
 "$aarma" sync "$name" "$(wslpath -w "$work/log-check/mission")" "${ws[@]}" --pid "$pid" >"$work/log-check.sync.out" 2>&1
 (cd "$work" && "$aarma" test "$(wslpath -w "$work/log-check/test.yaml")" --workspace "$name" "${ws[@]}" --pid "$pid" \
-    >"$work/log-check.test.out" 2>&1) || true
-if [ "$(logged_errors "$work/log-check.errors.jsonl")" -lt 1 ]; then
-    echo "A mission with a script error in init.sqf left none this check can see, so no recipe was run." >&2
+    --verdict "$(wslpath -w "$work/log-check.verdict.json")" >"$work/log-check.test.out" 2>&1) || true
+if ! jq -e '.log.script_errors.count >= 1' "$work/log-check.verdict.json" >/dev/null 2>&1; then
+    echo "The verdict for a mission with a script error in init.sqf counts none, so no recipe was run: see $work/log-check.verdict.json" >&2
     exit 1
 fi
-step ok "a script error in init.sqf is seen in the log"
+step ok "a script error in init.sqf is counted in the verdict"
 
 game_versions=
 for id in "${ordered[@]}"; do
@@ -172,11 +147,6 @@ for id in "${ordered[@]}"; do
         { fail "restore: see $work/$id.restore.out"; continue; }
     "$aarma" sync "$name" "$(wslpath -w "$recipes/$id/mission")" "${ws[@]}" --pid "$pid" >"$work/$id.sync.out" 2>&1 ||
         { fail "sync: see $work/$id.sync.out"; continue; }
-
-    mark=$("$aarma" log --cursor check-recipes --from-end --profile-dir "$profile") ||
-        { fail "could not mark the log before the test"; continue; }
-    log_file=$(jq -r .file <<<"$mark")
-    log_from_byte=$(jq -r .next_byte <<<"$mark")
 
     cp "$recipes/$id/test.yaml" "$work/$id.test.yaml"
     verdict=$work/$id.verdict.json
@@ -206,17 +176,13 @@ for id in "${ordered[@]}"; do
         continue
     fi
 
-    # Errors in init.sqf, spawned code and event handlers reach only the log.
-    # The verdict's own log range starts once the mission is running, after
-    # init.sqf, so the range read here starts at the mark taken before the
-    # test and runs to the end of the log.
-    logged=$(logged_errors "$work/$id.errors.jsonl") ||
-        { fail "could not read the whole log for script errors: see $work/$id.errors.jsonl"; continue; }
-    if [ "$logged" -ne 0 ]; then
-        fail "$logged script error(s) logged since the test began: see $work/$id.errors.jsonl"
+    # Errors in init.sqf, spawned code and event handlers reach only the log,
+    # and the verdict counts them without failing on them.
+    if ! jq -e '.log.script_errors.complete == true and .log.script_errors.count == 0' "$verdict" >/dev/null; then
+        fail "the verdict's log.script_errors is not a complete count of 0: see $verdict"
         continue
     fi
-    step ok "log: no script error since the test began"
+    step ok "log: no script error during the run"
     step passed "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
 done
 
