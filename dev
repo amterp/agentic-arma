@@ -11,6 +11,12 @@ if not get_path("go.mod").exists:
     print_err("dev: run this from the repository root.")
     exit(1)
 
+// The commands below are written for sh. On Windows, Rad runs them in
+// PowerShell unless SHELL names another shell.
+if get_os() == "windows" and get_env("SHELL") == "":
+    print_err("dev: on Windows, run this from Git Bash after `export SHELL`, so its commands run in bash.")
+    exit(1)
+
 // Every Go command runs with GOTOOLCHAIN=local: a build must not silently fetch
 // a newer toolchain than the one go.mod names, because an encoder or a standard
 // library fix can change bytes the snapshots record.

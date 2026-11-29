@@ -68,4 +68,8 @@ jobs:
           printf '%s\n' "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Run native Go gate
         shell: bash
-        run: ./dev --go-only
+        # Rad runs the gate's commands in the shell SHELL names, and Git Bash
+        # sets SHELL without exporting it.
+        run: |
+          export SHELL
+          ./dev --go-only
