@@ -4,16 +4,27 @@
   "alias_explicit": false,
   "area": "bridge",
   "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_3899C9jRZ",
+      "body": "Approved to build under the owner's standing instruction of 2026-11-28 that high-confidence AI-proposed cards are to be treated as approved. It follows from exec, which he asked for, and overturns no decision. It adds two opt-in flags (exec --lint, wait --lint) and a note on a nil result. Labeled security because the opt-in check runs the user's HEMTT, which can refresh its own reference data (decision no-background-fetch r2 covers that, with disclosure).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795913494850
+    }
+  ],
   "created_at_millis": 1795904397839,
   "creator": "Alexander Terp",
   "description": "An undefined variable read in unscheduled code raises no ScriptError event and no log line, and the request returns nil like a legitimate nil. exec says an empty error list is not success, but an agent will still be misled. Options: lint the request text with HEMTT's undefined-variable rule before sending, or have the addon compare the result against a sentinel. Decide after exec exists.",
   "effort": "s",
   "id": "a_385KXXluq",
+  "labels": [
+    "security"
+  ],
   "position": "Zo",
-  "provenance": "ai-proposed",
+  "provenance": "agent-approved",
   "title": "Catch an undefined variable in an exec request before it runs",
   "type": "enhancement",
-  "updated_at_millis": 1795913272423,
+  "updated_at_millis": 1795913494850,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795904397839},
     {"field":"column","value":"in-progress","at":1795913272423}
