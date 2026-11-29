@@ -225,12 +225,19 @@ aarma dump classes
 aarma find rifleman --side west
 aarma find --kind waypoint
 aarma classes B_Soldier_F
+aarma dump terrain
+aarma terrain --type NameVillage
+aarma terrain --near-xy-m [3500,5800] --radius-m 600
 ```
 
 `dump classes` needs the game open with the bridge. It reads every class of the loaded mods into
 your cache directory in about two seconds. Nothing else writes game data, and none of it leaves
 your machine. `find` searches class names and display names; `classes` shows one class with its
 kind, side, faction and what it inherits. Both work with the game closed.
+
+`dump terrain` reads the named places of the terrain the game has open, and `terrain` lists them
+by name, type or distance from a point. Positions are meters east and north of the terrain's
+south-west corner, with no height.
 
 Every answer starts with a `source`: the game version, a fingerprint of the modset and the date of
 the dump, and how it compares with a game running now (`match`, `differs`, `unverified`,

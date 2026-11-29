@@ -107,6 +107,9 @@ const (
 	NoGameRunning Comparison = "no_game_running"
 	// Unavailable means a game may be running and could not be asked.
 	Unavailable Comparison = "unavailable"
+	// OtherWorld means the running game has another terrain open than the
+	// one a terrain dump is of.
+	OtherWorld Comparison = "other_world"
 )
 
 // Compare relates a dump's source to the identity of a running game.

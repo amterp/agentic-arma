@@ -72,6 +72,15 @@ func inventedCatalog(root *bridgetest.ConfigClass) {
 	root.Class("CfgEditorSubcategories", "").Class("ZedSub_Men", "").Text("displayName", "Infantry")
 	root.Class("CfgVehicleClasses", "").Class("ZedMen", "").Text("displayName", "Men")
 	root.Class("CfgMarkerClasses", "").Class("ZedDraw", "").Text("displayName", "Drawing")
+	places := root.Class("CfgWorlds", "").Class("VR", "").Class("Names", "")
+	at := func(east, north float32) []protocol.Value {
+		return []protocol.Value{protocol.Number(east), protocol.Number(north)}
+	}
+	places.Class("Zed_Harbor", "").Text("name", "Zed Harbor").Array("position", at(1000, 2000)...).Text("type", "NameVillage").
+		Number("radiusA", 150).Number("radiusB", 100).Number("angle", 30)
+	places.Class("Zed_Peak", "").Text("name", "Peak 301").Array("position", at(1300, 2400)...).Text("type", "Hill").
+		Number("radiusA", 50).Number("radiusB", 50)
+	places.Class("Zed_Nowhere", "").Text("name", "No position").Text("type", "NameLocal")
 	for _, entry := range root.Entries {
 		if entry.Name == "CfgPatches" {
 			entry.Class.Class("Zed_Units", "")
@@ -323,6 +332,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 				fake.Info.Mods = append(fake.Info.Mods, protocol.GameMod{Name: "Invented Mod", Dir: "@invented", Hash: "00000000000000000000000000000000000000aa"})
 			case "mod-without-hash":
 				fake.Info.Mods = append(fake.Info.Mods, protocol.GameMod{Name: "Local Mod", Dir: "@local"})
+			case "world-changes":
+				fake.Info.WorldName = "zedland"
 			case "class-removed":
 				fake.Config = bridgetest.ConfigClass{}
 			case "game-closes":

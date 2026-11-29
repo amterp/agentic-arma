@@ -199,7 +199,8 @@ placeable class in the loaded modset with its display name, side, faction and ed
 and per-terrain data such as named locations and roads. Each dump is keyed by a fingerprint of the
 modset or terrain so a stale dump is detectable.
 
-The classes dump is built (`game-data-dump`); terrain data and function headers are not.
+The classes dump and a terrain's named locations are built (`game-data-dump`); roads and function
+headers are not.
 `aarma dump classes` reads the game's identity, then pages through the vehicle, trigger, marker and
 waypoint classes, the tables their display names refer to, and the addon names. It keeps every
 class at any scope with its parent, so a lookup can tell "does not exist" from "exists and the
@@ -225,7 +226,15 @@ editor hides it". A dump is made only by that command (`no-background-fetch`).
   `CfgMarkers` class; a waypoint type is a class of a `CfgWaypoints` category, with the name
   scripts use beside it. `find` shows what the editor lists (public scope for objects and logic,
   any scope above hidden for markers) unless asked for every scope.
-- **Game text is data.** Display names come from the game and its mods. The commands print them
+- **Terrain.** `aarma dump terrain` reads the places the open terrain's config names (`CfgWorlds`,
+  the world, `Names`): name, type, the two radii and angle of its ellipse, and a position. The
+  file sits beside the classes dump as `terrain-<world>-locations.json`, keyed by the same modset
+  fingerprint and the world's name. `aarma terrain` filters by name, type or distance from a
+  point. `position_world_xy_m` is meters east and north of the terrain's south-west corner; the
+  config holds no height, and heights for placing come from the game. Asked about a terrain other
+  than the one a running game has open, a lookup reports `other_world`. A terrain that names no
+  places dumps as an empty list.
+- **Game text is data.** Display names and place names come from the game and its mods. The commands print them
   as JSON strings under a note that says so, cut at 256 characters with the cut marked.
 
 **Authored notes**: lessons that are in neither of the above, such as "Eden's position attribute is
@@ -790,6 +799,15 @@ Measured in game version 2.22.154089 with only the bridge mod loaded, unless a l
   engine listed them in the reverse of the order given and the same mod's value won in both
   orders. The fingerprint still keeps the order, which can report `differs` for a modset whose
   config is the same; the cost is a two-second dump.
+- **Named locations.** Stratis's config names 41 places, each with a name, a type, a position of
+  two numbers, two radii and an angle; dumping them took 51 ms. `nearestLocations` returned those
+  and 1,408 generated height points of type `Mount`, which the dump leaves out. VR names none.
+- **What else a terrain can give**, measured on Stratis and not built. Roads: 2,635 segments; a
+  whole-map `nearRoads` took 292 ms, too long for one frame, and a 500 m radius under 1 ms;
+  `getRoadInfo` gave type, width, both end positions and whether it is a bridge, 500 segments in
+  1 ms. Heights: 16,641 samples of `getTerrainHeightASL` (a 129 by 129 grid) took 23 ms.
+  Buildings: `nearestTerrainObjects` returned 95 within 2 km in 102 ms, and all 6,056 terrain
+  objects within 500 m in 3 ms. Each can be paged by map cell.
 - **What Eden lists** was taken from config scope and not compared with the asset browser's tree.
   `mil_dot` has scope 1 and Eden offers it, which is why a marker counts as listed from scope 1.
 
@@ -887,7 +905,8 @@ First cut. Names are placeholders.
 | test | `test` | Run a scenario test and return a verdict record |
 | knowledge | `dump` | Read game data from the running game into the user's cache |
 | knowledge | `find`, `classes` | Search the dumped classes by name, kind, side or faction; show one class |
-| knowledge | `wiki`, `terrain`, `notes` | Look up reference, game data and notes |
+| knowledge | `terrain` | List a terrain's dumped named locations by name, type or distance from a point |
+| knowledge | `wiki`, `notes` | Look up reference and notes |
 | offline | `check` | Run the offline checks on a mission folder |
 
 `wait` runs its condition again and again from the CLI and is not an operation of the bridge: a
@@ -900,7 +919,7 @@ filters by kind, direct layer, name, or area. `place` takes absolute coordinates
 `edit` changes one named attribute, `delete` verifies absence, and `group` and `waypoint` return
 the changed memberships and routes. Each write acts on Eden's in-memory mission and reads it back.
 The wire cases exercise the expected engine behavior. Bounds, overlap findings, relative
-placement, `look` and `terrain` remain future work. When the game refuses a class, `place` adds
+placement and `look` remain future work. When the game refuses a class, `place` adds
 what the classes dump knows: no such class, or a class of another kind. It suggests no class in
 its place.
 
@@ -971,7 +990,8 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
 4. **Knowledge**: class and terrain dumps, notes with probes. The command-reference fetcher and
-   its index, the notes and the classes dump are built; terrain data and function headers are not.
+   its index, the notes, the classes dump and a terrain's named locations are built; roads and
+   function headers are not.
 5. **Offline checks**, each admitted by the corpus test. The SQF lint and the structural rules,
    the class name rule among them, are built with no rule admitted yet.
 

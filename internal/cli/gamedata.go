@@ -1,12 +1,15 @@
 package cli
 
 import (
+	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -127,7 +130,11 @@ func loadClasses(ctx context.Context, deps Dependencies, modset string) (*gameda
 
 func noDump(stderr io.Writer, command string, err error) int {
 	if errors.Is(err, gamedata.ErrNoDump) {
-		fmt.Fprintf(stderr, "%s %s: %v on this machine. Open the game in Eden and run `%s dump classes`\n", name, command, err, name)
+		dump := "classes"
+		if command == "terrain" {
+			dump = "terrain"
+		}
+		fmt.Fprintf(stderr, "%s %s: %v on this machine. Open the game in Eden and run `%s dump %s`\n", name, command, err, name, dump)
 	} else {
 		fmt.Fprintf(stderr, "%s %s: %v\n", name, command, err)
 	}
@@ -142,7 +149,13 @@ func registerModsetFlag(cmd *ra.Cmd) *string {
 type dumpCommand struct {
 	used    *bool
 	classes dumpClassesCommand
+	terrain dumpTerrainCommand
 	usage   func()
+}
+
+type dumpTerrainCommand struct {
+	bridgeFlags
+	used *bool
 }
 
 type dumpClassesCommand struct {
@@ -153,8 +166,13 @@ type dumpClassesCommand struct {
 func registerDump(root *ra.Cmd, stdout io.Writer) dumpCommand {
 	group := newCommand("dump", "Read game data from the running game into this machine's cache.", stdout)
 	classes := newCommand("classes", "Dump every class of the loaded modset: objects, logic, triggers, markers and waypoint types.", stdout)
+	terrain := newCommand("terrain", "Dump the named locations of the terrain the game has open.", stdout)
 	return dumpCommand{
 		used: must(root.RegisterCmd(group)),
+		terrain: dumpTerrainCommand{
+			used:        must(group.RegisterCmd(terrain)),
+			bridgeFlags: registerBridgeFlags(terrain, "dump terrain", "2m"),
+		},
 		classes: dumpClassesCommand{
 			used:        must(group.RegisterCmd(classes)),
 			bridgeFlags: registerBridgeFlags(classes, "dump classes", "2m"),
@@ -166,6 +184,9 @@ func registerDump(root *ra.Cmd, stdout io.Writer) dumpCommand {
 func (c dumpCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
 	if *c.classes.used {
 		return c.classes.run(ctx, stdout, stderr, deps)
+	}
+	if *c.terrain.used {
+		return c.terrain.run(ctx, stdout, stderr, deps)
 	}
 	c.usage()
 	return 0
@@ -193,17 +214,19 @@ func configPager(d drive.Driver, status client.Status) gamedata.Pager {
 	}
 }
 
-func (c dumpClassesCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+// startDump opens the store and asks the game what it has loaded. The
+// pager it returns sends every page to the game that gave that identity,
+// so a dump is of one modset.
+func (c bridgeFlags) startDump(ctx context.Context, stderr io.Writer, deps Dependencies) (gamedata.Store, runningGame, gamedata.Pager, int) {
 	d, ok := c.driver(stderr, deps)
 	if !ok {
-		return exitUsage
+		return gamedata.Store{}, runningGame{}, nil, exitUsage
 	}
 	store, err := gameStore(deps)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s %s: %v\n", name, c.name, err)
-		return exitIncomplete
+		return store, runningGame{}, nil, exitIncomplete
 	}
-	started := deps.Clock.Now()
 	running, status := askGame(ctx, deps, d)
 	if running.identity == nil {
 		detail := running.detail
@@ -211,11 +234,51 @@ func (c dumpClassesCommand) run(ctx context.Context, stdout, stderr io.Writer, d
 			detail = "no game is running. Start one with `" + name + " launch`"
 		}
 		fmt.Fprintf(stderr, "%s %s: nothing was dumped: %s\n", name, c.name, detail)
+		return store, running, nil, exitIncomplete
+	}
+	return store, running, configPager(d, status), 0
+}
+
+func (c dumpTerrainCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	started := deps.Clock.Now()
+	store, running, pager, code := c.startDump(ctx, stderr, deps)
+	if code != 0 {
+		return code
+	}
+	worldSizeM, _ := strconv.ParseFloat(running.info.WorldSizeM.Text, 64)
+	dump, err := gamedata.DumpTerrain(ctx, pager, gamedata.NewSource(*running.identity, deps.Clock.Now()), running.info.WorldName, worldSizeM)
+	var path string
+	var sizeBytes int
+	if err == nil {
+		path, sizeBytes, err = store.SaveTerrain(dump)
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "%s %s: nothing was written, and an earlier dump is unchanged: %v\n", name, c.name, err)
 		return exitIncomplete
 	}
-	// Every page goes to the game that gave this identity, so the dump is
-	// of one modset.
-	dump, err := gamedata.DumpClasses(ctx, configPager(d, status), gamedata.NewSource(*running.identity, deps.Clock.Now()))
+	printJSON(stdout, stderr, c.name, struct {
+		Dump              string         `json:"dump"`
+		World             string         `json:"world"`
+		WorldSizeM        float64        `json:"world_size_m"`
+		GameVersion       string         `json:"game_version"`
+		ModsetFingerprint string         `json:"modset_fingerprint"`
+		Locations         int            `json:"locations"`
+		LocationTypes     map[string]int `json:"location_types"`
+		SizeBytes         int            `json:"size_bytes"`
+		ElapsedMs         int64          `json:"elapsed_ms"`
+		Path              string         `json:"path"`
+	}{"terrain", dump.World, dump.WorldSizeM, dump.Source.GameVersion, dump.Source.ModsetFingerprint, len(dump.Locations),
+		dump.Types(), sizeBytes, deps.Clock.Now().Sub(started).Milliseconds(), path})
+	return 0
+}
+
+func (c dumpClassesCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	started := deps.Clock.Now()
+	store, running, pager, code := c.startDump(ctx, stderr, deps)
+	if code != 0 {
+		return code
+	}
+	dump, err := gamedata.DumpClasses(ctx, pager, gamedata.NewSource(*running.identity, deps.Clock.Now()))
 	if err != nil {
 		fmt.Fprintf(stderr, "%s %s: nothing was written, and an earlier dump is unchanged: %v\n", name, c.name, err)
 		return exitIncomplete
@@ -356,3 +419,103 @@ func unknownClassHint(ctx context.Context, deps Dependencies, kind, className st
 	}
 	return fmt.Sprintf("the classes dump has %q as kind %s, so the dump and the game disagree (%s)", className, kind, source)
 }
+
+type terrainCommand struct {
+	used                             *bool
+	world, locationName, kind, nearM *string
+	modset                           *string
+	radiusM                          *float64
+	offset, limit                    *int
+}
+
+func registerTerrain(root *ra.Cmd, stdout io.Writer) terrainCommand {
+	cmd := newCommand("terrain", "List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.", stdout)
+	return terrainCommand{
+		used: must(root.RegisterCmd(cmd)),
+		world: must(ra.NewString("world").SetFlagOnly(true).SetOptional(true).
+			SetUsage("The terrain's world name. Default: the running game's, else the only one dumped.").Register(cmd)),
+		locationName: must(ra.NewString("name").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Part of a location's name or class name, in any case.").Register(cmd)),
+		kind: must(ra.NewString("type").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Only locations of this type, such as NameVillage.").Register(cmd)),
+		nearM: must(ra.NewString("near-xy-m").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Only locations near this point, nearest first: [east,north] in meters from the terrain's south-west corner.").Register(cmd)),
+		radiusM: must(ra.NewFloat64("radius-m").SetFlagOnly(true).SetOptional(true).SetDefault(1000).
+			SetMin(0, true).SetUsage("How far from --near-xy-m a location may be.").Register(cmd)),
+		modset: registerModsetFlag(cmd),
+		offset: must(ra.NewInt("offset").SetFlagOnly(true).SetOptional(true).SetDefault(0).
+			SetMin(0, true).SetUsage("Skip this many matches.").Register(cmd)),
+		limit: must(ra.NewInt("limit").SetFlagOnly(true).SetOptional(true).SetDefault(50).
+			SetMin(1, true).SetMax(200, true).SetUsage("Maximum matches per page.").Register(cmd)),
+	}
+}
+
+func (c terrainCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	query := gamedata.LocationQuery{Name: strings.TrimSpace(*c.locationName), Type: *c.kind, RadiusM: *c.radiusM}
+	if *c.nearM != "" {
+		var point [2]float64
+		if err := json.Unmarshal([]byte(*c.nearM), &point); err != nil {
+			fmt.Fprintf(stderr, "%s terrain: --near-xy-m takes [east,north] in meters, such as [3500,5200]\n", name)
+			return exitUsage
+		}
+		query.Near = &point
+	}
+	if _, err := gamedata.WorldKey(*c.world); *c.world != "" && err != nil {
+		fmt.Fprintf(stderr, "%s terrain: %v\n", name, err)
+		return exitUsage
+	}
+	store, err := gameStore(deps)
+	if err != nil {
+		return noDump(stderr, "terrain", err)
+	}
+	running := glanceAtGame(ctx, deps)
+	world := *c.world
+	if world == "" && running.identity != nil {
+		world = running.info.WorldName
+	}
+	if world == "" {
+		worlds, err := store.Worlds()
+		switch {
+		case err != nil || len(worlds) == 0:
+			return noDump(stderr, "terrain", cmp.Or(err, gamedata.ErrNoDump))
+		case len(worlds) > 1:
+			fmt.Fprintf(stderr, "%s terrain: several terrains are dumped (%s); name one with --world\n", name, strings.Join(worlds, ", "))
+			return exitUsage
+		}
+		world = worlds[0]
+	}
+	terrain, err := store.Terrain(world, *c.modset, running.fingerprint())
+	if err != nil {
+		if errors.Is(err, gamedata.ErrNoDump) {
+			err = fmt.Errorf("%w of the terrain %q", err, world)
+		}
+		return noDump(stderr, "terrain", err)
+	}
+	source := describeSource(terrain.Source, running)
+	if running.identity != nil && !strings.EqualFold(running.info.WorldName, terrain.World) {
+		source.ComparedWithGame = gamedata.OtherWorld
+		source.RunningFingerprint = ""
+		source.ComparisonDetail = "the running game has the terrain " + strings.ToLower(running.info.WorldName) + " open"
+	}
+	matches := terrain.Find(query)
+	start := min(*c.offset, len(matches))
+	end := min(start+*c.limit, len(matches))
+	output := struct {
+		Source     dumpSource       `json:"source"`
+		World      string           `json:"world"`
+		WorldSizeM float64          `json:"world_size_m"`
+		Note       string           `json:"note"`
+		Locations  []gamedata.Found `json:"locations"`
+		Total      int              `json:"total"`
+		NextOffset *int             `json:"next_offset"`
+	}{source, terrain.World, terrain.WorldSizeM, terrainNote, slices.Clip(matches[start:end]), len(matches), nil}
+	if end < len(matches) {
+		output.NextOffset = &end
+	}
+	if !printJSON(stdout, stderr, "terrain", output) {
+		return exitIncomplete
+	}
+	return 0
+}
+
+const terrainNote = "Positions are [east, north] in meters from the terrain's south-west corner, with no height. These are the places the terrain's config names; it lists no roads, buildings or heights. " + gameTextNote

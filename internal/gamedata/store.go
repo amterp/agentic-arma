@@ -56,6 +56,51 @@ func (s Store) SaveClasses(dump *Classes) (path string, sizeBytes int, err error
 	return s.save(s.modsetDir(dump.Source.ModsetFingerprint), classesFile, dump)
 }
 
+func terrainFile(world string) string { return "terrain-" + world + "-locations.json" }
+
+// SaveTerrain replaces the locations dump of its world and modset.
+func (s Store) SaveTerrain(dump *Terrain) (path string, sizeBytes int, err error) {
+	return s.save(s.modsetDir(dump.Source.ModsetFingerprint), terrainFile(dump.World), dump)
+}
+
+// Terrain loads the locations dump of a world, choosing among modsets as
+// Classes does.
+func (s Store) Terrain(world, prefix, prefer string) (*Terrain, error) {
+	key, err := WorldKey(world)
+	if err != nil {
+		return nil, err
+	}
+	path, err := s.choose(terrainFile(key), prefix, prefer)
+	if err != nil {
+		return nil, err
+	}
+	var dump Terrain
+	if err := readDump(path, &dump); err != nil {
+		return nil, err
+	}
+	if dump.Format != terrainFormat || dump.World != key || dump.Source.ModsetFingerprint != filepath.Base(filepath.Dir(path)) {
+		return nil, fmt.Errorf("%s is not a terrain dump this version reads. Run `aarma dump terrain` again", path)
+	}
+	return &dump, nil
+}
+
+// Worlds lists the worlds that have a locations dump under any modset.
+func (s Store) Worlds() ([]string, error) {
+	files, err := filepath.Glob(filepath.Join(s.Dir, "modsets", "*", terrainFile("*")))
+	if err != nil {
+		return nil, err
+	}
+	var worlds []string
+	for _, file := range files {
+		world := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(file), "terrain-"), "-locations.json")
+		if !slices.Contains(worlds, world) {
+			worlds = append(worlds, world)
+		}
+	}
+	slices.Sort(worlds)
+	return worlds, nil
+}
+
 func (s Store) save(dir, name string, dump any) (string, int, error) {
 	data, err := json.Marshal(dump)
 	if err != nil {

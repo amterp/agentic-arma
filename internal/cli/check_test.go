@@ -157,7 +157,7 @@ func checkDeps(t *testing.T, runner check.Runner, dump bool) cli.Dependencies {
 		HEMTT:    runner,
 		CacheDir: func() (string, error) { return cache, nil },
 		Bridge:   noGame,
-		Clock: game.Clock{Now: time.Now, Sleep: func(context.Context, time.Duration) error { return nil }},
+		Clock:    game.Clock{Now: time.Now, Sleep: func(context.Context, time.Duration) error { return nil }},
 	}
 }
 
