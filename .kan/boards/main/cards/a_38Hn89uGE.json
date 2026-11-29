@@ -3,7 +3,7 @@
   "alias": "the-first-save-after",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "next",
+  "column": "review",
   "comments": [
     {
       "id": "c_38HnlBJDV",
@@ -16,6 +16,12 @@
       "body": "Docs landed: the guide and the scenario test docs say that save_changed_contents can be true once after units have run in a preview or the mission was reloaded, why, and that the verdict's revision is still the files its preview ran; a reviewed note records the measurement. The fix is still open: measure whether Eden adds atlOffset on load or only after simulation, then save once after launch or after a test's preview; dropping the lines from the digest is the fallback.",
       "author": "Alexander Terp",
       "created_at_millis": 1795935874323
+    },
+    {
+      "id": "c_38VfFbCBn",
+      "body": "Fixed in a814494. Remeasured: the first save after any load changes the file once (a relaunch writes a car's -0 angle as 0; a sync stamps the copy's folder name as sourceName, and the next launch writes the workspace name back); a preview changed nothing and no atlOffset appeared here. launch --workspace, sync and restore now save once after Eden opens a workspace's copy (never a mission opened in place) and report the settled revision. Hand checks and the new save_after_sync lap step passed in the game. Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795967159235
     }
   ],
   "created_at_millis": 1795934096218,
@@ -23,14 +29,15 @@
   "description": "What remains of the moving-revision defect: once units have been simulated in a preview or reloaded, Eden writes atlOffset lines of well under a millimeter for them, so the first save afterward differs once and then stays stable. Say so in the guide where a test's save_changed_contents is explained; a fix that drops or settles those lines is a later question.",
   "effort": "s",
   "id": "a_38Hn89uGE",
-  "position": "aA",
+  "position": "ZA",
   "provenance": "agent-approved",
   "title": "The first save after units settle still changes the revision",
   "type": "bug",
-  "updated_at_millis": 1795960284608,
+  "updated_at_millis": 1795967159255,
   "history": [
     {"field":"column","value":"in-progress","at":1795934096218},
     {"field":"column","value":"backlog-hi","at":1795935874341},
-    {"field":"column","value":"next","at":1795960284608}
+    {"field":"column","value":"next","at":1795960284608},
+    {"field":"column","value":"review","at":1795967159255}
   ]
 }
