@@ -92,8 +92,9 @@ each. The 9.4 was one lap whose sync, preview start and preview end each ran lon
 - **Every sync leaves one more full copy of the mission.** `sync` prints the copy's size and how
   long the copy and Eden's load took: for the fixture, about 1.5 kilobytes copied in under 20
   milliseconds, then two seconds of loading. Copies share no bytes, so an Eden save into one
-  never reaches another. A copy the game has opened cannot be removed until the game exits, and
-  nothing prunes old copies yet, so a mission with large assets will fill the disk over many laps.
+  never reaches another. Use `workspace prune <ws>` to see what can be removed, then add
+  `--apply` to reclaim the space. Copies the game holds remain until it exits. An old copy
+  that may hold unique saved work needs an explicit `--copy <id>` to discard it.
 - **Save before a sync.** Eden's load drops unsaved edits, so `sync` and `restore` refuse while
   Eden holds any, unless told to discard them.
 - **The mission's name changes when Eden reopens it.** Eden opens the new copy through a link in

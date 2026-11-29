@@ -94,6 +94,17 @@ files and Windows-safe paths.
 `aarma restore demo baseline` makes a checkpoint the workspace's mission again the same way.
 [The warm lap](docs/lap.md) walks through the whole loop and what each step costs.
 
+Run `aarma workspace prune demo` on the Windows game machine to preview old copies and their
+sizes. Add `--apply` to remove copies that sync carried forward, unchanged stages that were
+never selected, and copies whose revision is still in the selected copy or a checkpoint.
+An old copy with unique saved work needs an explicit `--apply --copy <id>`. Repeat `--copy`
+to remove several specific copies. The selected copy, checkpoints and any copy the game
+may still hold are kept.
+
+The result reports eligible or reclaimed file bytes. Windows can hold an old copy open until
+the game exits. Prune checks for junctions in aarma's default profile and the managed profile
+from its latest launch. Junctions left in older custom profiles may need manual cleanup.
+
 `aarma launch` opens a workspace by name or by its active mission path. To look at a mission
 outside the workspace root, pass `--allow-original-mission` with its path.
 

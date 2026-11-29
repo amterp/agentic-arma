@@ -351,6 +351,15 @@ because a typed write can be read back and checked, not because script is forbid
 - A refused open leaves the workspace as it was and removes the staged copy. An open the game
   accepted and was not seen to finish is reported as indeterminate: the selection is unchanged
   and the staged copy is kept, because Eden may hold it.
+- `workspace prune` previews which old copies an explicit `--apply` can remove. A copy qualifies
+  if its revision is saved in the selected copy or a checkpoint, sync carried that revision
+  forward, or a stage still has the revision it had when it was staged. Older copies without
+  history, copies abandoned by restore, and copies changed since they were replaced can hold
+  unique saved work. They need a matching saved revision or explicit `--copy` selection.
+- Prune guards the whole copy against open files before it removes any contents. It keeps the
+  selected copy, checkpoints, and copies the game may still use. It removes a matching
+  junction in the default or last managed profile after removing the copy's contents. An
+  interrupted removal leaves a directory that a later apply can finish cleaning up.
 - `save` runs only while Eden is in editing mode, and confirms the game reported a completed save
   and that the file on disk changed, before a checkpoint or preview may use it.
 - `checkpoint` copies the selected mission's files and records their digest.
