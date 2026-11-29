@@ -3267,5 +3267,93 @@
       "input": "Twice: add an Eden OnBeforeMissionPreview handler that returns true, then start a preview with aarma preview start. Then remove the handler and start one again.",
       "observed": "Both starts were cancelled: Eden stayed in the editor, onMissionPreview never ran, no history change was raised, and preview start waited out its limit and reported indeterminate. The addon's Cfg3DEN onBeforeMissionPreview ran before the added handler both times, and left its before-preview marker set, since the preview event that clears it never came. The next preview, without the handler, started and counted as usual."
     }
+  },
+  {
+    "name": "the editor's attribute commands check nothing",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "On a trigger and a unit in Eden, write attributes with set3DENAttribute using a right value, a value of the wrong type, an array of the wrong length, a value outside the attribute's list and a name no attribute has, and read each back with get3DENAttribute.",
+      "observed": "set3DENAttribute returned true for every write, the nonexistent name included, which then read back null. An array attribute given two numbers, one number or a string read back three uninitialized numbers. A text attribute given a number read back empty text. A boolean attribute given 1 or \"yes\" read back false. A word outside an attribute's list read back as that attribute's first value. The name the commands take is the attribute's data entry in the editor's configuration, or its property entry where it has no data entry, in any letter case. Two writes inside collect3DENHistory were one undo step."
+    }
+  },
+  {
+    "name": "what a trigger's attributes hold",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place an EmptyDetector in Eden and read and write its attributes.",
+      "observed": "size3 holds [a, b, height] and starts as [0,0,-1], where -1 is no height limit and a negative half-extent becomes 0; size2 reads null on a trigger. IsRectangle, repeatable, isServerOnly and interuptable are booleans, the last false for a countdown and true for a timeout. ActivationBy and TriggerType are words, taken in any case and read back in capitals; activationType is a number from 0 to 5, clamped, where 0 is present and 1 is not present. condition starts as \"this\"; condition, onActivation and onDeactivation hold any text, code that does not compile included. timeout holds [min, mid, max] in seconds. activationByOwner reads VEHICLE whatever is written until the trigger has an owner."
+    }
+  },
+  {
+    "name": "a trigger configured by script fires in a preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Configure triggers only through set3DENAttribute, save, and preview: one activated by the west side around a west unit, one by the east side in the same place, one by the west side 600 m from any unit, one with a countdown of 4 seconds, and one repeating trigger whose condition reads a mission variable that exec then toggles.",
+      "observed": "The west trigger around the unit ran its statement; the east one and the distant one did not. The countdown trigger ran its statement 4.39 s into the mission. The repeating trigger ran its activation statement twice and its deactivation statement once as the variable went true, false, true."
+    }
+  },
+  {
+    "name": "editor connections take any name and any pair of entities",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In Eden, call add3DENConnection, remove3DENConnection and get3DENConnections with the connection classes the editor defines, with a name it does not define, and with pairs of entity kinds a connection is not meant for.",
+      "observed": "The editor defines Group, Sync, RandomStart, TriggerOwner and WaypointActivation. add3DENConnection and remove3DENConnection return nothing. A name the editor does not define was stored and read back, and so was a trigger-owner connection between two units. get3DENConnections lists each connection from both ends as a name and an entity; a waypoint end is a group and an index, and its Eden ID works as an end when adding. A second owner on a trigger replaced the first, and a group can be an owner. Removing a connection that is not there did nothing. Each add and each remove raised the editor's count of unsaved changes by one."
+    }
+  },
+  {
+    "name": "a waypoint waits for its trigger and an owned trigger fires for its owner only",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Give a group two waypoints, tie the first to a trigger with WaypointActivation, and in a preview read the unit's position and currentWaypoint before and after exec makes the trigger's condition true. Give one trigger an owner standing in it and a twin an owner 200 m away with another unit of the same side standing in it.",
+      "observed": "The preview added a waypoint 0 at the group's start, so the editor's first waypoint was index 1. The unit stayed at waypoint 1 until the trigger's condition turned true, then moved 34 m toward waypoint 2 within seconds. The trigger whose owner stood in it fired. The twin did not fire while only the other unit stood in it."
+    }
+  },
+  {
+    "name": "the player and the playable units are two unit attributes",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Set ControlSP and ControlMP on units in Eden, read every unit's values back, save and preview.",
+      "observed": "Setting ControlSP on a second unit cleared it on the first, so one unit holds it. ControlMP is independent per unit. In the preview, player was the unit holding ControlSP, switchableUnits listed that unit and each unit holding ControlMP, and playableUnits was empty."
+    }
+  },
+  {
+    "name": "an object's init attribute runs in a preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Set a unit's init attribute to code that sets a mission variable from this, and another's to code that does not compile; save and preview.",
+      "observed": "The first unit's code ran with this as the unit. The editor accepted and held the code that does not compile."
+    }
+  },
+  {
+    "name": "mission attributes are written in sections and read back bare",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In Eden, write mission attributes with set3DENMissionAttributes and read them with get3DENMissionAttribute: date, time of day, overcast, fog, rain and their forecasts, an unknown section and an unknown name. Save and preview.",
+      "observed": "The sections are Intel, Scenario, Multiplayer, GarbageCollection and Preferences. set3DENMissionAttributes returns nothing, ignores an unknown section or name, and raised the count of unsaved changes once per attribute. get3DENMissionAttribute returns the value itself and null for an unknown name. In Intel, the date is [year, month, day], the time is hours as a number, overcast is a number from 0 to 1, fog is [value, decay, base] and held uninitialized numbers when given one number, and rain applies only while a separate boolean forces it. In the preview the date, daytime, overcast, overcast forecast, fog, fog parameters and rain all matched what was written."
+    }
+  },
+  {
+    "name": "a vehicle created with its crew keeps them; a unit moved into a seat in the editor does not stay",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Create a vehicle with create3DENEntity with its last argument false, and separately move an existing unit into another vehicle's driver seat with moveInDriver inside Eden. Save, preview, and read the saved file.",
+      "observed": "The vehicle created not-empty came with a driver as an Eden entity of its own, the save linked the two, and in the preview the driver was in the seat. The unit moved in by moveInDriver sat in the vehicle in the editor, but the save carried no link and in the preview the unit stood on foot. No connection class seats a unit."
+    }
+  },
+  {
+    "name": "a module keeps its own attributes on its class",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place a logic entity of a module class in Eden and read the attributes its own class defines.",
+      "observed": "A module's own attributes are defined on its class, apart from the attributes every logic entity has, and are addressed by their property entry, which can begin with a number sign. get3DENAttribute read one on a placed module."
+    }
+  },
+  {
+    "name": "everything written through the editor's commands survives a save and a reload",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "After writing trigger attributes, connections, the player and playable roles, an init, mission attributes, a crewed vehicle and a module attribute, save, stop the game, start it on the saved mission, and read each again.",
+      "observed": "Every value read back identical."
+    }
   }
 ]
