@@ -16,6 +16,7 @@ import (
 
 type createEdenCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used      *bool
 	kind      *string
 	groupID   *int
@@ -46,6 +47,7 @@ func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEde
 	command.positionM = must(ra.NewString("position-atl-m").
 		SetUsage("JSON triple [east,north,height above terrain], in meters.").Register(cmd))
 	command.bridgeFlags = registerBridgeFlags(cmd, cmdName, "10s")
+	command.workspaceFlags = registerWorkspaceFlags(cmd)
 	return command
 }
 
@@ -99,11 +101,23 @@ func finishEdenWrite(stdout, stderr io.Writer, name string, output any, evidence
 	return 0
 }
 
-func sendEdenWrite[Request, Reply any](ctx context.Context, d drive.Driver, op protocol.Operation, build func(protocol.Action) Request) (Reply, error) {
+// sendEdenWrite sends one write to Eden. With a workspace named, the write
+// carries that workspace's mission and load, so the addon refuses it if Eden
+// has opened anything else by the time it arrives.
+func sendEdenWrite[Request, Reply any](ctx context.Context, deps Dependencies, flags workspaceFlags, d drive.Driver,
+	op protocol.Operation, build func(protocol.Action) Request) (Reply, error) {
+	var none Reply
 	status, err := d.Status(ctx)
 	if err != nil {
-		var none Reply
 		return none, err
+	}
+	if *flags.workspace != "" {
+		mission, guarded, err := flags.hold(ctx, deps, d, status, false, op)
+		if err != nil {
+			return none, err
+		}
+		defer mission.Close()
+		d = guarded
 	}
 	return drive.Send[Request, Reply](ctx, d, status, op, build)
 }
@@ -124,13 +138,13 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	var reply protocol.EdenCreateReply
 	if c.groupID == nil {
 		asked.Kind = *c.kind
-		reply, err = sendEdenWrite[protocol.EdenPlaceRequest, protocol.EdenCreateReply](ctx, d, protocol.EdenPlace,
+		reply, err = sendEdenWrite[protocol.EdenPlaceRequest, protocol.EdenCreateReply](ctx, deps, c.workspaceFlags, d, protocol.EdenPlace,
 			func(action protocol.Action) protocol.EdenPlaceRequest {
 				return protocol.EdenPlaceRequest{Action: action, Kind: asked.Kind, ClassName: asked.ClassName, PositionATLM: asked.PositionATLM}
 			})
 	} else {
 		asked.Kind = "waypoint"
-		reply, err = sendEdenWrite[protocol.EdenAddWaypointRequest, protocol.EdenCreateReply](ctx, d, protocol.EdenAddWaypoint,
+		reply, err = sendEdenWrite[protocol.EdenAddWaypointRequest, protocol.EdenCreateReply](ctx, deps, c.workspaceFlags, d, protocol.EdenAddWaypoint,
 			func(action protocol.Action) protocol.EdenAddWaypointRequest {
 				return protocol.EdenAddWaypointRequest{Action: action, GroupID: *c.groupID, ClassName: asked.ClassName,
 					PositionATLM: asked.PositionATLM}
@@ -180,6 +194,7 @@ func edenAxisM(position protocol.Value, axis int) float64 {
 
 type deleteCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used     *bool
 	entityID *int
 }
@@ -189,7 +204,7 @@ func registerDelete(root *ra.Cmd, stdout io.Writer) deleteCommand {
 	return deleteCommand{
 		used:        must(root.RegisterCmd(cmd)),
 		entityID:    registerEdenID(cmd, "entity-id", "The Eden ID to delete. A group deletion may remove its members and route."),
-		bridgeFlags: registerBridgeFlags(cmd, "delete", "10s"),
+		bridgeFlags: registerBridgeFlags(cmd, "delete", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
 	}
 }
 
@@ -211,7 +226,7 @@ func (c deleteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps D
 	if !ok {
 		return exitUsage
 	}
-	reply, err := sendEdenWrite[protocol.EdenDeleteRequest, protocol.EdenDeleteReply](ctx, d, protocol.EdenDelete,
+	reply, err := sendEdenWrite[protocol.EdenDeleteRequest, protocol.EdenDeleteReply](ctx, deps, c.workspaceFlags, d, protocol.EdenDelete,
 		func(action protocol.Action) protocol.EdenDeleteRequest {
 			return protocol.EdenDeleteRequest{Action: action, EntityID: *c.entityID}
 		})
@@ -239,6 +254,7 @@ func (c deleteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps D
 
 type groupCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used    *bool
 	groupID *int
 	unitIDs *[]int
@@ -251,7 +267,7 @@ func registerGroup(root *ra.Cmd, stdout io.Writer) groupCommand {
 		groupID: registerEdenID(cmd, "group-id", "The destination group's Eden ID."),
 		unitIDs: must(ra.NewIntSlice("unit-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).SetVariadic(true).
 			SetUsage("One or more distinct unit Eden IDs.").Register(cmd)),
-		bridgeFlags: registerBridgeFlags(cmd, "group", "10s"),
+		bridgeFlags: registerBridgeFlags(cmd, "group", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
 	}
 }
 
@@ -263,7 +279,7 @@ func (c groupCommand) run(ctx context.Context, stdout, stderr io.Writer, deps De
 	if !ok {
 		return exitUsage
 	}
-	reply, err := sendEdenWrite[protocol.EdenGroupRequest, protocol.EdenGroupReply](ctx, d, protocol.EdenGroup,
+	reply, err := sendEdenWrite[protocol.EdenGroupRequest, protocol.EdenGroupReply](ctx, deps, c.workspaceFlags, d, protocol.EdenGroup,
 		func(action protocol.Action) protocol.EdenGroupRequest {
 			return protocol.EdenGroupRequest{Action: action, GroupID: *c.groupID, UnitIDs: *c.unitIDs}
 		})

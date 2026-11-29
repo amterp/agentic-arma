@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -234,6 +235,23 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	if name := eden.Entities[bridgetest.FixtureEntityID]["name"].Text; name != "alpha" {
 		t.Fatalf("a refused edit changed the name to %q", name)
 	}
+	entityWrites := [][]string{
+		{"place", "B_Soldier_F", "[4100,4100,0]"},
+		{"delete", "1"},
+		{"group", "2", "1"},
+		{"waypoint", "add", "0", "Move", "[4100,4150,0]"},
+	}
+	unchanged := func(when string, wantCode int, wantText string) {
+		t.Helper()
+		before := eden.Rows()
+		for _, write := range entityWrites {
+			diagnostic := run(wantCode, append(write, "--workspace", "lap")...)
+			if !strings.Contains(diagnostic, wantText) || !reflect.DeepEqual(eden.Rows(), before) {
+				t.Fatalf("%s %s: %s", write[0], when, diagnostic)
+			}
+		}
+	}
+	unchanged("against an addon without the guard", 3, "eden_state")
 	run(0, "edit", "1", "name", `"alpha"`)
 	host.bridge.Capabilities = nil
 
@@ -247,6 +265,7 @@ func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
 	if diagnostic := run(1, "save", "--workspace", "lap"); !strings.Contains(diagnostic, "not workspace") {
 		t.Fatalf("save while Eden has another mission open: %s", diagnostic)
 	}
+	unchanged("while Eden has another mission open", 1, "not workspace")
 }
 
 func sameFile(t *testing.T, a, b string) bool {

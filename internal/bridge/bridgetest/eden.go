@@ -47,6 +47,39 @@ func (e *Editor) row(id int) protocol.EdenEntity {
 		PositionATLM: e.Entities[id]["position"], GroupID: meta.groupID, Index: meta.index}
 }
 
+// Scene is every entity an Editor holds, as a mission file would keep it.
+type Scene struct {
+	entities map[int]map[string]protocol.Value
+	edges    map[int]edenEntity
+	nextID   int
+}
+
+// Scene copies what the editor holds, for a test's stand-in mission file.
+func (e *Editor) Scene() Scene {
+	scene := Scene{entities: make(map[int]map[string]protocol.Value), edges: maps.Clone(e.edges), nextID: e.nextID}
+	for id, attributes := range e.Entities {
+		scene.entities[id] = maps.Clone(attributes)
+	}
+	return scene
+}
+
+// SetScene replaces what the editor holds, as loading a mission file does.
+func (e *Editor) SetScene(scene Scene) {
+	// Copied again, so that one saved scene can be loaded more than once.
+	loaded := (&Editor{Entities: scene.entities, edges: scene.edges, nextID: scene.nextID}).Scene()
+	e.Entities, e.edges, e.nextID, e.undoDelete = loaded.entities, loaded.edges, loaded.nextID, nil
+}
+
+// Rows lists every entity in Eden ID order.
+func (e *Editor) Rows() []protocol.EdenEntity {
+	ids := slices.Sorted(maps.Keys(e.edges))
+	rows := make([]protocol.EdenEntity, len(ids))
+	for i, id := range ids {
+		rows[i] = e.row(id)
+	}
+	return rows
+}
+
 func (e *Editor) counts() map[string]int {
 	counts := make(map[string]int)
 	for _, kind := range protocol.EdenKinds {
@@ -172,6 +205,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			groupID = e.add("group", "", -1, -1, protocol.Value{Kind: "nil"})
 		}
 		id := e.add(kind, request.ClassName, groupID, -1, e.placePosition(position))
+		e.changeSerial++
 		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)},
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	case protocol.EdenAddWaypoint.Name:
@@ -185,8 +219,10 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			reject(protocol.UnknownEdenGroup)
 			return
 		}
-		className := strings.ToUpper(request.ClassName)
-		if className != "MOVE" {
+		// The game finds a class whatever its case and reports the
+		// config's spelling of it.
+		className := "Move"
+		if !strings.EqualFold(request.ClassName, className) {
 			reject(protocol.UnknownEdenClass)
 			return
 		}
@@ -197,6 +233,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			}
 		}
 		id := e.add("waypoint", className, request.GroupID, index, e.placePosition(position))
+		e.changeSerial += 2
 		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)},
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	case protocol.EdenDelete.Name:
@@ -219,6 +256,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 				e.undoDelete = nil
 			}
 			e.delete(request.EntityID)
+			e.changeSerial++
 		}
 		_, stillExists := e.edges[request.EntityID]
 		reply(protocol.EdenDeleteReply{Result: result, FoundBefore: found, FoundAfter: stillExists, Kind: meta.kind,
@@ -253,6 +291,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		for _, id := range sources {
 			e.deleteEmptyGroup(id)
 		}
+		e.changeSerial += 3
 		reply(protocol.EdenGroupReply{Result: result, Units: units, SourceGroup: e.groupRefs(sources),
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	}

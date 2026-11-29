@@ -66,7 +66,9 @@ func newEditor() Editor {
 		Entities: make(map[int]map[string]protocol.Value), edges: make(map[int]edenEntity)}
 	for i := range 4 {
 		groupID := eden.add("group", "", -1, -1, protocol.Value{Kind: "nil"})
-		eden.add("object", "B_Soldier_F", groupID, -1, edenPosition(4000+float32(i)*25, 4000, 0))
+		// A man loaded from a mission file at y 4000 and on the ground reads
+		// back like this in the game: the attribute is not the file's number.
+		eden.add("object", "B_Soldier_F", groupID, -1, edenPosition(4000+float32(i)*25, 3999.95, -0.00143909454345703125))
 	}
 	eden.Entities[FixtureEntityID]["skill"] = protocol.Number(0.5)
 	eden.Entities[FixtureEntityID]["rotation"] = edenPosition(0, 0, 0)

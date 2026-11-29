@@ -1103,11 +1103,11 @@
             ],
             [
               "n",
-              "4000.00000000000000000000"
+              "3999.94995117187500000000"
             ],
             [
               "n",
-              "0.00000000000000000000"
+              "-0.00143909454345703125"
             ]
           ]
         ]
@@ -1254,7 +1254,11 @@
       "fields": {
         "kind": "object",
         "class_name": "Logic",
-        "position_atl_m": [4200, 4201, 2]
+        "position_atl_m": [
+          4200,
+          4201,
+          2
+        ]
       },
       "want_outcome": "rejected",
       "want_message": "the class is unavailable for this Eden entity kind",
@@ -1477,7 +1481,7 @@
     }
   },
   {
-    "name": "placement reads back an Eden marker",
+    "name": "placement reads back an Eden marker at the height asked for",
     "wire": {
       "operation": "eden_place",
       "fields": {
@@ -1493,7 +1497,24 @@
       "own_mission": true,
       "want_fields": {
         "entities.0.kind": "marker",
-        "entities.0.class_name": "mil_dot"
+        "entities.0.class_name": "mil_dot",
+        "entities.0.position_atl_m": [
+          "a",
+          [
+            [
+              "n",
+              "4325.00000000000000000000"
+            ],
+            [
+              "n",
+              "4201.00000000000000000000"
+            ],
+            [
+              "n",
+              "2.00000000000000000000"
+            ]
+          ]
+        ]
       },
       "want_greater": [
         "counts_after.marker",
@@ -1682,7 +1703,7 @@
     }
   },
   {
-    "name": "waypoint creation immediately reads back the explicit waypoint",
+    "name": "waypoint creation reads back the waypoint with the class as the game spells it",
     "wire": {
       "operation": "eden_add_waypoint",
       "fields": {
@@ -1698,7 +1719,7 @@
       "own_mission": true,
       "want_fields": {
         "entities.0.kind": "waypoint",
-        "entities.0.class_name": "MOVE",
+        "entities.0.class_name": "Move",
         "entities.0.group_id": "0",
         "entities.0.position_atl_m": [
           "a",
@@ -1979,6 +2000,185 @@
       "want_outcome": "rejected",
       "want_message": "the editor is not in the state this request expected",
       "own_mission": true
+    }
+  },
+  {
+    "name": "eden_place expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "B_Soldier_F",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ],
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_delete expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_delete",
+      "fields": {
+        "entity_id": 7,
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_group expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_group",
+      "fields": {
+        "group_id": 0,
+        "unit_ids": [
+          7
+        ],
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_add_waypoint expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_add_waypoint",
+      "fields": {
+        "group_id": 0,
+        "class_name": "Move",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ],
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a placement counts as an editor change",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Land_HelipadEmpty_F",
+        "position_atl_m": [
+          4310,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "then": [
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_greater": [
+            "change_serial",
+            "clean_serial"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "a new waypoint counts as an editor change",
+    "wire": {
+      "operation": "eden_add_waypoint",
+      "fields": {
+        "group_id": 0,
+        "class_name": "Move",
+        "position_atl_m": [
+          4320,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "then": [
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_greater": [
+            "change_serial",
+            "clean_serial"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Eden holds a marker's height above sea level",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "On terrain 5 m above sea level, create a marker with create3DENEntity at heights 0 and 3 and read its position attribute.",
+      "observed": "The attribute's height was 5 and 8. Objects, triggers and logic created the same way read back 0 and 3, and getPosASL gave 5 and 8 for them. In a preview the markers stood at heights 0 and 3."
+    }
+  },
+  {
+    "name": "a unit loaded from a mission file reads back off its file position",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Open a mission whose soldier is at 4000, 4000 on the ground and read the unit's position attribute and getPosATL.",
+      "observed": "The attribute was [4000, 3999.95, -0.00143909] while getPosATL was [4000, 4000, 0]. A soldier created at [4010, 4010, 0] read back that attribute exactly, with getPosATL [4010, 4010.05, 0.00143909]."
+    }
+  },
+  {
+    "name": "Eden reports a waypoint's class as the config spells it",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Create waypoints with create3DENEntity using the types Move, MOVE and SAD, and one with a type that does not exist, and read each itemClass attribute.",
+      "observed": "itemClass was Move, Move and SeekAndDestroy. The type that does not exist created nothing and the waypoint count did not change. In a preview waypointType gave MOVE and SAD, and each group's route began with one more MOVE waypoint at its leader's position."
+    }
+  },
+  {
+    "name": "which Eden events the entity writes raise",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Count OnHistoryChange and the attribute events around one create3DENEntity of a soldier, one of a waypoint, one delete3DENEntities, one undo, and moving one unit into another group inside collect3DENHistory.",
+      "observed": "The count rose by 1 for the soldier, 2 for the waypoint, 1 for the delete, 1 for the undo and 3 for the regrouping. A rejected write did not change it."
+    }
+  },
+  {
+    "name": "Eden entity IDs on the frame of a create and a delete",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In one script, create a vehicle, read get3DENEntity of its ID, delete it, and read get3DENEntity of the ID again.",
+      "observed": "The ID resolved to the new vehicle at once. After the delete it resolved to -1 in the same script, while the object itself was not yet null. One undo brought the entity back under the same ID and in the same group."
+    }
+  },
+  {
+    "name": "the group a unit leaves",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place two soldiers, each in a group of its own, and move one into the other's group with set3DENAttribute inside collect3DENHistory.",
+      "observed": "The emptied group's ID stopped resolving and the group count fell by one. A soldier placed alone made one group; an empty vehicle made none."
+    }
+  },
+  {
+    "name": "what Eden raises when a preview ends",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Save a mission holding a two-unit group with one waypoint, start a preview, end it, and record every Eden event with its frame number.",
+      "observed": "On the frame OnMissionPreviewEnd fired, and after it, OnEntityParentChanged fired once for the waypoint and OnEditableEntityAdded fired for the entities. No OnHistoryChange or attribute event fired. Starting the preview had raised one OnHistoryChange between OnBeforeMissionPreview and OnMissionPreview."
     }
   }
 ]

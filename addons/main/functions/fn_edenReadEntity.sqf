@@ -22,6 +22,10 @@ switch (_kind) do {
     case "marker": {
         _name = _entity;
         _className = (_entity get3DENAttribute "itemClass") param [0, "", [""]];
+        // Eden holds a marker's height above sea level.
+        if (count _position == 3) then {
+            _position = ASLToATL _position;
+        };
     };
     case "waypoint": {
         _className = (_entity get3DENAttribute "itemClass") param [0, "", [""]];

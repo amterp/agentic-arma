@@ -68,7 +68,7 @@ class Cfg3DEN {
             onBeforeMissionPreview = "['before_preview'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); false";
             onMissionPreview = "['preview'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); ['preview'] call (uiNamespace getVariable 'aarma_fnc_register')";
             onMissionSave = "['save'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
-            onMissionPreviewEnd = "['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
+            onMissionPreviewEnd = "['preview_end'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); ['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
             // History changes alone miss undo and redo. Entities being added
             // and removed are left out: each such edit also raises one of
             // these, and the editor re-adds every entity after a preview.
@@ -77,7 +77,7 @@ class Cfg3DEN {
             onRedo = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
             onMissionAttributeChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
             onEntityAttributeChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
-            onEntityParentChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onEntityParentChanged = "['parent_change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
         };
     };
 };

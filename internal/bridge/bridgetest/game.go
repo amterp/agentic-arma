@@ -297,6 +297,7 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	result, answered := g.missionAnswer(request.Script)
 	if request.Script == `do3DENAction "Undo"; nil` && g.mode == protocol.Eden && g.Eden.undoDelete != nil {
 		g.Eden.undoDelete()
+		g.Eden.changeSerial++
 		result, answered = Result{Type: "nil"}, true
 	}
 	if !answered {
