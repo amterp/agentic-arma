@@ -3,8 +3,6 @@ package cli_test
 import (
 	"bytes"
 	"context"
-	"image"
-	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -85,11 +83,11 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		}
 		return bridgetest.EngineAnswer(script)
 	}
-	var encoded bytes.Buffer
-	if err := png.Encode(&encoded, image.NewGray(image.Rect(0, 0, 2, 2))); err != nil {
-		t.Fatal(err)
-	}
-	png := encoded.String()
+	// A fixed 2x2 gray PNG. An encoder's output size differs between Go
+	// versions, and the snapshots record the file's size.
+	const png = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02\b\x00\x00\x00\x00W\xddR\xf8" +
+		"\x00\x00\x00\x13IDATx\x9c\x00\x06\x00\xf9\xff\x02\x00\x00\x02\x00\x00\x03\x00\x00\x18\x00\x05\xe8\xca\xf11" +
+		"\x00\x00\x00\x00IEND\xaeB`\x82"
 	// Things that happen beside the command stop with the test.
 	besideCtx, stopBeside := context.WithCancel(t.Context())
 	var beside sync.WaitGroup
