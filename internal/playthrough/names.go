@@ -1,0 +1,58 @@
+// Package playthrough reads the recordings the addon makes of a played
+// mission and works out what happened in one. The addon sends engine values
+// as text and decides nothing; what a recording means is decided here.
+package playthrough
+
+import "github.com/amterp/agentic-arma/internal/playthrough/format"
+
+type (
+	Line     = format.Line
+	Event    = format.Event
+	Kind     = format.Kind
+	KindSpec = format.KindSpec
+)
+
+var Kinds = format.Kinds
+
+const (
+	FormatVersion        = format.FormatVersion
+	MaxLineBytes         = format.MaxLineBytes
+	MaxFileBytes         = format.MaxFileBytes
+	MaxStoreBytes        = format.MaxStoreBytes
+	MaxStoreFiles        = format.MaxStoreFiles
+	MinFileAccountBytes  = format.MinFileAccountBytes
+	FileSuffix           = format.FileSuffix
+	FeedbackEchoMark     = format.FeedbackEchoMark
+	PlayerPeriodS        = format.PlayerPeriodS
+	FastPeriodS          = format.FastPeriodS
+	SlowPeriodS          = format.SlowPeriodS
+	KilledEndType        = format.KilledEndType
+	CutFileLimit         = format.CutFileLimit
+	EntityUnit           = format.EntityUnit
+	EntityVehicle        = format.EntityVehicle
+	EntityGroup          = format.EntityGroup
+	EntityTrigger        = format.EntityTrigger
+	KindOpen             = format.KindOpen
+	KindEntity           = format.KindEntity
+	KindPlayer           = format.KindPlayer
+	KindUnits            = format.KindUnits
+	KindVehicles         = format.KindVehicles
+	KindGroups           = format.KindGroups
+	KindTasks            = format.KindTasks
+	KindTriggers         = format.KindTriggers
+	KindKill             = format.KindKill
+	KindGetIn            = format.KindGetIn
+	KindGetOut           = format.KindGetOut
+	KindEngine           = format.KindEngine
+	KindWaypoint         = format.KindWaypoint
+	KindCombatMode       = format.KindCombatMode
+	KindTaskCurrent      = format.KindTaskCurrent
+	KindChat             = format.KindChat
+	KindFeedback         = format.KindFeedback
+	KindScriptError      = format.KindScriptError
+	KindScriptErrorLimit = format.KindScriptErrorLimit
+	KindEnded            = format.KindEnded
+	KindMissionEnd       = format.KindMissionEnd
+	KindPlayerChanged    = format.KindPlayerChanged
+	KindClose            = format.KindClose
+)

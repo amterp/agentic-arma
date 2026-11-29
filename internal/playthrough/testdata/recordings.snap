@@ -1,0 +1,135 @@
+### TITLE ###
+a helicopter leaves without the player, and the timeline says who was aboard and how far he was
+### EVENTS ###
+{"k":"open","mission_name":"extraction","world":"Stratis","mission_dir":"c:\\missions\\extraction.stratis\\","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"g1","entity_kind":"group","name":"Alpha 1-1","side":"WEST"}
+{"k":"entity","id":"g2","entity_kind":"group","name":"Alpha 2-6","side":"WEST"}
+{"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Sgt. Player","side":"WEST","group_id":"g1"}
+{"k":"entity","id":"u2","entity_kind":"unit","class":"B_Soldier_F","name":"Cpl. Adams","side":"WEST","group_id":"g1"}
+{"k":"entity","id":"u3","entity_kind":"unit","class":"B_Helipilot_F","name":"Lt. Green","side":"WEST","group_id":"g2"}
+{"k":"entity","id":"h1","entity_kind":"vehicle","class":"B_Heli_Light_01_F","var_name":"extract_heli"}
+{"k":"entity","id":"t1","entity_kind":"trigger","var_name":"extract_ready","text":"extraction is ready"}
+{"k":"player","sim_s":"170.000","pos_asl":["3612.4","5891.0","12.1"],"dir":"90","damage":"0.00","acc_time":"1","fps":"60"}
+{"k":"vehicles","sim_s":"170.000","rows":[["h1","3500.0","5800.0","10.0","0.0","true","false","0","1","0.00"]]}
+{"k":"units","sim_s":"170.000","rows":[["p1","3612.4","5891.0","12.1","90","","true","0.00"],["u2","3510.0","5805.0","10.0","0","","true","0.00"],["u3","3500.0","5800.0","10.0","0","h1","true","0.00"]]}
+{"k":"groups","sim_s":"170.000","rows":[["g1","p1","AWARE","YELLOW","0","2"],["g2","u3","SAFE","YELLOW","1","1"]]}
+{"k":"triggers","sim_s":"170.000","rows":[["t1","false"]]}
+{"k":"tasks","sim_s":"170.000","rows":[["Task lz (id 0)","Reach the landing zone","Assigned","3500.0,5800.0,10.0"]]}
+{"k":"triggers","sim_s":"172.000","rows":[["t1","true"]]}
+{"k":"tasks","sim_s":"174.000","rows":[["Task lz (id 0)","Reach the landing zone","Succeeded","3500.0,5800.0,10.0"]]}
+{"k":"get_in","sim_s":"176.200","vehicle_id":"h1","unit_id":"u2","role":"cargo"}
+{"k":"engine","sim_s":"178.000","vehicle_id":"h1","on":"true"}
+{"k":"waypoint","sim_s":"184.600","group_id":"g2","waypoint_index":"2"}
+{"k":"units","sim_s":"185.000","rows":[["p1","3612.4","5891.0","12.1","90","","true","0.12"],["u2","3500.0","5800.0","10.0","0","h1","true","0.00"],["u3","3500.0","5800.0","10.0","0","h1","true","0.00"]]}
+{"k":"groups","sim_s":"185.000","rows":[["g1","p1","COMBAT","YELLOW","0","2"],["g2","u3","SAFE","YELLOW","2","1"]]}
+{"k":"player","sim_s":"186.000","pos_asl":["3612.4","5891.0","12.1"],"dir":"90","damage":"0.00","acc_time":"1","fps":"60"}
+{"k":"vehicles","sim_s":"186.000","rows":[["h1","3500.0","5800.0","10.5","0.5","false","true","3","2","0.00"]]}
+{"k":"player","sim_s":"187.000","pos_asl":["3612.4","5891.0","12.1"],"dir":"90","damage":"0.12","acc_time":"1","fps":"58"}
+{"k":"vehicles","sim_s":"188.000","rows":[["h1","3500.0","5810.0","35.0","25.0","false","true","60","2","0.00"]]}
+{"k":"script_error","sim_s":"214.700","message":"Undefined variable in expression: _lz","file":"scripts\\extract.sqf","line":"31"}
+{"k":"chat","sim_s":"230.000","channel":"1","from":"Alpha 2-6 (Lt. Green)","unit_id":"u3","text":"Lifting off.","typed":"false"}
+{"k":"feedback","sim_s":"251.300","text":"the helicopter took off without me a minute ago"}
+{"k":"chat","sim_s":"251.300","channel":"16","text":"[4:11] feedback noted: the helicopter took off without me a minute ago","typed":"false"}
+### TIMELINE ###
+{"index":1,"at_sim_s":170,"between_sim_s":[168,170],"kind":"task_state","derived":true,"task":"Reach the landing zone","state":"Assigned"}
+{"index":2,"at_sim_s":172,"between_sim_s":[170,172],"kind":"trigger_activated","derived":true,"trigger":"extract_ready"}
+{"index":3,"at_sim_s":174,"between_sim_s":[172,174],"kind":"task_state","derived":true,"task":"Reach the landing zone","state":"Succeeded"}
+{"index":4,"at_sim_s":176.2,"kind":"get_in","unit":"Cpl. Adams, Alpha 1-1 (B_Soldier_F)","vehicle":"extract_heli (B_Heli_Light_01_F)","role":"cargo"}
+{"index":5,"at_sim_s":178,"kind":"engine","vehicle":"extract_heli (B_Heli_Light_01_F)","on":true}
+{"index":6,"at_sim_s":184.6,"kind":"waypoint","group":"Alpha 2-6","waypoint_index":2}
+{"index":7,"at_sim_s":185,"between_sim_s":[180,185],"kind":"behaviour","derived":true,"group":"Alpha 1-1","behaviour":"COMBAT"}
+{"index":8,"at_sim_s":187,"between_sim_s":[186,187],"kind":"player_damaged","derived":true,"damage_from":0,"damage_to":0.12}
+{"index":9,"at_sim_s":188,"between_sim_s":[186,188],"kind":"airborne","derived":true,"vehicle":"extract_heli (B_Heli_Light_01_F)","crew_count":2,"player_aboard":false,"player_distance_m":139}
+{"index":10,"at_sim_s":214.7,"kind":"script_error","message":"Undefined variable in expression: _lz","file":"scripts\\extract.sqf","line":"31"}
+{"index":11,"at_sim_s":230,"kind":"chat","text":"Lifting off.","from":"Alpha 2-6 (Lt. Green)","channel":"1"}
+{"index":12,"at_sim_s":251.3,"kind":"feedback","text":"the helicopter took off without me a minute ago"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 4:11 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+the player dies and the mission is then failed: the death is not the ending, the failure is
+### EVENTS ###
+{"k":"open","mission_name":"lastStand","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Player"}
+{"k":"entity","id":"e1","entity_kind":"unit","class":"O_Soldier_F","var_name":"sniper"}
+{"k":"kill","sim_s":"40.100","killed_id":"p1","killer_id":"e1","instigator_id":"e1"}
+{"k":"mission_end","sim_s":"41.000","ending":"KILLED","failed":"false"}
+{"k":"mission_end","sim_s":"44.000","ending":"PlayerDied","failed":"true"}
+### TIMELINE ###
+{"index":1,"at_sim_s":40.1,"kind":"kill","unit":"Player (B_Soldier_F)","killer":"sniper (O_Soldier_F)","instigator":"sniper (O_Soldier_F)"}
+{"index":2,"at_sim_s":41,"kind":"mission_end","ending":"KILLED","failed":false}
+{"index":3,"at_sim_s":44,"kind":"mission_end","ending":"PlayerDied","failed":true}
+### ENDING ###
+{"state":"loss","name":"PlayerDied","at_sim_s":44,"between_sim_s":[43,44],"player_killed":true}
+
+### TITLE ###
+a mission that completes is a win at the moment of the engine's event, whatever the engine reports afterwards
+### EVENTS ###
+{"k":"open","mission_name":"convoy","world":"VR","in_preview":"false","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"ended","sim_s":"212.600","ending":"ConvoySaved"}
+{"k":"mission_end","sim_s":"213.000","ending":"ConvoySaved","failed":"false"}
+{"k":"close","sim_s":"213.100"}
+### TIMELINE ###
+{"index":1,"at_sim_s":212.6,"kind":"ended","ending":"ConvoySaved"}
+{"index":2,"at_sim_s":213,"kind":"mission_end","ending":"ConvoySaved","failed":false}
+### ENDING ###
+{"state":"win","name":"ConvoySaved","at_sim_s":212.6}
+
+### TITLE ###
+a mission left with no ending says where it was left
+### EVENTS ###
+{"k":"open","mission_name":"convoy","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"player","sim_s":"75.000","pos_asl":["1","2","3"],"dir":"0","damage":"0"}
+{"k":"close","sim_s":"75.400"}
+### ENDING ###
+{"state":"none","detail":"the mission was left at 1:15 with no ending"}
+
+### TITLE ###
+an error raised before the recording opened is written after it, names an entity described later, and sorts to its own time
+### EVENTS ###
+{"k":"open","mission_name":"early","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"script_error","sim_s":"0.000","message":"Error Missing ;","file":"init.sqf","line":"3"}
+{"k":"kill","sim_s":"0.000","killed_id":"u9","killer_id":"","instigator_id":""}
+{"k":"entity","id":"u9","entity_kind":"unit","class":"C_man_1","var_name":"hostage"}
+{"k":"script_error_limit","sim_s":"9.000"}
+### TIMELINE ###
+{"index":1,"at_sim_s":0,"kind":"script_error","message":"Error Missing ;","file":"init.sqf","line":"3"}
+{"index":2,"at_sim_s":0,"kind":"kill","unit":"hostage (C_man_1)"}
+{"index":3,"at_sim_s":9,"kind":"script_error_limit"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:09 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
+lines the reader cannot use are reported and the rest is still read
+### RAW ###
+{"n":0,"wall_unix_ms":1764432913000,"format":1,"pid":1,"extension":"aarma test","generation":"g","e":{"k":"open","mission_name":"m","world":"VR","in_preview":"true","player_id":"p1","utc":"x"}}
+{"n":1,"wall_unix_ms":1764432914000,"e":{"k":"feedback","sim_s":"1.000","text":"first"}}
+{"n":5,"wall_unix_ms":1764432915000,"dropped":3,"e":{"k":"feedback","sim_s":"2.000","text":"after three dropped lines"}}
+not json
+{"n":6,"wall_unix_ms":1764432916000,"e":{"k":"units","sim_s":"3.000","rows":[["too","short"]]}}
+{"n":7,"wall_unix_ms":1764432917000,"e":{"k":"kill"}}
+{"n":8,"wall_unix_ms":1764432918000,"e":{"k":"weather","sim_s":"4.000","rain":"0.5"}}
+{"n":9,"wall_unix_ms":1764432919000,"cut":"file_limit"}
+{"n":10,"wall_unix_ms":17644329
+### TIMELINE ###
+{"index":1,"at_sim_s":1,"kind":"feedback","text":"first"}
+{"index":2,"at_sim_s":2,"kind":"feedback","text":"after three dropped lines"}
+{"index":3,"at_sim_s":4,"kind":"unknown:weather"}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:04 with no close: the game was closed, the mission aborted, or it is still running"}
+### PROBLEMS ###
+{"missing_lines":3,"dropped":3,"cut":"file_limit","incomplete_last_line":true,"bad_lines":[{"line":4,"reason":"the line is not a JSON object"},{"line":5,"reason":"a units row has 2 cells, not 8"},{"line":6,"reason":"a kill event has no sim_s"}],"unknown_kinds":["weather"]}
+
+### TITLE ###
+a recording of a newer format is refused by its version
+### RAW ###
+{"n":0,"wall_unix_ms":1764432913000,"format":2,"pid":1,"e":{"k":"open"}}
+### ERROR ###
+the recording has format 2 and this aarma reads format 1. Read it with the aarma version that matches the addon that recorded it
+
+### TITLE ###
+a file that is not a recording is refused
+### RAW ###
+{"hello":"world"}
+### ERROR ###
+the file does not begin with a playthrough recording's first line

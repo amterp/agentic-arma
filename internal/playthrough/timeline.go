@@ -1,0 +1,524 @@
+package playthrough
+
+import (
+	"fmt"
+	"math"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Entity is an object, group or trigger the recording describes once.
+type Entity struct {
+	ID      string
+	Kind    string
+	Class   string
+	VarName string
+	Name    string
+	Side    string
+	GroupID string
+}
+
+// TimelineEvent is one thing that happened, recorded by a handler in the game
+// or derived here from two samples. A derived event says so and names the two
+// mission times it lies between; AtSimS is then the later one.
+type TimelineEvent struct {
+	Index       int         `json:"index"`
+	AtSimS      float64     `json:"at_sim_s"`
+	BetweenSimS *[2]float64 `json:"between_sim_s,omitempty"`
+	Kind        string      `json:"kind"`
+	Derived     bool        `json:"derived,omitempty"`
+
+	Unit       string `json:"unit,omitempty"`
+	Vehicle    string `json:"vehicle,omitempty"`
+	Group      string `json:"group,omitempty"`
+	Trigger    string `json:"trigger,omitempty"`
+	Task       string `json:"task,omitempty"`
+	Killer     string `json:"killer,omitempty"`
+	Instigator string `json:"instigator,omitempty"`
+
+	Role          string   `json:"role,omitempty"`
+	State         string   `json:"state,omitempty"`
+	Mode          string   `json:"mode,omitempty"`
+	Behaviour     string   `json:"behaviour,omitempty"`
+	WaypointIndex *int     `json:"waypoint_index,omitempty"`
+	On            *bool    `json:"on,omitempty"`
+	Text          string   `json:"text,omitempty"`
+	From          string   `json:"from,omitempty"`
+	Channel       string   `json:"channel,omitempty"`
+	Message       string   `json:"message,omitempty"`
+	File          string   `json:"file,omitempty"`
+	Line          string   `json:"line,omitempty"`
+	Ending        string   `json:"ending,omitempty"`
+	Failed        *bool    `json:"failed,omitempty"`
+	DamageFrom    *float64 `json:"damage_from,omitempty"`
+	DamageTo      *float64 `json:"damage_to,omitempty"`
+
+	CrewCount       *int     `json:"crew_count,omitempty"`
+	PlayerAboard    *bool    `json:"player_aboard,omitempty"`
+	PlayerDistanceM *float64 `json:"player_distance_m,omitempty"`
+
+	WallUnixMs int64 `json:"-"`
+	// entityIDs are the entities the event is about, for filtering.
+	entityIDs []string
+}
+
+// PlayerSample is the player's state at one mission second.
+type PlayerSample struct {
+	SimS       float64
+	WallUnixMs int64
+	PosASL     [3]float64
+	VehicleID  string
+	Damage     float64
+	FPS        float64
+}
+
+// Ending says how the mission ended, by the rules the scenario tests use: the
+// engine's Ended event is a completed mission, a win; its missionEnd account
+// with the failed flag is a loss; the player's death alone is not an ending.
+type Ending struct {
+	State        string      `json:"state"` // win, loss or none
+	Name         string      `json:"name,omitempty"`
+	AtSimS       *float64    `json:"at_sim_s,omitempty"`
+	BetweenSimS  *[2]float64 `json:"between_sim_s,omitempty"`
+	PlayerKilled bool        `json:"player_killed,omitempty"`
+	Detail       string      `json:"detail,omitempty"`
+}
+
+// Timeline is a recording worked out: who was there and what happened.
+type Timeline struct {
+	Entities    map[string]Entity
+	Events      []TimelineEvent
+	Player      []PlayerSample
+	Ending      Ending
+	FirstWallMs int64
+	LastWallMs  int64
+	LastSimS    float64
+	Closed      bool
+	// ScriptErrorsCut is set when the addon stopped recording script errors
+	// at its limit, so the count is a lower bound.
+	ScriptErrorsCut bool
+}
+
+type vehicleState struct {
+	simS     float64
+	onGround bool
+	crew     int
+}
+
+type unitState struct {
+	simS      float64
+	vehicleID string
+	damage    float64
+}
+
+type lastLine struct {
+	simS   float64
+	values map[string]string
+	seen   bool
+}
+
+type builder struct {
+	t         *Timeline
+	playerID  string
+	vehicles  map[string]vehicleState
+	units     map[string]unitState
+	behaviour lastLine
+	tasks     lastLine
+	taskTitle map[string]string
+	triggers  lastLine
+	// boarded holds the last mission time a handler recorded a unit getting
+	// in or out, so the same change is not derived again from samples.
+	boarded     map[string]float64
+	missionEnd  float64
+	hasEnded    bool
+	lossBetween *[2]float64
+}
+
+// Build works a recording out into a timeline.
+func Build(rec *Recording) *Timeline {
+	b := &builder{
+		t:         &Timeline{Entities: map[string]Entity{}, Ending: Ending{State: "none"}, FirstWallMs: rec.Header.WallUnixMs, LastWallMs: rec.Header.WallUnixMs},
+		playerID:  rec.Open.PlayerID,
+		vehicles:  map[string]vehicleState{},
+		units:     map[string]unitState{},
+		taskTitle: map[string]string{},
+		boarded:   map[string]float64{},
+	}
+	// An event can name an entity whose own line comes later, when the addon
+	// held the event until the recording opened.
+	for _, record := range rec.Records {
+		if event := record.Event; event.K == KindEntity && !record.UnknownKind {
+			b.t.Entities[event.ID] = Entity{ID: event.ID, Kind: event.EntityKind, Class: event.Class, VarName: event.VarName,
+				Name: firstNonEmpty(event.Name, event.Text), Side: event.Side, GroupID: event.GroupID}
+		}
+	}
+	for _, record := range rec.Records {
+		b.add(record)
+	}
+	sort.SliceStable(b.t.Events, func(i, j int) bool { return b.t.Events[i].AtSimS < b.t.Events[j].AtSimS })
+	for i := range b.t.Events {
+		b.t.Events[i].Index = i + 1
+	}
+	b.finishEnding()
+	return b.t
+}
+
+func (b *builder) add(record Record) {
+	event := record.Event
+	simS, _ := number(event.SimS)
+	if record.WallUnixMs > b.t.LastWallMs {
+		b.t.LastWallMs = record.WallUnixMs
+	}
+	if simS > b.t.LastSimS {
+		b.t.LastSimS = simS
+	}
+	out := TimelineEvent{AtSimS: simS, Kind: string(event.K), WallUnixMs: record.WallUnixMs}
+	if record.UnknownKind {
+		out.Kind = "unknown:" + string(event.K)
+		b.emit(out)
+		return
+	}
+	switch event.K {
+	case KindPlayer:
+		b.player(event, simS, record.WallUnixMs)
+	case KindUnits:
+		b.unitRows(event, simS)
+	case KindVehicles:
+		b.vehicleRows(event, simS)
+	case KindGroups:
+		b.changes(&b.behaviour, event, simS, SlowPeriodS, 0, 2, func(id, was, now string, between [2]float64) {
+			if was == "" {
+				return
+			}
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "behaviour", Derived: true,
+				Group: b.label(id), Behaviour: now, entityIDs: []string{id}})
+		})
+	case KindTasks:
+		for _, row := range event.Rows {
+			b.taskTitle[row[0]] = firstNonEmpty(row[1], row[0])
+		}
+		b.changes(&b.tasks, event, simS, FastPeriodS, 0, 2, func(id, was, now string, between [2]float64) {
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "task_state", Derived: true,
+				Task: b.taskTitle[id], State: now})
+		})
+	case KindTriggers:
+		b.changes(&b.triggers, event, simS, FastPeriodS, 0, 1, func(id, was, now string, between [2]float64) {
+			kind := "trigger_deactivated"
+			if now == "true" {
+				kind = "trigger_activated"
+			} else if was == "" {
+				return
+			}
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: kind, Derived: true,
+				Trigger: b.label(id), entityIDs: []string{id}})
+		})
+	case KindKill:
+		out.Unit, out.Killer, out.Instigator = b.label(event.KilledID), b.label(event.KillerID), b.label(event.InstigatorID)
+		out.entityIDs = []string{event.KilledID, event.KillerID, event.InstigatorID}
+		b.emit(out)
+	case KindGetIn, KindGetOut:
+		out.Unit, out.Vehicle, out.Role = b.label(event.UnitID), b.label(event.VehicleID), event.Role
+		out.entityIDs = []string{event.UnitID, event.VehicleID}
+		b.boarded[event.UnitID] = simS
+		b.emit(out)
+	case KindEngine:
+		on := event.On == "true"
+		out.Vehicle, out.On, out.entityIDs = b.label(event.VehicleID), &on, []string{event.VehicleID}
+		b.emit(out)
+	case KindWaypoint:
+		out.Group, out.entityIDs = b.label(event.GroupID), []string{event.GroupID}
+		if index, err := strconv.Atoi(event.WaypointIndex); err == nil {
+			out.WaypointIndex = &index
+		}
+		b.emit(out)
+	case KindCombatMode:
+		out.Group, out.Mode, out.entityIDs = b.label(event.GroupID), event.Mode, []string{event.GroupID}
+		b.emit(out)
+	case KindTaskCurrent:
+		out.Task = firstNonEmpty(b.taskTitle[event.TaskID], event.TaskID)
+		b.emit(out)
+	case KindChat:
+		// The addon echoes accepted feedback into the chat so the player
+		// sees it was taken. The feedback event already holds it.
+		if strings.Contains(event.Text, FeedbackEchoMark) {
+			return
+		}
+		out.Text, out.From, out.Channel = event.Text, event.From, event.Channel
+		out.entityIDs = []string{event.UnitID}
+		b.emit(out)
+	case KindFeedback:
+		out.Text = event.Text
+		b.emit(out)
+	case KindScriptError:
+		out.Message, out.File, out.Line = event.Message, event.File, event.Line
+		b.emit(out)
+	case KindScriptErrorLimit:
+		b.t.ScriptErrorsCut = true
+		b.emit(out)
+	case KindEnded:
+		out.Ending = event.Ending
+		if !b.hasEnded {
+			b.hasEnded = true
+			at := simS
+			b.t.Ending = Ending{State: "win", Name: event.Ending, AtSimS: &at, PlayerKilled: b.t.Ending.PlayerKilled}
+		}
+		b.emit(out)
+	case KindMissionEnd:
+		failed := event.Failed == "true"
+		out.Ending, out.Failed = event.Ending, &failed
+		between := [2]float64{math.Max(b.missionEnd, simS-PlayerPeriodS), simS}
+		b.missionEnd = simS
+		switch {
+		case failed && !b.hasEnded && b.t.Ending.State != "loss":
+			at := simS
+			b.t.Ending = Ending{State: "loss", Name: event.Ending, AtSimS: &at, BetweenSimS: &between, PlayerKilled: b.t.Ending.PlayerKilled}
+		case event.Ending == KilledEndType:
+			b.t.Ending.PlayerKilled = true
+		}
+		b.emit(out)
+	case KindPlayerChanged:
+		b.playerID = event.PlayerID
+		out.Unit, out.entityIDs = b.label(event.PlayerID), []string{event.PlayerID}
+		b.emit(out)
+	case KindClose:
+		b.t.Closed = true
+	}
+}
+
+func (b *builder) emit(event TimelineEvent) {
+	b.t.Events = append(b.t.Events, event)
+}
+
+func (b *builder) player(event Event, simS float64, wallMs int64) {
+	sample := PlayerSample{SimS: simS, WallUnixMs: wallMs, VehicleID: event.VehicleID}
+	for i := 0; i < 3 && i < len(event.PosASL); i++ {
+		sample.PosASL[i], _ = number(event.PosASL[i])
+	}
+	sample.Damage, _ = number(event.Damage)
+	sample.FPS, _ = number(event.FPS)
+	if n := len(b.t.Player); n > 0 {
+		if prev := b.t.Player[n-1]; sample.Damage >= prev.Damage+0.01 {
+			between := [2]float64{prev.SimS, simS}
+			from, to := prev.Damage, sample.Damage
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "player_damaged", Derived: true,
+				DamageFrom: &from, DamageTo: &to, entityIDs: []string{b.playerID}})
+		}
+	}
+	b.t.Player = append(b.t.Player, sample)
+}
+
+func (b *builder) unitRows(event Event, simS float64) {
+	for _, row := range event.Rows {
+		id, vehicleID := row[0], row[5]
+		damage, _ := number(row[7])
+		prev, seen := b.units[id]
+		b.units[id] = unitState{simS: simS, vehicleID: vehicleID, damage: damage}
+		if !seen || id == b.playerID {
+			continue
+		}
+		between := [2]float64{prev.simS, simS}
+		if damage >= prev.damage+0.05 {
+			from, to := prev.damage, damage
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "damaged", Derived: true,
+				Unit: b.label(id), DamageFrom: &from, DamageTo: &to, entityIDs: []string{id}})
+		}
+		if recorded, ok := b.boarded[id]; vehicleID != prev.vehicleID && !(ok && recorded > prev.simS) {
+			kind, vehicle := "boarded", vehicleID
+			if vehicleID == "" {
+				kind, vehicle = "dismounted", prev.vehicleID
+			}
+			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: kind, Derived: true,
+				Unit: b.label(id), Vehicle: b.label(vehicle), entityIDs: []string{id, vehicle}})
+		}
+	}
+}
+
+func (b *builder) vehicleRows(event Event, simS float64) {
+	for _, row := range event.Rows {
+		id := row[0]
+		onGround := row[5] == "true"
+		crew, _ := strconv.Atoi(row[8])
+		prev, seen := b.vehicles[id]
+		b.vehicles[id] = vehicleState{simS: simS, onGround: onGround, crew: crew}
+		if !seen || prev.onGround == onGround {
+			continue
+		}
+		height, _ := number(row[4])
+		// A wheel leaving the ground on a bump is not a takeoff.
+		if !onGround && height < 2 {
+			b.vehicles[id] = vehicleState{simS: simS, onGround: true, crew: crew}
+			continue
+		}
+		between := [2]float64{prev.simS, simS}
+		out := TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "landed", Derived: true,
+			Vehicle: b.label(id), CrewCount: &crew, entityIDs: []string{id}}
+		if !onGround {
+			out.Kind = "airborne"
+		}
+		if sample, ok := b.t.PlayerAt(simS); ok {
+			aboard := sample.VehicleID == id
+			out.PlayerAboard = &aboard
+			if !aboard {
+				x, _ := number(row[1])
+				y, _ := number(row[2])
+				distance := math.Round(math.Hypot(x-sample.PosASL[0], y-sample.PosASL[1]))
+				out.PlayerDistanceM = &distance
+			}
+		}
+		b.emit(out)
+	}
+}
+
+// changes compares a line of a kind written only when changed with the last
+// one of that kind, and reports each row whose value differs. A row seen for
+// the first time is reported with an empty earlier value.
+func (b *builder) changes(last *lastLine, event Event, simS float64, periodS float64, keyColumn, valueColumn int,
+	report func(id, was, now string, between [2]float64)) {
+	if last.seen && last.simS == simS {
+		// A snapshot too long for one line continues on the next.
+		for _, row := range event.Rows {
+			b.changed(last, row[keyColumn], row[valueColumn], [2]float64{math.Max(0, simS-periodS), simS}, report)
+		}
+		return
+	}
+	between := [2]float64{math.Max(last.simS, simS-periodS), simS}
+	if !last.seen {
+		between[0] = math.Max(0, simS-periodS)
+		last.values = map[string]string{}
+	}
+	last.seen, last.simS = true, simS
+	for _, row := range event.Rows {
+		b.changed(last, row[keyColumn], row[valueColumn], between, report)
+	}
+}
+
+func (b *builder) changed(last *lastLine, id, now string, between [2]float64, report func(id, was, now string, between [2]float64)) {
+	was, seen := last.values[id]
+	last.values[id] = now
+	if !seen {
+		report(id, "", now, between)
+	} else if was != now {
+		report(id, was, now, between)
+	}
+}
+
+func (b *builder) finishEnding() {
+	ending := &b.t.Ending
+	if ending.State != "none" {
+		return
+	}
+	switch {
+	case b.t.Closed:
+		ending.Detail = fmt.Sprintf("the mission was left at %s with no ending", Clock(b.t.LastSimS))
+	default:
+		ending.Detail = fmt.Sprintf("the lines stop at %s with no close: the game was closed, the mission aborted, or it is still running", Clock(b.t.LastSimS))
+	}
+}
+
+// label names an entity by the most useful name the recording gives: its
+// variable name, else a unit's name with its group, else its class.
+func (b *builder) label(id string) string {
+	return Label(b.t.Entities, id)
+}
+
+// Label names an entity for a reader.
+func Label(entities map[string]Entity, id string) string {
+	if id == "" {
+		return ""
+	}
+	entity, ok := entities[id]
+	if !ok {
+		return "unknown entity " + id
+	}
+	switch entity.Kind {
+	case EntityGroup:
+		return firstNonEmpty(entity.Name, "group "+id)
+	case EntityTrigger:
+		return firstNonEmpty(entity.VarName, entity.Name, "trigger "+id)
+	}
+	name := entity.VarName
+	if name == "" && entity.Kind == EntityUnit && entity.Name != "" {
+		name = entity.Name
+		if group, ok := entities[entity.GroupID]; ok && group.Name != "" {
+			name += ", " + group.Name
+		}
+	}
+	if name == "" {
+		return entity.Class + " " + id
+	}
+	return name + " (" + entity.Class + ")"
+}
+
+// PlayerAt returns the player's last sample at or before a mission time.
+func (t *Timeline) PlayerAt(simS float64) (PlayerSample, bool) {
+	i := sort.Search(len(t.Player), func(i int) bool { return t.Player[i].SimS > simS })
+	if i == 0 {
+		return PlayerSample{}, false
+	}
+	return t.Player[i-1], true
+}
+
+// Between returns the events from one mission time to another, both included.
+func (t *Timeline) Between(fromSimS, toSimS float64) []TimelineEvent {
+	var out []TimelineEvent
+	for _, event := range t.Events {
+		if event.AtSimS >= fromSimS && event.AtSimS <= toSimS {
+			out = append(out, event)
+		}
+	}
+	return out
+}
+
+// About reports whether an event is about an entity whose label or ID
+// contains the text, whatever its case.
+func (t *Timeline) About(event TimelineEvent, text string) bool {
+	text = strings.ToLower(text)
+	for _, id := range event.entityIDs {
+		if id == "" {
+			continue
+		}
+		if strings.Contains(strings.ToLower(id), text) || strings.Contains(strings.ToLower(Label(t.Entities, id)), text) {
+			return true
+		}
+	}
+	return false
+}
+
+// Count returns how many events of a kind the timeline holds.
+func (t *Timeline) Count(kind string) int {
+	return len(slices.DeleteFunc(slices.Clone(t.Events), func(event TimelineEvent) bool { return event.Kind != kind }))
+}
+
+// WallTime writes the extension's clock for a line as UTC.
+func WallTime(unixMs int64) string {
+	if unixMs == 0 {
+		return ""
+	}
+	return time.UnixMilli(unixMs).UTC().Format("2006-01-02T15:04:05Z")
+}
+
+// Clock writes a mission time as minutes and seconds, as a player reads it.
+func Clock(simS float64) string {
+	whole := int(simS)
+	return fmt.Sprintf("%d:%02d", whole/60, whole%60)
+}
+
+func number(text string) (float64, bool) {
+	value, err := strconv.ParseFloat(text, 64)
+	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+		return 0, false
+	}
+	return value, true
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if value != "" {
+			return value
+		}
+	}
+	return ""
+}
