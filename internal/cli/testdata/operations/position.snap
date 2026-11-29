@@ -1,0 +1,32 @@
+### TITLE ###
+a height the engine rounds by a float step is the position asked for, in place, waypoint add and edit
+### SCENE ###
+placed-height-rounds
+### RUN place B_Soldier_F [4310,3900,25] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"B_Soldier_F","position_atl_m":[4310,3900,25]},"created_id":9,"held":{"entity_id":9,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4310,3900,24.999985],"group_id":8},"position_delta_m":[0,0,-0.0000152587890625],"notes":["The height held differs from the one asked by a rounding step of the engine's 32-bit floats, under a millimeter. That is the same position."]}
+### RUN waypoint add 0 MOVE [4310,3900,25] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":1},"asked":{"kind":"waypoint","class_name":"MOVE","position_atl_m":[4310,3900,25],"group_id":0},"created_id":10,"held":{"entity_id":10,"kind":"waypoint","layer_id":-1,"name":"","class_name":"Move","position_atl_m":[4310,3900,24.999985],"group_id":0,"index":0},"position_delta_m":[0,0,-0.0000152587890625],"notes":["The height held differs from the one asked by a rounding step of the engine's 32-bit floats, under a millimeter. That is the same position."]}
+### RUN edit 1 position [4310,3900,25] ###
+### STDOUT ###
+{"entity_id":1,"attribute":"position","asked":[4310,3900,25],"received":[4310,3900,25],"held":[4310,3900,24.999985],"found":true,"accepted":true,"match":true,"notes":["The height held differs from the one asked by a rounding step of the engine's 32-bit floats, under a millimeter. That is the same position."]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+a height the engine changes by more is still a mismatch
+### SCENE ###
+placed-position-changes
+### RUN place B_Soldier_F [4310,3900,25] ###
+### STDOUT ###
+{"outcome":"measured","match":false,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":5,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"B_Soldier_F","position_atl_m":[4310,3900,25]},"created_id":9,"held":{"entity_id":9,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4310,3900,1],"group_id":8},"position_delta_m":[0,0,-24]}
+### EXIT ###
+1
+### RUN edit 1 position [4310,3900,25] ###
+### STDOUT ###
+{"entity_id":1,"attribute":"position","asked":[4310,3900,25],"received":[4310,3900,25],"held":[4310,3900,1],"found":true,"accepted":true,"match":false,"notes":["The engine holds a different value from the one it received. The write happened; the engine changed or refused the value."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;

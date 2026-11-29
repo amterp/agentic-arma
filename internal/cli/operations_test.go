@@ -204,6 +204,14 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 				position.Items[2] = protocol.Number(1)
 				return position
 			}
+		case "placed-height-rounds":
+			// The step the game showed at 257 m above sea level.
+			fake.Eden.PlacePosition = func(position protocol.Value) protocol.Value {
+				heightM, _ := strconv.ParseFloat(position.Items[2].Text, 32)
+				position.Items = slices.Clone(position.Items)
+				position.Items[2] = protocol.Number(float32(heightM) - 1.52587890625e-05)
+				return position
+			}
 		case "hemtt":
 			// A mission with no script: HEMTT reports its version and
 			// that it compiled nothing.

@@ -19,6 +19,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/eden"
 	"github.com/amterp/ra"
 )
 
@@ -111,6 +112,10 @@ func registerEdit(root *ra.Cmd, stdout io.Writer) editCommand {
 	}
 }
 
+// heightStepNote explains a held height that differs from the asked one
+// by no more than eden.HeightStepM.
+const heightStepNote = "The height held differs from the one asked by a rounding step of the engine's 32-bit floats, under a millimeter. That is the same position."
+
 func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
 	asked := json.RawMessage(*c.value)
 	expected, err := protocol.Received(asked)
@@ -156,6 +161,10 @@ func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		Notes     []string        `json:"notes"`
 	}{*c.entity, *c.attribute, asked, reply.Received.Display(), reply.Held.Display(), reply.Found, reply.Accepted,
 		reply.Found && reply.Received.Equal(reply.Held), []string{}}
+	if reply.Found && !output.Match && eden.IsPosition(*c.attribute) && eden.SamePosition(reply.Received, reply.Held) {
+		output.Match = true
+		output.Notes = append(output.Notes, heightStepNote)
+	}
 	switch {
 	case !reply.Found:
 		output.Notes = append(output.Notes, "No entity has this ID. Nothing was changed.")

@@ -1,0 +1,15 @@
+id = "position-match"
+question = "When does a held position count as the position asked for?"
+tags = ["cli"]
+paths = ["internal/eden/position.go", "internal/cli/eden_write.go", "internal/cli/operations.go"]
+
+[[revisions]]
+id = "wpljtkxi"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "In place, waypoint add and edit of the position attribute, match is true when east and north are equal as 32-bit floats and the height differs by at most 2^-10 m. A match with a nonzero height difference adds a note, and position_delta_m still reports the difference. Every other attribute is compared exactly."
+why = "On Arma 3 2.22.154089 a height above terrain came back off by exactly one 32-bit float step of the height above sea level: 4.8e-7 m at 5.6 m, 3.8e-6 m at 37 m, 1.5e-5 m at 257 m, the same for a unit, a vehicle and a static object, in an attribute write and for a waypoint, and never on the horizontal axes or on flat VR ground. That is rounding, not the editor moving the entity: an entity placed inside a building or at sea was not moved at all. 2^-10 m is the float step for heights from 8192 m up to 16384 m, so it covers the rounding at any height a terrain has and stays under a millimeter; a height the engine changes by more still reads as a mismatch."
+review = "Loosens match for positions from exact equality to a measured rounding bound on height only."

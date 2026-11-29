@@ -125,7 +125,9 @@ modset does not have that class: choose another, do not guess. The fake game's d
 `--near-xy-m '[east,north]'` with `--radius-m`, nearest first. `position_world_xy_m` is
 `[east,north]` in meters with no height, so `place` takes `[east,north,0]` for the ground there.
 A named place is where the terrain writes its label, not a clear spot: read `scene --area-m`
-around it before placing, and check `position_delta_m` after. The dump has no roads, buildings
+around it before placing, and check `position_delta_m` after. A height can come back off by a
+rounding step of the engine's 32-bit floats, far under a millimeter; `match` stays true for that
+and a note says so, and any larger difference reads `match: false`. The dump has no roads, buildings
 or heights; read those with a read-only `exec` probe. VR names no places, and its dump is empty.
 
 `functions <name>` shows one function's file and the comment it begins with, or lists the

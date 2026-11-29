@@ -12,6 +12,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/eden"
 	"github.com/amterp/ra"
 )
 
@@ -188,7 +189,10 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		known = row.ClassName != "" && row.PositionATLM.Kind == "a"
 		if known {
 			match = row.Kind == asked.Kind && strings.EqualFold(row.ClassName, asked.ClassName) &&
-				row.PositionATLM.Equal(expected) && (c.groupID == nil || row.GroupID == *c.groupID)
+				eden.SamePosition(expected, row.PositionATLM) && (c.groupID == nil || row.GroupID == *c.groupID)
+			if match && !row.PositionATLM.Equal(expected) {
+				output.Notes = append(output.Notes, heightStepNote)
+			}
 			output.PositionDeltaM = &[3]float64{
 				edenAxisM(row.PositionATLM, 0) - edenAxisM(expected, 0),
 				edenAxisM(row.PositionATLM, 1) - edenAxisM(expected, 1),

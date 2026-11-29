@@ -142,6 +142,11 @@ func (e *Editor) hasOwner(triggerID int) bool {
 // then holds: nil under a name the entity has no attribute for.
 func (e *Editor) write(id int, attribute string, value protocol.Value) protocol.Value {
 	attributes := e.Entities[id]
+	if attribute == "position" && value.Kind == "a" && len(value.Items) == 3 {
+		// A copy, so the caller's received value stays what was sent.
+		value.Items = slices.Clone(value.Items)
+		value = e.placePosition(value)
+	}
 	if _, isUnit := attributes[eden.Player]; isUnit && (attribute == eden.Player || attribute == eden.Playable) {
 		value = protocol.Value{Kind: "b", Bool: value.Kind == "b" && value.Bool}
 		if attribute == eden.Player && value.Bool {
