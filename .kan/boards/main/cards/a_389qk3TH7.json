@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "tie-a-preview-to-the",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795915168798,
+  "creator": "Alexander Terp",
+  "description": "After an acknowledged preview_start that produces no preview, the next preview anyone starts has the serial the command expected, so aarma test or preview end could judge or end a preview it did not start. Have the addon tie a preview to the request that started it.",
+  "effort": "s",
+  "id": "a_389qk3TH7",
+  "labels": [
+    "security"
+  ],
+  "position": "aT",
+  "provenance": "agent-approved",
+  "title": "Tie a preview to the request that started it",
+  "type": "bug",
+  "updated_at_millis": 1795915168798,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795915168798}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "captures-for",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795915168780,
+  "creator": "Alexander Terp",
+  "description": "A scenario test names camera positions to capture as evidence. The camera script has never run in the game: probe it first, then add captures to the test file format and the verdict record.",
+  "effort": "m",
+  "id": "a_389qk1buJ",
+  "position": "aS",
+  "provenance": "agent-approved",
+  "title": "Captures for scenario tests",
+  "type": "feature",
+  "updated_at_millis": 1795915168780,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795915168780}
+  ]
+}

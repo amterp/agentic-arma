@@ -13,6 +13,12 @@
       "body": "Started on the Go side ahead of the lap: the test file format, the runner and the verdict record, tested against the fake game. The run in the real game waits for preview, wait and screenshot to land.",
       "author": "Alexander Terp",
       "created_at_millis": 1795910050236
+    },
+    {
+      "id": "c_389qk02kd",
+      "body": "Landed against the fake game (decisions scenario-test-format, scenario-test-verdict; docs/scenario-tests.md): aarma test \u003cfile\u003e saves the workspace's mission, digests it, previews it, runs setup, polls each assertion against the mission clock, ends only its own preview and writes a verdict record. YAML with SQF in literal blocks; assertions are true_within_sim_seconds or false_for_sim_seconds; outcomes passed, failed and unjudged, and only a condition observed true passes; the first record is written before the game is touched. Not in it: captures. Not yet run in the real game. Being switched now to the lap's evidence for which revision a preview ran.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795915168762
     }
   ],
   "created_at_millis": 1795889049945,
@@ -24,7 +30,7 @@
   "provenance": "approved",
   "title": "Scenario tests: named assertions with time limits and a verdict record",
   "type": "feature",
-  "updated_at_millis": 1795910050236,
+  "updated_at_millis": 1795915168762,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049945},
     {"field":"column","value":"in-progress","at":1795910050224}

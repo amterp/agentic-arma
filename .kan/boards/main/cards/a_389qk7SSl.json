@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "assert-on-a-mission",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795915168834,
+  "creator": "Alexander Terp",
+  "description": "endMission leaves the preview, so a scenario test cannot observe that the mission ended, or how. Find what the debriefing exposes and let a test assert on the ending.",
+  "effort": "s",
+  "id": "a_389qk7SSl",
+  "position": "aU",
+  "provenance": "ai-proposed",
+  "title": "Assert on a mission's own ending",
+  "type": "research",
+  "updated_at_millis": 1795915168834,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795915168834}
+  ]
+}

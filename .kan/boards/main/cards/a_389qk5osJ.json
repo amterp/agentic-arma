@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "run-aarma-test-in",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "next",
+  "created_at_millis": 1795915168816,
+  "creator": "Alexander Terp",
+  "description": "Scenario tests have run against the fake game only. Run a test end to end in the game, with the three mission-clock conformance cases, and record what setAccTime changes in a preview. Add scenario fixtures to game-suite, as docs/testing.md expects.",
+  "effort": "m",
+  "id": "a_389qk5osJ",
+  "position": "a1",
+  "provenance": "agent-approved",
+  "title": "Run aarma test in the real game",
+  "type": "feature",
+  "updated_at_millis": 1795915168816,
+  "history": [
+    {"field":"column","value":"next","at":1795915168816}
+  ]
+}
