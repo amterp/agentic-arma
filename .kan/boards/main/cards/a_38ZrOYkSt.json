@@ -3,13 +3,19 @@
   "alias": "keep-a-user-s",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "review",
   "comments": [
     {
       "id": "c_38ZrbzQOy",
       "body": "Adds a command, so it fails the agent-approval test on public interfaces; built under the owner's delegation after his playthrough: 'proceed however you think we should from here'. Marked for his review.",
       "author": "Alexander Terp",
       "created_at_millis": 1795977167516
+    },
+    {
+      "id": "c_38aCI9jzq",
+      "body": "Built in 05960c8 and 3617230: aarma preferences prints the user's preferences file (Local AppData\\aarma\\preferences.md, plain Markdown, never in a repository) and its path; aarma preferences add appends one bullet and never rewrites what a person wrote; the guide's Build section tells an agent to read it first and add what the user states. Decision user-preferences, marked for review. Gemini review: two P2s, fixed.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795977962450
     }
   ],
   "created_at_millis": 1795977159190,
@@ -17,12 +23,13 @@
   "description": "The owner, after playing an agent-built mission (2026-11-29): the helicopter ride was long, the game-over screen came with no time to collapse, and he would rather switch to another soldier in the team than have one life, adding 'I don't think this goes into the project, it's just more of my like preferences on mission making'. The preferences are his, but a place for them belongs in the tool: an aarma preferences command that prints and edits one file in the user's local data folder (never the repo), and a guide line telling an agent to read it before building and to add a preference when the user states one.",
   "effort": "s",
   "id": "a_38ZrOYkSt",
-  "position": "aA",
+  "position": "Z2",
   "provenance": "approved",
   "title": "Keep a user's mission-making preferences where every agent reads them",
   "type": "feature",
-  "updated_at_millis": 1795977167533,
+  "updated_at_millis": 1795977962473,
   "history": [
-    {"field":"column","value":"next","at":1795977159190}
+    {"field":"column","value":"next","at":1795977159190},
+    {"field":"column","value":"review","at":1795977962473}
   ]
 }
