@@ -14,8 +14,6 @@ jobs:
     name: Linux, addon lint, and extension build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    env:
-      CC: x86_64-w64-mingw32-gcc-win32
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,11 +26,12 @@ jobs:
         run: |
           bin_dir="$RUNNER_TEMP/hemtt-bin"
           scripts/install-build-tools "$bin_dir"
+          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-win32
           printf '%s\n' "$bin_dir" >> "$GITHUB_PATH"
       - name: Run full gate
         run: |
           hemtt --version
-          "$CC" --version
+          x86_64-w64-mingw32-gcc --version
           ./dev
 
   windows:
