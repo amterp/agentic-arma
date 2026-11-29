@@ -62,8 +62,9 @@ otherwise. The linked page has the measurement.
 - **It runs script an agent sends**, in your game, so it serves only Eden and single-player and
   disconnects in multiplayer. `aarma launch` starts the game's own executable, which runs without
   BattlEye.
-- **Nothing updates itself or downloads code.** The only downloads are `aarma wiki fetch`, which
-  you run, and HEMTT's own reference data when you lint with it.
+- **Nothing updates itself.** The only downloads are `aarma wiki fetch` and `aarma voice fetch`,
+  which you run, and HEMTT's own reference data when you lint with it. `voice fetch` is the one
+  that downloads code: the speech engine, at a version and SHA-256 pinned in the CLI.
 - **It works on copies.** Workspaces hold full copies of a mission under Local AppData; your
   original mission folder is never edited.
 - **Your preferences for how missions are made** live in `aarma\preferences.md` under Local

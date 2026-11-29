@@ -36,8 +36,11 @@ rules are recorded as decisions and summarized in the design document's "Trust" 
   directory, and can do nothing else: no process launch, no URL open, no network, and no file
   access beyond creating and appending to those recordings. It takes no path or file name, and
   never reads, renames or deletes a file.
-- Nothing updates itself or downloads code. Nothing is fetched except by a command the user runs
-  for that purpose.
+- Nothing updates itself. Nothing is fetched except by a command the user runs for that purpose,
+  and the only code fetched is the speech engine `aarma voice fetch` installs, pinned by version
+  and SHA-256 in the CLI build.
+- The CLI runs a text-to-speech program only when the user named it in their own `voice.json`.
+  Nothing in a mission, a dialogue file or a staging directory can name a program to run.
 - No multiplayer code paths.
 
 A change that touches any of these carries the `security` label on its card.

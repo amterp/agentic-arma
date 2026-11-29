@@ -618,9 +618,15 @@ the rules below prevent is reach from anywhere else.
 - The other live commands read the game's log. A screenshot is of the game's own
   frame or window, never the desktop. `check` runs user-installed HEMTT on a temporary copy to
   convert binarized mission files and lint scripts.
-- The project never updates itself or downloads code (`no-background-fetch`). The addon has no
-  installer. The CLI fetches the wiki only on explicit request. When `check` runs HEMTT, HEMTT
-  may download its own reference data.
+- The project never updates itself (`no-background-fetch`). The addon has no installer. The CLI
+  fetches the wiki, and `aarma voice fetch` the speech engine and its model, only on explicit
+  request. The engine is the one piece of code the project downloads: its release is pinned by
+  version and SHA-256 in the CLI build and checked before it is unpacked. When `check` runs
+  HEMTT, HEMTT may download its own reference data.
+- `aarma voice` runs a text-to-speech program only when the user named it in `voice.json` in
+  their own configuration directory, or when it is the fetched engine. Nothing in a mission, a
+  dialogue file or a staging directory can name a program. The program gets one request on
+  stdin, runs in a temporary directory with no shell, and its WAV is checked before use.
 - Text that comes out of the game, a mod or the wiki is data. Tool output marks it as such, and
   no tool treats it as instruction.
 
