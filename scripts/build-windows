@@ -24,7 +24,8 @@ printf '%s\n' 'Building the addon with HEMTT. HEMTT may download its own referen
 # the addon sources outside the repository makes the PBO depend on them alone.
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
-tar -cf - --exclude=.hemtt/private addons .hemtt | tar -xf - -C "$stage"
+cp -R addons .hemtt "$stage/"
+rm -rf -- "$stage/.hemtt/private"
 (cd "$stage" && CI=1 hemtt build)
 mkdir -p "$output/@aarma/addons" "$output/missions"
 cp "$stage/.hemttout/build/addons/aarma_main.pbo" "$output/@aarma/addons/aarma_main.pbo"
