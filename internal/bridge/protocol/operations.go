@@ -15,7 +15,8 @@ import (
 // capabilities are listed.
 var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribute, Screenshot,
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
-	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads}
+	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
+	PreviewOrigin}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
@@ -24,6 +25,7 @@ var (
 	Screenshot       = operation[ScreenshotRequest, ScreenshotReply]("screenshot", "screenshot", "aarma_fnc_screenshot", AllModes)
 	PreviewStart     = operation[ActionRequest, PreviewStartReply]("preview_start", "preview_start", "aarma_fnc_previewStart", []Mode{Eden})
 	PreviewState     = read[ActionRequest, PreviewStateReply]("preview_state", "aarma_fnc_previewState", []Mode{Preview, Debrief})
+	PreviewOrigin    = read[ActionRequest, PreviewOriginReply]("preview_origin", "aarma_fnc_previewOrigin", []Mode{Preview, Debrief})
 	MissionEnd       = operation[PreviewRequest, MissionEndReply]("mission_end", "mission_end", "aarma_fnc_missionEnd", []Mode{Preview})
 	DebriefingClose  = operation[PreviewRequest, Result]("debriefing_close", "debriefing_close", "aarma_fnc_debriefingClose", []Mode{Debrief})
 	EdenState        = read[ActionRequest, EdenStateReply]("eden_state", "aarma_fnc_edenState", []Mode{Eden})
@@ -135,6 +137,16 @@ type PreviewStateReply struct {
 	PreviewSerial int  `json:"preview_serial"`
 	FromEditor    bool `json:"from_editor"`
 	ClockStarted  bool `json:"clock_started"`
+}
+
+// PreviewOriginReply says which request started the running preview.
+// StartRequestID is the ID of a preview_start request only when Eden
+// announced the preview while that request's own start call was running;
+// it is empty for a preview started any other way.
+type PreviewOriginReply struct {
+	Result
+	PreviewSerial  int    `json:"preview_serial"`
+	StartRequestID string `json:"start_request_id"`
 }
 
 // PreviewRequest names the preview it was written for, so it cannot act on

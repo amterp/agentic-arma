@@ -19,11 +19,20 @@ switch (_kind) do {
         uiNamespace setVariable ["aarma_in_preview", false];
         uiNamespace setVariable ["aarma_preview_end_frame", diag_frameNo];
     };
-    case "load": { "aarma_loads" call _count; uiNamespace setVariable ["aarma_clean", _changes] };
+    case "load": {
+        "aarma_loads" call _count;
+        uiNamespace setVariable ["aarma_clean", _changes];
+        uiNamespace setVariable ["aarma_preview_candidate", ""];
+    };
     case "save": { "aarma_saves" call _count; uiNamespace setVariable ["aarma_clean", _changes] };
     // Starting a preview raises a history change of its own. Whatever was
     // counted between these two events is the preview's, not an edit.
-    case "before_preview": { uiNamespace setVariable ["aarma_before_preview", uiNamespace getVariable ["aarma_changes", 0]] };
+    case "before_preview": {
+        uiNamespace setVariable ["aarma_before_preview", uiNamespace getVariable ["aarma_changes", 0]];
+        // Every announcement replaces the last, so one nobody asked the
+        // bridge for erases a request whose preview never came.
+        uiNamespace setVariable ["aarma_preview_candidate", uiNamespace getVariable ["aarma_preview_calling", ""]];
+    };
     case "preview": {
         "aarma_previews" call _count;
         private _total = uiNamespace getVariable ["aarma_changes", 0];
@@ -31,5 +40,7 @@ switch (_kind) do {
         uiNamespace setVariable ["aarma_preview_changes", (uiNamespace getVariable ["aarma_preview_changes", 0]) + _during];
         uiNamespace setVariable ["aarma_before_preview", nil];
         uiNamespace setVariable ["aarma_in_preview", true];
+        uiNamespace setVariable ["aarma_preview_origin", uiNamespace getVariable ["aarma_preview_candidate", ""]];
+        uiNamespace setVariable ["aarma_preview_candidate", ""];
     };
 };

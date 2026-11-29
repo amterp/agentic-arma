@@ -3,6 +3,7 @@ package conformance_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -134,6 +135,13 @@ func (s fakeSubject) Enter(_ context.Context, mode protocol.Mode) error {
 		s.game.Enter(protocol.Preview)
 	}
 	s.game.Enter(mode)
+	return nil
+}
+
+func (s fakeSubject) Await(_ context.Context, mode protocol.Mode) error {
+	if got, _ := s.game.State(); got != mode {
+		return fmt.Errorf("the game is in %q and never reached %q", got, mode)
+	}
 	return nil
 }
 

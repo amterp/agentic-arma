@@ -3097,5 +3097,128 @@
       "input": "Open a mission whose folder holds a file at the relative path the functions library records for a game function, and read that path with loadFile, once as recorded and once with a backslash in front.",
       "observed": "The functions library recorded the path without a leading backslash. loadFile of that path returned the mission's file. With a backslash in front it returned the game's own file, 4,935 characters beginning with a block comment. File patching was off."
     }
+  },
+  {
+    "name": "a preview names the preview_start request that started it, through its debriefing",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "tie-start",
+      "remember": {
+        "serial": "preview_serial"
+      },
+      "then": [
+        {
+          "operation": "preview_origin",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "want_fields": {
+            "start_request_id": "tie-start"
+          },
+          "want_delta": {
+            "before_remembered": "serial",
+            "after": "preview_serial",
+            "by": 1
+          },
+          "remember": {
+            "preview": "preview_serial"
+          }
+        },
+        {
+          "operation": "mission_end",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          }
+        },
+        {
+          "operation": "preview_origin",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "debriefing",
+          "want_fields": {
+            "start_request_id": "tie-start"
+          }
+        },
+        {
+          "operation": "debriefing_close",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a preview started by a script names no request",
+    "wire": {
+      "want_outcome": "completed",
+      "own_mission": true,
+      "script": "do3DENAction \"MissionPreview\"; nil",
+      "then": [
+        {
+          "operation": "preview_origin",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "want_fields": {
+            "start_request_id": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a preview_start that Eden cancels does not name the next preview",
+    "wire": {
+      "want_outcome": "completed",
+      "own_mission": true,
+      "script": "aarma_case_cancel = add3DENEventHandler [\"OnBeforeMissionPreview\", {remove3DENEventHandler [\"OnBeforeMissionPreview\", aarma_case_cancel]; true}]; nil",
+      "then": [
+        {
+          "operation": "preview_start",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "id": "tie-cancelled",
+          "remember": {
+            "serial": "preview_serial"
+          }
+        },
+        {
+          "want_outcome": "completed",
+          "own_mission": true,
+          "script": "do3DENAction \"MissionPreview\"; nil"
+        },
+        {
+          "operation": "preview_origin",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "want_fields": {
+            "start_request_id": ""
+          },
+          "want_delta": {
+            "before_remembered": "serial",
+            "after": "preview_serial",
+            "by": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "preview_origin is rejected in Eden",
+    "wire": {
+      "operation": "preview_origin",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
   }
 ]

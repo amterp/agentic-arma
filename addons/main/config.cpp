@@ -46,6 +46,7 @@ class CfgFunctions {
             class screenshot {};
             class previewStart {};
             class previewState {};
+            class previewOrigin {};
             class missionEnd {};
             class debriefingClose {};
             class editorEvent {};

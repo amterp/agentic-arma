@@ -54,8 +54,13 @@ type Editor struct {
 	changeSerial  int
 	cleanSerial   int
 	previewSerial int
-	clockStarted  bool
-	fromEditor    bool
+	// previewCandidate is the request the editor's last announcement of a
+	// coming preview was made under, and previewOrigin the one the running
+	// preview was. Both are empty for a start no request made.
+	previewCandidate, previewOrigin string
+	cancelNextPreview               bool
+	clockStarted                    bool
+	fromEditor                      bool
 }
 
 // FixtureEntityID is the unit in the conformance fixture mission.
@@ -199,12 +204,23 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 	case protocol.PreviewStart.Name:
 		if valid() {
 			reply(protocol.PreviewStartReply{Result: result, PreviewSerial: eden.previewSerial})
-			if !eden.PreviewFails {
+			// PreviewFails is a start the editor never announces; a
+			// cancelled one is announced and then comes to nothing.
+			switch {
+			case eden.PreviewFails:
+			case eden.cancelNextPreview:
+				eden.cancelNextPreview, eden.previewCandidate = false, response.ID
+			default:
+				eden.previewCandidate = response.ID
 				if eden.OnPreview != nil {
 					eden.OnPreview()
 				}
 				g.Enter(protocol.Preview)
 			}
+		}
+	case protocol.PreviewOrigin.Name:
+		if valid() {
+			reply(protocol.PreviewOriginReply{Result: result, PreviewSerial: eden.previewSerial, StartRequestID: eden.previewOrigin})
 		}
 	case protocol.PreviewState.Name:
 		if valid() {

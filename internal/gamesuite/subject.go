@@ -115,6 +115,34 @@ func (s *gameSubject) Enter(ctx context.Context, mode protocol.Mode) error {
 	return fmt.Errorf("the game did not reach %s", mode)
 }
 
+// Await reads the game's status until it is in the mode, and for a preview
+// until its mission clock runs. It sends nothing that changes the game.
+func (s *gameSubject) Await(ctx context.Context, mode protocol.Mode) error {
+	d := s.driver()
+	var seen protocol.Mode
+	for {
+		status, err := d.Status(ctx)
+		if err == nil {
+			seen = status.Mode
+		}
+		if err == nil && status.Mode == mode {
+			if mode != protocol.Preview {
+				return nil
+			}
+			state, err := drive.Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, status, protocol.PreviewState,
+				func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
+			if err == nil && state.ClockStarted {
+				return nil
+			}
+		}
+		if d.Deadline.Sub(d.Now()) <= awaitInterval || d.Sleep(ctx, awaitInterval) != nil {
+			return fmt.Errorf("the game did not reach %s within the time allowed; it was last seen in %q", mode, seen)
+		}
+	}
+}
+
+const awaitInterval = 250 * time.Millisecond
+
 func (s *gameSubject) Dial(ctx context.Context) (transport.Conn, error) {
 	ctx, cancel := context.WithTimeout(ctx, requestLimit)
 	defer cancel()

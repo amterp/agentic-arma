@@ -23,6 +23,9 @@ type Subject interface {
 	// between the hello and the request. A subject that cannot get there
 	// returns an error wrapping ErrCannotEnter.
 	Enter(ctx context.Context, mode protocol.Mode) error
+	// Await waits until the game is in a mode, and for a preview until its
+	// mission clock runs, by reading only. It fails if that never comes.
+	Await(ctx context.Context, mode protocol.Mode) error
 	// Admit is asked, with the hello the case's request will be bound to,
 	// whether the case may send its request to this game state.
 	Admit(hello protocol.HelloReply, c WireCase) error
@@ -72,7 +75,12 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered ma
 	if mode == "" {
 		mode = protocol.Eden
 	}
-	if err := subject.Enter(ctx, mode); err != nil {
+	if c.Await != "" {
+		mode = c.Await
+		if err := subject.Await(ctx, mode); err != nil {
+			return err
+		}
+	} else if err := subject.Enter(ctx, mode); err != nil {
 		return err
 	}
 	conn, err := subject.Dial(ctx)
@@ -86,7 +94,11 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered ma
 		}
 	}()
 
-	header := protocol.NewHeader(protocol.Status, helloID)
+	id := helloID
+	if c.ID != "" {
+		id = c.ID
+	}
+	header := protocol.NewHeader(protocol.Status, id)
 	helloBody, err := json.Marshal(protocol.HelloRequest{Header: header})
 	if err != nil {
 		return err
@@ -133,10 +145,13 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered ma
 		if body, err = json.Marshal(request); err != nil {
 			return err
 		}
-		if len(c.Override) > 0 || len(c.Fields) > 0 {
+		if len(c.Override) > 0 || len(c.Fields) > 0 || len(c.FieldsRemembered) > 0 {
 			var message map[string]any
 			if err := json.Unmarshal(body, &message); err != nil {
 				return err
+			}
+			for field, name := range c.FieldsRemembered {
+				message[field] = remembered[name]
 			}
 			for _, fields := range []map[string]any{c.Fields, c.Override} {
 				for key, value := range fields {

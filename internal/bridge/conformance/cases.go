@@ -39,6 +39,16 @@ type WireCase struct {
 	// WantGreater names two numeric reply fields; the first must exceed the second.
 	WantGreater []string    `json:"want_greater,omitempty"`
 	WantDelta   *FieldDelta `json:"want_delta,omitempty"`
+	// ID is the request ID of the step's hello and request, for a case that
+	// must tell its requests apart. Empty means the shared default.
+	ID string `json:"id,omitempty"`
+	// Await, on a follow-up step, waits for the game to reach a mode by
+	// reading its status only. The step never drives the game there, so it
+	// cannot start or end a preview of its own.
+	Await protocol.Mode `json:"await,omitempty"`
+	// FieldsRemembered sets request fields to values an earlier step
+	// remembered: field name to remembered name.
+	FieldsRemembered map[string]string `json:"fields_remembered,omitempty"`
 	// Remember keeps numeric reply fields, by a name of the case's choosing,
 	// for a later step's WantDelta.
 	Remember map[string]string `json:"remember,omitempty"`
@@ -127,7 +137,15 @@ func Cases() ([]Case, error) {
 // that a remembered one was set by an earlier step.
 func validateRemembered(c WireCase) error {
 	remembered := map[string]bool{}
-	for _, step := range append([]WireCase{c}, c.Then...) {
+	for i, step := range append([]WireCase{c}, c.Then...) {
+		if step.Await != "" && i == 0 {
+			return fmt.Errorf("await is for follow-up steps; the first step enters its mode")
+		}
+		for field, name := range step.FieldsRemembered {
+			if !remembered[name] {
+				return fmt.Errorf("field %q reads %q, which no earlier step remembers", field, name)
+			}
+		}
 		if delta := step.WantDelta; delta != nil {
 			if (delta.Before == "") == (delta.BeforeRemembered == "") {
 				return fmt.Errorf("want_delta needs exactly one of before and before_remembered")

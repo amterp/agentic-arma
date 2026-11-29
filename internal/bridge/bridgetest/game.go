@@ -165,6 +165,7 @@ func (g *Game) Enter(mode protocol.Mode) {
 	switch mode {
 	case protocol.Preview:
 		g.Eden.previewSerial++
+		g.Eden.previewOrigin, g.Eden.previewCandidate = g.Eden.previewCandidate, ""
 		g.Eden.fromEditor = g.mode == protocol.Eden
 		g.Eden.clockStarted = !g.Eden.HoldClock
 		g.startMission()
@@ -189,12 +190,21 @@ func (g *Game) Enter(mode protocol.Mode) {
 	g.partial = assembly{}
 }
 
+// Scripts the conformance cases send that the fake acts on as the editor
+// does: one starts a preview with no bridge request, the other makes the
+// editor's next preview start come to nothing.
+const (
+	StartPreviewScript      = `do3DENAction "MissionPreview"; nil`
+	CancelNextPreviewScript = `aarma_case_cancel = add3DENEventHandler ["OnBeforeMissionPreview", {remove3DENEventHandler ["OnBeforeMissionPreview", aarma_case_cancel]; true}]; nil`
+)
+
 // ReplaceProcess stands for the game exiting and another starting under the
 // same process ID: a new process generation, in the editor, counting
 // previews from zero again.
 func (g *Game) ReplaceProcess() {
 	g.replacements++
 	g.Eden.previewSerial = 0
+	g.Eden.previewCandidate, g.Eden.previewOrigin = "", ""
 	g.Enter(protocol.Eden)
 }
 
@@ -319,6 +329,19 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 		g.Eden.undoDelete()
 		g.Eden.changeSerial++
 		result, answered = Result{Type: "nil"}, true
+	}
+	if g.mode == protocol.Eden {
+		switch request.Script {
+		case StartPreviewScript:
+			// A start no request made: the editor announces it under no
+			// request's name.
+			g.Eden.previewCandidate = ""
+			g.Enter(protocol.Preview)
+			result, answered = Result{Type: "nil"}, true
+		case CancelNextPreviewScript:
+			g.Eden.cancelNextPreview = true
+			result, answered = Result{Type: "nil"}, true
+		}
 	}
 	if !answered {
 		if g.Evaluate == nil {
