@@ -149,13 +149,14 @@ is indeterminate. Read the scene before deciding whether to retry an indetermina
 
 ```sh
 aarma test tests/convoy.yaml --workspace demo
-aarma test tests/convoy.yaml --validate-only
+aarma test tests/convoy.yaml --validate-only --lint
 ```
 
 A test file names SQF conditions and the mission time each must turn true within, or stay false
 for. `aarma test` saves the workspace's mission from Eden, previews it, evaluates the conditions,
 ends the preview and writes a verdict record. Exit code 0 means every assertion passed, 1 that
-one failed, and 3 that the run could not decide. [docs/scenario-tests.md](docs/scenario-tests.md)
+one failed, and 3 that the run could not decide. `--lint` checks the file's SQF for undefined
+local variables with HEMTT first. [docs/scenario-tests.md](docs/scenario-tests.md)
 has the format and the rules. The command has run against the fake game only.
 
 ### Read the game log

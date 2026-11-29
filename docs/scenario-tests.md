@@ -54,6 +54,16 @@ Numbers are plain decimals such as `300` or `0.5`. The parser refuses unknown fi
 fields, anchors, aliases, tags and a second document, and reports every problem with its line.
 `aarma test <file> --validate-only` checks a file without touching the game.
 
+A misspelled local variable reads as nil in the game without a script error, so its assertion
+comes back `unjudged` only after a whole run. `--lint` finds it first: it checks `setup` and every
+`condition` for undefined local variables with HEMTT, the check `aarma exec --lint` uses, and
+reports each finding at its line of the test file. It works with `--validate-only` and with a run,
+where a finding stops the run before the game is touched. Each script is checked on its own, as
+it runs on its own: a local defined in `setup` is undefined in a condition. Global variables are
+not checked. HEMTT may download its own reference data, which is why the check is a flag. When
+HEMTT is missing or fails, the file is not called valid: `--validate-only` exits 3 and a run ends
+`could_not_run`.
+
 To assert that something stays true, negate it and use `false_for_sim_seconds`.
 
 Keep test files and verdict files outside the workspace root. A mission's revision covers every
@@ -153,6 +163,7 @@ printed belongs to another run.
     "workspace": "demo",
     "mission_path": "…/mission.sqm",
     "revision_sha256": "…",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "…",
     "save_changed_contents": false
   },
@@ -197,18 +208,33 @@ it, and a log that cannot be found changes no verdict.
 ## What the record says about the mission
 
 The command runs only on a workspace's mission, named with `--workspace` or taken from the last
-`aarma launch --workspace`. It checks that Eden has that workspace's mission folder open, saves
-it, and confirms the save as `aarma save` does. `revision_sha256` is the digest of the workspace's
-mission files after that save, which is what the preview ran. The preview is started from the
-same editor state the save was sent to, so a mission opened after the save is never previewed in
-its place. The command holds the workspace's lock for the whole run, so `aarma sync` and
-`aarma checkpoint` wait for it.
+`aarma launch --workspace`. It ties its preview to the mission's files with the steps
+`aarma save --workspace` and `aarma preview start --workspace` use, through the same code
+([docs/lap.md](lap.md) describes them):
 
-If the files differ at the end of the run, the verdict is `incomplete` whatever the assertions
-say.
+1. It checks that Eden has that workspace's mission folder open, and saves it. The addon refuses
+   the save if Eden has loaded anything else since the check. The save is confirmed as
+   `aarma save` confirms one.
+2. It reads the editor's state again. If Eden holds a change made after the save, the run stops
+   and no preview starts: a preview runs what Eden holds, and no file would hold that change.
+3. It starts the preview with that state as a condition, so the addon refuses the start if the
+   mission is edited or another is loaded in between.
 
-Not detected: an edit made in the same Eden session between the command's save and its preview
-start. The preview would run that edit, and the record would name the saved files.
+`revision_sha256` is the digest of the workspace's mission files when the preview started.
+`revision_ran` says how far the preview is known to have run exactly those files:
+
+| `revision_ran` | Meaning |
+|---|---|
+| `confirmed` | Eden held what the files hold, and the game holds the mission file against writers |
+| `unknown` | The game does not hold the mission file against writers, or the files changed while the preview was starting. `revision_ran_detail` says which |
+
+A run that is not `confirmed` is still judged, and its verdict is `incomplete` whatever the
+assertions say. The same holds if the files differ at the end of the run
+(`revision_sha256_at_end`). A record of a run that started no preview has no `revision_ran`.
+
+The command holds the workspace's lock for the whole run. `aarma sync`, `aarma restore` and
+`aarma checkpoint` on that workspace fail at once while it runs and say another command is using
+the workspace, so none of them can stage or select another copy under a running test.
 
 ## What happens to the preview
 
