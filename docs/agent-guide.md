@@ -451,6 +451,7 @@ test that proves it.
 | `script-init` | Start the mission's script from `init.sqf`, and know what may wait there |
 | `script-task` | Create tasks, assign one, and mark a task succeeded or failed |
 | `script-ending` | End the mission as a win or a loss, with its debriefing text |
+| `script-player-death` | Lose the mission when the player dies |
 | `script-react` | Run code when a set of units is dead or the player reaches a place |
 | `script-spawn-group` | Create a group while the mission runs and send it somewhere |
 | `script-briefing` | Add briefing entries to the map screen |
@@ -487,12 +488,13 @@ debriefing. A loss shows no debriefing: the game stays in the mission, paused on
 mission-failed screen, and `status` goes on reporting `preview`. Do not wait for `debriefing`
 to detect a loss.
 
-No recipe covers the player's death. The death does not end a mission: the mission runs on, and
-a few seconds later the game shows its mission-failed screen (`aarma notes show
-player-death-holds-preview`). A mission that must be lost when the player dies has to call its
-loss ending itself, for example from the player's `Killed` handler. A test can kill the player
-in `setup` and assert that ending. `aarma test` and `preview end` end such a preview by closing
-the screen, and the game returns to the editor with no debriefing.
+The player's death does not end a mission: the mission runs on, and a few seconds later the
+game shows its mission-failed screen (`aarma notes show player-death-holds-preview`). A mission
+that must be lost when the player dies fails itself from the player's `Killed` handler, as
+`script-player-death` does with `failMission`. `BIS_fnc_endMission` with `false`, spawned from
+that handler, did not end the mission. A test kills the player in `setup` and asserts the loss.
+`aarma test` and `preview end` end such a preview by closing the screen, and the game returns to
+the editor with no debriefing.
 
 No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
 cutscenes. For those, look up each function and command, and test what you write.

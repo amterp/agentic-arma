@@ -160,8 +160,9 @@ and when it came. Give such an assertion a limit shorter than the time to the en
 `false_until_ending`.
 
 The player's death is not an ending. The engine reports it as `KILLED` while the mission runs
-on, and an ending assertion goes on waiting. A mission that calls a loss ending after the player
-died does end as that loss.
+on, and an ending assertion goes on waiting. A mission that calls `failMission` after the player
+died does end as that loss, and the `script-player-death` recipe's test asserts it.
+`BIS_fnc_endMission` called after the death did not end the mission.
 
 How the ending is read, in game 2.22.154089:
 
@@ -384,9 +385,11 @@ preview, and only such a preview is ended. Three cases follow:
 
 ## What has not been checked
 
-- In the game, passing runs have been seen, and one failing and one unjudged assertion: a test
-  that asserted the wrong ending. The win and the loss of the `script-ending` recipe each passed
-  an ending assertion in game 2.22.154089. Other unjudged, failed and refused runs are tested
+- In the game, passing runs have been seen, and two failing runs: a test that asserted the wrong
+  ending, with one failing and one unjudged assertion, and an ending assertion that ran out its
+  limit because the mission did not end after the player's death. The win and the loss of the
+  `script-ending` recipe and the loss of `script-player-death` each passed an ending assertion
+  in game 2.22.154089. Other unjudged, failed and refused runs are tested
   against the fake game.
 - The fake game's answers for `time toFixed 3`, `accTime` and `setAccTime` match the game: the
   three conformance cases for them passed in `aarma game-suite`. In a preview the game holds

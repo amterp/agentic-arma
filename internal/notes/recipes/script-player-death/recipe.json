@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "script-player-death",
+  "does": "Ends the mission as a loss with an ending you name when the player dies.",
+  "needs": [
+    "A `CfgDebriefing` class in description.ext for the loss.",
+    "init.sqf adds the handler to `player`, the unit the player controls when the mission starts."
+  ],
+  "silent_failures": [
+    "Without this code the player's death ends nothing: the mission runs on behind the game's mission-failed screen, and no ending is recorded. See the note `player-death-holds-preview`.",
+    "`BIS_fnc_endMission` with `false`, spawned from this handler, did not end the mission: it logged no error and the mission was still running 34 seconds of mission time after the death. Use `failMission` here.",
+    "`failMission` ends the mission at once, where `BIS_fnc_endMission` takes about 13 seconds. Set task states and anything else the ending must find before the call.",
+    "The loss shows no debriefing in a preview. The game stays in the mission on its mission-failed screen, and `aarma status` goes on reporting `preview`."
+  ],
+  "check": "A test that kills the player in `setup` with `player setDamage 1` and asserts the loss with `ends_within_sim_seconds`, `ending` and `outcome: loss`, as `test.yaml` does.",
+  "not_observed": [
+    "What the player sees after the death, and whether the debriefing text is shown anywhere. A preview shows no debriefing for a loss, and the mission was not played outside the editor.",
+    "A death from a weapon, a fall or a vehicle. The test kills the player with `setDamage 1`.",
+    "A mission with respawn settings, and a player who has switched to another unit. The handler is on the unit `player` named when init.sqf ran."
+  ],
+  "look_up": [
+    "aarma wiki search Killed --kind event",
+    "aarma wiki search failMission"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-29",
+    "files_sha256": "ffc732f38b90daf9a68946e149261636cbf687005dd088f8a0f4be8d3564eb26"
+  }
+}

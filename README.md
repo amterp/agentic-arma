@@ -31,7 +31,7 @@ otherwise. The linked page has the measurement.
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
-| Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Seven of eight proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
+| Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Eight of nine proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
 | Configure triggers and tie them to units and waypoints | `trigger`, `connect`, `connections` | Fired, and held a waypoint, in a preview (`aarma game-suite`) |
 | Set who the player is, which units are playable, and any other attribute an entity has | `player`, `playable`, `attributes`, `edit` | The roles and an init seen in a preview (`aarma game-suite`) |
 | Set the mission's date, time and weather | `mission` | Read back in a preview (`aarma game-suite`) |

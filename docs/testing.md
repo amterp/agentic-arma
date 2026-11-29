@@ -256,17 +256,19 @@ A mission whose `init.sqf` has an error must give a verdict that counts it. The 
 mission, which wins, must give `fail` under a test that asserts its loss, so that a pass of an
 ending assertion is known to depend on which ending the game reported.
 
-No recipe covers the player's death. Measured in game 2.22.154089, in a preview of the
-one-soldier mission with no respawn settings: after `player setDamage 1` the mission kept running
-with the player dead, the engine's `missionEnd` read `["KILLED", false, false]`, and about 3.6
-seconds later the game opened its mission-failed screen (display 58). `failMission` called after
-that did fail the mission: `missionEnd` then read the ending's name with its failed flag set. No
-debriefing followed, because a failed mission shows none in a preview: the game stays on that
+The `script-player-death` recipe rests on these measurements, made in game 2.22.154089 in a preview
+of the one-soldier mission with no respawn settings: after `player setDamage 1` the mission kept
+running with the player dead, the engine's `missionEnd` read `["KILLED", false, false]`, and about
+3.6 seconds later the game opened its mission-failed screen (display 58). `failMission` called
+after that did fail the mission: `missionEnd` then read the ending's name with its failed flag set.
+No debriefing followed, because a failed mission shows none in a preview: the game stays on that
 screen, which an earlier reading of this took for a mission that never ended. Closing the screen
 returns the game to the editor, and that is how `aarma preview end` and `aarma test` end such a
 preview. The note `player-death-holds-preview` and the conformance cases for `mission_ending`
-record this. A recipe that loses the mission on the player's death can therefore be proven with
-an ending assertion, and is still unwritten.
+record this. `failMission` called in the player's `Killed` handler failed the mission at once,
+which is what the recipe does: the test read the failure at its first poll after the death.
+`BIS_fnc_endMission` with `false`, spawned from the same handler, did not: the mission was still
+running 34 seconds of mission time after the death, with no script error in the log.
 
 The script prints each passing recipe's file digest and the game version, which are what a
 recipe's `proof` records. It stops only the game its own launch started, also when it fails

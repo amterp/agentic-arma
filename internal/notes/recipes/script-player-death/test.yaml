@@ -1,0 +1,17 @@
+version: 1
+wall_limit_seconds: 120
+setup: |
+  [] spawn { sleep 6; player setDamage 1; };
+assertions:
+  - name: the loss has a debriefing class in the mission config
+    condition: |
+      isClass (missionConfigFile >> "CfgDebriefing" >> "PlayerKilled")
+    true_within_sim_seconds: 4
+  - name: the handler does not run while the player lives
+    condition: |
+      missionNamespace getVariable ["playerDied", false]
+    false_for_sim_seconds: 4
+  - name: the player's death ends the mission as a loss
+    ending: PlayerKilled
+    outcome: loss
+    ends_within_sim_seconds: 40

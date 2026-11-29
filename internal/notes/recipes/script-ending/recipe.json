@@ -11,7 +11,7 @@
     "The ending call returns at once and the mission ends later: 13 seconds of mission time later in the test. Code after the call still runs, so do not start anything there.",
     "A loss shows no debriefing in a preview. The game stays in the mission, paused on its mission-failed screen, and `aarma status` goes on reporting `preview`.",
     "Every other waiting block keeps running until the mission ends, so a second outcome can still fire after the first, and a loss that comes after a win was asked for replaces the win. Decide the outcome in one block, as the code does, and change tasks there before the ending call.",
-    "The player's death does not end a mission. A mission that should be lost when the player dies has to call the loss ending itself: see the note `player-death-holds-preview`."
+    "The player's death does not end a mission. `BIS_fnc_endMission` with `false`, spawned from the player's `Killed` handler, did not end the mission either. To lose the mission on the player's death, use the recipe `script-player-death`."
   ],
   "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: an `ends_within_sim_seconds` assertion in a test, with `ending` and `outcome`, as `test.yaml` and `test-loss.yaml` have. Every verdict file also records how the mission ended, under `ending`.",
   "not_observed": [

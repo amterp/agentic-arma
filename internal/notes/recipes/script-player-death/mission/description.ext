@@ -1,0 +1,9 @@
+class CfgDebriefing
+{
+    class PlayerKilled
+    {
+        title = "Mission failed";
+        subtitle = "You were killed";
+        description = "The convoy went on without you.";
+    };
+};
