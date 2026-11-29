@@ -349,6 +349,9 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
 	unitName := h.bridge.Eden.Entities[bridgetest.FixtureEntityID]["name"].Text
 	switch {
+	case strings.Contains(script, `do3DENAction "MissionSave"`):
+		h.bridge.SaveFromEditor()
+		return value("BOOL", "true")
 	case strings.Contains(script, "aarma_go = true"):
 		h.released = true
 		return value("BOOL", "true")

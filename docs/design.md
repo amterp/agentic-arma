@@ -987,14 +987,19 @@ mission. The game suite passed with 54 cases run there. What the game showed:
   - A preview changed nothing in the saved mission but the editor camera: its direction vectors
     came back with float noise of about 1e-7, so the next save differed with nothing edited and
     the workspace's revision moved. Entities, IDs and mission attributes were byte-identical.
-    Setting the camera back to what it was before the preview made the next save byte-identical,
-    but not when set as the preview ends: the editor sets the camera again after that event. So
-    the addon keeps the camera before a preview and, before a save through the bridge, gives a
-    camera that still stands there and looks the same way to within the noise its kept vectors
-    back. A save retires the kept camera. A camera the user moved is left alone. The engine brings the vectors to unit length
-    when they are set, and a camera loaded from a file may not be at unit length, so the save
-    sets any other camera to itself first. A save made in Eden's own menu does neither. The
-    suite saves, previews, saves again and requires the same revision.
+    The noise came on the first preview after a load and went on the next, alternating; a camera
+    set by script did not change. The editor sets the camera 2 frames, 0.8 seconds, after its
+    preview-end event and not again in the next 10 seconds, so setting it back inside that event
+    does not hold. So the addon keeps the camera before a preview and, on every frame for 3
+    seconds after the preview-end event, gives a camera that still stands there and looks the same
+    way to within the noise its kept vectors back. A save from Eden's own menu then kept the
+    revision, after previews the bridge started and after one Eden's play action started; with
+    the restore switched off, the first preview after a load left the camera changed and the same
+    save moved the revision. A save through the bridge also gives the kept vectors back, and sets
+    any other camera to itself, since a camera loaded from a file may not be at unit length and
+    the engine brings vectors to unit length when they are set. A save or a load retires the kept
+    camera, and a camera the user moved is left alone. The suite saves, previews, saves again
+    through the bridge and then through Eden's menu, and requires the same revision.
   - A height above terrain came back off by a 32-bit float rounding step of the heights above
     sea level it is derived from: 4.8e-7 m at 5.6 m, 3.8e-6 m at 37 m, 1.5e-5 m at 257 m, the
     same for a unit, a vehicle and a static object, and never on flat VR ground or on the horizontal axes. A unit placed inside a

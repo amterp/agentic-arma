@@ -15,6 +15,10 @@ if (_mode == AARMA_MODE_PREVIEW || {_mode == AARMA_MODE_SINGLE_PLAYER}) then {
     uiNamespace setVariable ["aarma_debriefAllowed", true];
 };
 
+if (_mode == AARMA_MODE_EDEN && {diag_tickTime < uiNamespace getVariable ["aarma_camera_restore_until_s", -1]}) then {
+    ["restore"] call (uiNamespace getVariable "aarma_fnc_editorCamera");
+};
+
 if (uiNamespace getVariable "aarma_generation" >= 16777216) exitWith {
     [] call (uiNamespace getVariable "aarma_fnc_suspend");
 };

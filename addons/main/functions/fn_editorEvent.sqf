@@ -21,11 +21,15 @@ switch (_kind) do {
     case "preview_end": {
         uiNamespace setVariable ["aarma_in_preview", false];
         uiNamespace setVariable ["aarma_preview_end_frame", diag_frameNo];
+        // The editor was seen setting the camera 0.8 seconds after this
+        // event and never later; the window leaves room for a slow frame.
+        uiNamespace setVariable ["aarma_camera_restore_until_s", diag_tickTime + 3];
     };
     case "load": {
         "aarma_loads" call _count;
         uiNamespace setVariable ["aarma_clean", _changes];
         uiNamespace setVariable ["aarma_camera", nil];
+        uiNamespace setVariable ["aarma_camera_restore_until_s", nil];
         uiNamespace setVariable ["aarma_preview_pending", []];
         uiNamespace setVariable ["aarma_preview_candidate", []];
     };

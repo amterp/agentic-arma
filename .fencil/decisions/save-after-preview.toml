@@ -1,7 +1,7 @@
 id = "save-after-preview"
 question = "How does a save with nothing edited stay the same revision after a preview?"
 tags = ["bridge", "workspace"]
-paths = ["addons/main/functions/fn_editorCamera.sqf", "addons/main/functions/fn_edenSave.sqf", "addons/main/functions/fn_editorEvent.sqf"]
+paths = ["addons/main/functions/fn_editorCamera.sqf", "addons/main/functions/fn_edenSave.sqf", "addons/main/functions/fn_editorEvent.sqf", "addons/main/functions/fn_pump.sqf"]
 
 [[revisions]]
 id = "jcutyz27"
@@ -26,3 +26,19 @@ answer = "The addon keeps the editor camera's position, direction and up vector 
 why = "On Arma 3 2.22.154089 a preview changed nothing in the saved mission except the editor camera's direction entries, by float noise of about 1e-7, so the next save moved the revision with nothing edited and an agent given a verdict's revision could not match it to its files. Entities, IDs and mission attributes were byte-identical. Giving the camera back made the save byte-identical across one preview and across three in a row; doing it in the preview-end event did not hold, because the editor sets the camera again afterward. The alternative, a revision computed over a mission.sqm with the camera left out, needs a parser for a file the game owns and makes a revision something other than the files' digest, which is harder to check by hand. Setting a camera to its own vectors brings them to unit length, which a camera loaded from a hand-written file may lack. A save made in Eden's own menu is not covered. The game suite saves, previews, saves again and requires the same revision."
 change = "A save now retires the kept camera, so a small turn the user makes after a save is not undone; found in review."
 review = "Narrows when the kept camera is applied."
+
+[[revisions]]
+id = "g0o2o5b7"
+base = "cyx74oyf"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "The addon keeps the editor camera's position, direction and up vector before a preview. On every frame for 3 seconds after the editor's preview-end event, and again before a save through the bridge, a camera that stands where the kept one stood and looks the same way to within 0.0001 gets the kept vectors back; a camera the addon kept nothing for, or one the user has moved, is left alone. Before a save through the bridge any other camera is set to its own vectors. A save or a load retires the kept camera. A revision stays the digest of the workspace's files, with no part of mission.sqm left out."
+why = '''
+On Arma 3 2.22.154089 a preview changed nothing in the saved mission except the editor camera's direction entries, by float noise of about 1e-7, so the next save moved the revision with nothing edited and an agent given a verdict's revision could not match it to its files. Entities, IDs and mission attributes were byte-identical. Giving the camera back made the save byte-identical across one preview and across three in a row; doing it in the preview-end event did not hold, because the editor sets the camera again afterward. The alternative, a revision computed over a mission.sqm with the camera left out, needs a parser for a file the game owns and makes a revision something other than the files' digest, which is harder to check by hand. Setting a camera to its own vectors brings them to unit length, which a camera loaded from a hand-written file may lack.
+
+A save from Eden's own menu skipped the bridge's save and moved the revision. No editor event comes before a save, so the camera is put back after the preview instead. On 2.22.154089 the editor set the camera 2 frames, 0.8 seconds, after its preview-end event and not again in the next 10 seconds, which is why the restore inside the event did not hold; the change came on the first preview after a load and went on the next. With the per-frame restore, a save through Eden's action kept the revision after previews the bridge started and one Eden's own play action started; with the restore switched off, the same save moved it. The 3 seconds leave room for a slow frame, and a turn of more than 0.0001 within them is never undone. The bridge's save keeps its own restore, for a save made more than 3 seconds after a preview whose camera Eden changed later than measured. The game suite saves through Eden's action after a preview and requires the same revision.'''
+change = "The addon also puts the kept camera back on every frame for 3 seconds after a preview ends, so a save from Eden's own menu keeps the revision too. Prompted by card a_38Fw2vElx."
+review = "The addon now changes the editor camera by about 1e-7 for 3 seconds after every preview it kept a camera for, not only before a bridge save; made during the work without the owner."

@@ -1,10 +1,13 @@
 // Keeps the editor camera's saved form the same across a preview.
 // A preview leaves the camera's direction changed by float noise of about
 // 1e-7, and the mission file stores the camera, so the next save would
-// differ with nothing edited. Called with "keep" before a preview and
-// "settle" before a save. Setting the camera back as the preview ends does
-// not hold: the editor sets it again after that event. A save retires the
-// kept camera, so a later small turn by the user is never undone.
+// differ with nothing edited. Called with "keep" before a preview,
+// "restore" on each frame shortly after one ends, and "settle" before a
+// save through the bridge. The editor sets the camera a few frames after
+// its preview-end event, so a restore inside that event does not hold;
+// one on the frames after it does, which covers a save from Eden's own
+// menu. A save retires the kept camera, so a later small turn by the user
+// is never undone.
 params ["_action"];
 private _camera = get3DENCamera;
 if (isNull _camera) exitWith {};
@@ -21,8 +24,11 @@ if (_action == "keep") exitWith {
     };
 };
 if (_isKept) exitWith {
-    _camera setVectorDirAndUp [_kept select 1, _kept select 2];
+    if !((vectorDir _camera) isEqualTo (_kept select 1) && {(vectorUp _camera) isEqualTo (_kept select 2)}) then {
+        _camera setVectorDirAndUp [_kept select 1, _kept select 2];
+    };
 };
+if (_action == "restore") exitWith {};
 // The engine brings direction vectors to unit length when they are set,
 // and a camera loaded from a file may not have been through that yet.
 _camera setVectorDirAndUp [vectorDir _camera, vectorUp _camera];

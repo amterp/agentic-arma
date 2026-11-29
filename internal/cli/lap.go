@@ -99,6 +99,53 @@ func (l *lap) step(lapName, stepName string, act func() (string, error)) {
 	l.steps = append(l.steps, step)
 }
 
+// plainPreview starts a preview of the workspace and ends it.
+func (l *lap) plainPreview() error {
+	started, err := l.inWorkspace("preview", "start")
+	if err == nil {
+		err = expect(started, "revision_ran", "confirmed")
+	}
+	if err != nil {
+		return err
+	}
+	serial, _ := started["preview_serial"].(float64)
+	ended, err := l.bridge("preview", "end", "--preview-serial", strconv.Itoa(int(serial)), "--request-id", fmt.Sprint(started["preview_request_id"]))
+	if err == nil {
+		err = expect(ended, "mode", "eden")
+	}
+	return err
+}
+
+// saveFromEdenMenu runs the action Eden's own Save menu item runs, waits
+// for the mission file to be rewritten, and returns the revision after it.
+func (l *lap) saveFromEdenMenu() (string, error) {
+	store, err := workspaceStore(l.deps, l.workspaceRoot)
+	if err != nil {
+		return "", err
+	}
+	active, err := store.Active(l.ctx, l.workspace)
+	if err != nil {
+		return "", err
+	}
+	defer active.Close()
+	before, err := readFileState(active.MissionPath)
+	if err != nil {
+		return "", err
+	}
+	if _, err := l.bridge("exec", `do3DENAction "MissionSave"; true`); err != nil {
+		return "", err
+	}
+	for range 20 {
+		if after, err := readFileState(active.MissionPath); err == nil && after != before {
+			return active.Revision(l.ctx)
+		}
+		if err := l.deps.Clock.Sleep(l.ctx, 250*time.Millisecond); err != nil {
+			return "", err
+		}
+	}
+	return "", errors.New("Eden's save action left the mission file as it was for 5 seconds")
+}
+
 func (l *lap) revision() (string, error) {
 	store, err := workspaceStore(l.deps, l.workspaceRoot)
 	if err != nil {
@@ -373,7 +420,7 @@ const (
 
 var scenarioStepNames = []string{"route", "owner", "roles", "settings", "crew", "save", "sync", "connections_reloaded", "roles_reloaded",
 	"settings_reloaded", "preview_start", "roles_held", "settings_held", "crew_held", "held", "released", "preview_end",
-	"save_before_preview", "plain_preview", "save_after_preview"}
+	"save_before_preview", "plain_preview", "save_after_preview", "eden_save_after_preview"}
 
 // scenario proves in one preview that what the scenario commands set up
 // works, beyond reading back: a waypoint waits for the trigger it is tied
@@ -647,21 +694,7 @@ func (l *lap) scenario() {
 			revisionBeforePreview = fmt.Sprint(saved["revision_sha256"])
 			return revisionBeforePreview, err
 		},
-		"plain_preview": func() (string, error) {
-			started, err := l.inWorkspace("preview", "start")
-			if err == nil {
-				err = expect(started, "revision_ran", "confirmed")
-			}
-			if err != nil {
-				return "", err
-			}
-			serial, _ := started["preview_serial"].(float64)
-			ended, err := l.bridge("preview", "end", "--preview-serial", strconv.Itoa(int(serial)), "--request-id", fmt.Sprint(started["preview_request_id"]))
-			if err == nil {
-				err = expect(ended, "mode", "eden")
-			}
-			return "", err
-		},
+		"plain_preview": func() (string, error) { return "", l.plainPreview() },
 		"save_after_preview": func() (string, error) {
 			saved, err := l.inWorkspace("save")
 			if err == nil {
@@ -671,6 +704,18 @@ func (l *lap) scenario() {
 				err = fmt.Errorf("the save after a preview gave revision %v, and the save before it %s", saved["revision_sha256"], revisionBeforePreview)
 			}
 			return fmt.Sprint(saved["revision_sha256"]), err
+		},
+		// A save from Eden's own menu does not go through the bridge's
+		// save, so the camera must already be back when the preview ends.
+		"eden_save_after_preview": func() (string, error) {
+			if err := l.plainPreview(); err != nil {
+				return "", err
+			}
+			revision, err := l.saveFromEdenMenu()
+			if err == nil && revision != revisionBeforePreview {
+				err = fmt.Errorf("a save from Eden's menu after a preview gave revision %s, and the save before the preview %s", revision, revisionBeforePreview)
+			}
+			return revision, err
 		},
 	}
 	for _, stepName := range scenarioStepNames {

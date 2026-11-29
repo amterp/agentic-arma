@@ -6355,6 +6355,14 @@
     }
   },
   {
+    "name": "the editor sets its camera a few frames after the preview-end event",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Record the editor camera's direction on every frame from the editor's preview-end event, for 10 seconds, around previews the bridge started. Then put the kept camera back on every frame for 3 seconds after the event, and save with do3DENAction \"MissionSave\"; repeat after a relaunch with the restore on and with it off, and after a preview started with do3DENAction \"MissionPreview\".",
+      "observed": "At the event the camera still held its direction from before the preview. Two frames and 0.8 seconds later the editor set it, with components of about 1e-7 where zeros had been, and did not set it again in the 10 seconds. The change came on the first preview after a load and went on the next; a camera set by script did not change. With the restore off, the save through Eden's action moved the workspace's revision. With it on, the camera matched the kept one after every preview, and the save through Eden's action kept the revision after two previews the bridge started and one Eden's action started."
+    }
+  },
+  {
     "name": "a placed entity's height comes back off by a float rounding step",
     "probe": {
       "game_version": "2.22.154089",
