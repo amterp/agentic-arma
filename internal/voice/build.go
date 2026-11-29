@@ -42,7 +42,8 @@ type BuildResult struct {
 	Conversation string      `json:"conversation"`
 	Manifest     string      `json:"manifest"`
 	// Removed lists the audio files of lines an earlier build made that this
-	// dialogue no longer has.
+	// dialogue no longer has, now deleted from the staging directory. Sync
+	// deletes nothing, so a mission synced before still holds them.
 	Removed []string `json:"removed"`
 }
 

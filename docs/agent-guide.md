@@ -547,7 +547,9 @@ the mission. The README's "Spoken dialogue" section has the file's format.
    write the words in the line's `spoken` field; `text` stays the subtitle. For a word the engine
    does not know, such as a place name, give its phonemes under `pronounce`, or reword the line.
 4. Sync the staging directory. The build's manifest, `dialogue/<topic>.json`, stays out of the
-   mission; read each line's `duration_ms` from it.
+   mission; read each line's `duration_ms` from it. When a rebuild drops a line, the build deletes
+   its sound from the staging directory and lists it under `removed`, but sync deletes nothing, so
+   the mission keeps the old sound. Nothing plays it.
 5. Play the lines as `script-dialogue` does: every unit that speaks or is spoken to adds the topic
    with `kbAddTopic`, then `kbTell` sends a line and `kbWasSaid` turns true when it ends.
 

@@ -491,6 +491,9 @@ know, or a token such as `200m` with more than one reading, and lists every such
 word under `pronounce` in the engine's phonemes, or reword the line. A speaker with `radio: true`
 sounds like a radio transmission.
 
+When a rebuild drops a line, the build deletes its sound from the staging directory, but `sync`
+never deletes a file from a mission, so a mission synced earlier keeps the unused sound.
+
 Spoken lines are cached under `aarma/voice/lines` in your user cache, so a rebuild speaks only the
 lines that changed. Nothing removes old entries; delete the directory to reclaim the space.
 

@@ -315,10 +315,14 @@ func (c voiceCommand) runBuild(ctx context.Context, stdout, stderr io.Writer, de
 		fmt.Fprintf(stderr, "%s %s: %v. The staging directory may hold part of this build; run it again once the cause is fixed\n", name, op, err)
 		return exitFailed
 	}
+	next := "Sync the staging directory into the mission with `aarma sync`, then play a line with kbAddTopic and kbTell; each line's duration_ms says how long it speaks."
+	if len(result.Removed) > 0 {
+		next += " The sounds under removed are gone from the staging directory only: sync never deletes a file from the mission, so a mission synced before keeps them, unused."
+	}
 	return printResult(stdout, stderr, op, struct {
 		voice.BuildResult
 		Next string `json:"next"`
-	}{result, "Sync the staging directory into the mission with `aarma sync`, then play a line with kbAddTopic and kbTell; each line's duration_ms says how long it speaks."})
+	}{result, next})
 }
 
 func readDialogueFile(path string) ([]byte, error) {
