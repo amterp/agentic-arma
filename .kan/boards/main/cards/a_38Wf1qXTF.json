@@ -3,13 +3,19 @@
   "alias": "launch-opens-the",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
   "comments": [
     {
       "id": "c_38WkYIBAL",
       "body": "The owner asked for this now (2026-11-29): 'can you do this now?' Also seen: after switching to fullscreen windowed in the game, the UI stayed a square in the middle of the screen, sized as before.",
       "author": "Alexander Terp",
       "created_at_millis": 1795969746302
+    },
+    {
+      "id": "c_38XMEcEfU",
+      "body": "Fixed in 6d519fc: launch --play omits -window and uses a second managed profile (play-profile) that no windowed launch touches, so its first launch creates the aspect and interface for the monitor. Cause measured: the game fixes a profile's aspect and interface area when it creates the profile and keeps them through resolution changes; the managed profile was made by windowed launches. Agent launches stay windowed; the agent profile was reset by hand to fresh-windowed values. Checked in the game in exclusive full screen; Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795971194825
     }
   ],
   "created_at_millis": 1795969533992,
@@ -17,12 +23,13 @@
   "description": "The owner launched a trial mission to play it and the game opened in a tiny window at the top left of his screen: launch always passes -window, and the managed profile starts at the game's default resolution. Agents driving the game unattended may want a window; a person playing wants the game at full size. Options: a flag for a full-screen launch, or letting the profile's display settings decide; check whether -window overrides a display mode saved in the managed profile.",
   "effort": "s",
   "id": "a_38Wf1qXTF",
-  "position": "aA",
+  "position": "Z4",
   "provenance": "approved",
   "title": "launch opens the game in a small window, which is wrong for a person playing",
   "type": "bug",
-  "updated_at_millis": 1795969746302,
+  "updated_at_millis": 1795971194843,
   "history": [
-    {"field":"column","value":"next","at":1795969533992}
+    {"field":"column","value":"next","at":1795969533992},
+    {"field":"column","value":"review","at":1795971194843}
   ]
 }
