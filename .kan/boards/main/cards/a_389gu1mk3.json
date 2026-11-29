@@ -3,13 +3,19 @@
   "alias": "a-guide-an-agent",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38AhLjZVG",
       "body": "Approval: this card adds a public command (aarma guide) and a skill file in the release archive, which the agents-approve-cards practice alone would leave ai-proposed. It is approved under the owner's instruction for this project to treat clearly right AI-proposed work as approved; the owner was told of the command when the work started and can object. The choice is recorded in Fencil for his review.",
       "author": "Alexander Terp",
       "created_at_millis": 1795917191039
+    },
+    {
+      "id": "c_38B8PXnzb",
+      "body": "Landed (decision agent-guide): docs/agent-guide.md is the one source, embedded in the binary; aarma guide prints a checklist and topic index, aarma guide \u003ctopic\u003e one section (workspace, build, preview, test, recover), aarma guide all the whole text. skills/aarma/SKILL.md ships in both release archives. A test checks every command, subcommand and flag in the guide's examples against the CLI's help. A fresh-reader review found the guide had no path to a first mission; it now tells the agent to ask the user for one saved in Eden with a player unit.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795918231275
     }
   ],
   "created_at_millis": 1795914790581,
@@ -17,13 +23,14 @@
   "description": "The commands exist; nothing tells an agent how to use them together. Write the guide a coding agent loads before working on a mission: the loop (workspace, launch, scene, place and edit, save, sync, preview, wait, test, log, screenshot, restore), what each output field means and which outcomes are not a pass, the rules that keep it honest (read back every write, never trust an empty error list, save before sync), and what to do when the game is not running. Ship it where an agent harness can load it.",
   "effort": "m",
   "id": "a_389gu1mk3",
-  "position": "Zi",
+  "position": "Zd",
   "provenance": "agent-approved",
   "title": "A guide an agent reads to build and verify a scenario",
   "type": "feature",
-  "updated_at_millis": 1795917191039,
+  "updated_at_millis": 1795918231288,
   "history": [
     {"field":"column","value":"next","at":1795914790581},
-    {"field":"column","value":"in-progress","at":1795916841173}
+    {"field":"column","value":"in-progress","at":1795916841173},
+    {"field":"column","value":"review","at":1795918231288}
   ]
 }
