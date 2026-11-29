@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "a-guide-an-agent",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795914790581,
+  "creator": "Alexander Terp",
+  "description": "The commands exist; nothing tells an agent how to use them together. Write the guide a coding agent loads before working on a mission: the loop (workspace, launch, scene, place and edit, save, sync, preview, wait, test, log, screenshot, restore), what each output field means and which outcomes are not a pass, the rules that keep it honest (read back every write, never trust an empty error list, save before sync), and what to do when the game is not running. Ship it where an agent harness can load it.",
+  "effort": "m",
+  "id": "a_389gu1mk3",
+  "position": "a0",
+  "provenance": "agent-approved",
+  "title": "A guide an agent reads to build and verify a scenario",
+  "type": "feature",
+  "updated_at_millis": 1795914790581,
+  "history": [
+    {"field":"column","value":"next","at":1795914790581}
+  ]
+}

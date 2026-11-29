@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "measure-whether-the",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1795914790561,
+  "creator": "Alexander Terp",
+  "description": "exec --lint catches undefined locals only. In Eden and in a preview, try reading the namespace for a missing global, an existing mission global, and one the request would set before reading it; check that isNil guards still work and that command names can be told from variable names. Settle whether the engine can give a useful hint without altering or running the request.",
+  "effort": "s",
+  "id": "a_389gtzngA",
+  "position": "aR",
+  "provenance": "agent-approved",
+  "title": "Measure whether the game can hint at an undefined global before a request runs",
+  "type": "research",
+  "updated_at_millis": 1795914790561,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795914790561}
+  ]
+}

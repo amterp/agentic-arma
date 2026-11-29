@@ -3,19 +3,28 @@
   "alias": "the-gate-runs-with",
   "alias_explicit": false,
   "area": "meta",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_389gtuVSU",
+      "body": "Done: ./dev and ./dev --go-only require the exact Go release go.mod names, set GOTOOLCHAIN=local so nothing is downloaded, and on a mismatch name both versions and where to get the right one.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795914790500
+    }
+  ],
   "created_at_millis": 1795910547322,
   "creator": "Alexander Terp",
   "description": "./dev uses whatever Go is installed, and hosted CI uses the version in go.mod. A test that depended on the standard library's PNG encoder passed locally on a newer Go and failed in CI. Have ./dev run with the go.mod version (GOTOOLCHAIN), or fail with a clear message when the installed Go differs.",
   "effort": "xs",
   "id": "a_387uW4QFN",
-  "position": "Zn",
+  "position": "Zi",
   "provenance": "agent-approved",
   "title": "The gate runs with the Go version go.mod names",
   "type": "chore",
-  "updated_at_millis": 1795913272436,
+  "updated_at_millis": 1795914790515,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795910547322},
-    {"field":"column","value":"in-progress","at":1795913272436}
+    {"field":"column","value":"in-progress","at":1795913272436},
+    {"field":"column","value":"review","at":1795914790515}
   ]
 }
