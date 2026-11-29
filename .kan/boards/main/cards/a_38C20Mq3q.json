@@ -1,0 +1,21 @@
+{
+  "_v": 4,
+  "alias": "scenario-essentials",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "in-progress",
+  "created_at_millis": 1795920368310,
+  "creator": "Alexander Terp",
+  "description": "The owner put what a good mission needs in version one, triggers first. Measure in the game and build the typed support for: configuring a trigger (area, activation, condition, statements, repeat), connections (synchronization, a trigger's owner, a trigger activating a waypoint), which unit the player is and which are playable, units in a vehicle's seats, and mission settings (date, time, weather). Through Eden where Eden can; written text only where it cannot, proven by a game load.",
+  "effort": "l",
+  "id": "a_38C20Mq3q",
+  "position": "Zb",
+  "provenance": "approved",
+  "title": "Scenario essentials through Eden: triggers, connections, crew, the player role, mission settings",
+  "type": "feature",
+  "updated_at_millis": 1795920396829,
+  "history": [
+    {"field":"column","value":"next","at":1795920368310},
+    {"field":"column","value":"in-progress","at":1795920396829}
+  ]
+}

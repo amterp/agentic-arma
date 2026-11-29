@@ -21,3 +21,25 @@ they will be learned.'''
   date = 2026-11-28
   quote = "we should probably start with the Eden support and then potentially plan to support straight writing mission text in the future once we have some examples to go off of. ... you write in some sort of intermediary ... and that kind of transpiles into an SQM file or something like that. We could maybe explore that down the road."
   note = "Reply to the recommendation to build Eden placement first and add text generation after learning the format by round trips through Eden."
+
+[[revisions]]
+id = "2zbhvrob"
+base = "vo4lypqi"
+date = 2026-11-29
+recorded_by = "other"
+level = "shown"
+proposed_by = "owner"
+reversibility = "two-way"
+answer = "Through Eden wherever Eden can do it. Where Eden offers no way to do something a good mission needs, the tools may write mission.sqm text, and each kind of written text is proven by having the game load it and comparing what Eden then saves with what was written. Scripts and description.ext are written as text from the start."
+why = '''
+Eden validates what it is given and saves a file the user can open normally, so it stays the
+first route. The owner's concern with written text is confidence in what ships, not the route
+itself: a seed mission written as text has since been loaded, previewed and saved by the game on
+two terrains, which is the kind of proof each further use needs.'''
+change = "The owner allowed writing mission.sqm text where Eden cannot do what a good mission needs, provided what is written is validated."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "that might mean that we actually do want to implement tonight some raw file writing and stuff like that if the Eden editor doesn't allow us to do that otherwise. ... you can kind of forget about this whole Eden first decision for now. ... my main concern there: is just, you know, validating and shipping with confidence when we take that approach. But if there are no alternatives, then let's just do it."
+  note = "Said when widening version one to include triggers and what else a good mission needs. The same message approved workspace new writing a seed mission as text."

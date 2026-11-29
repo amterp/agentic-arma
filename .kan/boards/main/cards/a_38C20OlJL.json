@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "reviewed-recipes-for",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795920368331,
+  "creator": "Alexander Terp",
+  "description": "Tasks, a briefing, win and lose endings and respawn are written as SQF and description.ext. Give agents reviewed notes for each, every one proven by a scenario test in the real game, so they do not invent function names and arguments.",
+  "effort": "m",
+  "id": "a_38C20OlJL",
+  "position": "a6",
+  "provenance": "approved",
+  "title": "Reviewed recipes for what a mission does in script: tasks, briefing, endings, respawn",
+  "type": "feature",
+  "updated_at_millis": 1795920368331,
+  "history": [
+    {"field":"column","value":"next","at":1795920368331}
+  ]
+}
