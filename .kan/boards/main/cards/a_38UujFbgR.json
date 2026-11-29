@@ -3,18 +3,27 @@
   "alias": "notes-boarding-an-ai",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38VndvsIe",
+      "body": "Done in 965b5e3 and c8f94f2: recipe script-board-vehicle (boarding and dismount tests, each with a negative control), proven by check-recipes in the game; script-task now reads a task's title correctly and is re-proven.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795967481830
+    }
+  ],
   "created_at_millis": 1795965370939,
   "creator": "Alexander Terp",
   "description": "Two notes gaps the scenario trials found: orderGetIn left the squad in formation while allowGetIn with a GetInCargo action boarded it at once; BIS_fnc_taskDescription returns nested arrays (second trial in a row to trip). Add a boarding note or recipe and correct the script-task note.",
   "effort": "s",
   "id": "a_38UujFbgR",
-  "position": "aE",
+  "position": "Z7",
   "provenance": "agent-approved",
   "title": "Notes: boarding an AI squad under a player leader, and taskDescription's nested arrays",
   "type": "chore",
-  "updated_at_millis": 1795965370939,
+  "updated_at_millis": 1795967481848,
   "history": [
-    {"field":"column","value":"next","at":1795965370939}
+    {"field":"column","value":"next","at":1795965370939},
+    {"field":"column","value":"review","at":1795967481848}
   ]
 }

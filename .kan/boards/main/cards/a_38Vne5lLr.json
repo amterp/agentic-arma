@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "hemtt-reports-false",
+  "alias_explicit": false,
+  "area": "offline",
+  "column": "backlog-hi",
+  "created_at_millis": 1795967481939,
+  "creator": "Alexander Terp",
+  "description": "Seen while proving the boarding recipe: HEMTT's reference data says GetInMan/GetOutMan need game 1.58 and that 'player requires version 0.50', which are false on game 2.22. check and test --lint pass these to agents as findings, and check-recipes fails a recipe on any lint finding, so the recipe avoided those event handlers. Decide whether version findings below the supported game version are dropped, or reported apart from real ones.",
+  "effort": "s",
+  "id": "a_38Vne5lLr",
+  "position": "at",
+  "provenance": "ai-proposed",
+  "title": "HEMTT reports false version findings that reach agents through check",
+  "type": "bug",
+  "updated_at_millis": 1795967481939,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795967481939}
+  ]
+}

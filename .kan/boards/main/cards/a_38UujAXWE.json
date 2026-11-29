@@ -3,18 +3,27 @@
   "alias": "trigger-type-leaves",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38Vndo81Q",
+      "body": "Fixed in f3a095f and 3a67ddc: trigger writes the prior effectCondition back after a type write; edit of TriggerType on a trigger says what the engine set effectCondition to. Conformance case first; game-suite 217 passed, 0 failed on the slot's branch.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795967481762
+    }
+  ],
   "created_at_millis": 1795965370888,
   "creator": "Alexander Terp",
   "description": "Seen in the third scenario trial and measured on VR: writing TriggerType as SWITCH or END1, through trigger --type or a plain edit, makes the engine also set effectCondition to the type's name, so the trigger throws a script error when it fires. The agent fixed it by editing effectCondition back to true. Restore effectCondition after a type write, with a conformance case for the engine's behavior.",
   "effort": "s",
   "id": "a_38UujAXWE",
-  "position": "aC",
+  "position": "Z9",
   "provenance": "agent-approved",
   "title": "trigger --type leaves an effectCondition that errors when the trigger fires",
   "type": "bug",
-  "updated_at_millis": 1795965370888,
+  "updated_at_millis": 1795967481783,
   "history": [
-    {"field":"column","value":"next","at":1795965370888}
+    {"field":"column","value":"next","at":1795965370888},
+    {"field":"column","value":"review","at":1795967481783}
   ]
 }
