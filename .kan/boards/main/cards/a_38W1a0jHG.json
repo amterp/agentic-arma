@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "record-a-human",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "uncommitted",
+  "created_at_millis": 1795968017567,
+  "creator": "Alexander Terp",
+  "description": "The owner's idea (2026-11-29): when he plays a scenario, agents should be able to read what happened during the playthrough, to act on his feedback and to find problems he did not notice. Sketch: while a preview runs, the addon records a timeline of mission events (task states, trigger activations, deaths, vehicles entered and left, the ending, script errors, the player's position every few seconds), and the player can drop a 'something's wrong here' mark from a key or chat; afterwards aarma gives the agent the timeline beside the game's own log. The extension may not write files, so the record has to reach disk through the game's own log (diag_log to the RPT, which aarma log already reads) or through the CLI over the pipe. Undecided: whether he wants this, the recording channel, and what a mark carries.",
+  "effort": "m",
+  "id": "a_38W1a0jHG",
+  "position": "a2",
+  "provenance": "human-raised",
+  "title": "Record a human playthrough so an agent can read what happened",
+  "type": "feature",
+  "updated_at_millis": 1795968017567,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1795968017567}
+  ]
+}
