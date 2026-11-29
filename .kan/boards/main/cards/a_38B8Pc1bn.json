@@ -3,7 +3,7 @@
   "alias": "build-a-real",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "in-progress",
   "comments": [
     {
       "id": "c_38BPBbTlQ",
@@ -17,12 +17,13 @@
   "description": "Give a fresh agent the release archive, the guide and a one-line idea, and have it build and verify a short single-player scenario in the real game. Record every place it got stuck, guessed, or could not check its work; each becomes a card. This is the test of the project's goal.",
   "effort": "l",
   "id": "a_38B8Pc1bn",
-  "position": "a4",
+  "position": "ZZ",
   "provenance": "approved",
   "title": "Build a real scenario with the tools, as an agent that has only the guide",
   "type": "research",
-  "updated_at_millis": 1795918876117,
+  "updated_at_millis": 1795922802257,
   "history": [
-    {"field":"column","value":"next","at":1795918231328}
+    {"field":"column","value":"next","at":1795918231328},
+    {"field":"column","value":"in-progress","at":1795922802257}
   ]
 }
