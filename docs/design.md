@@ -385,10 +385,10 @@ indeterminate if delivery may have started and it cannot read a correlated resul
 
 Every operation after the hello is admitted the same way `exec` is, by one addon function, and
 then only in the game states its definition lists. A typed operation carries data and never
-script: `eden_mission`, `eden_save`, `eden_set_attribute`, `screenshot`, `preview_start`,
-`preview_state`, `mission_end` and `debriefing_close`. Each has a handler of a few lines that
-makes the engine calls and returns what the engine said; sequencing, polling, comparing and file
-checks are in Go. The protocol version is unchanged and so is the hello. The addon lists one
+script. These include saving, editing attributes, reading the scene, placing and deleting entities,
+grouping units, adding and reading waypoints, capturing screenshots, and changing preview state.
+The handlers make the engine calls and return what the engine said. Sequencing, polling, comparing,
+and file checks are in Go. The protocol version is unchanged and so is the hello. The addon lists one
 capability per operation, and a command checks every capability it will need before its first
 write, so an older addon is named and nothing is sent to it.
 
@@ -727,15 +727,26 @@ First cut. Names are placeholders.
 | eden | `sync`, `save`, `checkpoint`, `restore` | Bring edited script files into the workspace copy; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
 
-Built so far: `launch`, `stop`, `status`, `exec`, `wait`, `log`, `screenshot`, `save`, `preview`,
-and of `edit` one operation, which changes one attribute of an entity named by its Eden ID and
-returns what the engine received and holds. `wait` runs its condition again and again from the
-CLI and is not an operation of the bridge: a wait inside the addon would end at every change of
-game state, which is what most waits are for. Its condition therefore must change nothing, and
-one that is true for less than a poll interval can be missed.
 | test | `test` | Run a scenario test and return a verdict record |
 | knowledge | `wiki`, `classes`, `terrain`, `notes` | Look up reference, game data and notes |
 | offline | `check` | Run the offline checks on a mission folder |
+
+The core and Eden commands support a first editing pass. `scene` reads entities by Eden ID and
+filters by kind, direct layer, name, or area. `place` takes absolute coordinates above terrain.
+`edit` changes one named attribute, `delete` verifies absence, and `group` and `waypoint` return
+the changed memberships and routes. Each write acts on Eden's in-memory mission and reads it back.
+The wire cases exercise the expected engine behavior. Bounds, overlap findings, relative
+placement, `find`, and `look` remain future work.
+
+Scene pages advance by Eden ID, so a deletion behind a page cannot move a later entity earlier.
+Area and name matching and the CLI page limit are in Go. The addon projects only a bounded batch
+of engine records. A route uses waypoint order and resumes after a waypoint ID. A command pins the
+game and editor generation across its requests. Separate CLI calls read the live editor, where
+an edit can change what a later page contains.
+
+`wait` runs its condition again and again from the CLI. A wait inside the addon would end at every
+change of game state, which is what most waits are for. Its condition must change nothing, and a
+condition that is true for less than a poll interval can be missed.
 
 A **scenario test** is a file beside the mission: setup script, a list of named assertions each
 with an SQF condition and a time limit, and optional camera positions to capture. `test` loads the

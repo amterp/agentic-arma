@@ -54,6 +54,11 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	checkpoint := registerCheckpoint(root, stdout)
 	authoredNotes := registerNotes(root, stdout)
 	edit := registerEdit(root, stdout)
+	scene := registerScene(root, stdout)
+	place := registerEdenCreate(root, stdout, false)
+	remove := registerDelete(root, stdout)
+	group := registerGroup(root, stdout)
+	waypoint := registerWaypoint(root, stdout)
 	save := registerSave(root, stdout)
 	screenshot := registerScreenshot(root, stdout)
 	preview := registerPreview(root, stdout)
@@ -114,6 +119,21 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *edit.used {
 		return edit.run(ctx, stdout, stderr, deps)
+	}
+	if *scene.used {
+		return scene.run(ctx, stdout, stderr, deps)
+	}
+	if *place.used {
+		return place.run(ctx, stdout, stderr, deps)
+	}
+	if *remove.used {
+		return remove.run(ctx, stdout, stderr, deps)
+	}
+	if *group.used {
+		return group.run(ctx, stdout, stderr, deps)
+	}
+	if *waypoint.used {
+		return waypoint.run(ctx, stdout, stderr, deps)
 	}
 	if *save.used {
 		return save.run(ctx, stdout, stderr, deps)

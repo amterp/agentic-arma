@@ -1,0 +1,28 @@
+id = "eden-entity-operations"
+question = "How do typed Eden commands identify entities and verify an edit?"
+tags = ["bridge", "eden", "protocol"]
+paths = ["internal/bridge/protocol/eden.go", "internal/cli/eden_write.go", "addons/main/functions/fn_edenCreate.sqf"]
+
+[[revisions]]
+id = "tbsy9m7q"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use Eden IDs and the current editor state to address entities. The place and waypoint commands
+get a new ID from the engine's creation result, then resolve it and read its held attributes.
+Delete checks whether the prior ID still resolves. Group reads the resulting group ID for each
+named unit. Each request collects one Eden history step. Write replies include the per-kind
+counts before and after, and delete and group report whether the affected source groups still
+exist. Placement names the coordinate frame as meters above terrain and reports the measured
+difference per axis.
+'''
+why = '''
+Looking up a new entity by position or by its place in a list could identify a different
+entity. Checking only the requested ID also misses changes such as removal of an empty group
+or addition of a unit's group. A report of related counts and group IDs stays bounded while
+showing those effects. Typed requests contain data and reuse the bridge's state admission.
+'''
+review = "Review the editor command interfaces, placement frame, and how a write reports related entities."

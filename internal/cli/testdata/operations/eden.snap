@@ -1,0 +1,201 @@
+### TITLE ###
+scene continues by ID after a deletion behind the page
+### RUN scene --kind object --limit 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":1,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4000,4000,0],"group_id":0}],"next_after_id":1}
+### RUN delete 1 ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":true,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":3,"logic":0,"marker":0,"object":3,"trigger":0,"waypoint":0},"entity_id":1,"kind":"object","found_before":true,"found_after":false,"source_groups":[{"group_id":0,"found":false}]}
+### RUN scene --kind object --limit 1 --after-id 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":3,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4025,4000,0],"group_id":2}],"next_after_id":3}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+scene finds a late match in a large editor with all filters applied
+### SCENE ###
+scenery 2000
+### RUN scene --kind object --layer-id 9 --name tiLE --area-m [1998,25,1999,25] --limit 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":2006,"kind":"object","layer_id":9,"name":"Tile1998","class_name":"Land_HelipadEmpty_F","position_atl_m":[1998,25,0]}],"next_after_id":2006}
+### RUN scene --kind object --layer-id 9 --name tiLE --area-m [1998,25,1999,25] --limit 1 --after-id 2006 ###
+### STDOUT ###
+{"entities":[{"entity_id":2007,"kind":"object","layer_id":9,"name":"Tile1999","class_name":"Land_HelipadEmpty_F","position_atl_m":[1999,25,0]}],"next_after_id":null}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+scene reports a reply too large to carry an oversized UTF-8 name
+### SCENE ###
+oversized-scene-name
+### RUN scene --after-id 7 ###
+### STDERR ###
+aarma scene: the game rejected eden_scene and did nothing: result exceeds the bridge frame limit
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+scene discards a partial result when the editor changes generation
+### SCENE ###
+scenery 40
+after eden_scene eden-reopens
+### RUN scene --name Tile39 ###
+### STDERR ###
+aarma scene: the game changed state since the command read it; nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+place and edit are visible in the scene and deletion checks absence
+### RUN place Land_HelipadEmpty_F [4250,4200,0] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"object","layer_id":-1,"name":"","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
+### RUN edit 8 name \"landing\" ###
+### STDERR ###
+aarma edit: invalid character '/' looking for beginning of value. Nothing was sent
+### EXIT ###
+2
+### RUN scene --name Landing ###
+### STDOUT ###
+{"entities":[],"next_after_id":null}
+### RUN delete 8 ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"entity_id":8,"kind":"object","found_before":true,"found_after":false,"source_groups":[]}
+### RUN delete 8 ###
+### STDOUT ###
+{"outcome":"measured","match":false,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"entity_id":8,"found_before":false,"found_after":false,"source_groups":[]}
+### EXIT ###
+1
+### RUN scene --name Landing ###
+### STDOUT ###
+{"entities":[],"next_after_id":null}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+place reports how Eden moved the requested position
+### SCENE ###
+placed-position-changes
+### RUN place Land_HelipadEmpty_F [4250,4200,0] ###
+### STDOUT ###
+{"outcome":"measured","match":false,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":5,"trigger":0,"waypoint":0},"asked":{"kind":"object","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"object","layer_id":-1,"name":"","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,1]},"position_delta_m":[0,0,1]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+a creation whose reply is lost still appears exactly once
+### SCENE ###
+lose eden_place
+### RUN place Land_HelipadEmpty_F [4250,4200,0] --timeout 100ms ###
+### STDOUT ###
+{"id":"request-2","message":"read eden_place reply: context canceled","outcome":"indeterminate"}
+### EXIT ###
+4
+### RUN scene --after-id 7 ###
+### STDOUT ###
+{"entities":[{"entity_id":8,"kind":"object","layer_id":-1,"name":"","class_name":"Land_HelipadEmpty_F","position_atl_m":[4250,4200,0]}],"next_after_id":null}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+group reports measured membership and a group that disappeared
+### RUN group 0 3 5 ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":true,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":2,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"group_id":0,"unit_ids":[3,5],"held":[{"entity_id":3,"group_id":0,"found":true},{"entity_id":5,"group_id":0,"found":true}],"source_groups":[{"group_id":2,"found":false},{"group_id":4,"found":false}]}
+### RUN scene --kind group ###
+### STDOUT ###
+{"entities":[{"entity_id":0,"kind":"group","layer_id":-1,"name":"","position_atl_m":null},{"entity_id":6,"kind":"group","layer_id":-1,"name":"","position_atl_m":null}],"next_after_id":null}
+### RUN scene --kind object ###
+### STDOUT ###
+{"entities":[{"entity_id":1,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4000,4000,0],"group_id":0},{"entity_id":3,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4025,4000,0],"group_id":0},{"entity_id":5,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4050,4000,0],"group_id":0},{"entity_id":7,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4075,4000,0],"group_id":6}],"next_after_id":null}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+an invalid group member leaves every unit where it was
+### RUN group 0 3 2 ###
+### STDERR ###
+aarma group: the game rejected eden_group and did nothing: at least one ID does not name an Eden unit
+### EXIT ###
+1
+### RUN scene --kind object --after-id 1 --limit 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":3,"kind":"object","layer_id":-1,"name":"","class_name":"B_Soldier_F","position_atl_m":[4025,4000,0],"group_id":2}],"next_after_id":3}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+waypoint reads the group route one waypoint at a time
+### RUN waypoint list 0 ###
+### STDOUT ###
+{"entities":[],"next_after_id":null}
+### RUN waypoint add 0 MOVE [4200,4201,2] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":1},"asked":{"kind":"waypoint","class_name":"MOVE","position_atl_m":[4200,4201,2],"group_id":0},"created_id":8,"held":{"entity_id":8,"kind":"waypoint","layer_id":-1,"name":"","class_name":"MOVE","position_atl_m":[4200,4201,2],"group_id":0,"index":0},"position_delta_m":[0,0,0]}
+### RUN waypoint add 0 MOVE [4225,4201,2] ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":1},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":2},"asked":{"kind":"waypoint","class_name":"MOVE","position_atl_m":[4225,4201,2],"group_id":0},"created_id":9,"held":{"entity_id":9,"kind":"waypoint","layer_id":-1,"name":"","class_name":"MOVE","position_atl_m":[4225,4201,2],"group_id":0,"index":1},"position_delta_m":[0,0,0]}
+### RUN waypoint list 0 --limit 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":8,"kind":"waypoint","layer_id":-1,"name":"","class_name":"MOVE","position_atl_m":[4200,4201,2],"group_id":0,"index":0}],"next_after_id":8}
+### RUN waypoint list 0 --after-id 8 --limit 1 ###
+### STDOUT ###
+{"entities":[{"entity_id":9,"kind":"waypoint","layer_id":-1,"name":"","class_name":"MOVE","position_atl_m":[4225,4201,2],"group_id":0,"index":1}],"next_after_id":null}
+### RUN waypoint list 2 --after-id 8 ###
+### STDERR ###
+aarma waypoint list: the game rejected eden_waypoints and did nothing: the continuation waypoint is not in this Eden group
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+an older addon has no matching capability
+### SCENE ###
+old-addon
+### RUN delete 1 ###
+### STDERR ###
+aarma delete: the addon in the game does not serve "eden_delete"; it is older than this program. Nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+an editor write is refused while the game is in preview
+### SCENE ###
+mode preview
+### RUN delete 1 ###
+### STDERR ###
+aarma delete: the game rejected eden_delete and did nothing: operation is not available in this game state
+### EXIT ###
+1
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+arguments are validated before the bridge is used
+### RUN scene --area-m [null,0,10,10] ###
+### STDERR ###
+aarma scene: area must be [west,south,east,north] with ordered finite coordinates. Nothing was sent
+### EXIT ###
+2
+### RUN group 0 1 1 ###
+### STDERR ###
+aarma group: give between 1 and 16 distinct unit IDs. Nothing was sent
+### EXIT ###
+2
+### RUN place B_Soldier_F [0,0,1e100] ###
+### STDERR ###
+aarma place: position must be three finite coordinates in meters above terrain. Nothing was sent
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;

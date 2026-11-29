@@ -1,0 +1,25 @@
+id = "eden-scene-pagination"
+question = "How does the CLI page and filter a live Eden scene?"
+tags = ["eden", "protocol", "cli"]
+paths = ["internal/cli/eden.go", "internal/bridge/protocol/eden.go", "addons/main/functions/fn_edenScene.sqf"]
+
+[[revisions]]
+id = "g49ujp9r"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The bridge returns a bounded batch of entities in Eden ID order. The CLI filters by name,
+direct layer, and area and can fetch more batches under one deadline and editor-state pin.
+Its continuation names the last examined ID. A waypoint page follows route order and resumes
+after the supplied waypoint ID in that route. Separate calls read the current editor scene.
+'''
+why = '''
+An offset can skip entities when one of the earlier entries is deleted. Eden IDs provide
+an ordering that a deletion does not shift. Returning a bounded batch leaves name and area
+matching in Go without sending the whole scene in one response. Route order preserves what
+the editor says the group will do.
+'''
+review = "Review the public continuation and filter behavior selected during the first Eden implementation."

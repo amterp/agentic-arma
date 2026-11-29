@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -124,6 +125,19 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			fake.Enter(protocol.Mode(words[1]))
 		case "mode-after":
 			after(words[1], func() { fake.Enter(protocol.Mode(words[2])) })
+		case "scenery":
+			count, err := strconv.Atoi(words[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			fake.Eden.AddScenery(count, 9, "Tile")
+		case "oversized-scene-name":
+			fake.Eden.AddScenery(1, 9, strings.Repeat("界", 90000))
+		case "placed-position-changes":
+			fake.Eden.PlacePosition = func(position protocol.Value) protocol.Value {
+				position.Items[2] = protocol.Number(1)
+				return position
+			}
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
 		case "lose":

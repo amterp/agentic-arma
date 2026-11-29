@@ -100,7 +100,10 @@ action, change generation, reconnect, let time pass, and check the resulting rep
 byte offset of a script error. A wire case can also name a typed operation in place of `exec`,
 give its request fields, and check reply fields for a value, for one being greater than another,
 or for two differing; the reply is first decoded as the client decodes it, so a field the addon
-left out or added fails the case. The data also retains observations made by hand or with a probe,
+left out or added fails the case. A typed check can address an object key or array index
+with a dotted reply field path. A case can run follow-up requests on its own fixture mission.
+Each step uses a fresh hello and the suite checks admission again. The deletion case can then
+call undo and read the restored entity. The data also retains observations made by hand or with a probe,
 with the game version and what was seen. No runner executes an observation until it has been
 written as an engine or wire case.
 

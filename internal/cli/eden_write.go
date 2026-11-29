@@ -1,0 +1,298 @@
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/amterp/agentic-arma/internal/bridge/drive"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/ra"
+)
+
+type createEdenCommand struct {
+	bridgeFlags
+	used      *bool
+	kind      *string
+	groupID   *int
+	className *string
+	positionM *string
+}
+
+func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEdenCommand {
+	var command createEdenCommand
+	cmdName, description := "place", "Place an entity in Eden and report its measured position."
+	if waypoint {
+		cmdName, description = "add", "Append a waypoint and report what Eden holds."
+	}
+	cmd := newCommand(cmdName, description, stdout)
+	command.used = must(root.RegisterCmd(cmd))
+	if waypoint {
+		command.groupID = registerEdenID(cmd, "group-id", "The destination group's Eden ID.")
+	} else {
+		command.kind = must(ra.NewString("kind").SetFlagOnly(true).SetDefault("object").
+			SetEnumConstraint(protocol.EdenPlaceKinds).SetUsage("Eden entity kind.").Register(cmd))
+	}
+	classFlag := "class"
+	if waypoint {
+		classFlag = "type"
+		cmdName = "waypoint add"
+	}
+	command.className = must(ra.NewString(classFlag).SetUsage("The class name registered in the game.").Register(cmd))
+	command.positionM = must(ra.NewString("position-atl-m").
+		SetUsage("JSON triple [east,north,height above terrain], in meters.").Register(cmd))
+	command.bridgeFlags = registerBridgeFlags(cmd, cmdName, "10s")
+	return command
+}
+
+type edenCreateAsked struct {
+	Kind         string          `json:"kind"`
+	ClassName    string          `json:"class_name"`
+	PositionATLM json.RawMessage `json:"position_atl_m"`
+	GroupID      *int            `json:"group_id,omitempty"`
+}
+
+type edenWriteEvidence struct {
+	Outcome                 string `json:"outcome"`
+	Match                   bool   `json:"match"`
+	OtherEntityCountChanges bool   `json:"other_entity_count_changes"`
+	protocol.EdenCounts
+}
+
+func writeEvidence(counts protocol.EdenCounts, known, match bool, kind string, expectedDelta int) edenWriteEvidence {
+	evidence := edenWriteEvidence{EdenCounts: counts, Outcome: "measured", Match: match}
+	for _, name := range protocol.EdenKinds {
+		if name == "" {
+			continue
+		}
+		before, hasBefore := counts.CountsBefore[name]
+		after, hasAfter := counts.CountsAfter[name]
+		if !hasBefore || !hasAfter || before < 0 || after < 0 {
+			known = false
+		}
+		want := 0
+		if name == kind {
+			want = expectedDelta
+		}
+		evidence.OtherEntityCountChanges = evidence.OtherEntityCountChanges || after-before != want
+	}
+	if !known {
+		evidence.Outcome, evidence.Match = "indeterminate", false
+	}
+	return evidence
+}
+
+func finishEdenWrite(stdout, stderr io.Writer, name string, output any, evidence edenWriteEvidence) int {
+	if !printJSON(stdout, stderr, name, output) {
+		return exitIndeterminate
+	}
+	if evidence.Outcome == "indeterminate" {
+		return exitIndeterminate
+	}
+	if !evidence.Match {
+		return exitFailed
+	}
+	return 0
+}
+
+func sendEdenWrite[Request, Reply any](ctx context.Context, d drive.Driver, op protocol.Operation, build func(protocol.Action) Request) (Reply, error) {
+	status, err := d.Status(ctx)
+	if err != nil {
+		var none Reply
+		return none, err
+	}
+	return drive.Send[Request, Reply](ctx, d, status, op, build)
+}
+
+func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	asked := edenCreateAsked{ClassName: *c.className, PositionATLM: json.RawMessage(*c.positionM), GroupID: c.groupID}
+	expected, err := protocol.EdenPosition(asked.PositionATLM)
+	if err != nil {
+		return c.badInput(stderr, err.Error())
+	}
+	if strings.TrimSpace(asked.ClassName) == "" {
+		return c.badInput(stderr, "the class name is empty")
+	}
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	var reply protocol.EdenCreateReply
+	if c.groupID == nil {
+		asked.Kind = *c.kind
+		reply, err = sendEdenWrite[protocol.EdenPlaceRequest, protocol.EdenCreateReply](ctx, d, protocol.EdenPlace,
+			func(action protocol.Action) protocol.EdenPlaceRequest {
+				return protocol.EdenPlaceRequest{Action: action, Kind: asked.Kind, ClassName: asked.ClassName, PositionATLM: asked.PositionATLM}
+			})
+	} else {
+		asked.Kind = "waypoint"
+		reply, err = sendEdenWrite[protocol.EdenAddWaypointRequest, protocol.EdenCreateReply](ctx, d, protocol.EdenAddWaypoint,
+			func(action protocol.Action) protocol.EdenAddWaypointRequest {
+				return protocol.EdenAddWaypointRequest{Action: action, GroupID: *c.groupID, ClassName: asked.ClassName,
+					PositionATLM: asked.PositionATLM}
+			})
+	}
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	output := struct {
+		edenWriteEvidence
+		Asked          edenCreateAsked `json:"asked"`
+		CreatedID      *int            `json:"created_id"`
+		Held           *edenEntity     `json:"held"`
+		PositionDeltaM *[3]float64     `json:"position_delta_m,omitempty"`
+	}{Asked: asked}
+	if protocol.ValidEdenID(reply.CreatedID) {
+		output.CreatedID = &reply.CreatedID
+	}
+	known, match := false, false
+	if len(reply.Entities) == 1 && output.CreatedID != nil && reply.Entities[0].EntityID == *output.CreatedID {
+		row := reply.Entities[0]
+		held := displayEdenEntity(row)
+		output.Held = &held
+		known = row.ClassName != "" && row.PositionATLM.Kind == "a"
+		if known {
+			match = row.Kind == asked.Kind && strings.EqualFold(row.ClassName, asked.ClassName) &&
+				row.PositionATLM.Equal(expected) && (c.groupID == nil || row.GroupID == *c.groupID)
+			output.PositionDeltaM = &[3]float64{
+				edenAxisM(row.PositionATLM, 0) - edenAxisM(expected, 0),
+				edenAxisM(row.PositionATLM, 1) - edenAxisM(expected, 1),
+				edenAxisM(row.PositionATLM, 2) - edenAxisM(expected, 2),
+			}
+		}
+	}
+	expectedDelta := 0
+	if output.CreatedID != nil {
+		expectedDelta = 1
+	}
+	output.edenWriteEvidence = writeEvidence(reply.EdenCounts, known, match, asked.Kind, expectedDelta)
+	return finishEdenWrite(stdout, stderr, c.name, output, output.edenWriteEvidence)
+}
+
+func edenAxisM(position protocol.Value, axis int) float64 {
+	n, _ := strconv.ParseFloat(position.Items[axis].Text, 32)
+	return n
+}
+
+type deleteCommand struct {
+	bridgeFlags
+	used     *bool
+	entityID *int
+}
+
+func registerDelete(root *ra.Cmd, stdout io.Writer) deleteCommand {
+	cmd := newCommand("delete", "Delete an Eden entity and check whether its ID still resolves.", stdout)
+	return deleteCommand{
+		used:        must(root.RegisterCmd(cmd)),
+		entityID:    registerEdenID(cmd, "entity-id", "The Eden ID to delete. A group deletion may remove its members and route."),
+		bridgeFlags: registerBridgeFlags(cmd, "delete", "10s"),
+	}
+}
+
+type edenGroupRef struct {
+	GroupID int  `json:"group_id"`
+	Found   bool `json:"found"`
+}
+
+func displayEdenGroups(groups []protocol.EdenGroupRef) []edenGroupRef {
+	output := make([]edenGroupRef, 0, len(groups))
+	for _, group := range groups {
+		output = append(output, edenGroupRef{GroupID: group.GroupID, Found: group.Found})
+	}
+	return output
+}
+
+func (c deleteCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	reply, err := sendEdenWrite[protocol.EdenDeleteRequest, protocol.EdenDeleteReply](ctx, d, protocol.EdenDelete,
+		func(action protocol.Action) protocol.EdenDeleteRequest {
+			return protocol.EdenDeleteRequest{Action: action, EntityID: *c.entityID}
+		})
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	match := reply.FoundBefore && !reply.FoundAfter
+	expectedDelta := 0
+	if match {
+		expectedDelta = -1
+	}
+	known := reply.SourceGroup != nil && (reply.FoundBefore == (reply.Kind != "")) &&
+		slices.Contains(protocol.EdenKinds, reply.Kind)
+	evidence := writeEvidence(reply.EdenCounts, known, match, reply.Kind, expectedDelta)
+	output := struct {
+		edenWriteEvidence
+		EntityID     int            `json:"entity_id"`
+		Kind         string         `json:"kind,omitempty"`
+		FoundBefore  bool           `json:"found_before"`
+		FoundAfter   bool           `json:"found_after"`
+		SourceGroups []edenGroupRef `json:"source_groups"`
+	}{evidence, *c.entityID, reply.Kind, reply.FoundBefore, reply.FoundAfter, displayEdenGroups(reply.SourceGroup)}
+	return finishEdenWrite(stdout, stderr, c.name, output, evidence)
+}
+
+type groupCommand struct {
+	bridgeFlags
+	used    *bool
+	groupID *int
+	unitIDs *[]int
+}
+
+func registerGroup(root *ra.Cmd, stdout io.Writer) groupCommand {
+	cmd := newCommand("group", "Join units to an Eden group and read back their membership.", stdout)
+	return groupCommand{
+		used:    must(root.RegisterCmd(cmd)),
+		groupID: registerEdenID(cmd, "group-id", "The destination group's Eden ID."),
+		unitIDs: must(ra.NewIntSlice("unit-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).SetVariadic(true).
+			SetUsage("One or more distinct unit Eden IDs.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "group", "10s"),
+	}
+}
+
+func (c groupCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	if !protocol.ValidEdenIDs(*c.unitIDs) {
+		return c.badInput(stderr, fmt.Sprintf("give between 1 and %d distinct unit IDs", protocol.MaxEdenGroupUnits))
+	}
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	reply, err := sendEdenWrite[protocol.EdenGroupRequest, protocol.EdenGroupReply](ctx, d, protocol.EdenGroup,
+		func(action protocol.Action) protocol.EdenGroupRequest {
+			return protocol.EdenGroupRequest{Action: action, GroupID: *c.groupID, UnitIDs: *c.unitIDs}
+		})
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	type membership struct {
+		EntityID int  `json:"entity_id"`
+		GroupID  *int `json:"group_id"`
+		Found    bool `json:"found"`
+	}
+	units := make([]membership, 0, len(reply.Units))
+	known, match := len(reply.Units) == len(*c.unitIDs) && reply.SourceGroup != nil, true
+	for i, unit := range reply.Units {
+		known = known && unit.EntityID == (*c.unitIDs)[i]
+		member := membership{EntityID: unit.EntityID, Found: unit.Found}
+		if unit.GroupID >= 0 {
+			member.GroupID = &unit.GroupID
+		}
+		units = append(units, member)
+		match = match && unit.Found && unit.GroupID == *c.groupID
+	}
+	evidence := writeEvidence(reply.EdenCounts, known, match, "", 0)
+	output := struct {
+		edenWriteEvidence
+		GroupID      int            `json:"group_id"`
+		UnitIDs      []int          `json:"unit_ids"`
+		Held         []membership   `json:"held"`
+		SourceGroups []edenGroupRef `json:"source_groups"`
+	}{evidence, *c.groupID, *c.unitIDs, units, displayEdenGroups(reply.SourceGroup)}
+	return finishEdenWrite(stdout, stderr, c.name, output, evidence)
+}

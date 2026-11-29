@@ -85,6 +85,38 @@ preview. Source trees must contain ordinary local files and Windows-safe paths.
 `aarma launch` opens a workspace by name or by its active mission path. To look at a mission
 outside the workspace root, pass `--allow-original-mission` with its path.
 
+### Read and edit the Eden scene
+
+Run these commands while the workspace copy is open in Eden.
+
+```sh
+aarma scene --kind object --limit 8
+aarma scene --kind object --after-id 9 --layer-id 2 --name lookout
+aarma place Land_HelipadEmpty_F '[4200,4200,0]'
+aarma group 0 3 5
+aarma waypoint add 0 MOVE '[4250,4200,0]'
+aarma waypoint list 0
+aarma delete 9
+```
+
+Use the IDs from your scene. `scene` can filter by kind, direct layer ID, name, and an inclusive
+rectangle such as `--area-m '[4000,4000,4500,4400]'`. A page returns up to 16 entities by default
+and up to 32 with `--limit`. Continue with the same filters and the returned `next_after_id` until
+it is null. If a filter takes longer than the command's time limit, a page with `partial: true`
+can contain fewer matches and still have a next ID. Pages read the live editor. Start a new listing
+after editing or opening a different mission. `waypoint list` uses the same continuation in route
+order.
+
+Positions are `[east, north, height above terrain]` in meters. A scene row whose entity has no
+position returns JSON null. `place` takes an object class by default. Use `--kind` for a trigger,
+logic, or marker. Vehicles are placed empty. Placing a unit can also create a group.
+
+A write reports what Eden holds afterward and whether it matches the request. Placement includes
+the position difference in meters. Compare the before and after counts to see added or removed
+entities. Deleting a group can also remove its units and waypoints. Each write is one undo step in
+Eden. Exit 1 means the requested result was refused or did not match, and exit 4 means the effect
+is indeterminate. Read the scene before deciding whether to retry an indeterminate write.
+
 ### Read the game log
 
 `aarma log` reads the newest RPT by modification time, even after the game exits. It uses the

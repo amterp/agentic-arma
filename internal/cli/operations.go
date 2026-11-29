@@ -96,15 +96,11 @@ type editCommand struct {
 	value     *string
 }
 
-// The engine keeps entity IDs as 32-bit floats, which hold whole numbers
-// exactly only up to here.
-const maxEntityID = 1 << 24
-
 func registerEdit(root *ra.Cmd, stdout io.Writer) editCommand {
 	cmd := newCommand("edit", "Change one attribute of an entity in Eden and report what the engine holds afterward.", stdout)
 	return editCommand{
 		used: must(root.RegisterCmd(cmd)),
-		entity: must(ra.NewInt("entity-id").SetMin(0, true).SetMax(maxEntityID, true).
+		entity: must(ra.NewInt("entity-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).
 			SetUsage("The entity's Eden ID.").Register(cmd)),
 		attribute: must(ra.NewString("attribute").SetUsage("The attribute's name, such as name or position.").Register(cmd)),
 		value: must(ra.NewString("value").

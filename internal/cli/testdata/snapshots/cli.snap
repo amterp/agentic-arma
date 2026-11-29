@@ -9,19 +9,24 @@ Usage:
 Commands:
   check        Check mission structure and SQF scripts in an Arma 3 mission folder.
   checkpoint   Copy or list saved workspace mission files.
+  delete       Delete an Eden entity and check whether its ID still resolves.
   edit         Change one attribute of an entity in Eden and report what the engine holds afterward.
   exec         Run SQF in Eden or single-player Arma 3.
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
+  group        Join units to an Eden group and read back their membership.
   launch       Start the game in the desktop session with the bridge mod loaded.
   log          Read, search, or list script errors in the Arma 3 log.
   notes        Search reviewed knowledge notes and rerun their SQF probes.
+  place        Place an entity in Eden and report its measured position.
   preview      Start a single-player preview from Eden, or end one and return to Eden.
   save         Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
+  scene        Read a filtered page of Eden entities.
   screenshot   Capture the game's rendered frame to a PNG and confirm the file was written.
   status       Check whether the live Arma 3 bridge is ready.
   stop         Ask the game to close, and end its process if it does not.
   sync         Install a batch of script files into the active workspace mission.
   wait         Run an SQF condition again and again until it returns true or the time runs out.
+  waypoint     Add or read a group's waypoints in Eden.
   wiki         Read the local SQF command and event reference.
   workspace    Create and list copies of missions for Eden.
 
