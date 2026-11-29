@@ -219,6 +219,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		},
 		NewID:         func() string { return "ID1" },
 		LogProfileDir: func(bool) (string, error) { return profileDir, nil },
+		// Keeps the command from reading this machine's own last launch record.
+		Game: &fakeHost{root: root},
 	}
 	clean := func(s string) string {
 		s = strings.ReplaceAll(s, strings.ReplaceAll(root, `\`, `\\`), "<ROOT>")
