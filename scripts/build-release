@@ -24,7 +24,7 @@ export LC_ALL=C TZ=UTC GOENV=off GOTOOLCHAIN=local GOWORK=off GOAMD64=v1 GOFIPS1
 export SOURCE_DATE_EPOCH="$commit_time"
 unset GOEXPERIMENT CGO_CFLAGS CGO_CPPFLAGS CGO_CXXFLAGS CGO_FFLAGS CGO_LDFLAGS
 unset TAR_OPTIONS GZIP
-go_version=$(awk '$1 == "go" { print $2 }' go.mod)
+go_version=$(git show "$commit:go.mod" | awk '$1 == "go" { print $2 }')
 [[ $(go version) == "go version go$go_version linux/amd64" ]] ||
     fail "Put Go $go_version for Linux amd64 on PATH."
 for pin in "${mingw_packages[@]}"; do
