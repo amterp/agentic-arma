@@ -3251,5 +3251,21 @@
       "input": "Generate a one-unit mission with aarma workspace new on VR and on Stratis, open each in Eden, save it unchanged, and compare the saved mission.sqm with the generated one.",
       "observed": "Both loaded, previewed with the unit as the player, and saved. The save used CRLF line ends, dropped the camera's aside array and the Intel class's timeOfChanges, printed numbers as 32-bit floats (one in exponent form), and added an atlOffset of under 2 mm to the unit and its group. Nothing else changed."
     }
+  },
+  {
+    "name": "a typed preview start leaves Eden's before-preview event to after the request",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "With a copy of the addon that records the frame number and its own change count at each point, start 18 previews with aarma preview start: 15 served by the per-frame pump, 3 with that pump switched off so the extension callback served them. Record at the addon's do3DENAction call, after it returns, in the Cfg3DEN onBeforeMissionPreview handler and in onMissionPreview.",
+      "observed": "In every run, both entry points alike: the call and its return were on one frame with the change count unchanged. onBeforeMissionPreview ran on that frame after the request handler had returned, with the same count. onMissionPreview reported the same frame number and a count one higher, the history change starting a preview raises. Left alone, the per-frame pump served all 15 previews and 30 of 30 other requests; the callback never did."
+    }
+  },
+  {
+    "name": "an Eden before-preview handler that returns true cancels the preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Twice: add an Eden OnBeforeMissionPreview handler that returns true, then start a preview with aarma preview start. Then remove the handler and start one again.",
+      "observed": "Both starts were cancelled: Eden stayed in the editor, onMissionPreview never ran, no history change was raised, and preview start waited out its limit and reported indeterminate. The addon's Cfg3DEN onBeforeMissionPreview ran before the added handler both times, and left its before-preview marker set, since the preview event that clears it never came. The next preview, without the handler, started and counted as usual."
+    }
   }
 ]

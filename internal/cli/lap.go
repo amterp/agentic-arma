@@ -401,7 +401,8 @@ func (l *lap) scenario(testDir string) {
 		if err != nil {
 			return "", errors.Join(ran, fmt.Errorf("the scenario verdict could not be read: %w", err))
 		}
-		detail := fmt.Sprintf("verdict %s, revision_ran %s, assertions %v", verdict.Verdict, verdict.Mission.RevisionRan, verdict.Counts)
+		detail := fmt.Sprintf("verdict %s, revision_ran %s, assertions: %d passed, %d failed, %d unjudged, %d not run", verdict.Verdict,
+			verdict.Mission.RevisionRan, verdict.Counts["pass"], verdict.Counts["fail"], verdict.Counts["unjudged"], verdict.Counts["not_run"])
 		if ran == nil && (verdict.Verdict != "pass" || verdict.Mission.RevisionRan != "confirmed") {
 			ran = errors.New("aarma test exited 0 without a confirmed pass: " + detail)
 		}
