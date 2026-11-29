@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "make-eden-s-modules",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "created_at_millis": 1795990576689,
+  "creator": "Alexander Terp",
+  "description": "The owner (2026-11-29): 'Arma provides various modules, for example, modules to pre-fill buildings, and there's quite a lot of quite advanced stuff out of the box in the editor. And I just want to make sure that that stuff is indeed part of the CLI knowledge base, so you can be taken advantage of, and that agents are aware of just the gamut of available functionality.' Today an agent can place a module as a logic entity and set its attributes, and the guide shows one (ModuleShowHide_F), but nothing lists which modules exist, what each does, or its attributes' meaning. Survey the game's own modules and functions from its config, make them listable with their descriptions and attributes from the user's game, add a guide section on when to reach for one, and prove recipes for the most useful (for example support modules for reinforcements, sectors, civilian presence, filling buildings).",
+  "effort": "m",
+  "id": "a_38fURgby6",
+  "position": "aD",
+  "provenance": "approved",
+  "title": "Make Eden's modules and built-in functions discoverable to agents",
+  "type": "feature",
+  "updated_at_millis": 1795990576689,
+  "history": [
+    {"field":"column","value":"next","at":1795990576689}
+  ]
+}
