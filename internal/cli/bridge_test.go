@@ -2,6 +2,10 @@ package cli_test
 
 import (
 	"bytes"
+	"context"
+	"os"
+	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,6 +15,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
+	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/cli"
 	snap "github.com/amterp/go-snap"
 )
@@ -67,6 +72,25 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 		}
 		deps := cli.Dependencies{Bridge: game.Client(), Stdin: strings.NewReader(stdin)}
 		switch scene {
+		case "lint":
+			deps.HEMTT = scriptLintRunner(t, func(script string) check.ProcessResult {
+				switch script {
+				case "_undefinedThing + 1\n":
+					return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n", Stderr: "help[L-S13]: Undefined variable `_undefinedThing`\n  ┌─ addons/mission/source/exec.sqf:1:1\n"}
+				case "bad(\n":
+					return check.ProcessResult{ExitCode: 1, Stderr: "error[SPE2]: SQF Syntax could not be parsed\n  ┌─ addons/mission/source/exec.sqf:1:1\n"}
+				case "\"probe\"\n":
+					return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n"}
+				default:
+					t.Errorf("unexpected staged SQF: %q", script)
+					return check.ProcessResult{}
+				}
+			})
+		case "lint uses the budget":
+			deps.HEMTT = scriptLintRunner(t, func(string) check.ProcessResult {
+				game.Clock.Advance(time.Second)
+				return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n"}
+			})
 		case "wrong version":
 			game.Version = "99"
 		case "unsupported mode":
@@ -122,4 +146,18 @@ func runLiveCase(t *testing.T, c *snap.Case) {
 			t.Fatal("command is still running after its deadline")
 		}
 	}
+}
+
+func scriptLintRunner(t *testing.T, checkScript func(string) check.ProcessResult) check.Runner {
+	t.Helper()
+	return runnerFunc(func(_ context.Context, dir string, args ...string) (check.ProcessResult, error) {
+		if !slices.Equal(args, []string{"check", "--no-color"}) {
+			t.Errorf("unexpected HEMTT arguments: %v", args)
+		}
+		data, err := os.ReadFile(filepath.Join(dir, "addons", "mission", "source", "exec.sqf"))
+		if err != nil {
+			return check.ProcessResult{}, err
+		}
+		return checkScript(string(data)), nil
+	})
 }

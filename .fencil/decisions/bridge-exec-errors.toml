@@ -1,7 +1,7 @@
 id = "bridge-exec-errors"
 question = "Which script errors belong in an exec reply?"
 tags = ["bridge", "protocol"]
-paths = ["addons/main/functions/fn_execute.sqf", "addons/main/functions/fn_onScriptError.sqf", "addons/main/functions/fn_finishExec.sqf", "internal/bridge/protocol"]
+paths = ["addons/main/functions/fn_execute.sqf", "addons/main/functions/fn_onScriptError.sqf", "addons/main/functions/fn_finishExec.sqf", "internal/bridge/protocol", "internal/check/script.go", "internal/cli/bridge.go", "internal/cli/exec_lint.go", "internal/cli/operations.go"]
 
 [[revisions]]
 id = "t9jnhzsm"
@@ -42,3 +42,34 @@ errors ended the calling script. A later frame replies if the call left its acti
 set. That window could include unrelated errors. An undefined variable in unscheduled
 code returned no error event or log line in the cases tried.'''
 change = "Name the offset's unit and describe when the game detects an interrupted call."
+
+[[revisions]]
+id = "vus7h8ts"
+base = "nujb8rlx"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Collect bounded ScriptError events during an unscheduled request. Report message, file, line
+and byte position. A later frame reports interrupted calls as aborted, with a wider window for
+attributing errors. An empty error list does not establish success. A nil with no error can be
+an ordinary return or an undefined read.
+
+When the user passes --lint to exec or wait, run HEMTT once before connecting. A finding for
+an undefined local or an incomplete check stops the command with sent set to false. HEMTT
+checks standalone source and cannot resolve mission globals. The bridge runs the original script.
+'''
+why = '''
+Arma 3 2.22.154089 delivered errors during the called code. In the spike, none of 3,843 errors
+from other scripts arrived inside 400 completed calls. Some errors ended the calling script,
+leaving the active marker for a later frame to find. The wider window can include errors from
+other scripts. An undefined read in unscheduled code gave no event or log in the cases tried,
+and one such read let the script return a non-nil value. The engine's result cannot determine
+whether the read occurred. HEMTT can flag undefined locals before sending the request. Opt-in
+lint keeps the default execution independent of HEMTT and lets users run scripts the standalone
+checker cannot analyze.
+'''
+change = "Add an explicit preflight for undefined locals and explain a silent nil result."
+review = "Review the opt-in CLI preflight and refusal outcomes chosen during implementation."

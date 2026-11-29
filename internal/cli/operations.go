@@ -525,6 +525,7 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 type waitCommand struct {
 	bridgeFlags
 	used     *bool
+	lint     *bool
 	script   *string
 	interval *string
 }
@@ -533,6 +534,7 @@ func registerWait(root *ra.Cmd, stdout io.Writer) waitCommand {
 	cmd := newCommand("wait", "Run an SQF condition again and again until it returns true or the time runs out.", stdout)
 	return waitCommand{
 		used: must(root.RegisterCmd(cmd)),
+		lint: registerScriptLint(cmd),
 		script: must(ra.NewString("script").
 			SetUsage("SQF condition returning a boolean. It runs many times, so it must change nothing, and once true it should stay true: a condition true for less than one interval can be missed. Use --script=- to read stdin.").Register(cmd)),
 		interval: must(ra.NewString("interval").SetDefault("500ms").SetFlagOnly(true).
@@ -557,6 +559,11 @@ func (c waitCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		return exitUsage
 	}
 	started := d.Now()
+	if *c.lint {
+		if _, code := lintBeforeExec(ctx, stdout, stderr, "wait", deps.HEMTT, script, d.Now, d.Deadline); code != 0 {
+			return code
+		}
+	}
 	output := struct {
 		Outcome     string  `json:"outcome"`
 		Polls       int     `json:"polls"`
@@ -603,6 +610,8 @@ func (c waitCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			case reply.Outcome != protocol.Completed || reply.ScriptError != protocol.NoErrorsObserved:
 				output.ID = reply.ID
 				return finish("condition_failed", fmt.Sprintf("The condition ended as %s with %d script errors, so it cannot be waited on. Run it with `aarma exec` to see them.", reply.Outcome, len(reply.Errors)), exitFailed)
+			case reply.SQFType == "nil":
+				return finish("condition_failed", "The condition returned nil and must return a boolean. "+undefinedVariableNote, exitFailed)
 			case reply.SQFType != "BOOL":
 				return finish("condition_failed", fmt.Sprintf("The condition returned a value of type %s, not a boolean.", reply.SQFType), exitFailed)
 			case reply.Value != nil && *reply.Value == "true":

@@ -23,6 +23,7 @@ type liveCommand struct {
 	pid     *int64
 	timeout *string
 	script  *string
+	lint    *bool
 }
 
 func registerLive(root *ra.Cmd, stdout io.Writer, op protocol.Operation, description string) liveCommand {
@@ -36,6 +37,7 @@ func registerLive(root *ra.Cmd, stdout io.Writer, op protocol.Operation, descrip
 	}
 	if op.Name == protocol.Exec.Name {
 		command.script = must(ra.NewString("script").SetUsage("SQF expression. Use --script=- to read stdin.").Register(cmd))
+		command.lint = registerScriptLint(cmd)
 	}
 	return command
 }
@@ -74,6 +76,14 @@ func (c liveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if err != nil {
 		fmt.Fprintf(stderr, "%s %s: %q\n", name, op, err.Error())
 		return exitUsage
+	}
+	if *c.lint {
+		now := bridge.Clock.Now
+		remaining, code := lintBeforeExec(ctx, stdout, stderr, op, deps.HEMTT, script, now, now().Add(duration))
+		if code != 0 {
+			return code
+		}
+		target.Timeout = remaining
 	}
 	reply, err := bridge.Exec(ctx, target, script)
 	if err != nil {
@@ -122,6 +132,8 @@ func displayExec(reply protocol.ExecReply) execOutput {
 	switch {
 	case reply.Outcome == protocol.Aborted:
 		output.ErrorNote = "The abort error window stays open until a later frame detects the abort and may include unrelated errors. An empty error list does not establish success."
+	case reply.Outcome == protocol.Completed && reply.SQFType == "nil" && reply.ScriptError != protocol.ErrorsObserved:
+		output.ErrorNote = "SQF returned nil. " + undefinedVariableNote
 	case reply.Outcome != protocol.Rejected && len(reply.Errors) == 0:
 		output.ErrorNote = "An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."
 	}

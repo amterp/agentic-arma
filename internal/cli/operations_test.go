@@ -16,6 +16,7 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/cli"
 	"github.com/amterp/agentic-arma/internal/game"
 	snap "github.com/amterp/go-snap"
@@ -90,6 +91,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 	var beside sync.WaitGroup
 	defer func() { stopBeside(); beside.Wait() }()
 	var later []func()
+	lint := false
 	delayed := func(delay time.Duration, act func()) func() {
 		return func() {
 			defer beside.Done()
@@ -110,6 +112,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 	for _, line := range c.List("SCENE") {
 		words := strings.Fields(line)
 		switch words[0] {
+		case "lint":
+			lint = true
 		case "mode":
 			switch words[1] {
 			case "debriefing":
@@ -231,6 +235,16 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		LogProfileDir: func(bool) (string, error) { return profileDir, nil },
 		AppData:       func() (string, error) { return filepath.Join(root, "local"), nil },
 	}
+	lintRuns := 0
+	if lint {
+		deps.HEMTT = scriptLintRunner(t, func(script string) check.ProcessResult {
+			lintRuns++
+			if script != "ready\n" {
+				t.Errorf("unexpected staged condition: %q", script)
+			}
+			return check.ProcessResult{Stdout: "INFO Compiled 1 sqf files\n"}
+		})
+	}
 	clean := func(s string) string {
 		s = strings.ReplaceAll(s, strings.ReplaceAll(root, `\`, `\\`), "<ROOT>")
 		s = strings.ReplaceAll(s, root, "<ROOT>")
@@ -250,6 +264,9 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		step.Out("STDOUT", clean(stdout.String()))
 		step.Out("STDERR", clean(stderr.String()))
 		step.OutInt("EXIT", code)
+	}
+	if lint && lintRuns != 1 {
+		t.Errorf("HEMTT ran %d times, want 1", lintRuns)
 	}
 	state, saves := fake.State()
 	body, err := os.ReadFile(missionFile)

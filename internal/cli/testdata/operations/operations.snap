@@ -416,6 +416,41 @@ ready-after xxx
 mode eden, saves 0, mission file version=1;
 
 ### TITLE ###
+wait lints the condition once before its polls
+### SCENE ###
+lint
+ready-after xxx
+### RUN wait --lint ready ###
+### STDOUT ###
+{"outcome":"held","polls":3,"polls_unanswered":0,"elapsed_ms":N,"last_value":"true"}
+### STDERR ###
+HEMTT may download its own reference data.
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait reports zero polls when the requested check cannot run
+### RUN wait --lint ready ###
+### STDOUT ###
+{"outcome":"lint_incomplete","sent":false,"polls":0,"message":"HEMTT is required. Install hemtt and put it on PATH"}
+### STDERR ###
+HEMTT may download its own reference data.
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+wait explains a silent nil and stops
+### RUN wait nil ###
+### STDOUT ###
+{"outcome":"condition_failed","polls":1,"polls_unanswered":0,"elapsed_ms":N,"last_value":null,"message":"The condition returned nil and must return a boolean. An undefined variable can return nil without a script error. --lint checks local variables only."}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
 wait times out with the last value
 ### SCENE ###
 ready-after xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

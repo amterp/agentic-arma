@@ -302,9 +302,8 @@ because a typed write can be read back and checked, not because script is forbid
   they match. A write that cannot be read back says so.
 - Spatial facts are returned as coordinates, with the coordinate frame named: above terrain, above
   sea level, or above the surface under the object.
-- `exec` returns the value, the script errors raised while the request's code ran, whether an
-  error ended that code before it returned, and optionally the result of a separate check
-  expression, so a `nil` cannot pass for success. The addon collects the errors from the game's
+- `exec` returns the value, the script errors raised while the request's code ran, and whether an
+  error ended that code before it returned. The addon collects the errors from the game's
   `ScriptError` event, through one handler, between starting the request's code and its return.
   For requests that returned, that window held the request's own errors and no other script's
   in every case the spike tried; "Script errors" under "What the engine does" has the cases, the
@@ -318,6 +317,11 @@ because a typed write can be read back and checked, not because script is forbid
   running, such as a spawned script or an event handler, which arrives after the reply. The
   last kind is read with `log`, unattributed. A test passes only on an explicit assertion, never
   on the absence of errors.
+- `exec --lint` and `wait --lint` run HEMTT once before connecting to the bridge. They stop with
+  `sent: false` if HEMTT finds an undefined local or cannot finish checking. HEMTT sees standalone,
+  preprocessed source. Arma receives the original script, and HEMTT cannot resolve mission globals.
+  The remaining command time is used to run the script or poll the condition. A silent `nil` can
+  be a legitimate result or an undefined read. `wait` requires a boolean and stops on `nil`.
 - Every request carries an ID, the game-process and editor-session generation it was written for,
   and a deadline. The addon checks all three at the moment it would act and drops a request that
   fails any. Queues and message sizes are bounded.

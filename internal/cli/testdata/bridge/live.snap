@@ -15,10 +15,10 @@ lost callback
 {"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"STRING","value":"\"日😀\" + \"quoted\"","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
 
 ### TITLE ###
-completed nil says an empty error list does not establish success
+completed nil explains that it could also be an undefined read
 ### RUN exec nil ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"SQF returned nil. An undefined variable can return nil without a script error. --lint checks local variables only."}
 
 ### TITLE ###
 a reply exceeding the frame limit still reports that SQF ran
@@ -131,7 +131,45 @@ an undefined variable can produce no script error
 _undefinedThing + 1
 ### RUN exec --script=- ###
 ### STDOUT ###
-{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"nil","value":null,"script_errors":"none_observed","errors":[],"error_note":"SQF returned nil. An undefined variable can return nil without a script error. --lint checks local variables only."}
+
+### TITLE ###
+exec lint stops before connecting on an undefined local or an incomplete check
+### SCENE ###
+lint
+### STDIN ###
+_undefinedThing + 1
+### RUN exec --lint --script=- ###
+### STDOUT ###
+{"outcome":"lint_failed","sent":false,"findings":[{"code":"L-S13","message":"Undefined variable `_undefinedThing`","line":1,"column":1}]}
+### STDERR ###
+HEMTT may download its own reference data.
+### EXIT ###
+1
+### RUN exec --lint bad( ###
+### STDOUT ###
+{"outcome":"lint_incomplete","sent":false,"message":"HEMTT could not check the script: SQF Syntax could not be parsed"}
+### STDERR ###
+HEMTT may download its own reference data.
+### EXIT ###
+3
+### RUN exec --lint "probe" ###
+### STDOUT ###
+{"version":"1","operation":"exec","id":"request-1","outcome":"completed","sqf_type":"STRING","value":"\"probe\"","script_errors":"none_observed","errors":[],"error_note":"An empty error list does not establish success. An undefined variable in unscheduled SQF can produce no error event."}
+### STDERR ###
+HEMTT may download its own reference data.
+
+### TITLE ###
+exec lint can use up the time for execution
+### SCENE ###
+lint uses the budget
+### RUN exec --lint --timeout 1s true ###
+### STDOUT ###
+{"outcome":"lint_incomplete","sent":false,"message":"The lint preflight left too little time to run the script."}
+### STDERR ###
+HEMTT may download its own reference data.
+### EXIT ###
+3
 
 ### TITLE ###
 status answers while the simulation is paused

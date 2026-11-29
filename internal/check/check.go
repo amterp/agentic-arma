@@ -48,17 +48,12 @@ func Version(ctx context.Context, runner Runner) (string, error) {
 	return version, nil
 }
 
-func Mission(ctx context.Context, runner Runner, mission string) (Report, error) {
-	project, err := os.MkdirTemp("", "aarma-check-*")
-	if err != nil {
-		return Report{}, err
-	}
-	defer os.RemoveAll(project)
+func stageProject(project string) (string, error) {
 	addon := filepath.Join(project, "addons", "mission")
 	source := filepath.Join(addon, "source")
 	for _, dir := range []string{filepath.Join(project, ".hemtt"), source} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
-			return Report{}, err
+			return "", err
 		}
 	}
 	for _, file := range []struct{ path, content string }{
@@ -67,8 +62,21 @@ func Mission(ctx context.Context, runner Runner, mission string) (Report, error)
 		{filepath.Join(addon, "config.cpp"), addonConfig},
 	} {
 		if err := os.WriteFile(file.path, []byte(file.content), 0o600); err != nil {
-			return Report{}, err
+			return "", err
 		}
+	}
+	return source, nil
+}
+
+func Mission(ctx context.Context, runner Runner, mission string) (Report, error) {
+	project, err := os.MkdirTemp("", "aarma-check-*")
+	if err != nil {
+		return Report{}, err
+	}
+	defer os.RemoveAll(project)
+	source, err := stageProject(project)
+	if err != nil {
+		return Report{}, err
 	}
 	inputs, err := copyMission(mission, source)
 	if err != nil {

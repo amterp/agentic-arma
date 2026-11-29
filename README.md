@@ -51,6 +51,12 @@ SQF can produce no error event. If the engine ends the request before it returns
 frame can be included. Each error includes its position in bytes. The response flags an error
 list that exceeded its size limit.
 
+Use `aarma exec --lint <script>` or `aarma wait --lint <condition>` to check for undefined local
+variables before sending anything. The flag invokes HEMTT once, which may download its own
+reference data. If HEMTT flags a local or cannot complete the check, the command reports
+`sent: false` and exits. HEMTT checks standalone source after preprocessing. It cannot tell
+which globals your mission provides. Both commands can run without HEMTT when you omit the flag.
+
 Before any SQF runs, the addon can reject an expired request or one for an earlier editor session.
 If SQF may have run and its reply is lost, `aarma` reports `indeterminate` and the request ID. Check the
 game state before deciding whether to try again.
@@ -58,9 +64,9 @@ game state before deciding whether to try again.
 | Exit code | Live command outcome |
 |---|---|
 | 0 | Bridge status confirmed or execution returned a result |
-| 1 | The addon rejected the request, execution aborted, or the game reported a script error |
+| 1 | Lint found an undefined local, the addon rejected the request, execution aborted, or the game reported a script error |
 | 2 | Invalid command arguments or script input |
-| 3 | Bridge unavailable, protocol mismatch, or reply too large to return |
+| 3 | Lint incomplete, bridge unavailable, protocol mismatch, or reply too large to return |
 | 4 | Execution indeterminate |
 
 ### Work on a mission copy
