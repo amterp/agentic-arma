@@ -1,4 +1,17 @@
 ### TITLE ###
+positions too far apart to measure leave the distance out, and the timeline still prints
+### EVENTS ###
+{"k":"open","mission_name":"far","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"entity","id":"h1","entity_kind":"vehicle","class":"B_Heli_Light_01_F"}
+{"k":"player","sim_s":"1.000","pos_asl":["-1e308","-1e308","0"],"dir":"0","damage":"0"}
+{"k":"vehicles","sim_s":"2.000","rows":[["h1","1e308","1e308","0","0.0","true","false","0","1","0.00"]]}
+{"k":"vehicles","sim_s":"4.000","rows":[["h1","1e308","1e308","50","50.0","false","true","60","1","0.00"]]}
+### TIMELINE ###
+{"index":1,"at_sim_s":4,"between_sim_s":[2,4],"kind":"airborne","derived":true,"vehicle":"B_Heli_Light_01_F h1","crew_count":1,"player_aboard":false}
+### ENDING ###
+{"state":"none","detail":"the lines stop at 0:04 with no close: the game was closed, the mission aborted, or it is still running"}
+
+### TITLE ###
 a mission the bridge ended is not a win, though the engine raised the event a completed mission raises
 ### EVENTS ###
 {"k":"open","mission_name":"convoy","world":"Stratis","mission_dir":"c:\\missions\\convoy.stratis\\","in_preview":"true","preview_request_id":"REQUEST","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}

@@ -332,9 +332,18 @@ show
     "value": "<ROOT>/local/aarma/workspaces/ws-lap/copies/copy-copy1/lap.vr"
   },
   "preview": {
-    "serial": "3",
-    "start_request_id": "request-7",
-    "editor_unsaved": "false"
+    "serial": {
+      "source": "untrusted_game_output",
+      "value": "3"
+    },
+    "start_request_id": {
+      "source": "untrusted_game_output",
+      "value": "request-7"
+    },
+    "editor_unsaved": {
+      "source": "untrusted_game_output",
+      "value": "false"
+    }
   },
   "workspace": "lap",
   "revision": {
@@ -396,7 +405,10 @@ show
         "source": "untrusted_game_output",
         "value": "init.sqf"
       },
-      "line": "3"
+      "line": {
+        "source": "untrusted_game_output",
+        "value": "3"
+      }
     }
   ],
   "script_error_count": 1,
@@ -441,8 +453,14 @@ show
     "value": "<ROOT>/local/aarma/workspaces/ws-lap/copies/copy-copy1/lap.vr"
   },
   "preview": {
-    "serial": "3",
-    "editor_unsaved": "true"
+    "serial": {
+      "source": "untrusted_game_output",
+      "value": "3"
+    },
+    "editor_unsaved": {
+      "source": "untrusted_game_output",
+      "value": "true"
+    }
   },
   "workspace": "lap",
   "revision": {
@@ -504,8 +522,14 @@ show
     "value": "<ROOT>/local/aarma/workspaces/ws-lap/copies/copy-copy1/lap.vr"
   },
   "preview": {
-    "serial": "3",
-    "editor_unsaved": "false"
+    "serial": {
+      "source": "untrusted_game_output",
+      "value": "3"
+    },
+    "editor_unsaved": {
+      "source": "untrusted_game_output",
+      "value": "false"
+    }
   },
   "workspace": "lap",
   "revision": {
@@ -569,8 +593,14 @@ show
     "value": "<ROOT>/local/aarma/profile/missions/aarma-lap-copy1.vr/"
   },
   "preview": {
-    "serial": "3",
-    "editor_unsaved": "false"
+    "serial": {
+      "source": "untrusted_game_output",
+      "value": "3"
+    },
+    "editor_unsaved": {
+      "source": "untrusted_game_output",
+      "value": "false"
+    }
   },
   "workspace": "lap",
   "revision": {
@@ -634,8 +664,14 @@ show
     "value": "<ROOT>/local/aarma/profile/missions/aarma-lap-copy1.vr"
   },
   "preview": {
-    "serial": "3",
-    "editor_unsaved": "false"
+    "serial": {
+      "source": "untrusted_game_output",
+      "value": "3"
+    },
+    "editor_unsaved": {
+      "source": "untrusted_game_output",
+      "value": "false"
+    }
   },
   "workspace": "lap",
   "revision": {
@@ -1137,7 +1173,10 @@ errors
         "source": "untrusted_game_output",
         "value": "init.sqf"
       },
-      "line": "3"
+      "line": {
+        "source": "untrusted_game_output",
+        "value": "3"
+      }
     },
     {
       "at_sim_s": 75.2,
@@ -1150,7 +1189,10 @@ errors
         "source": "untrusted_game_output",
         "value": "scripts\\extract.sqf"
       },
-      "line": "31"
+      "line": {
+        "source": "untrusted_game_output",
+        "value": "31"
+      }
     }
   ],
   "script_error_count": 2,
@@ -1194,7 +1236,10 @@ errors
         "source": "untrusted_game_output",
         "value": "scripts\\extract.sqf"
       },
-      "line": "31"
+      "line": {
+        "source": "untrusted_game_output",
+        "value": "31"
+      }
     }
   ],
   "script_error_count": 1,

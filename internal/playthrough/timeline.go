@@ -376,8 +376,11 @@ func (b *builder) vehicleRows(event Event, simS float64) {
 			if !aboard {
 				x, _ := number(row[1])
 				y, _ := number(row[2])
-				distance := math.Round(math.Hypot(x-sample.PosASL[0], y-sample.PosASL[1]))
-				out.PlayerDistanceM = &distance
+				// Two finite positions far enough apart overflow, and JSON
+				// has no infinity.
+				if distance := math.Round(math.Hypot(x-sample.PosASL[0], y-sample.PosASL[1])); !math.IsInf(distance, 0) && !math.IsNaN(distance) {
+					out.PlayerDistanceM = &distance
+				}
 			}
 		}
 		b.emit(out)

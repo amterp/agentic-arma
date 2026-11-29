@@ -10,6 +10,10 @@ import (
 	"slices"
 )
 
+// maxRecordingBytes bounds how much of a file is read. The extension stops a
+// file at MaxFileBytes, so anything longer was not written by it.
+const maxRecordingBytes = MaxFileBytes + maxFramedLineBytes
+
 // maxFramedLineBytes bounds one line as the extension frames it: the addon's
 // text plus the frame's own fields.
 const maxFramedLineBytes = MaxLineBytes + 512
@@ -39,6 +43,9 @@ type Problems struct {
 	Dropped int64 `json:"dropped,omitempty"`
 	// Cut is set when the extension stopped the file at its size limit.
 	Cut string `json:"cut,omitempty"`
+	// OverSizeLimit is set when the file is longer than any the extension
+	// writes; the reader stopped at that length.
+	OverSizeLimit bool `json:"over_size_limit,omitempty"`
 	// IncompleteLastLine is set when the file ends in a partial line, as a
 	// crash or a recording still being written leaves.
 	IncompleteLastLine bool      `json:"incomplete_last_line,omitempty"`
@@ -49,7 +56,7 @@ type Problems struct {
 
 // None reports whether the recording parsed without any problem.
 func (p Problems) None() bool {
-	return p.MissingLines == 0 && p.Dropped == 0 && p.Cut == "" && !p.IncompleteLastLine &&
+	return p.MissingLines == 0 && p.Dropped == 0 && p.Cut == "" && !p.IncompleteLastLine && !p.OverSizeLimit &&
 		len(p.BadLines) == 0 && p.BadLinesOmitted == 0 && len(p.UnknownKinds) == 0
 }
 
@@ -113,7 +120,8 @@ func parseHeader(text []byte) (Line, Event, error) {
 // recording of a format it knows; anything wrong after the first line is
 // reported in Problems and the rest is still read.
 func Read(r io.Reader) (*Recording, error) {
-	reader := bufio.NewReaderSize(r, maxFramedLineBytes)
+	limited := &io.LimitedReader{R: r, N: maxRecordingBytes}
+	reader := bufio.NewReaderSize(limited, maxFramedLineBytes)
 	header, open, err := readHeader(reader)
 	if err != nil {
 		return nil, err
@@ -173,6 +181,7 @@ func Read(r io.Reader) (*Recording, error) {
 			break
 		}
 	}
+	rec.Problems.OverSizeLimit = limited.N <= 0
 	for kind := range unknown {
 		rec.Problems.UnknownKinds = append(rec.Problems.UnknownKinds, kind)
 	}

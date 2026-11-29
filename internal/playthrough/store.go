@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -142,7 +143,7 @@ func (s Store) HasFeedback(id string) (bool, error) {
 		return false, err
 	}
 	defer file.Close()
-	reader := bufio.NewReaderSize(file, maxFramedLineBytes)
+	reader := bufio.NewReaderSize(io.LimitReader(file, maxRecordingBytes), maxFramedLineBytes)
 	// A file that is no recording holds no feedback and is not read through.
 	if _, _, err := readHeader(reader); err != nil {
 		return false, nil
@@ -157,8 +158,11 @@ func (s Store) HasFeedback(id string) (bool, error) {
 				return true, nil
 			}
 		}
-		if err != nil {
+		if errors.Is(err, io.EOF) {
 			return false, nil
+		}
+		if err != nil {
+			return false, err
 		}
 	}
 }

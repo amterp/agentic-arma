@@ -297,6 +297,13 @@ func (r *missionResolver) load(ctx context.Context) {
 	r.Inventory, r.err = r.store.Inventory(ctx)
 }
 
+// namesAnotherHost reports whether a folder name from a recording is a UNC
+// or device path. A mission's script can forge the name, and asking Windows
+// about such a path connects to the host it names, so none is ever opened.
+func namesAnotherHost(dir string) bool {
+	return len(dir) >= 2 && strings.ContainsRune(`\/`, rune(dir[0])) && strings.ContainsRune(`\/`, rune(dir[1]))
+}
+
 func folderName(dir string) string {
 	dir = strings.TrimRight(dir, `\/`)
 	return strings.ToLower(dir[strings.LastIndexAny(dir, `\/`)+1:])
@@ -306,9 +313,13 @@ func (r *missionResolver) find(dir string) *workspace.Copy {
 	if dir == "" {
 		return nil
 	}
-	for i := range r.Copies {
-		if sameDir(dir, r.Copies[i].MissionDir) {
-			return &r.Copies[i]
+	if !namesAnotherHost(dir) {
+		if recordedDir, err := os.Stat(dir); err == nil && recordedDir.IsDir() {
+			for i := range r.Copies {
+				if copyDir, err := os.Stat(r.Copies[i].MissionDir); err == nil && os.SameFile(recordedDir, copyDir) {
+					return &r.Copies[i]
+				}
+			}
 		}
 	}
 	// The game names the folder through the link the editor opened, which
@@ -532,7 +543,7 @@ type recordedError struct {
 	MissionClock string        `json:"mission_clock"`
 	Message      *recordedText `json:"message"`
 	File         *recordedText `json:"file,omitempty"`
-	Line         string        `json:"line,omitempty"`
+	Line         *recordedText `json:"line,omitempty"`
 }
 
 func feedbackOf(timeline *playthrough.Timeline, now *time.Time) []feedbackMessage {
@@ -558,7 +569,7 @@ func errorsOf(timeline *playthrough.Timeline, limit int) (listed []recordedError
 			continue
 		}
 		if total++; total <= limit {
-			listed = append(listed, recordedError{event.AtSimS, playthrough.Clock(event.AtSimS), recorded(event.Message), recorded(event.File), event.Line})
+			listed = append(listed, recordedError{event.AtSimS, playthrough.Clock(event.AtSimS), recorded(event.Message), recorded(event.File), recorded(event.Line)})
 		}
 	}
 	return listed, total
@@ -583,13 +594,13 @@ func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, stor
 		}
 	}
 	type preview struct {
-		Serial         string `json:"serial"`
-		StartRequestID string `json:"start_request_id,omitempty"`
-		EditorUnsaved  string `json:"editor_unsaved,omitempty"`
+		Serial         *recordedText `json:"serial"`
+		StartRequestID *recordedText `json:"start_request_id,omitempty"`
+		EditorUnsaved  *recordedText `json:"editor_unsaved,omitempty"`
 	}
 	var previewInfo *preview
 	if open.InPreview == "true" {
-		previewInfo = &preview{open.PreviewSerial, open.PreviewRequestID, open.EditorUnsaved}
+		previewInfo = &preview{recorded(open.PreviewSerial), recorded(open.PreviewRequestID), recorded(open.EditorUnsaved)}
 	}
 	return struct {
 		ID           string                `json:"playthrough"`
@@ -666,11 +677,11 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 		return nil, code, err
 	}
 	type player struct {
-		PositionASLM [3]float64 `json:"position_asl_m"`
-		OnFoot       bool       `json:"on_foot"`
-		Vehicle      string     `json:"vehicle,omitempty"`
-		Damage       float64    `json:"damage"`
-		SampledAtS   float64    `json:"sampled_at_sim_s"`
+		PositionASLM [3]float64    `json:"position_asl_m"`
+		OnFoot       bool          `json:"on_foot"`
+		Vehicle      *recordedText `json:"vehicle,omitempty"`
+		Damage       float64       `json:"damage"`
+		SampledAtS   float64       `json:"sampled_at_sim_s"`
 	}
 	type window struct {
 		FromSimS float64 `json:"from_sim_s"`
@@ -689,7 +700,7 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 			Window: window{max(0, feedback.AtSimS-before.Seconds()), feedback.AtSimS + after.Seconds()}}
 		if sample, ok := timeline.PlayerAt(feedback.AtSimS); ok {
 			m.Player = &player{PositionASLM: sample.PosASL, OnFoot: sample.VehicleID == "", Damage: sample.Damage, SampledAtS: sample.SimS,
-				Vehicle: playthrough.Label(timeline.Entities, sample.VehicleID)}
+				Vehicle: recorded(playthrough.Label(timeline.Entities, sample.VehicleID))}
 		}
 		var events []playthrough.TimelineEvent
 		for _, event := range timeline.Between(m.Window.FromSimS, m.Window.ToSimS) {
@@ -888,7 +899,8 @@ func (c playthroughCommand) runPrune(store playthrough.Store, now time.Time) (an
 			continue
 		}
 		if !*c.pruneFeedback {
-			if has, err := store.HasFeedback(entry.ID); err == nil && has {
+			// A recording that could not be searched for feedback is kept.
+			if has, err := store.HasFeedback(entry.ID); err != nil || has {
 				result.KeptFeedback++
 				continue
 			}
