@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "playthrough-feedback",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "next",
+  "created_at_millis": 1795983727629,
+  "creator": "Alexander Terp",
+  "description": "In the owner's second playthrough most events around each feedback message were chat lines with no text (the AI's radio protocol), which buried the kills and waypoints an agent needs. Collapse or omit text-less chat in feedback and events by default, with a count and a flag to show them.",
+  "effort": "s",
+  "id": "a_38ccGoU0Z",
+  "position": "aD",
+  "provenance": "agent-approved",
+  "title": "Playthrough feedback windows are flooded with radio lines that carry no text",
+  "type": "enhancement",
+  "updated_at_millis": 1795983727629,
+  "history": [
+    {"field":"column","value":"next","at":1795983727629}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "live-play-an-agent",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "uncommitted",
+  "created_at_millis": 1795983727604,
+  "creator": "Alexander Terp",
+  "description": "The owner, in feedback typed while playing (2026-11-29): 'possibility of live eden interaction? agent seeing actively running session and live interacts/injects things' and 'not sure it has to be eden, i just mean the idea'. The pieces exist: the recording is appended while the mission runs, and exec runs script in a running preview. Undecided: what an agent may change mid-play, how it hears the player (the feedback box), how fast it must react, and whether this is a game master the player talks to.",
+  "effort": "l",
+  "id": "a_38ccGmVtj",
+  "position": "a2",
+  "provenance": "human-raised",
+  "title": "Live play: an agent watches a running session and acts on it",
+  "type": "feature",
+  "updated_at_millis": 1795983727604,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1795983727604}
+  ]
+}
