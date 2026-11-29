@@ -22,6 +22,7 @@ func TestNormalizeEnglish(t *testing.T) {
 		{"Two AK-47 at 200m, 08:30.", "Two AK-47 at 200m, 08:30.", []string{"AK-47", "200m", "08:30"}},
 		{"The 2th squad.", "The 2th squad.", []string{"2th"}},
 		{"No numbers here.", "No numbers here.", nil},
+		{"A 50Ω load, la 1ère, ٢ hours.", "A 50Ω load, la 1ère, ٢ hours.", []string{"50Ω", "1ère", "٢"}},
 	}
 	for _, c := range cases {
 		spoken, unspoken := NormalizeEnglish(c.text)

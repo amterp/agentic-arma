@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 var (
@@ -34,7 +35,9 @@ func NormalizeEnglish(text string) (spoken string, unspoken []string) {
 		if start < 0 {
 			continue
 		}
-		end := strings.LastIndexFunc(field, isTokenRune) + 1
+		last := strings.LastIndexFunc(field, isTokenRune)
+		_, width := utf8.DecodeRuneInString(field[last:])
+		end := last + width
 		core := field[start:end]
 		words, ok := numberWords(core)
 		switch {

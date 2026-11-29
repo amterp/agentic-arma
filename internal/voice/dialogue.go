@@ -194,6 +194,10 @@ func (p *dialogueParser) pronounce(node *yaml.Node, pronounce map[string]map[str
 			p.Problemf(key, "`pronounce` key %q must be a backend name such as `kokoro`.", backend)
 			continue
 		}
+		if _, seen := pronounce[backend]; seen {
+			p.Problemf(key, "`pronounce.%s` appears twice. Merge its words into one.", backend)
+			continue
+		}
 		if !p.Usable(words, "pronounce."+backend) {
 			continue
 		}

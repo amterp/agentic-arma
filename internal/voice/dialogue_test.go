@@ -63,6 +63,7 @@ func TestParseDialogueProblems(t *testing.T) {
 		"version 2":      {strings.Replace(sampleDialogue, "version: 1", "version: 2", 1), "must be 1"},
 		"number as text": {strings.Replace(sampleDialogue, "text: Bravo Two, move to grid 047 132.", "text: 12", 1), "must be text"},
 		"empty":          {"", "the file is empty"},
+		"backend twice":  {strings.Replace(sampleDialogue, "    kavala: k ə v ˈɑ l ə\n", "    kavala: k ə v ˈɑ l ə\n  kokoro:\n    agia: ˈɑ ɡ i ə\n", 1), "`pronounce.kokoro` appears twice"},
 	}
 	for name, c := range cases {
 		_, problems := ParseDialogue([]byte(c.file))
