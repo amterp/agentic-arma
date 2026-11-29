@@ -1,0 +1,31 @@
+id = "say-operation"
+question = "How does an agent speak inside a running mission?"
+tags = ["bridge", "addon", "cli", "security", "protocol"]
+paths = ["internal/bridge/protocol/say.go", "addons/main/functions/fn_say.sqf", "internal/cli/say.go"]
+
+[[revisions]]
+id = "pb1ql0tb"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+With `aarma say`, a typed operation admitted in a preview and in a played mission. It carries data and no script: a speaker (a unit, named by the mission variable that holds it, by its ID in the recording or as the player; or a side's headquarters with an identity from CfgHQIdentities), a channel (side, command, group, vehicle, global, direct or system), the text, and optionally a sound file's name. The addon builds every engine call. The direct channel shows a subtitle with the speaker's name, since the engine has no command for a text line there.
+
+The sound is a file name only: letters, digits, "-", "_" and ".", ending in .ogg, .wss or .wav, at most 60 characters before the extension. The command and the addon each check it against one pattern. The addon resolves the name in the running mission's folder with the engine's own command and plays it at the speaker, so the engine opens a sound file in that folder or none.
+
+The addon writes a `say` event before it asks the engine. Where the game's chat handler then records the same line, the reader drops one chat event for one say event with the same channel, speaker and text within 5 mission seconds.'''
+why = '''
+An agent could do all of this through exec, but each agent would write its own script, a speaker and a text would travel inside script text, and the recording would hold nothing for a headquarters' line or a line on a side the player is not on, which the chat handler never sees. A typed operation gives the recording one event per line and lets several agents follow each other.
+
+The sound parameter exists so that generated voice can later arrive in step with its text. The mission's folder is the one place the addon can name without being handed a path, and a file written there during a preview played in the game. Taking a name and no path keeps the operation inside that folder. The costs are stated in the guide: the file changes the workspace copy, the game holds it until it exits, and a missing file cannot be told from a one-second one.
+
+The repeated chat line is dropped by the reader and not suppressed in the addon because the rule is logic, which this project keeps in Go, and it then holds whether the handler runs inside the chat command, as measured, or later.'''
+review = "This is the first typed operation that has the engine open a file the request names, so it touches the security rules; the design document's Trust section now says so. The owner asked that an agent can talk through anyone in the scenario and wants a sound played with the line for later voice work. The typed operation, its channels, the name-only rule and the mission folder were chosen during the work, after a design review by a second model family."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-29
+  quote = "It should be able to talk through anyone in the scenario."
+  note = "On who an agent may speak as inside a running mission: any unit or a side's headquarters, not one fixed voice."

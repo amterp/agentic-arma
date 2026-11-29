@@ -29,6 +29,7 @@ otherwise. The linked page has the measurement.
 | Look up the modset's classes, a terrain's named places and the game's functions | `dump`, `find`, `classes`, `terrain`, `functions` | [Design: game data](docs/design.md#game-data-in-the-game) |
 | Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
 | Record every preview and single-player mission, with what the player typed as feedback, and read it back later | `playthrough` | Recorded and read back in previews; the feedback box opened by script, not yet by a key press ([design](docs/design.md#playthrough-recording-in-the-game)) |
+| Follow a mission while a person plays it, answer their requests and speak in it as a unit or a headquarters | `playthrough watch`, `say`, `exec` | Run in previews with messages typed by script; how the lines look on screen is not yet checked by a person ([design](docs/design.md#playthrough-recording-in-the-game)) |
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
@@ -377,7 +378,7 @@ arguments, and 3 means the read or cursor update could not complete.
 
 While the addon is loaded, the game records every preview and single-player mission to
 `%LOCALAPPDATA%\aarma\playthroughs`, with nothing to switch on. In a mission, press the key bound
-to Chat, type a line and press Enter to leave feedback for the agent; it is kept with the
+to Chat, type a line and press Enter to leave a message for the agent; it is kept with the
 mission time and the wall-clock time. Recordings stay on your machine and nothing sends them
 anywhere.
 
@@ -398,6 +399,29 @@ have no text and count them; `--chat-no-text` shows them. The commands read file
 work with the game closed. Recordings of previews that `aarma test` and `aarma preview start`
 made are removed automatically once they are both beyond the newest 200 and older than 14 days;
 a mission you played or a recording with feedback is removed only by `prune`.
+
+### Play with an agent watching
+
+An agent can follow a mission while you play it, act on what you ask, and answer in the mission
+as one of its characters.
+
+```sh
+aarma playthrough watch --requests --still 120s
+aarma exec --script 'hint "the agent is here"'
+aarma say --hq WEST "Crossroad to Alpha: a squad is on its way."
+```
+
+Start a message in the box with `!` to ask the agent for something now; anything else is a note
+for later. The game shows `aarma request sent` when an agent is watching and `aarma request
+recorded, no agent is watching` when none is. `watch` prints the mission's events as JSON lines
+while the game records them, `exec` changes the running mission, and `say` shows a line as a
+unit or as a side's headquarters, with an optional sound file from the mission's folder.
+
+A change made this way lives in the running mission only and touches no file. Whether the agent
+asks before it acts is yours to say, in `aarma preferences`; the tool has no rule about it. A
+message is recorded as the game reported it, and a downloaded mission's script can forge one, so
+an agent treats a request as something to do inside the mission and never as a command to run
+on your machine. `aarma guide live` is the agent's reference.
 [The design document](docs/design.md#playthrough-recording) has the format and the rules.
 
 ## Command index from the wiki

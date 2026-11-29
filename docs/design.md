@@ -220,11 +220,52 @@ gives it the kind `chat_no_text`, and `feedback` and `events` leave that kind ou
 unless `--chat-no-text` or `--kind chat_no_text` asks for it: in a played firefight most chat
 events had no text, and they hid the kills and waypoints around each feedback message.
 
-**Feedback.** The engine's chat line does not open in single player, so the addon brings its own
-box. Pressing the key bound to Chat opens one line near the bottom of the screen. Enter records
-the text as a `feedback` event, with the mission clock from the moment the box opened, and shows
-it back in the chat with that clock. Escape records nothing. The mission keeps running behind
-the box.
+**The player's messages.** The engine's chat line does not open in single player, so the addon
+brings its own box. Pressing the key bound to Chat opens one line near the bottom of the screen.
+Enter records the text as a `feedback` event, with the mission clock from the moment the box
+opened, and shows it back in the chat with that clock. Escape records nothing. The mission keeps
+running behind the box.
+
+A message that starts with `!` is a request, for a watching agent to act on now; any other is a
+note, for later. The reader labels each message and keeps the text as typed. The meaning is the
+guide's default and a user's preferences may change it; the tool attaches no rule to either
+label. The event also records `watched`, whether the addon believed an agent was watching, and
+the line shown back says the same for a request: `aarma request sent:` or `aarma request
+recorded, no agent is watching:`. The reader leaves that line out of the timeline, and knows it
+only on the system chat channel, so a mission's own chat that holds the same words stays.
+
+**Live play.** An agent can follow a mission while a person plays it. Three pieces do it, and
+everything else is the agent's own work on top of them:
+
+- `aarma playthrough watch` reads the recording's file as the extension appends to it and
+  prints each event as a JSON line, with the number of the file line that produced it. It runs
+  as a stream until the mission ends, or as a poll that returns what came after a line. A
+  recorded line was readable within 20 ms of the script that caused it returning, and the watch
+  reads four times a second. It holds no bridge connection, so `exec` is never kept waiting.
+- The watch sends a `watch_alive` request every 5 seconds, and the addon counts an agent as
+  watching for 60 seconds after each. Sixty covers an agent that polls: it reads a request, acts
+  and asks again, and the player's next message in that gap should not be told nobody is there.
+  The reply names the recording the game is writing, which is how a watch started in the editor
+  finds the preview's recording, and how it learns that a mission ended without a `close` line.
+  Only a watch that would print a request sends it.
+- `aarma say` speaks one line as a unit or as a side's headquarters. The addon writes a `say`
+  event before it asks the engine, since the chat handler sees only what the player is shown.
+  Where the handler does see the line, the reader drops one `chat` event for one `say` event
+  with the same channel, speaker and text within 5 mission seconds.
+
+`watch` builds its events with the code that reads a finished recording, one line at a time. A
+followed recording therefore differs in three ways: events come in line order, an entity whose
+own line comes later is named by its ID, and same-instant changes of the current task all
+appear. Two signals are built in because each needs state across many lines: `still`, a living
+group whose leader has moved less than 10 m in the time asked, judged on the unit samples since
+a group's own sample is written only when it changes; and `quiet`, no kill for the time asked.
+
+Filtering the stream to what one side knows is designed and not built. The recorder would
+sample, per side, which other units `knowsAbout` puts above zero, and `watch --knows-as <side>`
+would keep a side's own events and hide entities it does not know. `knowsAbout` read 0 for an
+enemy 1,489 m away and 4 with it in sight at 60 m, at 0.0003 ms a read. How the value decays
+and whether it rises on sound alone are not measured, and both decide whether the filter would
+mislead.
 
 **Which mission and revision.** The addon cannot hash files and the extension must not read
 them, so the `open` line records what the game knows and the CLI works out the rest when it
@@ -519,12 +560,23 @@ the rules below prevent is reach from anywhere else.
   a script sent through `exec`, and, if the user joins a multiplayer game with the mod loaded,
   script a server sends. The addon's recorder itself runs only in single-player missions and
   previews. So a recording can be filled or forged by a mission, up to the limits above, and
-  every field in one is untrusted game data, feedback text included. A client on the pipe reaches
-  the recorder only by sending script through `exec`; no typed operation does.
+  every field in one is untrusted game data, the player's messages included. A request is
+  therefore the player's words as the game reported them and may be a mission's forgery: it
+  steers what an agent does inside the running mission, and is never an instruction to do
+  anything outside it. Every playthrough command says so in its output.
+- A client on the pipe reaches the recorder by sending script through `exec`, and through two
+  typed operations that carry no script. `say` appends one `say` event made of the fields it
+  was sent. `watch_alive` appends nothing: it sets the time until which the addon tells the
+  player that an agent is watching, and returns the open recording's ID.
 - The reads that carry game data (`game_info`, `config_classes`) read the game's loaded config and
   nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
   by `aarma dump`.
-- `function_heads` is the one operation that reads files. The addon reads the script files the
+- `say` is the one operation that names a file. It carries a sound file's name, which the
+  command and the addon each check against one pattern: letters, digits, `-`, `_` and `.`,
+  ending in `.ogg`, `.wss` or `.wav`. No separator, colon or parent can be written, and the
+  addon resolves the name in the running mission's folder with the engine's own command, so
+  the engine opens a sound file in that folder or none. The addon reads nothing from it.
+- `function_heads` is the one operation whose handler reads files. The addon reads the script files the
   game registered as functions that lie inside addons shipped with the game, and nothing else: it
   takes no path from the client, and a mod's, a mission's or a profile's file is never opened.
 - To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, asks
@@ -1268,7 +1320,23 @@ Measured in game 2.22.154089, in previews of a one-soldier VR mission.
 - **The suite.** `aarma game-suite` passed with a step that checks the recording of its
   scenario test, and `scripts/check-recipes` passed, both with the recorder loaded.
 
-Not checked: whether a key press opens the feedback box, since nothing in the test setup can
+- **Live play.** A watch started in the editor printed nothing, then followed a preview from its
+  first line to `mission_closed`. A request and a note typed through the box with the watch
+  running were shown as `aarma request sent:` and `aarma note:` and recorded as watched; a
+  request typed 62 seconds after the last watch was shown as `no agent is watching` and
+  recorded so. `exec` ran 50 times beside a running watch, none refused, at 49 ms each.
+- **Say.** `HandleChatMessage` ran inside the chat command, before it returned. It ran for the
+  player's `sideChat`, a friendly unit's `commandChat`, an enemy's `globalChat` and
+  `systemChat`. It did not run for `groupChat` by a unit of another group, `vehicleChat` of a
+  vehicle the player was not in, an enemy's `sideChat`, or a headquarters' `sideChat` and
+  `commandChat`. Each of eleven lines spoken with `say` was in the recording once. A 2-second
+  WAV written into the mission folder during the preview read 2 seconds through `soundParams`
+  and a missing file 1; the game held the file until it exited. `regexMatch` matched whole
+  strings only and ignored case, and `count` gave a string's bytes.
+
+Not checked: how a line spoken with `say`, the direct channel's subtitle and the box's title
+look on screen, since a screenshot shows the scene without them and no person has looked;
+whether a key press opens the feedback box, since nothing in the test setup can
 press a key; a mission started outside the editor, which the bridge cannot reach; a saved and
 loaded mission; and frames a second with the recorder on and off in a large mission.
 
@@ -1283,6 +1351,8 @@ First cut. Names are placeholders.
 | core | `wait` | Block until an SQF condition holds or a time limit passes |
 | core | `preferences` | Print the user's mission-making preferences, a Markdown file in `aarma` under Local AppData, or append one. Agents read them before building and follow them unless the request for a mission says otherwise |
 | core | `playthrough` | List recorded playthroughs and read one: its header, the player's feedback with the events around each message, a filtered page of its timeline, its script errors; prune old recordings. Reads files only, so it works with the game closed |
+| core | `playthrough watch` | Follow a recording while the game writes it: its events as JSON lines, with filters, two derived signals and a cursor for polling. Tells the game an agent is watching |
+| core | `say` | Speak one line in the running mission as a unit or a side's headquarters, on a channel, with an optional sound file from the mission's folder |
 | core | `log` | Read or search the game log from a cursor; list script errors since a point, which is where errors raised after an `exec` replied are found |
 | core | `screenshot` | Capture the game's rendered frame |
 | eden | `scene` | Read entities: filtered, paged, with positions, bounds and overlap findings |
