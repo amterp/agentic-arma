@@ -74,7 +74,10 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	test, problems := scenario.Parse(body)
 	parsed := len(problems) == 0
 	lintFailure, linted := "", 0
-	if *c.lint && parsed {
+	lint := func() {
+		if !*c.lint || !parsed {
+			return
+		}
 		fmt.Fprintln(stderr, "HEMTT may download its own reference data.")
 		var err error
 		if problems, linted, err = lintTest(ctx, deps.HEMTT, test); err != nil {
@@ -82,6 +85,7 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		}
 	}
 	if *c.validateOnly {
+		lint()
 		switch {
 		case len(problems) > 0:
 			printProblems(stderr, *c.file, problems)
@@ -121,6 +125,9 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	fmt.Fprintf(stdout, "run: %s\n", record.RunID)
 
+	// After the first record: HEMTT can take long, and a run killed
+	// meanwhile must not leave an earlier verdict standing.
+	lint()
 	reason, revisionProblem := "", ""
 	if len(problems) > 0 {
 		printProblems(stderr, *c.file, problems)
@@ -224,16 +231,16 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	record.Mission = &scenario.MissionRecord{Workspace: mission.Workspace, MissionPath: mission.MissionPath}
 	record.SecondsTaken = &scenario.SecondsTaken{}
 
-	saved, err := saveMission(ctx, guarded, editor)
+	save, err := saveMission(ctx, guarded, editor)
 	record.SecondsTaken.Save = took(began)
 	notSaved := "the mission was not confirmed saved, so there is no revision to test, and no preview was started. "
 	if err != nil {
 		return notSaved + "The save: " + err.Error(), ""
 	}
-	if saved.Outcome != "saved" {
-		return notSaved + saved.Message, ""
+	if save.Outcome != "saved" {
+		return notSaved + save.Message, ""
 	}
-	record.Mission.SaveChangedContents = &saved.Changed
+	record.Mission.SaveChangedContents = &save.Changed
 
 	// What Eden holds now is what the preview will run. It must be what the
 	// save wrote, and the start is refused by the addon if that changes.
@@ -248,7 +255,11 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	case state.ChangeSerial != state.CleanSerial:
 		return "the mission was changed in Eden after this run's save, and no file holds that change. No preview was started. Run the test again", ""
 	}
-	preview, serial, ran, err := previewOf(ctx, deps, held{mission.ActiveMission, state}, previewDriver.Expecting(state), editor)
+	saved := held{mission.ActiveMission, state}
+	if saved.RevisionSHA256, err = mission.Revision(ctx); err != nil {
+		return "the mission's files could not be digested after the save: " + err.Error() + ". No preview was started", ""
+	}
+	preview, serial, ran, err := previewOf(ctx, deps, saved, previewDriver.Expecting(state), editor)
 	record.SecondsTaken.PreviewStart = took(began)
 	if err != nil {
 		// No preview is known to have run anything.
@@ -274,7 +285,16 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		began = deps.Clock.Now()
 		ending := driver(testPreviewLimit)
 		ending.PID = editor.PID
-		_, err := ending.PreviewEndOf(context.WithoutCancel(ctx), serial)
+		cleanup := context.WithoutCancel(ctx)
+		now, err := ending.Status(cleanup)
+		if err == nil && now.Generation.Process != editor.Generation.Process {
+			// A process ID can be reused, and a new game counts previews
+			// from one again.
+			err = errors.New("another game process answers where this run's game did. Nothing was sent")
+		}
+		if err == nil {
+			_, err = ending.PreviewEndOf(cleanup, serial)
+		}
 		record.SecondsTaken.PreviewEnd = took(began)
 		var wrongState *drive.WrongState
 		var other *drive.OtherPreview
@@ -294,20 +314,22 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	}
 
 	after, err := mission.Revision(context.WithoutCancel(ctx))
+	record.Mission.RevisionSHA256AtEnd = after
+	unconfirmed := func(why string) {
+		record.Mission.RevisionRan, record.Mission.RevisionRanDetail = "unknown", why
+	}
 	switch {
-	case ran.RevisionSHA256 == "":
-		// The start failed before the mission was digested; its error is
-		// the run's reason.
-	case ran.Ran != "" && ran.Ran != revisionConfirmed:
-		record.Mission.RevisionSHA256AtEnd = after
+	case ran.Ran == "":
+		// No preview started; the run's reason says why.
+	case ran.Ran != revisionConfirmed:
 		revisionProblem = "which revision the preview ran is not confirmed (" + ran.Ran + "), so no result can be tied to the mission's files. " + ran.Why
 	case err != nil:
+		unconfirmed("The mission's files could not be digested when the run ended: " + err.Error())
 		revisionProblem = "the mission's files could not be digested when the run ended (" + err.Error() + "), so the record cannot say they stayed as tested"
 	case after != ran.RevisionSHA256:
-		record.Mission.RevisionSHA256AtEnd = after
+		// A file the game first read during the run may be the changed one.
+		unconfirmed("The mission's files changed during the run.")
 		revisionProblem = "the mission's files changed during the run, so no result can be tied to one revision"
-	default:
-		record.Mission.RevisionSHA256AtEnd = after
 	}
 	return reason, revisionProblem
 }

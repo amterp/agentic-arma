@@ -226,11 +226,10 @@ The command runs only on a workspace's mission, named with `--workspace` or take
 | `revision_ran` | Meaning |
 |---|---|
 | `confirmed` | Eden held what the files hold, and the game holds the mission file against writers |
-| `unknown` | The game does not hold the mission file against writers, or the files changed while the preview was starting. `revision_ran_detail` says which |
+| `unknown` | The game does not hold the mission file against writers, or the files changed while the preview was starting or during the run (`revision_sha256_at_end` differs). `revision_ran_detail` says which |
 
 A run that is not `confirmed` is still judged, and its verdict is `incomplete` whatever the
-assertions say. The same holds if the files differ at the end of the run
-(`revision_sha256_at_end`). A record of a run that started no preview has no `revision_ran`.
+assertions say. A record of a run that started no preview has no `revision_ran`.
 
 The command holds the workspace's lock for the whole run. `aarma sync`, `aarma restore` and
 `aarma checkpoint` on that workspace fail at once while it runs and say another command is using

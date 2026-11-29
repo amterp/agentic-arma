@@ -38,7 +38,8 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
-    "revision_ran": "confirmed",
+    "revision_ran": "unknown",
+    "revision_ran_detail": "The mission's files changed during the run.",
     "revision_sha256_at_end": "77da22f50da94506ab5b62c3dd51bd53a01518f9f525e68654c36ec88d1556ee",
     "save_changed_contents": true
   },
@@ -51,7 +52,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.813,
-    "preview_end": 0.509
+    "preview_end": 0.51
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -568,7 +569,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 89.755,
     "judging": 0,
-    "preview_end": 0.001
+    "preview_end": 0.002
   },
   "assertions": [
     {
@@ -716,7 +717,7 @@ aarma test: the preview this run started was not ended: the game is in preview 2
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.778,
-    "preview_end": 0.003
+    "preview_end": 0.004
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -815,7 +816,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.014,
-    "preview_end": 0.509
+    "preview_end": 0.51
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1462,7 +1463,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.785,
-    "preview_end": 0.509
+    "preview_end": 0.51
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1554,7 +1555,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.813,
-    "preview_end": 0.509
+    "preview_end": 0.51
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1789,7 +1790,7 @@ HEMTT may download its own reference data.
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.787,
-    "preview_end": 0.509
+    "preview_end": 0.51
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -1828,5 +1829,90 @@ HEMTT may download its own reference data.
   },
   "preview_end": "ended; the game is back in the editor"
 }
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+an unconfirmed revision is named in the reason also when nothing was judged
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  prepare
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+prepare => lost
+not-write-locked
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the setup script did not complete, so the mission is in an unknown state: the request reached the game and its result is not known (read exec reply: context canceled). which revision the preview ran is not confirmed (unknown), so no result can be tied to the mission's files. The game does not hold the mission file against writers, so the file could have changed since Eden read it.
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the setup script did not complete, so the mission is in an unknown state: the request reached the game and its result is not known (read exec reply: context canceled). which revision the preview ran is not confirmed (unknown), so no result can be tied to the mission's files. The game does not hold the mission file against writers, so the file could have changed since Eden read it.",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "098211d8a75ac3eba74d425d3fc6969ead2eb676344da782073af83fcc48e7cf"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "unknown",
+    "revision_ran_detail": "The game does not hold the mission file against writers, so the file could have changed since Eden read it.",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:10Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.257,
+    "judging": 10,
+    "preview_end": 0.51
+  },
+  "setup": {
+    "outcome": "unknown"
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "ended; the game is back in the editor"
+}
+### EXIT ###
+3
 ### GAME ###
 mode eden, saves 1

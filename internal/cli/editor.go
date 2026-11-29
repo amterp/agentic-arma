@@ -171,14 +171,11 @@ type revisionRan struct {
 }
 
 // previewOf starts a preview of the held mission with the guarded driver
-// and says which revision it ran. The mission's digest is returned also
-// when the start fails. The caller keeps the workspace held, so no other
-// command can stage or select a copy while the preview starts.
+// and says whether it ran the revision the held mission names. The caller
+// keeps the workspace held, so no other command can stage or select a copy
+// while the preview starts.
 func previewOf(ctx context.Context, deps Dependencies, mission held, guarded drive.Driver, status client.Status) (client.Status, int, revisionRan, error) {
-	before, err := mission.Revision(ctx)
-	if err != nil {
-		return status, 0, revisionRan{}, fmt.Errorf("the workspace's mission could not be digested: %w. Nothing was sent", err)
-	}
+	before := mission.RevisionSHA256
 	ran := revisionRan{RevisionSHA256: before, Ran: revisionConfirmed}
 	// The game refuses writers on every mission file it has read, which is
 	// what keeps the file Eden loaded from changing behind it.

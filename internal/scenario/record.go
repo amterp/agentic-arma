@@ -218,6 +218,9 @@ func (r *Record) Finish(ended time.Time, reason, revisionProblem string) {
 		if r.Reason == "" {
 			r.Reason = "no assertion was evaluated"
 		}
+		if revisionProblem != "" {
+			r.Reason += ". " + revisionProblem
+		}
 	case revisionProblem != "":
 		r.Verdict = VerdictIncomplete
 		if r.Reason != "" {
