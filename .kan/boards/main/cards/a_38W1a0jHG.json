@@ -10,6 +10,12 @@
       "body": "The owner asked to build it now (2026-11-29): 'I would actually be keen on building this now ... Design and build, ideally.' His requirements: always on, no per-scenario setup ('the user can just go and play, you know, five different scenarios without involving the agent'); the player's chat messages are timestamped automatically ('the log is itself injecting timestamps'); the record is kept and findable days later ('way out two days from now'); rich telemetry and logging, also useful to automated tests and an agent's own trials; 'maybe our extension needs to do more in order to enrich this stuff'.",
       "author": "Alexander Terp",
       "created_at_millis": 1795968581596
+    },
+    {
+      "id": "c_38X76QqnM",
+      "body": "The owner approved the Trust rule change on 2026-11-29: asked whether the extension may append lines to recording files in its own folder (names it chooses; never reads, renames or deletes; 64 MiB a file, 2 GiB or 4,096 files; any script in the game could append within those limits), he answered 'yes'.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795970613143
     }
   ],
   "created_at_millis": 1795968017567,
@@ -21,7 +27,7 @@
   "provenance": "approved",
   "title": "Record a human playthrough so an agent can read what happened",
   "type": "feature",
-  "updated_at_millis": 1795968581596,
+  "updated_at_millis": 1795970613144,
   "history": [
     {"field":"column","value":"uncommitted","at":1795968017567},
     {"field":"column","value":"next","at":1795968581579}
