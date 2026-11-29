@@ -6266,5 +6266,60 @@
       "want_outcome": "rejected",
       "want_message": "operation is not available in this game state"
     }
+  },
+  {
+    "name": "eden_mission_get naming a section in another letter case is rejected",
+    "wire": {
+      "operation": "eden_mission_get",
+      "fields": {
+        "sections": [
+          "intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "eden_mission_set naming a section in another letter case is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "INTEL"
+        ],
+        "attributes": [
+          "IntelTime"
+        ],
+        "values": [
+          5
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes naming a kind in another letter case is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "OBJECT",
+        "attributes": [
+          "name"
+        ],
+        "values": [
+          "zed"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
   }
 ]

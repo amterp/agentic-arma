@@ -5,13 +5,13 @@ connect gives a trigger an owner, replaces it, and lists the trigger's connectio
 {"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":1,"waypoint":0},"asked":{"kind":"trigger","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"trigger","layer_id":-1,"name":"","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
 ### RUN connect trigger-owner 8 1 ###
 ### STDOUT ###
-{"connection":"trigger-owner","asked":"connected","to_id":8,"to_kind":"trigger","ends":[{"entity_id":1,"kind":"object","connected_before":false,"connected_after":true}],"match":true,"notes":["A trigger has one owner, so this replaced any earlier one. `trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count."]}
+{"connection":"trigger-owner","asked":"connected","to_id":8,"to_kind":"trigger","ends":[{"entity_id":1,"kind":"object","connected_before":false,"connected_after":true}],"match":true,"notes":["`trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count."]}
 ### RUN connections 8 ###
 ### STDOUT ###
 {"entity_id":8,"found":true,"kind":"trigger","connections":[{"connection":"trigger-owner","entity_id":1,"kind":"object"}],"more":false,"notes":[]}
 ### RUN connect trigger-owner 8 2 ###
 ### STDOUT ###
-{"connection":"trigger-owner","asked":"connected","to_id":8,"to_kind":"trigger","ends":[{"entity_id":2,"kind":"group","connected_before":false,"connected_after":true}],"match":true,"notes":["A trigger has one owner, so this replaced any earlier one. `trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count."]}
+{"connection":"trigger-owner","asked":"connected","to_id":8,"to_kind":"trigger","ends":[{"entity_id":2,"kind":"group","connected_before":false,"connected_after":true}],"replaced_id":1,"match":true,"notes":["A trigger has one owner: entity 1 was the owner and no longer is.","`trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count."]}
 ### RUN connections 8 ###
 ### STDOUT ###
 {"entity_id":8,"found":true,"kind":"trigger","connections":[{"connection":"trigger-owner","entity_id":2,"kind":"group"}],"more":false,"notes":[]}

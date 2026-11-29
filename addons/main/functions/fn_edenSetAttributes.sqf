@@ -10,7 +10,7 @@ private _values = _request getOrDefault [AARMA_FIELD_VALUES, []];
 private _kinds = AARMA_EDEN_KINDS;
 private _reject = uiNamespace getVariable "aarma_fnc_reject";
 if (!([_id] call (uiNamespace getVariable "aarma_fnc_edenID")) || {isNil "_wantKind"} || {!(_wantKind isEqualType "")} ||
-    {!(_wantKind in _kinds)} || {isNil "_names"} || {!(_names isEqualType [])} || {isNil "_values"} || {!(_values isEqualType [])} ||
+    {_kinds findIf {_x isEqualTo _wantKind} < 0} || {isNil "_names"} || {!(_names isEqualType [])} || {isNil "_values"} || {!(_values isEqualType [])} ||
     {count _names == 0} || {count _names > AARMA_MAX_EDEN_ATTRIBUTES} || {count _values != count _names} ||
     {_names findIf {isNil "_x" || {!(_x isEqualType "")} || {_x == ""} || {count _x > AARMA_MAX_EDEN_ATTRIBUTE_NAME}} >= 0} ||
     {_values findIf {isNil "_x"} >= 0}) exitWith {

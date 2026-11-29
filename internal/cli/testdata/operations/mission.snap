@@ -56,7 +56,17 @@ aarma mission: --value needs --attribute. Nothing was sent
 2
 ### RUN mission --attribute IntelTime --value nope ###
 ### STDERR ###
-aarma mission: --value wants a JSON value. Nothing was sent
+aarma mission: --value wants a JSON string, number, boolean or array of those. Nothing was sent
+### EXIT ###
+2
+### RUN mission --attribute IntelTime --value {"hours":5} ###
+### STDERR ###
+aarma mission: --value wants a JSON string, number, boolean or array of those. Nothing was sent
+### EXIT ###
+2
+### RUN mission --section Scenario ###
+### STDERR ###
+aarma mission: --section needs --attribute. Nothing was sent
 ### EXIT ###
 2
 ### RUN mission --attribute IntelTime --value 5 --date 2031-03-09 ###

@@ -548,6 +548,24 @@ func (c connectCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		defer mission.Close()
 		d = guarded
 	}
+	// A trigger has one owner, and the write's reply answers only for the
+	// ends it named, so the owner about to be replaced is read first.
+	rule, _ := protocol.EdenConnectionRule(request.Connection)
+	replacedOwnerID := -1
+	if rule.MaxFrom == 1 && !request.Remove {
+		held, err := drive.Send[protocol.EdenConnectionsRequest, protocol.EdenConnectionsReply](ctx, d, status, protocol.EdenConnections,
+			func(action protocol.Action) protocol.EdenConnectionsRequest {
+				return protocol.EdenConnectionsRequest{Action: action, EntityID: request.ToID}
+			})
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		for _, row := range held.Connections {
+			if row.Connection == rule.Class && row.EntityID != request.FromIDs[0] {
+				replacedOwnerID = row.EntityID
+			}
+		}
+	}
 	reply, err := drive.Send[protocol.EdenConnectRequest, protocol.EdenConnectReply](ctx, d, status, protocol.EdenConnect,
 		func(action protocol.Action) protocol.EdenConnectRequest {
 			request.Action = action
@@ -571,9 +589,10 @@ func (c connectCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		ToID       int      `json:"to_id"`
 		ToKind     string   `json:"to_kind"`
 		Ends       []end    `json:"ends"`
+		ReplacedID *int     `json:"replaced_id,omitempty"`
 		Match      bool     `json:"match"`
 		Notes      []string `json:"notes"`
-	}{*c.connection, "connected", *c.to, reply.ToKind, []end{}, true, []string{}}
+	}{*c.connection, "connected", *c.to, reply.ToKind, []end{}, nil, true, []string{}}
 	if *c.remove {
 		output.Asked = "not_connected"
 	}
@@ -588,7 +607,11 @@ func (c connectCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 	case !output.Match:
 		output.Notes = append(output.Notes, "Eden does not hold what was asked for at least one end. Read `connections` before deciding what to do.")
 	case request.Connection == "trigger_owner" && !*c.remove:
-		output.Notes = append(output.Notes, "A trigger has one owner, so this replaced any earlier one. `trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count.")
+		if replacedOwnerID >= 0 {
+			output.ReplacedID = &replacedOwnerID
+			output.Notes = append(output.Notes, fmt.Sprintf("A trigger has one owner: entity %d was the owner and no longer is.", replacedOwnerID))
+		}
+		output.Notes = append(output.Notes, "`trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count.")
 	}
 	if !printJSON(stdout, stderr, "connect", output) {
 		return exitIncomplete

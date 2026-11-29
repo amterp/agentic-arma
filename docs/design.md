@@ -947,7 +947,9 @@ mission. The game suite passed with 54 cases run there. What the game showed:
   - In a preview a unit whose first waypoint was tied to a trigger stayed at it, with the second
     waypoint 100 meters away, until `exec` made the trigger's condition true, then moved on. A
     trigger owned by a unit standing outside it did not fire while another unit of the same side
-    stood in it, and fired once the owner was moved in. The suite's scenario steps repeat both.
+    stood in it, and fired once the owner was moved in. The trigger had no side activation, so the
+    firing is what shows the connection works; the other unit shows only that an owner does not
+    let its side fire the trigger. The suite's scenario steps repeat both.
   - The player is one unit attribute and playable another. Writing the first on a second unit
     cleared it on the unit that held it, so the roles handler reads who holds each before and
     after its writes. In a preview the player was the unit named, a playable unit was in

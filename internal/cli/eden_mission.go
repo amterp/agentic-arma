@@ -104,13 +104,16 @@ func (c missionCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 	switch {
 	case c.cmd.Configured("value") && !c.cmd.Configured("attribute"):
 		return usage("--value needs --attribute")
+	case c.cmd.Configured("section") && !c.cmd.Configured("attribute"):
+		return usage("--section needs --attribute")
 	case c.cmd.Configured("attribute") && len(writes) > 0:
 		return usage("give --attribute on its own, without the date and weather flags")
 	case c.cmd.Configured("attribute") && !protocol.ValidEdenAttributeNames([]string{*c.attribute}):
 		return usage("--attribute wants a name of at most %d characters", protocol.MaxEdenAttributeName)
 	case c.cmd.Configured("value"):
-		if !json.Valid([]byte(*c.value)) || *c.value == "null" {
-			return usage("--value wants a JSON value")
+		// The same values `edit` takes: an object has no engine value.
+		if value, err := protocol.Received(json.RawMessage(*c.value)); err != nil || value.Kind == "nil" {
+			return usage("--value wants a JSON string, number, boolean or array of those")
 		}
 		writes = append(writes, missionWrite{"", *c.section, *c.attribute, json.RawMessage(*c.value)})
 	case c.cmd.Configured("attribute"):
@@ -149,7 +152,7 @@ func (c missionCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 			return c.fail(stdout, stderr, err)
 		}
 		fog := []any{write.value, 0, 0}
-		if now := held[0].Held; now.Kind == "a" && len(now.Items) == 3 {
+		if now := held[0].Held; now.Kind == "a" && len(now.Items) == 3 && now.Items[1].Kind == "n" && now.Items[2].Kind == "n" {
 			fog[1], fog[2] = now.Items[1].Display(), now.Items[2].Display()
 		} else {
 			notes = append(notes, fmt.Sprintf("%s did not hold a value, a decay and a base height, so the decay and base were written as 0.", write.attribute))

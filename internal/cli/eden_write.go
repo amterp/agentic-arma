@@ -206,13 +206,22 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		brought["group"] = 1
 	}
 	if asked.Crewed {
-		crewGroups := map[int]bool{}
+		// The engine may report the crew's group as the vehicle's own, so
+		// the groups are counted once across the vehicle and its crew.
+		groups := map[int]bool{}
+		if output.Held != nil && protocol.ValidEdenID(reply.Entities[0].GroupID) {
+			groups[reply.Entities[0].GroupID] = true
+		}
 		for _, member := range reply.Crew {
 			output.Crew = append(output.Crew, displayEdenEntity(member))
-			crewGroups[member.GroupID] = true
+			if protocol.ValidEdenID(member.GroupID) {
+				groups[member.GroupID] = true
+			}
 		}
 		brought["object"] += len(reply.Crew)
-		brought["group"] += len(crewGroups)
+		if len(reply.Crew) > 0 {
+			brought["group"] = len(groups)
+		}
 		if len(reply.Crew) == 0 {
 			match = false
 			output.Notes = append(output.Notes, "The class brought no crew: it has no crew of its own, or it is not a vehicle. The entity was placed.")

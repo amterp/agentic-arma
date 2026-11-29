@@ -454,8 +454,11 @@ func (l *lap) scenario() {
 				matched("trigger", waitingTriggerID, "--condition", `missionNamespace getVariable ["aarma_go", false]`, "--on-activation", "aarma_go_fired = true;"),
 				matched("connect", "waypoint-activation", waitingTriggerID, first))
 		},
-		// Another unit of the owner's side stands in the area from the
-		// start; the owner stands 25 meters outside it.
+		// The owner stands 25 meters outside the area. With no side
+		// activation, only an owner can fire the trigger, so it is the
+		// firing once the owner enters that proves the connection. The unit
+		// of the owner's side inside from the start shows only that owning
+		// a trigger does not let the rest of the side fire it.
 		"owner": func() (string, error) {
 			var err error
 			if bystanderID, _, err = soldier(bystanderM, "aarma_bystander"); err != nil {
@@ -506,7 +509,7 @@ func (l *lap) scenario() {
 			}
 			placed, err := l.inWorkspace("place", "C_Offroad_01_F", "[4310,4000,0]", "--crewed")
 			if err == nil {
-				err = expect(placed, "match", true)
+				err = errors.Join(expect(placed, "match", true), expect(placed, "other_entity_count_changes", false))
 			}
 			if err != nil {
 				return "", err
