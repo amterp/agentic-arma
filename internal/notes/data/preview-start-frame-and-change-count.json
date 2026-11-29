@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "preview-start-frame-and-change-count",
+  "claim": "For a preview started by the addon's typed preview_start request, in 18 runs: the frame number and the addon's count of Eden history changes were the same at the do3DENAction \"MissionPreview\" call, just after it returned, and at the config before-preview handler, which ran after the request handler had returned. At the config preview handler the frame number was still the same and the change count was one higher. The pattern was the same whether the request was served from the per-frame handler (15 of 15 runs) or, with that switched off in an instrumented build, from the extension callback (3 of 3).",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."
+}

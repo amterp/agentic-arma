@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "before-preview-handler-cancels-start",
+  "claim": "A handler added with add3DENEventHandler for OnBeforeMissionPreview that returned true cancelled a preview start, 2 of 2: Eden stayed in edit mode, the preview event never ran and no history change was raised. The addon's own config before-preview handler still ran, before the script-added one.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/design.md, the paragraph on which request a preview came from. .fencil/decisions/preview-origin.toml."
+}
