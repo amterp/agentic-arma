@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "script-init",
+  "does": "Starts a mission's script from init.sqf, and shows what may wait there and what may not.",
+  "needs": [
+    "A file named init.sqf in the mission folder, beside mission.sqm. The game finds it by that name."
+  ],
+  "silent_failures": [
+    "A script error in init.sqf, in a spawned block or in an event handler stops that code and shows only in the game's log. Read it with `aarma log --errors`.",
+    "A sleep or waitUntil in unscheduled code (an event handler, a trigger's statements, `aarma exec`) is an error and the code after it does not run.",
+    "A misspelled variable reads as nothing and raises no error. Read variables another script sets with `missionNamespace getVariable [name, default]`."
+  ],
+  "check": "Have init.sqf set a global variable on its last line and assert on it with `aarma test`. Then read `aarma log --errors` for the preview.",
+  "look_up": [
+    "aarma wiki search sleep",
+    "aarma wiki search spawn"
+  ],
+  "proof": {
+    "status": "unproven",
+    "reason": "Its test has not run in the game yet."
+  }
+}

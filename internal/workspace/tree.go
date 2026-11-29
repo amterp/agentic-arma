@@ -230,7 +230,8 @@ func matchingCopy(ctx context.Context, source, destination *os.Root) (string, er
 	return copied, nil
 }
 
-func allowedScript(name string) bool {
+// AllowedScript reports whether sync installs a file with this path.
+func AllowedScript(name string) bool {
 	if strings.EqualFold(path.Base(name), "description.ext") {
 		return true
 	}
@@ -241,7 +242,7 @@ func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]st
 	var paths []string
 	if len(requested) == 0 {
 		err := readTree(ctx, source, func(name string, entry fs.DirEntry) error {
-			if !entry.IsDir() && allowedScript(name) {
+			if !entry.IsDir() && AllowedScript(name) {
 				paths = append(paths, name)
 			}
 			return nil
@@ -256,7 +257,7 @@ func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]st
 				return nil, fmt.Errorf("invalid relative script path %q", requested)
 			}
 		}
-		if !allowedScript(name) {
+		if !AllowedScript(name) {
 			return nil, fmt.Errorf("unsupported script path %q", requested)
 		}
 		key := foldName(name)

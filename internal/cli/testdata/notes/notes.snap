@@ -117,3 +117,103 @@ incompatible mode
 {"id":"undefined-local-unscheduled","checked_game_version":"2.22.154089","pid":42,"mode":"preview","result":"skipped","reason":"probe does not cover this game mode"}
 ### EXIT ###
 3
+
+### TITLE ###
+search lists a recipe compactly, found by text in its files, before notes
+### RUN notes search missionOpeningDone ###
+### STDOUT ###
+{"notes":[{"kind":"recipe","id":"script-init","does":"Starts a mission's script from init.sqf, and shows what may wait there and what may not.","proof":{"status":"unproven","reason":"Its test has not run in the game yet."},"show":"aarma notes show script-init"}],"offset":0,"total":1,"more":false}
+
+### TITLE ###
+show prints a recipe as text, its proof status before any code
+### RUN notes show script-init ###
+### STDOUT ###
+# Recipe script-init
+
+Starts a mission's script from init.sqf, and shows what may wait there and what may not.
+
+UNPROVEN: Its test has not run in the game yet. Treat the code below as a draft.
+
+## What it needs
+
+- A file named init.sqf in the mission folder, beside mission.sqm. The game finds it by that name.
+
+## Mission file init.sqf
+
+```sqf
+// The game runs init.sqf once when the mission starts. It runs scheduled,
+// so it may wait with sleep and waitUntil. Start each part of the mission
+// from here.
+missionInitStarted = true;
+
+// A wait holds up every line after it. Work that waits goes in its own
+// spawned block, and the lines below run at once.
+[] spawn {
+    sleep 2;
+    missionOpeningDone = true;
+};
+
+// Code in an event handler, in a trigger's statements or sent through
+// `aarma exec` runs unscheduled: sleep and waitUntil are errors there.
+// From such code, hand anything that waits to spawn, as above.
+missionInitFinished = true;
+```
+
+## What fails silently
+
+- A script error in init.sqf, in a spawned block or in an event handler stops that code and shows only in the game's log. Read it with `aarma log --errors`.
+- A sleep or waitUntil in unscheduled code (an event handler, a trigger's statements, `aarma exec`) is an error and the code after it does not run.
+- A misspelled variable reads as nothing and raises no error. Read variables another script sets with `missionNamespace getVariable [name, default]`.
+
+## How to check it worked
+
+Have init.sqf set a global variable on its last line and assert on it with `aarma test`. Then read `aarma log --errors` for the preview.
+
+## The test that proves it (`aarma test`)
+
+```yaml
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: init.sqf ran to its last line
+    condition: |
+      missionNamespace getVariable ["missionInitFinished", false]
+    true_within_sim_seconds: 5
+  - name: the spawned block finished its wait
+    condition: |
+      missionNamespace getVariable ["missionOpeningDone", false]
+    true_within_sim_seconds: 15
+```
+
+## Look up exact arguments
+
+- aarma wiki search sleep
+- aarma wiki search spawn
+
+Files sha256: ebcbb4409dfc652912c5869818b1dde183721436ebdcac60999a753a113508fc
+
+### TITLE ###
+show prints a plain note
+### RUN notes show fromjson-malformed ###
+### STDOUT ###
+# Note fromjson-malformed
+
+In Eden, fromJSON returned nil and raised no ScriptError for an unclosed JSON array.
+
+Checked in game 2.22.154089 on 2026-11-28.
+
+Source: docs/design.md, Bridge protocol. internal/bridge/conformance/cases.json, JSON malformed inputs.
+
+## Probe
+
+```sqf
+isNil { fromJSON "[" } && { !isNil { fromJSON "[]" } }
+```
+
+### TITLE ###
+show names the search command for an unknown ID
+### RUN notes show no-such-recipe ###
+### STDERR ###
+aarma notes show: no note or recipe has the ID "no-such-recipe". `aarma notes search <text>` lists them
+### EXIT ###
+2

@@ -1,0 +1,11 @@
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: init.sqf ran to its last line
+    condition: |
+      missionNamespace getVariable ["missionInitFinished", false]
+    true_within_sim_seconds: 5
+  - name: the spawned block finished its wait
+    condition: |
+      missionNamespace getVariable ["missionOpeningDone", false]
+    true_within_sim_seconds: 15
