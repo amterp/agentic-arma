@@ -90,6 +90,15 @@ seconds; place (with naming the unit) took 39 to 48 milliseconds, and group and 
 each. The 9.4 was one lap whose sync, preview start and preview end each ran long: 2.5, 2.8 and
 3.2 seconds.
 
+The lap has also gained three trigger steps. It places three triggers and configures each with
+`trigger`: one activated by the west side around the fixture's west unit, one activated by the
+east side in the same place, and one activated by the west side 600 meters from any unit. After
+the sync it reads the first one back from the reloaded mission, and in the preview it waits until
+the first has set its variable, five seconds have passed, and the other two have not set theirs.
+In two runs the three placements and writes took 126 to 135 milliseconds together, the read 17 to
+18, and the wait 5.1 seconds, nearly all of it the five seconds, so a lap now takes about 11.5
+seconds.
+
 ## What limits it
 
 - **A sync costs two seconds because Eden reopens the mission.** The game refuses to let any

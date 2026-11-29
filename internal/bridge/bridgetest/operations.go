@@ -184,15 +184,12 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 		_, hasID := fields["entity_id"]
 		if valid(decoded == nil, err == nil, hasID, request.Attribute != "") {
 			answer := protocol.EdenSetAttributeReply{Result: result, Received: value, Held: protocol.Value{Kind: "nil"}}
-			if attributes, found := eden.Entities[request.EntityID]; found {
+			if _, found := eden.Entities[request.EntityID]; found {
 				// The engine reports success for every write, kept or not.
 				answer.Found, answer.Accepted = true, true
 				// An attribute change and the history step it makes.
 				eden.changeSerial += 2
-				if _, known := attributes[request.Attribute]; known {
-					attributes[request.Attribute] = stored(request.Attribute, value)
-					answer.Held = attributes[request.Attribute]
-				}
+				answer.Held = eden.write(request.EntityID, request.Attribute, value)
 			}
 			reply(answer)
 		}

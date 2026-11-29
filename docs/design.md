@@ -506,8 +506,11 @@ indeterminate if delivery may have started and it cannot read a correlated resul
 
 Every operation after the hello is admitted the same way `exec` is, by one addon function, and
 then only in the game states its definition lists. A typed operation carries data and never
-script. These include saving, editing attributes, reading the scene, placing and deleting entities,
-grouping units, adding and reading waypoints, capturing screenshots, and changing preview state.
+script. These include saving, reading and editing attributes, reading the scene, placing and
+deleting entities, grouping units, adding and reading waypoints, capturing screenshots, and
+changing preview state. An attribute's value can be code, such as a trigger's condition or an
+object's init: the handler hands it to the editor as text and runs none of it, and the game runs
+it when the mission does, as it runs code typed into the editor.
 The handlers make the engine calls and return what the engine said. Sequencing, polling, comparing,
 and file checks are in Go. The protocol version is unchanged and so is the hello. The addon lists one
 capability per operation, and a command checks every capability it will need before its first
@@ -925,6 +928,16 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     at y 4000 on the ground read back y 3999.95 and height -0.00143909.
   - A new entity's ID resolved in the script that created it, and a deleted one read as -1 in the
     script that deleted it. One undo restored the entity under its old ID in its old group.
+  - The editor checks no attribute write. It reported success for a name no attribute has, held
+    uninitialized numbers for an array of the wrong length, and held its first value for a word
+    outside an attribute's list. `trigger` therefore checks values in Go before sending, and the
+    fake game holds what the game was measured to hold. Several writes in one request are read
+    back after the last, so a name written twice reports its final value both times.
+  - A trigger configured only through attribute writes fired in a preview: activated by the west
+    side around a west unit it ran its statement, while one waiting for the east side in the same
+    place and one 600 meters from any unit did not. The lap repeats this on every run. A
+    repeating trigger with a 2 second countdown activated 2.6 seconds into a preview, deactivated
+    when the player left, and activated again on return.
   - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
     another group removed the emptied group.
   - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).

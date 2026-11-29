@@ -3355,5 +3355,1015 @@
       "input": "After writing trigger attributes, connections, the player and playable roles, an init, mission attributes, a crewed vehicle and a module attribute, save, stop the game, start it on the saved mission, and read each again.",
       "observed": "Every value read back identical."
     }
+  },
+  {
+    "name": "a new trigger holds no area, no activation and the condition this",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "size3",
+              "IsRectangle",
+              "ActivationBy",
+              "activationType",
+              "TriggerType",
+              "repeatable",
+              "condition",
+              "onActivation",
+              "timeout",
+              "interuptable",
+              "size2",
+              "nosuchattribute"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "class_name": "EmptyDetector",
+            "held_attributes": [
+              {
+                "attribute": "size3",
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "0.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "0.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "-1.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "attribute": "IsRectangle",
+                "held": [
+                  "b",
+                  false
+                ]
+              },
+              {
+                "attribute": "ActivationBy",
+                "held": [
+                  "s",
+                  "NONE"
+                ]
+              },
+              {
+                "attribute": "activationType",
+                "held": [
+                  "n",
+                  "0.00000000000000000000"
+                ]
+              },
+              {
+                "attribute": "TriggerType",
+                "held": [
+                  "s",
+                  "NONE"
+                ]
+              },
+              {
+                "attribute": "repeatable",
+                "held": [
+                  "b",
+                  false
+                ]
+              },
+              {
+                "attribute": "condition",
+                "held": [
+                  "s",
+                  "this"
+                ]
+              },
+              {
+                "attribute": "onActivation",
+                "held": [
+                  "s",
+                  ""
+                ]
+              },
+              {
+                "attribute": "timeout",
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "0.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "0.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "0.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "attribute": "interuptable",
+                "held": [
+                  "b",
+                  false
+                ]
+              },
+              {
+                "attribute": "size2",
+                "held": [
+                  "nil"
+                ]
+              },
+              {
+                "attribute": "nosuchattribute",
+                "held": [
+                  "nil"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_set_attributes writes a trigger's settings and reads each back",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "size3",
+              "IsRectangle",
+              "ActivationBy",
+              "activationType",
+              "repeatable",
+              "condition",
+              "onActivation",
+              "timeout",
+              "interuptable"
+            ],
+            "values": [
+              [
+                20,
+                30,
+                5
+              ],
+              true,
+              "WEST",
+              1,
+              true,
+              "this && zed_ready",
+              "zed_fired = true;",
+              [
+                1,
+                2,
+                3
+              ],
+              true
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "writes": [
+              {
+                "attribute": "size3",
+                "accepted": true,
+                "received": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "20.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "30.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "5.00000000000000000000"
+                    ]
+                  ]
+                ],
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "20.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "30.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "5.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "attribute": "IsRectangle",
+                "accepted": true,
+                "received": [
+                  "b",
+                  true
+                ],
+                "held": [
+                  "b",
+                  true
+                ]
+              },
+              {
+                "attribute": "ActivationBy",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "WEST"
+                ],
+                "held": [
+                  "s",
+                  "WEST"
+                ]
+              },
+              {
+                "attribute": "activationType",
+                "accepted": true,
+                "received": [
+                  "n",
+                  "1.00000000000000000000"
+                ],
+                "held": [
+                  "n",
+                  "1.00000000000000000000"
+                ]
+              },
+              {
+                "attribute": "repeatable",
+                "accepted": true,
+                "received": [
+                  "b",
+                  true
+                ],
+                "held": [
+                  "b",
+                  true
+                ]
+              },
+              {
+                "attribute": "condition",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "this && zed_ready"
+                ],
+                "held": [
+                  "s",
+                  "this && zed_ready"
+                ]
+              },
+              {
+                "attribute": "onActivation",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "zed_fired = true;"
+                ],
+                "held": [
+                  "s",
+                  "zed_fired = true;"
+                ]
+              },
+              {
+                "attribute": "timeout",
+                "accepted": true,
+                "received": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "1.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "2.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "3.00000000000000000000"
+                    ]
+                  ]
+                ],
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "1.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "2.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "3.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "attribute": "interuptable",
+                "accepted": true,
+                "received": [
+                  "b",
+                  true
+                ],
+                "held": [
+                  "b",
+                  true
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "ActivationBy",
+              "condition"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "held_attributes": [
+              {
+                "attribute": "ActivationBy",
+                "held": [
+                  "s",
+                  "WEST"
+                ]
+              },
+              {
+                "attribute": "condition",
+                "held": [
+                  "s",
+                  "this && zed_ready"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "the engine accepts every trigger write and holds its own value for one it does not know",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "ActivationBy",
+              "TriggerType",
+              "activationType",
+              "repeatable",
+              "IsRectangle",
+              "condition",
+              "size3",
+              "nosuchattribute"
+            ],
+            "values": [
+              "west",
+              "WIN",
+              "NOT PRESENT",
+              1,
+              "yes",
+              5,
+              [
+                -4,
+                0,
+                -1
+              ],
+              1
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "writes.0.held": [
+              "s",
+              "WEST"
+            ],
+            "writes.0.accepted": true,
+            "writes.1.held": [
+              "s",
+              "END1"
+            ],
+            "writes.2.held": [
+              "n",
+              "0.00000000000000000000"
+            ],
+            "writes.3.held": [
+              "b",
+              false
+            ],
+            "writes.4.held": [
+              "b",
+              false
+            ],
+            "writes.5.held": [
+              "s",
+              ""
+            ],
+            "writes.6.held": [
+              "a",
+              [
+                [
+                  "n",
+                  "0.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "0.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "-1.00000000000000000000"
+                ]
+              ]
+            ],
+            "writes.7.held": [
+              "nil"
+            ],
+            "writes.7.accepted": true
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "ActivationBy",
+              "TriggerType",
+              "activationType"
+            ],
+            "values": [
+              "BOGUS",
+              "BOGUS",
+              6
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "writes.0.held": [
+              "s",
+              "NONE"
+            ],
+            "writes.0.accepted": true,
+            "writes.1.held": [
+              "s",
+              "NONE"
+            ],
+            "writes.2.held": [
+              "n",
+              "5.00000000000000000000"
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "an attribute written twice in one request reports its last value for both writes",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "ActivationBy",
+              "ActivationBy"
+            ],
+            "values": [
+              "EAST",
+              "WEST"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "writes.0.received": [
+              "s",
+              "EAST"
+            ],
+            "writes.0.held": [
+              "s",
+              "WEST"
+            ],
+            "writes.1.held": [
+              "s",
+              "WEST"
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a trigger's owner activation reads VEHICLE while the trigger has no owner",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "activationByOwner"
+            ],
+            "values": [
+              "GROUP"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "writes.0.held": [
+              "s",
+              "VEHICLE"
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_set_attributes refuses an entity of another kind than the one named",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "trigger",
+        "attributes": [
+          "size3"
+        ],
+        "values": [
+          [
+            1,
+            1,
+            -1
+          ]
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "the entity is not of the Eden kind the request names",
+      "own_mission": true,
+      "then": [
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "entity_id": 1,
+            "attributes": [
+              "name"
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "found": true,
+            "kind": "object",
+            "class_name": "B_Soldier_F"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_set_attributes with no kind writes to any entity",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          "name"
+        ],
+        "values": [
+          "aarma_batch"
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found": true,
+        "kind": "object",
+        "writes": [
+          {
+            "attribute": "name",
+            "accepted": true,
+            "received": [
+              "s",
+              "aarma_batch"
+            ],
+            "held": [
+              "s",
+              "aarma_batch"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "eden_set_attributes and eden_attributes report an entity that does not exist",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 900000,
+        "kind": "trigger",
+        "attributes": [
+          "size3"
+        ],
+        "values": [
+          [
+            1,
+            1,
+            -1
+          ]
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found": false,
+        "kind": "",
+        "writes": []
+      },
+      "then": [
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "entity_id": 900000,
+            "attributes": [
+              "name"
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "found": false,
+            "kind": "",
+            "class_name": "",
+            "held_attributes": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_set_attributes with fewer values than attributes is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          "name",
+          "text"
+        ],
+        "values": [
+          "a"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes with a null value is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          "name"
+        ],
+        "values": [
+          null
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes with no attributes is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [],
+        "values": []
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes with too many attributes is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "a8",
+          "a9",
+          "a10",
+          "a11",
+          "a12",
+          "a13",
+          "a14",
+          "a15",
+          "a16"
+        ],
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes with an unknown kind is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "vehicle",
+        "attributes": [
+          "name"
+        ],
+        "values": [
+          "a"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes with an empty attribute name is rejected",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          ""
+        ],
+        "values": [
+          "a"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_attributes with a name that is not text is rejected",
+    "wire": {
+      "operation": "eden_attributes",
+      "fields": {
+        "entity_id": 1,
+        "attributes": [
+          5
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_attributes with too many names is rejected",
+    "wire": {
+      "operation": "eden_attributes",
+      "fields": {
+        "entity_id": 1,
+        "attributes": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a4",
+          "a5",
+          "a6",
+          "a7",
+          "a8",
+          "a9",
+          "a10",
+          "a11",
+          "a12",
+          "a13",
+          "a14",
+          "a15",
+          "a16"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_attributes with a negative entity is rejected",
+    "wire": {
+      "operation": "eden_attributes",
+      "fields": {
+        "entity_id": -1,
+        "attributes": [
+          "name"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_set_attributes is rejected in a preview",
+    "wire": {
+      "operation": "eden_set_attributes",
+      "mode": "preview",
+      "fields": {
+        "entity_id": 1,
+        "kind": "",
+        "attributes": [
+          "name"
+        ],
+        "values": [
+          "a"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
+    }
   }
 ]

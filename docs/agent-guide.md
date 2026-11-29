@@ -198,12 +198,75 @@ aarma waypoint list 0
 aarma delete 8 --workspace lap
 ```
 
-The typed commands cover entity placement, attributes, membership in existing groups, and
-waypoints. They do not have dedicated operations to assign the player role, set vehicle crew, or
-configure a trigger. Use a seed mission with the roles you need, or have the user set and save
-those properties in Eden on the workspace copy. For scripted behavior that starts at mission
-runtime, stage an SQF script and install it with `sync`. Use `edit` for attributes you can
-identify and verify in the loaded game.
+### Triggers
+
+A placed trigger does nothing: it has no area, nobody activates it, and its statements are empty.
+`trigger <id>` with no flags shows what it holds. With flags it sets those settings, leaves the
+rest alone, and reports each one as `asked`, `received` and `held`, as `edit` does.
+
+```sh
+aarma place EmptyDetector '[4250,4200,0]' --kind trigger --workspace lap
+aarma trigger 8 --size-m '[20,30]' --shape rectangle --activation west --presence present \
+  --condition this --on-activation 'zed_fired = true;' --workspace lap
+aarma trigger 8
+```
+
+- `--size-m '[a,b]'` gives the area's half-extents in meters along its own axes, so `[20,30]` is
+  40 m by 60 m. A third number is the area's height; without one the area has no height limit.
+  `--shape` is `ellipse` or `rectangle`, and `--angle-deg` turns the area clockwise from north.
+- `--activation` says who activates it by standing in the area: a side, `anyone`, `any-player`, a
+  radio channel, or `none`. `--presence` is `present`, `not-present` or `detected-by-<side>`.
+- `--condition` is SQF that must return true. `this` is the activation above, `thisList` the units
+  in the area and `thisTrigger` the trigger. A new trigger holds `this`. A condition that ignores
+  `this` makes the area and activation irrelevant.
+- `--on-activation` and `--on-deactivation` are SQF the mission runs when the trigger turns on
+  and off. `--repeatable true` lets it turn on again; otherwise it fires once.
+- `--timer-s '[min,mid,max]'` makes the condition hold for a time drawn from that range first.
+  `--timer-kind countdown` keeps counting once started; `timeout` starts over when the condition
+  stops holding.
+- `--type` adds what activation does by itself: `end1` to `end6` and `lose` finish the mission,
+  `switch` moves a group past its current waypoint.
+- `--lint` checks the condition and both statements for undefined local variables and sends
+  nothing when it finds one. It needs HEMTT, as `exec --lint` does.
+
+The command refuses a value the engine would hold as something else, such as a size with one
+number, before sending anything. The engine itself refuses nothing: it reports success and holds
+its own value. So read `held` and `match` after every write. The code is stored as text. Eden
+does not compile it, so code with a syntax error is held like any other and fails only when the
+mission runs; check it in a preview.
+
+A trigger is proven only by firing. Have its statement set a mission variable, save, start a
+preview, and `wait` for the variable:
+
+```sh
+aarma save --workspace lap
+aarma preview start --workspace lap
+aarma wait '!isNil "zed_fired"' --timeout 20s
+```
+
+A trigger checks its condition every half second, so a trigger that should not fire is shown by
+its variable still being unset several seconds in.
+
+### Attributes
+
+`attributes <id> <name>...` reads up to 16 attributes without writing anything, which `edit`
+cannot do. It reports `kind` and `class_name` with each value. A `null` value means the entity
+holds nothing under that name: the name is wrong for that kind of entity, or the attribute is
+unset.
+
+```sh
+aarma attributes 1 name init skill
+aarma edit 1 init '"this setVariable [\"zed_role\", \"scout\"];"' --workspace lap
+```
+
+An object's `init` is SQF the mission runs when the object is created, with `this` as the object.
+The engine takes an attribute's name in any letter case.
+
+The typed commands cover placement, attributes, triggers, membership in existing groups, and
+waypoints. They do not yet link entities, assign the player role, crew a vehicle or set the
+mission's date and weather. Use a seed mission with the roles you need, or have the user set and
+save those properties in Eden on the workspace copy. For scripted behavior that starts at mission
+runtime, stage an SQF script and install it with `sync`.
 
 Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission
 identity first. Run a read-only probe after a write to check the changed state. `exec` gives

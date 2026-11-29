@@ -232,8 +232,25 @@ position returns JSON null. `place` takes an object class by default. Use `--kin
 logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
 type is found whatever its case and reads back as the game spells it, such as `Move`.
 
-Add `--workspace <name>` to `place`, `edit`, `delete`, `group` or `waypoint add`, and the game refuses
-the write unless Eden still has that workspace's selected mission open.
+Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger` or `waypoint add`, and the game
+refuses the write unless Eden still has that workspace's selected mission open.
+
+`trigger <id>` configures a placed trigger: its area, who activates it, its condition, the code
+it runs on activation and deactivation, whether it repeats, and its timer. Without flags it shows
+the trigger. `attributes <id> <name>...` reads attributes without writing.
+
+```sh
+aarma place EmptyDetector '[4250,4200,0]' --kind trigger
+aarma trigger 8 --size-m '[20,30]' --activation west --condition this --on-activation 'zed_fired = true;'
+aarma trigger 8
+aarma attributes 1 name init
+```
+
+The engine checks none of this. It reports success for a value it then replaces with its own, so
+`trigger` refuses a malformed value before sending and reports what the engine holds afterward.
+A trigger's code is stored as text and first runs when the mission does. In the real game a
+trigger configured this way fired in a preview, and two that should not have fired did not
+(`aarma game-suite`, Arma 3 2.22.154089).
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes
 the position difference in meters. Compare the before and after counts to see added or removed

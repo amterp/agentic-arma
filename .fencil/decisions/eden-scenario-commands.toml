@@ -1,0 +1,15 @@
+id = "eden-scenario-commands"
+question = "Which parts of making a mission work get typed commands in version one, and how do those commands deal with an editor that checks nothing?"
+tags = ["bridge", "cli"]
+paths = ["internal/eden", "internal/cli/eden_scenario.go"]
+
+[[revisions]]
+id = "11051ez3"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Triggers first: `trigger <id>` sets a trigger's area, shape, activation, presence, condition, statements, repeat, timer and type through Eden's attribute commands, writes only the flags given, and with no flags shows the trigger. `attributes <id> <name>...` reads attributes. The words a command takes and the values the engine holds for them are tables in one Go package that the CLI and the fake game share. A command refuses a value the engine would hold as something else before sending, and after sending reports each write as asked, received and held. A command is not counted as working until the thing it configures has been seen to work in a preview: the game suite's lap configures three triggers and requires that one fires and two do not. Nothing here writes mission file text."
+why = "The owner put what a good mission needs in version one, triggers first, and asked that confidence come from the game. On Arma 3 2.22.154089 the editor's attribute commands check nothing: a wrong shape is held as uninitialized numbers and an unknown word as the attribute's first value, both reported as success. So the checking has to be ours, and it sits in Go where it is tested without the game. Reading an attribute back shows what the editor holds, not that a mission behaves, which is why a preview is the proof. Writing only the flags given lets an agent change one setting without restating the rest. A generic attribute read and write under a trigger-shaped command keeps the addon thin; a trigger-shaped wire operation would have put the list of names and shapes in SQF. Every part of a trigger was reachable through Eden and survived a save and a reload, so eden-before-text never reaches its written-text case here."
+review = "Sets what version one covers through typed commands and that a preview, not a read-back, is the proof; the owner asked for the essentials, the proof rule was a condition on the plan, and the rest was chosen during implementation."

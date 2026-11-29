@@ -947,7 +947,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 75 passed, 0 failed, 0 not run, 145 not applicable
+cases: 75 passed, 0 failed, 0 not run, 163 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
@@ -966,7 +966,7 @@ delete task aarma-close-id2
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 220, pass 75, fail 0, not_run 0, not_applicable 145
+cases: 238, pass 75, fail 0, not_run 0, not_applicable 163
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1037,6 +1037,24 @@ not_applicable: game info reports the open world: runs only on a mission the run
 not_applicable: a preview names the preview_start request that started it, through its debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview started by a script names no request: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview_start that Eden cancels does not name the next preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new trigger holds no area, no activation and the condition this: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes writes a trigger's settings and reads each back: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts every trigger write and holds its own value for one it does not know: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: an attribute written twice in one request reports its last value for both writes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a trigger's owner activation reads VEHICLE while the trigger has no owner: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes refuses an entity of another kind than the one named: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no kind writes to any entity: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes and eden_attributes report an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with fewer values than attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with a null value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with too many attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an unknown kind is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an empty attribute name is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a name that is not text is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with too many names is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a negative entity is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
@@ -1048,7 +1066,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 140 passed, 0 failed, 0 not run, 80 not applicable
+cases: 158 passed, 0 failed, 0 not run, 80 not applicable
 lap: pass
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
@@ -1066,7 +1084,7 @@ delete task aarma-close-id9
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 220, pass 140, fail 0, not_run 0, not_applicable 80
+cases: 238, pass 158, fail 0, not_run 0, not_applicable 80
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1078,12 +1096,15 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
   first place: pass
   first group: pass
   first waypoint: pass
+  first trigger: pass
   first save: pass
   first revision: pass
   first sync: pass
+  first trigger_reloaded: pass
   first checkpoint: pass
   first preview_start: pass
   first wait: pass
+  first trigger_fired: pass
   first log_range: pass
   first screenshot: pass
   first preview_end: pass
@@ -1092,12 +1113,15 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
   second place: pass
   second group: pass
   second waypoint: pass
+  second trigger: pass
   second save: pass
   second revision: pass
   second sync: pass
+  second trigger_reloaded: pass
   second checkpoint: pass
   second preview_start: pass
   second wait: pass
+  second trigger_fired: pass
   second log_range: pass
   second screenshot: pass
   second preview_end: pass
@@ -1118,7 +1142,7 @@ bridge wrong-number
 ### STDOUT ###
 Started the game (pid 42).
 verdict: fail
-cases: 74 passed, 1 failed, 0 not run, 145 not applicable
+cases: 74 passed, 1 failed, 0 not run, 163 not applicable
 failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
@@ -1138,7 +1162,7 @@ delete task aarma-close-id2
 ### VERDICT ###
 verdict: fail
 game: "Arma 3 fake"
-cases: 220, pass 74, fail 1, not_run 0, not_applicable 145
+cases: 238, pass 74, fail 1, not_run 0, not_applicable 163
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1210,6 +1234,24 @@ not_applicable: game info reports the open world: runs only on a mission the run
 not_applicable: a preview names the preview_start request that started it, through its debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview started by a script names no request: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview_start that Eden cancels does not name the next preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new trigger holds no area, no activation and the condition this: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes writes a trigger's settings and reads each back: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts every trigger write and holds its own value for one it does not know: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: an attribute written twice in one request reports its last value for both writes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a trigger's owner activation reads VEHICLE while the trigger has no owner: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes refuses an entity of another kind than the one named: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no kind writes to any entity: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes and eden_attributes report an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with fewer values than attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with a null value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with too many attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an unknown kind is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an empty attribute name is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a name that is not text is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with too many names is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a negative entity is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 ### EXIT ###
 1
@@ -1225,14 +1267,14 @@ desktop nobody
 ### STDOUT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1249,14 +1291,14 @@ desktop no-steam
 ### STDOUT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1277,7 +1319,7 @@ bridge silent
 Started the game (pid 42).
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -1296,7 +1338,7 @@ delete task aarma-close-id2
 ### VERDICT ###
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1314,7 +1356,7 @@ game pid-reused
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 75 passed, 0 failed, 0 not run, 145 not applicable
+cases: 75 passed, 0 failed, 0 not run, 163 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
@@ -1328,7 +1370,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 220, pass 75, fail 0, not_run 0, not_applicable 145
+cases: 238, pass 75, fail 0, not_run 0, not_applicable 163
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1399,6 +1441,24 @@ not_applicable: game info reports the open world: runs only on a mission the run
 not_applicable: a preview names the preview_start request that started it, through its debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview started by a script names no request: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview_start that Eden cancels does not name the next preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new trigger holds no area, no activation and the condition this: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes writes a trigger's settings and reads each back: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts every trigger write and holds its own value for one it does not know: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: an attribute written twice in one request reports its last value for both writes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a trigger's owner activation reads VEHICLE while the trigger has no owner: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes refuses an entity of another kind than the one named: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no kind writes to any entity: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes and eden_attributes report an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with fewer values than attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with a null value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with too many attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an unknown kind is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an empty attribute name is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a name that is not text is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with too many names is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a negative entity is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
@@ -1412,7 +1472,7 @@ missions/fixture.VR
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -1425,7 +1485,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1442,14 +1502,14 @@ game running 77 1
 ### STDOUT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1464,14 +1524,14 @@ game-suite
 game running 42 1
 ### STDOUT ###
 verdict: pass
-cases: 75 passed, 0 failed, 0 not run, 145 not applicable
+cases: 75 passed, 0 failed, 0 not run, 163 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 220, pass 75, fail 0, not_run 0, not_applicable 145
+cases: 238, pass 75, fail 0, not_run 0, not_applicable 163
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1542,6 +1602,24 @@ not_applicable: game info reports the open world: runs only on a mission the run
 not_applicable: a preview names the preview_start request that started it, through its debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview started by a script names no request: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a preview_start that Eden cancels does not name the next preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a new trigger holds no area, no activation and the condition this: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes writes a trigger's settings and reads each back: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: the engine accepts every trigger write and holds its own value for one it does not know: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: an attribute written twice in one request reports its last value for both writes: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a trigger's owner activation reads VEHICLE while the trigger has no owner: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes refuses an entity of another kind than the one named: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no kind writes to any entity: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes and eden_attributes report an entity that does not exist: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with fewer values than attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with a null value is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with no attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with too many attributes is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an unknown kind is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes with an empty attribute name is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a name that is not text is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with too many names is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_attributes with a negative entity is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_set_attributes is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
@@ -1551,7 +1629,7 @@ game-suite
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 220 not run, 0 not applicable
+cases: 0 passed, 0 failed, 238 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -1566,7 +1644,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 220, pass 0, fail 0, not_run 220, not_applicable 0
+cases: 238, pass 0, fail 0, not_run 238, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###

@@ -56,6 +56,8 @@ class CfgFunctions {
             class gameInfo {};
             class configClasses {};
             class functionHeads {};
+            class edenAttributes {};
+            class edenSetAttributes {};
         };
     };
 };

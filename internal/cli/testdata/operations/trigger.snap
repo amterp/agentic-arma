@@ -1,0 +1,124 @@
+### TITLE ###
+trigger shows a new trigger, sets what its flags give, and shows it again
+### RUN place EmptyDetector [4250,4200,0] --kind trigger ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":1,"waypoint":0},"asked":{"kind":"trigger","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"trigger","layer_id":-1,"name":"","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
+### RUN trigger 8 ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","trigger":{"size_m":[0,0],"height_m":null,"shape":"ellipse","angle_deg":0,"activation":"none","owner_activation":"owner","presence":"present","type":"none","repeatable":false,"condition":"this","on_activation":"","on_deactivation":"","timer_s":[0,0,0],"timer_kind":"countdown","text":""},"notes":[]}
+### RUN trigger 8 --size-m [20,30] --shape rectangle --angle-deg 45 --activation west --presence not-present --repeatable true --condition this&&zed_ready --on-activation zed_fired=true; --on-deactivation zed_fired=false; --timer-s [1,2,3] --timer-kind timeout --type switch --text gate ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","writes":[{"flag":"size-m","attribute":"size3","asked":[20,30,-1],"received":[20,30,-1],"held":[20,30,-1],"accepted":true,"match":true},{"flag":"shape","attribute":"IsRectangle","asked":true,"received":true,"held":true,"accepted":true,"match":true},{"flag":"angle-deg","attribute":"rotation","asked":45,"received":45,"held":45,"accepted":true,"match":true},{"flag":"activation","attribute":"ActivationBy","asked":"WEST","received":"WEST","held":"WEST","accepted":true,"match":true},{"flag":"type","attribute":"TriggerType","asked":"SWITCH","received":"SWITCH","held":"SWITCH","accepted":true,"match":true},{"flag":"presence","attribute":"activationType","asked":1,"received":1,"held":1,"accepted":true,"match":true},{"flag":"repeatable","attribute":"repeatable","asked":true,"received":true,"held":true,"accepted":true,"match":true},{"flag":"condition","attribute":"condition","asked":"this/u0026/u0026zed_ready","received":"this/u0026/u0026zed_ready","held":"this/u0026/u0026zed_ready","accepted":true,"match":true},{"flag":"on-activation","attribute":"onActivation","asked":"zed_fired=true;","received":"zed_fired=true;","held":"zed_fired=true;","accepted":true,"match":true},{"flag":"on-deactivation","attribute":"onDeactivation","asked":"zed_fired=false;","received":"zed_fired=false;","held":"zed_fired=false;","accepted":true,"match":true},{"flag":"text","attribute":"text","asked":"gate","received":"gate","held":"gate","accepted":true,"match":true},{"flag":"timer-s","attribute":"timeout","asked":[1,2,3],"received":[1,2,3],"held":[1,2,3],"accepted":true,"match":true},{"flag":"timer-kind","attribute":"interuptable","asked":true,"received":true,"held":true,"accepted":true,"match":true}],"match":true,"notes":[]}
+### RUN trigger 8 ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","trigger":{"size_m":[20,30],"height_m":null,"shape":"rectangle","angle_deg":45,"activation":"west","owner_activation":"owner","presence":"not-present","type":"switch","repeatable":true,"condition":"this/u0026/u0026zed_ready","on_activation":"zed_fired=true;","on_deactivation":"zed_fired=false;","timer_s":[1,2,3],"timer_kind":"timeout","text":"gate"},"notes":[]}
+### RUN trigger 8 --size-m [5,5,12] --activation any-player --repeatable false ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","writes":[{"flag":"size-m","attribute":"size3","asked":[5,5,12],"received":[5,5,12],"held":[5,5,12],"accepted":true,"match":true},{"flag":"activation","attribute":"ActivationBy","asked":"ANYPLAYER","received":"ANYPLAYER","held":"ANYPLAYER","accepted":true,"match":true},{"flag":"repeatable","attribute":"repeatable","asked":false,"received":false,"held":false,"accepted":true,"match":true}],"match":true,"notes":[]}
+### RUN attributes 8 size3 ActivationBy repeatable condition ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","class_name":"EmptyDetector","attributes":[{"attribute":"size3","held":[5,5,12]},{"attribute":"ActivationBy","held":"ANYPLAYER"},{"attribute":"repeatable","held":false},{"attribute":"condition","held":"this/u0026/u0026zed_ready"}],"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+trigger refuses values the engine would hold as something else, before sending
+### RUN place EmptyDetector [4250,4200,0] --kind trigger ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":1,"waypoint":0},"asked":{"kind":"trigger","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"trigger","layer_id":-1,"name":"","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
+### RUN trigger 8 --size-m [20] ###
+### STDERR ###
+aarma trigger: --size-m is not a JSON array of numbers of the right length. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --size-m [20,-1] ###
+### STDERR ###
+aarma trigger: --size-m has a negative half-extent. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --size-m [20,30,0] ###
+### STDERR ###
+aarma trigger: --size-m has a height that is not above 0; leave the height out for no limit. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --size-m twenty ###
+### STDERR ###
+aarma trigger: --size-m is not a JSON array of numbers of the right length. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --timer-s [3,2,1] ###
+### STDERR ###
+aarma trigger: --timer-s must be [min,mid,max] with 0 <= min <= mid <= max. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --timer-s [1,2] ###
+### STDERR ###
+aarma trigger: --timer-s is not a JSON array of numbers of the right length. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --condition= ###
+### STDERR ###
+aarma trigger: --condition is empty, and a trigger with no condition never activates; use `this` for the activation alone. Nothing was sent
+### EXIT ###
+2
+### RUN trigger 8 --activation everyone ###
+### STDERR ###
+aarma: Invalid 'activation' value: everyone (valid values: none, anyone, west, east, independent, civilian, any-player, seized-by-west, seized-by-east, seized-by-independent, radio-alpha, radio-bravo, radio-charlie, radio-delta, radio-echo, radio-foxtrot, radio-golf, radio-hotel, radio-india, radio-juliet)
+### EXIT ###
+2
+### RUN trigger 8 ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","trigger":{"size_m":[0,0],"height_m":null,"shape":"ellipse","angle_deg":0,"activation":"none","owner_activation":"owner","presence":"present","type":"none","repeatable":false,"condition":"this","on_activation":"","on_deactivation":"","timer_s":[0,0,0],"timer_kind":"countdown","text":""},"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+trigger refuses an entity that is not a trigger and reports one that does not exist
+### RUN trigger 1 --activation west ###
+### STDERR ###
+aarma trigger: the game rejected eden_set_attributes and did nothing: the entity is not of the Eden kind the request names
+### EXIT ###
+1
+### RUN trigger 1 ###
+### STDOUT ###
+{"entity_id":1,"found":true,"kind":"object","notes":["This entity is not a trigger. `scene --kind trigger` lists the triggers."]}
+### EXIT ###
+1
+### RUN trigger 900 --activation west ###
+### STDOUT ###
+{"entity_id":900,"found":false,"kind":"","match":false,"notes":["No entity has this ID. Nothing was changed."]}
+### EXIT ###
+1
+### RUN trigger 900 ###
+### STDOUT ###
+{"entity_id":900,"found":false,"kind":"","notes":["No entity has this ID."]}
+### EXIT ###
+1
+### RUN attributes 1 name position nosuchattribute ###
+### STDOUT ###
+{"entity_id":1,"found":true,"kind":"object","class_name":"B_Soldier_F","attributes":[{"attribute":"name","held":""},{"attribute":"position","held":[4000,3999.95,-0.0014390945]},{"attribute":"nosuchattribute","held":null}],"notes":["A null value means the entity holds nothing under that name: the name is wrong for this kind of entity, or the attribute is unset."]}
+### RUN attributes 900 name ###
+### STDOUT ###
+{"entity_id":900,"found":false,"kind":"","class_name":"","attributes":[],"notes":["No entity has this ID."]}
+### EXIT ###
+1
+### RUN attributes 1 ###
+### STDERR ###
+aarma attributes: give 1 to 16 attribute names, each of at most 64 characters. Nothing was sent
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+trigger says owner activation needs an owner
+### RUN place EmptyDetector [4250,4200,0] --kind trigger ###
+### STDOUT ###
+{"outcome":"measured","match":true,"other_entity_count_changes":false,"counts_before":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":0,"waypoint":0},"counts_after":{"comment":0,"group":4,"logic":0,"marker":0,"object":4,"trigger":1,"waypoint":0},"asked":{"kind":"trigger","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"created_id":8,"held":{"entity_id":8,"kind":"trigger","layer_id":-1,"name":"","class_name":"EmptyDetector","position_atl_m":[4250,4200,0]},"position_delta_m":[0,0,0]}
+### RUN trigger 8 --owner-activation whole-group ###
+### STDOUT ###
+{"entity_id":8,"found":true,"kind":"trigger","writes":[{"flag":"owner-activation","attribute":"activationByOwner","asked":"GROUP","received":"GROUP","held":"VEHICLE","accepted":true,"match":false}],"match":false,"notes":["The engine holds a different value from one it received. The writes happened; read the trigger again before deciding what to do.","Owner activation applies only to a trigger that has an owner. Without one the engine reads it back as owner whatever was written."]}
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;

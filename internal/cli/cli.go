@@ -75,6 +75,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	classes := registerClasses(root, stdout)
 	terrain := registerTerrain(root, stdout)
 	functions := registerFunctions(root, stdout)
+	trigger := registerTrigger(root, stdout)
+	attributes := registerAttributes(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -182,6 +184,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *functions.used {
 		return functions.run(ctx, stdout, stderr, deps)
+	}
+	if *trigger.used {
+		return trigger.run(ctx, stdout, stderr, deps)
+	}
+	if *attributes.used {
+		return attributes.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

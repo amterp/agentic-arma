@@ -20,6 +20,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/cli"
+	"github.com/amterp/agentic-arma/internal/eden"
 	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/gamesuite"
 	snap "github.com/amterp/go-snap"
@@ -342,6 +343,16 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
 	unitName := h.bridge.Eden.Entities[bridgetest.FixtureEntityID]["name"].Text
 	switch {
+	case strings.Contains(script, "aarma_trigger_"):
+		mode, _ := h.bridge.State()
+		held := mode == protocol.Preview
+		for _, must := range triggerMustFire.FindAllStringSubmatch(script, -1) {
+			held = held && h.triggerFires(must[1])
+		}
+		for _, mustNot := range triggerMustNotFire.FindAllStringSubmatch(script, -1) {
+			held = held && !h.triggerFires(mustNot[1])
+		}
+		return value("BOOL", strconv.FormatBool(held))
 	case strings.Contains(script, "aarma_fixture_init"):
 		wanted := lapCondition.FindStringSubmatch(script)
 		mode, _ := h.bridge.State()
@@ -361,6 +372,40 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 		return value("SCALAR", "1.23457e+06")
 	}
 	return bridgetest.EngineAnswer(script)
+}
+
+var triggerMustFire = regexp.MustCompile(`!isNil "(\w+)"`)
+var triggerMustNotFire = regexp.MustCompile(`\{ isNil "(\w+)" \}`)
+
+// triggerFires says whether a preview of the fake's mission would set
+// variable: some trigger sets it on activation, has the condition `this`,
+// is activated by the presence of the west side, and has a soldier inside
+// its unrotated ellipse. Every soldier in the fake is west.
+func (h *fakeHost) triggerFires(variable string) bool {
+	number := func(value protocol.Value) float64 {
+		parsed, _ := strconv.ParseFloat(value.Text, 64)
+		return parsed
+	}
+	rows := h.bridge.Eden.Rows()
+	for _, trigger := range rows {
+		held := h.bridge.Eden.Entities[trigger.EntityID]
+		size := held[eden.TriggerSize]
+		if trigger.Kind != "trigger" || held[eden.TriggerOnActivation].Text != variable+" = true;" || held[eden.TriggerCondition].Text != "this" ||
+			held[eden.TriggerActivation].Text != "WEST" || number(held[eden.TriggerPresence]) != 0 || len(size.Items) != 3 {
+			continue
+		}
+		for _, unit := range rows {
+			if unit.ClassName != "B_Soldier_F" || number(size.Items[0]) <= 0 || number(size.Items[1]) <= 0 {
+				continue
+			}
+			east := (number(unit.PositionATLM.Items[0]) - number(trigger.PositionATLM.Items[0])) / number(size.Items[0])
+			north := (number(unit.PositionATLM.Items[1]) - number(trigger.PositionATLM.Items[1])) / number(size.Items[1])
+			if east*east+north*north <= 1 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 var lapWaypoint = regexp.MustCompile(`distance2D \[(\d+),(\d+)\]`)

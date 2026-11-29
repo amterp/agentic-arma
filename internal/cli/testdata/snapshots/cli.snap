@@ -7,6 +7,7 @@ Usage:
   aarma [subcommand] [OPTIONS]
 
 Commands:
+  attributes   Read named attributes of an entity in Eden.
   check        Check mission structure and SQF scripts in an Arma 3 mission folder.
   checkpoint   Copy or list saved workspace mission files.
   classes      Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
@@ -33,6 +34,7 @@ Commands:
   sync         Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.
   terrain      List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.
   test         Run a scenario test: preview the workspace's mission, judge each named assertion, and write a verdict record.
+  trigger      Show an Eden trigger's settings, or set the ones given and report what the engine holds afterward.
   wait         Run an SQF condition again and again until it returns true or the time runs out.
   waypoint     Add or read a group's waypoints in Eden.
   wiki         Read the local SQF command and event reference.

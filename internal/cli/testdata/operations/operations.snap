@@ -281,13 +281,13 @@ preview starts, ends through the debriefing and returns to the editor
 {"editor_generation":"2","elapsed_ms":N,"mode":"preview","outcome":"completed","pid":42,"preview_origin":"confirmed","preview_request_id":"request-2","preview_serial":1}
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-7","game_generation":"game-1","editor_generation":"2","mode":"preview","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin"],"paused":false}
+{"pid":42,"version":"1","operation":"hello","id":"request-7","game_generation":"game-1","editor_generation":"2","mode":"preview","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes"],"paused":false}
 ### RUN preview end ###
 ### STDOUT ###
 {"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-16","game_generation":"game-1","editor_generation":"4","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin"],"paused":false}
+{"pid":42,"version":"1","operation":"hello","id":"request-16","game_generation":"game-1","editor_generation":"4","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes"],"paused":false}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
 

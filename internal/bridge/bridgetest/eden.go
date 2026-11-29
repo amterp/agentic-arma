@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/eden"
 )
 
 type edenEntity struct {
@@ -22,7 +23,25 @@ func (e *Editor) add(kind, class string, groupID, index int, position protocol.V
 	e.nextID++
 	e.edges[id] = edenEntity{kind: kind, class: class, groupID: groupID, index: index, layerID: -1}
 	e.Entities[id] = map[string]protocol.Value{"position": position, "name": {Kind: "s"}}
+	if kind == "trigger" {
+		maps.Copy(e.Entities[id], eden.TriggerDefaults())
+	}
 	return id
+}
+
+// write stores a value the way the engine does and returns what the entity
+// then holds: nil under a name the entity has no attribute for.
+func (e *Editor) write(id int, attribute string, value protocol.Value) protocol.Value {
+	attributes := e.Entities[id]
+	if held, known := eden.HeldTrigger(attribute, value, false); known && e.edges[id].kind == "trigger" {
+		attributes[attribute] = held
+	} else if _, known := attributes[attribute]; known {
+		attributes[attribute] = stored(attribute, value)
+	}
+	if held, known := attributes[attribute]; known {
+		return held
+	}
+	return protocol.Value{Kind: "nil"}
 }
 
 func edenPosition(xM, yM, zM float32) protocol.Value {
@@ -187,6 +206,64 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		}
 		sort.Slice(ids, func(i, j int) bool { return e.edges[ids[i]].index < e.edges[ids[j]].index })
 		reply(e.page(result, request.Limit, ids))
+	case protocol.EdenAttributes.Name:
+		request := protocol.EdenAttributesRequest{EntityID: -1}
+		if !valid(json.Unmarshal(body, &request) == nil, protocol.ValidEdenID(request.EntityID), protocol.ValidEdenAttributeNames(request.Attributes)) {
+			return
+		}
+		answer := protocol.EdenAttributesReply{Result: result, Held: []protocol.EdenHeldAttribute{}}
+		if attributes, found := e.Entities[request.EntityID]; found {
+			meta := e.edges[request.EntityID]
+			answer.Found, answer.Kind = true, meta.kind
+			if slices.Contains([]string{"object", "trigger", "logic"}, meta.kind) {
+				answer.ClassName = meta.class
+			}
+			for _, name := range request.Attributes {
+				held, known := attributes[name]
+				if !known {
+					held = protocol.Value{Kind: "nil"}
+				}
+				answer.Held = append(answer.Held, protocol.EdenHeldAttribute{Attribute: name, Held: held})
+			}
+		}
+		reply(answer)
+	case protocol.EdenSetAttributes.Name:
+		request := protocol.EdenSetAttributesRequest{EntityID: -1}
+		decodeErr := json.Unmarshal(body, &request)
+		values := make([]protocol.Value, 0, len(request.Values))
+		for _, raw := range request.Values {
+			if value, err := protocol.Received(raw); err == nil && value.Kind != "nil" {
+				values = append(values, value)
+			}
+		}
+		if !valid(decodeErr == nil, protocol.ValidEdenID(request.EntityID), slices.Contains(protocol.EdenKinds, request.Kind),
+			protocol.ValidEdenAttributeNames(request.Attributes), len(values) == len(request.Attributes), len(request.Values) == len(values)) {
+			return
+		}
+		answer := protocol.EdenSetAttributesReply{Result: result, Writes: []protocol.EdenAttributeSet{}}
+		if _, found := e.Entities[request.EntityID]; found {
+			answer.Found, answer.Kind = true, e.edges[request.EntityID].kind
+			if request.Kind != "" && request.Kind != answer.Kind {
+				reject(protocol.WrongEdenKind)
+				return
+			}
+			for i, name := range request.Attributes {
+				e.write(request.EntityID, name, values[i])
+			}
+			// Every write happens before any is read back, so a name
+			// written twice reports its last value both times.
+			for i, name := range request.Attributes {
+				held, known := e.Entities[request.EntityID][name]
+				if !known {
+					held = protocol.Value{Kind: "nil"}
+				}
+				// The engine reports success for every write, kept or not.
+				answer.Writes = append(answer.Writes, protocol.EdenAttributeSet{Attribute: name, Accepted: true, Received: values[i], Held: held})
+			}
+			// Each attribute change, and the one history step they share.
+			e.changeSerial += len(values) + 1
+		}
+		reply(answer)
 	case protocol.EdenPlace.Name:
 		var request protocol.EdenPlaceRequest
 		decodeErr := json.Unmarshal(body, &request)

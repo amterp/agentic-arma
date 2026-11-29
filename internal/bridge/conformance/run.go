@@ -306,6 +306,11 @@ func checkTyped(c WireCase, op protocol.Operation, body, reply []byte, remembere
 	for name, path := range c.Remember {
 		value, _ := fieldAt(fields, path)
 		number, ok := value.(float64)
+		// An Eden ID travels as a decimal string.
+		if text, isText := value.(string); isText {
+			parsed, err := strconv.ParseFloat(text, 64)
+			number, ok = parsed, err == nil
+		}
 		if !ok {
 			return fmt.Errorf("reply field %q, to remember as %q, is not a number: %s", path, name, clip(reply))
 		}

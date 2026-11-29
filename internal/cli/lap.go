@@ -31,8 +31,26 @@ type lap struct {
 
 const lapLogCursor = "game-suite"
 
-var lapStepNames = []string{"log_cursor", "edit", "place", "group", "waypoint", "save", "revision", "sync", "checkpoint", "preview_start", "wait",
-	"log_range", "screenshot", "preview_end"}
+var lapStepNames = []string{"log_cursor", "edit", "place", "group", "waypoint", "trigger", "save", "revision", "sync", "trigger_reloaded",
+	"checkpoint", "preview_start", "wait", "trigger_fired", "log_range", "screenshot", "preview_end"}
+
+// lapTrigger is one trigger a lap places. Only the first should fire: the
+// second waits for a side with no unit in the mission, and the third is
+// where no unit is.
+type lapTrigger struct {
+	name, activation, positionM string
+}
+
+var lapTriggers = []lapTrigger{
+	{"fired", "west", "[4000,4000,0]"},
+	{"wrong_side", "east", "[4000,4000,0]"},
+	{"far_away", "west", "[4000,4600,0]"},
+}
+
+// firedVariable is the mission variable a lap's trigger sets when it fires.
+func firedVariable(trigger lapTrigger, value string) string {
+	return "aarma_trigger_" + trigger.name + "_" + value
+}
 
 // command runs one aarma command in this process and returns the JSON
 // object it printed, if it printed one.
@@ -114,7 +132,7 @@ func (l *lap) once(lapName, value string) {
 	l.laps++
 	eastM := lapEastM(l.laps)
 	waypointM := fmt.Sprintf("[%d,4150,0]", eastM)
-	var placedID string
+	var placedID, firingTriggerID string
 	var logByte string
 	var revisionBefore, revisionSaved, revisionSynced string
 	var previewSerial, previewRequestID string
@@ -177,6 +195,31 @@ func (l *lap) once(lapName, value string) {
 			}
 			return "at " + waypointM, err
 		},
+		"trigger": func() (string, error) {
+			var ids []string
+			for _, trigger := range lapTriggers {
+				placed, err := l.inWorkspace("place", "EmptyDetector", trigger.positionM, "--kind", "trigger")
+				if err == nil {
+					err = expect(placed, "match", true)
+				}
+				if err != nil {
+					return "", err
+				}
+				created, _ := placed["created_id"].(float64)
+				id := strconv.Itoa(int(created))
+				set, err := l.inWorkspace("trigger", id, "--size-m", "[10,10]", "--activation", trigger.activation, "--presence", "present",
+					"--condition", "this", "--on-activation", firedVariable(trigger, value)+" = true;")
+				if err == nil {
+					err = expect(set, "match", true)
+				}
+				if err != nil {
+					return "", err
+				}
+				ids = append(ids, id)
+			}
+			firingTriggerID = ids[0]
+			return "entities " + strings.Join(ids, ", "), nil
+		},
 		"save": func() (string, error) {
 			saved, err := l.inWorkspace("save")
 			if err == nil {
@@ -213,6 +256,17 @@ func (l *lap) once(lapName, value string) {
 			revisionSynced, _ = synced["revision_sha256"].(string)
 			return fmt.Sprintf("copied %v bytes in %v ms, Eden loaded the copy in %v ms", synced["copied_bytes"], synced["copy_elapsed_ms"], synced["eden_load_elapsed_ms"]), err
 		},
+		// Eden has loaded the mission from the synced copy's file, so what
+		// it holds now is what the saved file carried.
+		"trigger_reloaded": func() (string, error) {
+			shown, err := l.bridge("trigger", firingTriggerID)
+			if err != nil {
+				return "", err
+			}
+			settings, _ := shown["trigger"].(map[string]any)
+			return "", errors.Join(expect(settings, "activation", "west"), expect(settings, "presence", "present"),
+				expect(settings, "condition", "this"), expect(settings, "on_activation", firedVariable(lapTriggers[0], value)+" = true;"))
+		},
 		"checkpoint": func() (string, error) {
 			saved, err := l.command("checkpoint", "create", l.workspace, "lap-"+lapName, "--workspace-root", l.workspaceRoot)
 			if err == nil {
@@ -238,6 +292,19 @@ func (l *lap) once(lapName, value string) {
 			condition := fmt.Sprintf(`(missionNamespace getVariable ["aarma_fixture_init", ""]) isEqualTo %q && { !isNil %q } && { !isNil %q }`+
 				` && { group %s isEqualTo group %s } && { (waypoints group %s) findIf { waypointType _x == "MOVE" && { (waypointPosition _x) distance2D [%d,4150] < 1 } } >= 0 }`,
 				value, value, placedName(value), placedName(value), value, value, eastM)
+			waited, err := l.bridge("wait", condition, "--timeout", "30s")
+			if err == nil {
+				err = expect(waited, "outcome", "held")
+			}
+			return condition, err
+		},
+		// Five seconds is ten of a trigger's half-second checks, so a
+		// trigger that has not fired by then is not going to.
+		"trigger_fired": func() (string, error) {
+			condition := fmt.Sprintf(`!isNil %q && { time > 5 }`, firedVariable(lapTriggers[0], value))
+			for _, quiet := range lapTriggers[1:] {
+				condition += fmt.Sprintf(` && { isNil %q }`, firedVariable(quiet, value))
+			}
 			waited, err := l.bridge("wait", condition, "--timeout", "30s")
 			if err == nil {
 				err = expect(waited, "outcome", "held")
