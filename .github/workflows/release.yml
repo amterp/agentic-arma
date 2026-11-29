@@ -89,8 +89,7 @@ jobs:
             exit 1
           fi
           draft=$(gh api --method POST "$releases" \
-            -f tag_name="$GITHUB_REF_NAME" -f target_commitish="$BUILT_COMMIT" \
-            -f name="$GITHUB_REF_NAME" -F draft=true \
+            -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" -F draft=true \
             -f body="Built from commit $BUILT_COMMIT. See [build and verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/docs/releases.md).")
           release_id=$(jq -er '.id | numbers' <<< "$draft")
           upload_url=$(jq -er '.upload_url | split("{")[0]' <<< "$draft")
