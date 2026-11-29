@@ -391,7 +391,8 @@ aarma playthrough prune --older-than 720h --apply
 `list` shows each playthrough's mission, workspace, ending and counts of feedback, script errors
 and deaths. `feedback` shows each message with what happened in the two minutes before it and
 15 seconds after. `events` pages through the timeline, including events worked out from samples,
-such as a helicopter leaving the ground without the player. The commands read files only and
+such as a helicopter leaving the ground without the player. Both leave out radio messages that
+have no text and count them; `--chat-no-text` shows them. The commands read files only and
 work with the game closed. Recordings of previews that `aarma test` and `aarma preview start`
 made are removed automatically once they are both beyond the newest 200 and older than 14 days;
 a mission you played or a recording with feedback is removed only by `prune`.

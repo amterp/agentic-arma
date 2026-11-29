@@ -50,7 +50,7 @@ a radio message with no text is an event, not a bad line
 {"k":"chat","sim_s":"194.600","channel":"3","from":"2","text":"","typed":"false"}
 {"k":"chat","sim_s":"206.800","channel":"3","from":"Alpha 1-1","text":"Contact, north","typed":"false"}
 ### TIMELINE ###
-{"index":1,"at_sim_s":194.6,"kind":"chat","from":"2","channel":"3"}
+{"index":1,"at_sim_s":194.6,"kind":"chat_no_text","from":"2","channel":"3"}
 {"index":2,"at_sim_s":206.8,"kind":"chat","text":"Contact, north","from":"Alpha 1-1","channel":"3"}
 ### ENDING ###
 {"state":"none","detail":"the lines stop at 3:26 with no close: the game was closed, the mission aborted, or it is still running"}

@@ -74,6 +74,7 @@ type playthroughCommand struct {
 	feedbackSelector playthroughSelector
 	feedbackBefore   *string
 	feedbackAfter    *string
+	feedbackNoText   *bool
 
 	events         *bool
 	eventsCmd      *ra.Cmd
@@ -84,6 +85,7 @@ type playthroughCommand struct {
 	eventsEntity   *string
 	eventsLimit    *int
 	eventsAfter    *int
+	eventsNoText   *bool
 
 	errs         *bool
 	errsSelector playthroughSelector
@@ -131,6 +133,7 @@ func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 			SetUsage("How much mission time before each message to show events from, such as 120s or 5m.").Register(feedback)),
 		feedbackAfter: must(ra.NewString("after").SetDefault("15s").SetOptional(true).SetFlagOnly(true).
 			SetUsage("How much mission time after each message to show events from.").Register(feedback)),
+		feedbackNoText: chatNoTextFlag(feedback),
 
 		events: must(group.RegisterCmd(events)), eventsCmd: events, eventsSelector: registerSelector(events),
 		eventsFrom: must(ra.NewFloat64("from-sim-s").SetOptional(true).SetFlagOnly(true).SetMin(0, true).
@@ -145,6 +148,7 @@ func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 			SetUsage("Maximum number of events in the page.").Register(events)),
 		eventsAfter: must(ra.NewInt("after-index").SetDefault(0).SetOptional(true).SetFlagOnly(true).SetMin(0, true).
 			SetUsage("Continue after the event with this index, as next_after_index of the page before says.").Register(events)),
+		eventsNoText: chatNoTextFlag(events),
 
 		errs: must(group.RegisterCmd(errs)), errsSelector: registerSelector(errs),
 
@@ -673,6 +677,11 @@ func untrusted(events []playthrough.TimelineEvent) untrustedEvents {
 	return untrustedEvents{untrustedGameOutput, events}
 }
 
+func chatNoTextFlag(cmd *ra.Cmd) *bool {
+	return must(ra.NewBool("chat-no-text").SetFlagOnly(true).
+		SetUsage("Also show radio messages with no text (kind chat_no_text), which are counted and left out otherwise.").Register(cmd))
+}
+
 const feedbackWindowEvents = 200
 
 func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, error) {
@@ -705,6 +714,9 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 		Window        window          `json:"window"`
 		Timeline      untrustedEvents `json:"timeline"`
 		EventsOmitted int             `json:"events_omitted"`
+		// ChatNoTextOmitted counts the window's radio messages with no text,
+		// left out unless --chat-no-text asks for them.
+		ChatNoTextOmitted int `json:"chat_no_text_omitted"`
 	}
 	messages := []message{}
 	for _, feedback := range feedbackOf(timeline, nil) {
@@ -716,7 +728,11 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 		}
 		var events []playthrough.TimelineEvent
 		for _, event := range timeline.Between(m.Window.FromSimS, m.Window.ToSimS) {
-			if event.Kind != string(playthrough.KindFeedback) || event.AtSimS != feedback.AtSimS {
+			switch {
+			case event.Kind == string(playthrough.KindFeedback) && event.AtSimS == feedback.AtSimS:
+			case event.Kind == playthrough.ChatNoText && !*c.feedbackNoText:
+				m.ChatNoTextOmitted++
+			default:
 				events = append(events, event)
 			}
 		}
@@ -742,13 +758,19 @@ func (c playthroughCommand) runEvents(store playthrough.Store) (any, int, error)
 		return nil, code, err
 	}
 	var page []playthrough.TimelineEvent
-	matching, next, lastMatching := 0, 0, 0
+	matching, next, lastMatching, chatNoTextOmitted := 0, 0, 0, 0
+	// Naming the kind asks for it as plainly as the flag does.
+	showNoText := *c.eventsNoText || slices.Contains(*c.eventsKinds, playthrough.ChatNoText)
 	for _, event := range timeline.Events {
 		switch {
 		case c.eventsCmd.Configured("from-sim-s") && event.AtSimS < *c.eventsFrom,
 			c.eventsCmd.Configured("to-sim-s") && event.AtSimS > *c.eventsTo,
 			len(*c.eventsKinds) > 0 && !slices.Contains(*c.eventsKinds, event.Kind),
 			*c.eventsEntity != "" && !timeline.About(event, *c.eventsEntity):
+			continue
+		}
+		if event.Kind == playthrough.ChatNoText && !showNoText {
+			chatNoTextOmitted++
 			continue
 		}
 		matching++
@@ -762,15 +784,18 @@ func (c playthroughCommand) runEvents(store playthrough.Store) (any, int, error)
 		}
 	}
 	result := struct {
-		ID        string                `json:"playthrough"`
-		Note      string                `json:"note"`
-		Timeline  untrustedEvents       `json:"timeline"`
-		Matching  int                   `json:"matching_events"`
-		Total     int                   `json:"total_events"`
-		NextAfter *int                  `json:"next_after_index"`
-		Kinds     map[string]int        `json:"kinds_in_recording"`
-		Problems  *playthrough.Problems `json:"incomplete,omitempty"`
-	}{ID: id, Note: playthroughNote, Timeline: untrusted(page), Matching: matching, Total: len(timeline.Events),
+		ID       string          `json:"playthrough"`
+		Note     string          `json:"note"`
+		Timeline untrustedEvents `json:"timeline"`
+		Matching int             `json:"matching_events"`
+		// ChatNoTextOmitted counts radio messages with no text that the
+		// filters matched and the page leaves out.
+		ChatNoTextOmitted int                   `json:"chat_no_text_omitted"`
+		Total             int                   `json:"total_events"`
+		NextAfter         *int                  `json:"next_after_index"`
+		Kinds             map[string]int        `json:"kinds_in_recording"`
+		Problems          *playthrough.Problems `json:"incomplete,omitempty"`
+	}{ID: id, Note: playthroughNote, Timeline: untrusted(page), Matching: matching, ChatNoTextOmitted: chatNoTextOmitted, Total: len(timeline.Events),
 		Kinds: timeline.Counts(), Problems: problemsOf(rec)}
 	if len(page) > 0 && next < lastMatching {
 		result.NextAfter = &next

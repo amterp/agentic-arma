@@ -208,6 +208,11 @@ rules the scenario tests use: `ended` is a win, a `mission_end` with its failed 
 and `KILLED` without the flag is the player's death and not an ending. An `ended` that follows
 `bridge_end` is the bridge's own doing and counts as no ending.
 
+A `chat` event with no text is a radio message the game speaks without writing it. The timeline
+gives it the kind `chat_no_text`, and `feedback` and `events` leave that kind out and count it
+unless `--chat-no-text` or `--kind chat_no_text` asks for it: in a played firefight most chat
+events had no text, and they hid the kills and waypoints around each feedback message.
+
 **Feedback.** The engine's chat line does not open in single player, so the addon brings its own
 box. Pressing the key bound to Chat opens one line near the bottom of the screen. Enter records
 the text as a `feedback` event, with the mission clock from the moment the box opened, and shows

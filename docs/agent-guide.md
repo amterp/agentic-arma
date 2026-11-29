@@ -792,6 +792,9 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
 4. Page through `events` for the rest. `--kind` and `--entity` filter; `next_after_index`
    continues a page with `--after-index`. An event marked `derived` was worked out from two
    samples and happened between the times in `between_sim_s`, not at an exact moment.
+   `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
+   fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
+   shows them.
 5. `errors` lists the script errors with their mission times, and while the game's report is
    still on disk, the `aarma log` command that reads the code around them.
 

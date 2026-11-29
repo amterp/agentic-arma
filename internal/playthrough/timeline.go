@@ -29,6 +29,12 @@ const UnknownKind = "unknown"
 // TimelineEvent is one thing that happened, recorded by a handler in the game
 // or derived here from two samples. A derived event says so and names the two
 // mission times it lies between; AtSimS is then the later one.
+// ChatNoText is the timeline kind of a chat event with no text: a radio
+// message the game speaks without writing it. A fight produces many times
+// more of them than of everything else, so readers leave them out unless
+// asked.
+const ChatNoText = "chat_no_text"
+
 type TimelineEvent struct {
 	Index       int         `json:"index"`
 	AtSimS      float64     `json:"at_sim_s"`
@@ -274,6 +280,9 @@ func (b *builder) add(record Record) {
 		}
 		out.Text, out.From, out.Channel = event.Text, event.From, event.Channel
 		out.entityIDs = []string{event.UnitID}
+		if event.Text == "" {
+			out.Kind = ChatNoText
+		}
 		b.emit(out)
 	case KindFeedback:
 		out.Text = event.Text
