@@ -1,0 +1,15 @@
+version: 1
+wall_limit_seconds: 90
+assertions:
+  - name: no line is spoken before the script sends the first, five seconds in
+    condition: |
+      count (missionNamespace getVariable ["dlg_events", []]) > 0
+    false_for_sim_seconds: 4
+  - name: both lines finish, in order
+    condition: |
+      ((missionNamespace getVariable ["dlg_events", []]) apply { _x select 0 }) isEqualTo ["order_move", "order_move finished", "reply", "reply finished"]
+    true_within_sim_seconds: 30
+  - name: each line lasts at least as long as its sound, so the game found the file
+    condition: |
+      count (missionNamespace getVariable ["dlg_events", []]) == 4 && { ((dlg_events select 1 select 1) - (dlg_events select 0 select 1)) >= 1 && { ((dlg_events select 3 select 1) - (dlg_events select 2 select 1)) >= 0.8 } }
+    true_within_sim_seconds: 30

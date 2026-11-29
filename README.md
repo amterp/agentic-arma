@@ -33,8 +33,8 @@ otherwise. The linked page has the measurement.
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
-| Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Eight of nine proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
-| Make spoken dialogue with subtitles from a local speech engine or your own program, and install it in a mission | `voice`, `sync` | How the game plays it, in a preview ([probe cases](internal/bridge/conformance/cases.json)); the `script-dialogue` recipe. Nobody has listened to it in the game yet |
+| Copy reviewed script for tasks, endings, a briefing, reactions, spawned groups and spoken dialogue, each with the test that proved it | `notes show`, `notes search` | Ten of eleven proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
+| Make spoken dialogue with subtitles from a local speech engine or your own program, and install it in a mission | `voice`, `sync` | How the game plays it, in a preview ([probe cases](internal/bridge/conformance/cases.json)); the proven `script-dialogue` recipe. Nobody has listened to it in the game yet |
 | Configure triggers and tie them to units and waypoints | `trigger`, `connect`, `connections` | Fired, and held a waypoint, in a preview (`aarma game-suite`) |
 | Set who the player is, which units are playable, and any other attribute an entity has | `player`, `playable`, `attributes`, `edit` | The roles and an init seen in a preview (`aarma game-suite`) |
 | Set the mission's date, time and weather | `mission` | Read back in a preview (`aarma game-suite`) |

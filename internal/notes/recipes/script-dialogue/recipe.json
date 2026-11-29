@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "script-dialogue",
+  "does": "Plays spoken lines with subtitles from a conversation file that `aarma voice build` made, one after another, waiting for each to finish.",
+  "needs": [
+    "The staging directory `aarma voice build` wrote, synced into the mission: `dialogue/<topic>.bikb` and `sound/dialogue/<topic>/<line>.wav`.",
+    "A unit for each speaker. Every unit that speaks or is spoken to adds the topic with `kbAddTopic`.",
+    "The topic and line IDs exactly as the dialogue file names them."
+  ],
+  "silent_failures": [
+    "A missing sound file plays nothing and logs only `Sound: Error: File: ... not found` in the game's log, and `kbWasSaid` turns true 0.15 seconds later, as if the line had been spoken. The test's last assertion catches it by timing each line against its sound.",
+    "A `speech[]` path without a leading backslash plays nothing and logs `unable to get word`. `aarma voice build` writes the backslash; keep it when editing the file by hand.",
+    "A second `kbTell` from the same unit before the first line ends waits behind it, so lines sent together play one after another.",
+    "Under time acceleration a line ends early: at `setAccTime 4`, `kbWasSaid` turned true after 2 seconds of mission time for a 4.5-second sound."
+  ],
+  "check": "Time each line from its `kbTell` to `kbWasSaid` and compare it with the line's `duration_ms` in the build's manifest, `dialogue/<topic>.json`: a line that ends far sooner did not find its sound. Each radio line is also a chat event in the playthrough recording (`aarma playthrough events --kind chat`) with its subtitle as text.",
+  "not_observed": [
+    "Whether the player heard the line clearly, and whether the subtitle appeared on screen.",
+    "The speaker's lips moving: the build writes no lip-sync file."
+  ],
+  "look_up": [
+    "aarma wiki search kbTell",
+    "aarma wiki search kbWasSaid",
+    "aarma wiki search kbAddTopic"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-29",
+    "files_sha256": "523741b201c00648783d33688eb59f906a9f25c064c8ca82828df286792249c8"
+  }
+}
