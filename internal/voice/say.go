@@ -19,6 +19,9 @@ type SayInput struct {
 	SpeedRatio float64
 	Style      string
 	Radio      bool
+	// Pronounce gives words the backend does not know, as in a dialogue
+	// file's pronounce section for this backend.
+	Pronounce map[string]string
 }
 
 // Say speaks one line through the same checks, cache and radio effect as
@@ -48,10 +51,13 @@ func Say(ctx context.Context, in SayInput) (Speech, bool, error) {
 	}
 	speaker := Speaker{Voice: in.Voice, SpeedRatio: in.SpeedRatio, Radio: in.Radio, Style: in.Style}
 	dialogue := Dialogue{
-		Speakers: map[string]Speaker{"speaker": speaker},
-		Lines:    []Line{{ID: "say", Speaker: "speaker", Text: text, FileLine: 1}},
+		Speakers:  map[string]Speaker{"speaker": speaker},
+		Pronounce: map[string]map[string]string{backendName: in.Pronounce},
+		Lines:     []Line{{ID: "say", Speaker: "speaker", Text: text, FileLine: 1}},
 	}
-	planned, err := plan(dialogue, in.Backends)
+	planned, err := plan(dialogue, in.Backends, func(string) string {
+		return "Give each with --pronounce <word>=<phonemes>, or reword the line."
+	})
 	var unspeakable *UnspeakableError
 	if errors.As(err, &unspeakable) {
 		return Speech{}, false, errors.New(unspeakable.Problems[0].Message)

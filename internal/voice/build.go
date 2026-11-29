@@ -79,7 +79,9 @@ type plannedLine struct {
 // Build checks every line, then makes the audio, the conversation file and the
 // manifest. It writes nothing when any line cannot be spoken.
 func Build(ctx context.Context, in BuildInput) (BuildResult, error) {
-	planned, err := plan(in.Dialogue, in.Backends)
+	planned, err := plan(in.Dialogue, in.Backends, func(backend string) string {
+		return fmt.Sprintf("Add each under `pronounce: %s:`, or reword the line.", backend)
+	})
 	if err != nil {
 		return BuildResult{}, err
 	}
@@ -117,8 +119,9 @@ func Build(ctx context.Context, in BuildInput) (BuildResult, error) {
 }
 
 // plan resolves each line's backend and request, and collects every line that
-// cannot be spoken before anything is synthesized.
-func plan(dialogue Dialogue, backends map[string]Backend) ([]plannedLine, error) {
+// cannot be spoken before anything is synthesized. addPronunciation says how
+// the caller's user gives a backend a word it does not know.
+func plan(dialogue Dialogue, backends map[string]Backend, addPronunciation func(backend string) string) ([]plannedLine, error) {
 	var planned []plannedLine
 	var problems []LineProblem
 	report := func(line Line, format string, args ...any) {
@@ -162,7 +165,7 @@ func plan(dialogue Dialogue, backends map[string]Backend) ([]plannedLine, error)
 			return nil, fmt.Errorf("line %d (%s): %w", line.FileLine, line.ID, err)
 		}
 		if len(unknown) > 0 {
-			report(line, "%s does not know %s. Add each under `pronounce: %s:`, or reword the line.", backendName, quoteList(unknown), backendName)
+			report(line, "%s does not know %s. %s", backendName, quoteList(unknown), addPronunciation(backendName))
 			continue
 		}
 		planned = append(planned, plannedLine{line, speaker, backend, request})

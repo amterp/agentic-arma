@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/amterp/agentic-arma/internal/voice"
 	"github.com/amterp/agentic-arma/internal/voice/command"
@@ -26,6 +27,7 @@ type voiceCommand struct {
 	sayVoice, sayText, sayOut     *string
 	saySpeed                      *float64
 	sayStyle                      *string
+	sayPronounce                  *[]string
 	sayRadio, sayNoCache          *bool
 	buildFile, buildStaging       *string
 	buildNoCache                  *bool
@@ -58,6 +60,8 @@ func registerVoice(root *ra.Cmd, stdout io.Writer) voiceCommand {
 			SetMin(voice.MinSpeedRatio, true).SetMax(voice.MaxSpeedRatio, true).SetUsage("How fast to speak; 1 is normal.").Register(say)),
 		sayStyle: must(ra.NewString("style").SetFlagOnly(true).SetOptional(true).
 			SetUsage("How to deliver the line, for backends that take a style; Kokoro ignores it.").Register(say)),
+		sayPronounce: must(ra.NewStringSlice("pronounce").SetFlagOnly(true).SetOptional(true).SetDefault([]string{}).
+			SetUsage("A word the backend does not know and how to say it, as <word>=<phonemes> in the backend's own phonemes, as a dialogue file's pronounce section takes them. Repeat for each word.").Register(say)),
 		sayRadio: must(ra.NewBool("radio").SetFlagOnly(true).
 			SetUsage("Make it sound like a radio transmission.").Register(say)),
 		sayNoCache:   noCache(say),
@@ -222,6 +226,16 @@ func (c voiceCommand) runSay(ctx context.Context, stdout, stderr io.Writer, deps
 		fmt.Fprintf(stderr, "%s %s: %s exists and is not a regular file\n", name, op, out)
 		return exitFailed
 	}
+	pronounce := map[string]string{}
+	for _, entry := range *c.sayPronounce {
+		word, phonemes, ok := strings.Cut(entry, "=")
+		word, phonemes = strings.TrimSpace(word), strings.TrimSpace(phonemes)
+		if !ok || word == "" || phonemes == "" || strings.ContainsFunc(word, unicode.IsSpace) {
+			fmt.Fprintf(stderr, "%s %s: --pronounce %q must be <word>=<phonemes>, with one word\n", name, op, entry)
+			return exitUsage
+		}
+		pronounce[strings.ToLower(word)] = phonemes
+	}
 	backends, _, err := voiceBackends(deps)
 	if err != nil {
 		fmt.Fprintf(stderr, "%s %s: %v\n", name, op, err)
@@ -229,7 +243,8 @@ func (c voiceCommand) runSay(ctx context.Context, stdout, stderr io.Writer, deps
 	}
 	store, _ := voiceStore(deps)
 	speech, cached, err := voice.Say(ctx, voice.SayInput{
-		Backends: backends, Cache: voice.Cache{Dir: filepath.Join(store.Dir, "lines")}, NoCache: *c.sayNoCache,
+		Pronounce: pronounce,
+		Backends:  backends, Cache: voice.Cache{Dir: filepath.Join(store.Dir, "lines")}, NoCache: *c.sayNoCache,
 		Voice: *c.sayVoice, Text: *c.sayText, SpeedRatio: *c.saySpeed, Style: *c.sayStyle, Radio: *c.sayRadio,
 	})
 	if err != nil {

@@ -216,3 +216,16 @@ Global options:
   -h, --help   Print usage string.
 ### STAGING ###
 <absent>
+
+### TITLE ###
+say refuses a --pronounce that is not one word and its phonemes
+### CONFIG ###
+{"version": 1, "backends": {"mytts": {"program": "<PROGRAM>", "voices": [{"name": "sergeant", "language": "en-US", "gender": "male", "license": "CC0"}]}}}
+### SAY mytts/sergeant --pronounce kavala ###
+To Kavala.
+### STDERR ###
+aarma voice say: --pronounce "kavala" must be <word>=<phonemes>, with one word
+### EXIT ###
+2
+### STAGING ###
+<absent>
