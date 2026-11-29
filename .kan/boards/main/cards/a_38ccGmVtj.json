@@ -3,7 +3,7 @@
   "alias": "live-play-an-agent",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38cr93y18",
@@ -34,6 +34,12 @@
       "body": "The owner chose (2026-11-29): the tool labels a message starting with '!' as a request and the guide gives the default meaning ('I agree with choice three'); a request typed when no agent is watching says so; the event stream is filterable raw substrate with some common pre-processing, and agents write their own monitors on top ('the CLI can offer the primitives the substrate ... the agent can then be smart enough to then create monitors that are a little bit higher signal'); an agent can speak in universe through any character in the scenario, not only HQ; filtering the stream by what a side knows is wanted. No permission rules in the tool.",
       "author": "Alexander Terp",
       "created_at_millis": 1795986091303
+    },
+    {
+      "id": "c_38flcd5Is",
+      "body": "Built in 8641adb..afa4d61, with the second review's fixes in 17db916: the message box labels notes and '!' requests and says when no agent is watching (a heartbeat within 60 s); playthrough watch streams or polls a growing recording with kind, entity, side and request filters and the still and quiet signals, and every watch probes the game's status so a pause does not end it; aarma say speaks as any unit or a side's HQ on every channel, optionally with a sound file named only (letters, digits, - _ ., .ogg/.wss/.wav, no device names), checked alike in Go and SQF; requests are marked untrusted. Proven in the game (watch through a preview, the echoes, say on every channel, 50 exec beside a watch, 17 wire cases). What a side knows: measured and not built, because knowsAbout stays at 4 for minutes after contact is lost, so the planned filter would leak true positions; a belief-based design is recorded (38e2538). Reviews: Gemini medium (4 P2, fixed), Claude Opus (1 P1, 1 P2, 1 P3, fixed), Gemini on the fixes: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795991236957
     }
   ],
   "created_at_millis": 1795983727604,
@@ -44,14 +50,15 @@
   "labels": [
     "security"
   ],
-  "position": "Zo",
+  "position": "Yzr",
   "provenance": "approved",
   "title": "Live play: an agent watches a running session and acts on it",
   "type": "feature",
-  "updated_at_millis": 1795987213125,
+  "updated_at_millis": 1795991236977,
   "history": [
     {"field":"column","value":"uncommitted","at":1795983727604},
     {"field":"column","value":"next","at":1795986091286},
-    {"field":"column","value":"in-progress","at":1795987213125}
+    {"field":"column","value":"in-progress","at":1795987213125},
+    {"field":"column","value":"review","at":1795991236977}
   ]
 }
