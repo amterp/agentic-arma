@@ -966,6 +966,12 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     forced rain written, and the suite's scenario steps repeat it. A request may name the `Intel`
     and `Scenario` sections only: the editor keeps multiplayer settings and the user's own
     preferences in others.
+  - A vehicle created as not empty came with the crew its class defines, each one an entity of
+    its own in one new group, and the saved mission seated them. No connection or attribute seats
+    a unit that already exists, and moving one in by script inside the editor was not saved. So
+    `place --crewed` is the typed route, and an existing unit is seated by its init, which a
+    preview showed working for a unit placed before its vehicle. The suite's scenario steps
+    repeat both.
   - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
     another group removed the emptied group.
   - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).

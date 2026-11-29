@@ -129,6 +129,9 @@ type EdenPlaceRequest struct {
 	Kind         string          `json:"kind"`
 	ClassName    string          `json:"class_name"`
 	PositionATLM json.RawMessage `json:"position_atl_m"`
+	// Crewed places a vehicle with the crew its class defines, each one
+	// an Eden entity of its own. It applies to objects only.
+	Crewed bool `json:"crewed"`
 }
 
 type EdenAddWaypointRequest struct {
@@ -159,6 +162,9 @@ type EdenCreateReply struct {
 	EdenCounts
 	CreatedID int          `json:"created_id,string"`
 	Entities  []EdenEntity `json:"entities"`
+	// Crew is the units a crewed placement brought, in the engine's order
+	// of seats.
+	Crew []EdenEntity `json:"crew"`
 }
 
 type EdenDeleteReply struct {

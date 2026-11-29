@@ -348,6 +348,21 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case strings.Contains(script, "aarma_go = true"):
 		h.released = true
 		return value("BOOL", "true")
+	case strings.Contains(script, "aarma_car"):
+		mode, _ := h.bridge.State()
+		seated := false
+		for id, held := range h.bridge.Eden.Entities {
+			if held["name"].Text == "aarma_car" {
+				seated = len(h.bridge.Eden.Crew(id)) == 1
+			}
+		}
+		riderInit := ""
+		for _, held := range h.bridge.Eden.Entities {
+			if held["name"].Text == "aarma_rider" {
+				riderInit = held["init"].Text
+			}
+		}
+		return value("BOOL", strconv.FormatBool(mode == protocol.Preview && seated && riderInit == "this moveInCargo aarma_car;"))
 	case strings.Contains(script, "overcast"):
 		mode, _ := h.bridge.State()
 		holds := func(attribute string, want any) bool {

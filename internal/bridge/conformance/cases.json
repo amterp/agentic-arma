@@ -1431,6 +1431,129 @@
     }
   },
   {
+    "name": "a crewed placement brings the vehicle's driver as an entity in a group of its own",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "C_Offroad_01_F",
+        "position_atl_m": [
+          4260,
+          4201,
+          0
+        ],
+        "crewed": true
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "entities.0.kind": "object",
+        "entities.0.class_name": "C_Offroad_01_F",
+        "crew.0.kind": "object",
+        "crew.0.class_name": "C_man_1"
+      },
+      "want_delta": {
+        "before": "counts_before.object",
+        "after": "counts_after.object",
+        "by": 2
+      },
+      "want_greater": [
+        "counts_after.group",
+        "counts_before.group"
+      ]
+    }
+  },
+  {
+    "name": "a crewed placement of a class with no crew brings none",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "Land_HelipadEmpty_F",
+        "position_atl_m": [
+          4270,
+          4201,
+          0
+        ],
+        "crewed": true
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "crew": []
+      },
+      "want_delta": {
+        "before": "counts_before.object",
+        "after": "counts_after.object",
+        "by": 1
+      }
+    }
+  },
+  {
+    "name": "a crewed placement of a unit lists no crew, since a unit is its own",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "B_Soldier_F",
+        "position_atl_m": [
+          4280,
+          4201,
+          0
+        ],
+        "crewed": true
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "crew": []
+      },
+      "want_delta": {
+        "before": "counts_before.object",
+        "after": "counts_after.object",
+        "by": 1
+      }
+    }
+  },
+  {
+    "name": "eden_place with crewed on a trigger is rejected",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4280,
+          4201,
+          0
+        ],
+        "crewed": true
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_place with crewed that is not a boolean is rejected",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "object",
+        "class_name": "C_Offroad_01_F",
+        "position_atl_m": [
+          4280,
+          4201,
+          0
+        ],
+        "crewed": 1
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
     "name": "placement reads back an Eden trigger",
     "wire": {
       "operation": "eden_place",

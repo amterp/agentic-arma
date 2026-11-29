@@ -364,10 +364,30 @@ keep its shape. The multiplayer section and the editor's own preferences cannot 
 
 In a preview, check with `date`, `daytime`, `overcast`, `fog` and `rain`.
 
-The typed commands cover placement, attributes, triggers, connections, the player and playable
-roles, the mission's date and weather, membership in existing groups, and waypoints. They do not
-yet crew a vehicle. For scripted behavior that starts at mission runtime, stage an SQF
-script and install it with `sync`.
+### Crew and passengers
+
+`place --crewed` places a vehicle with the crew its class defines, already in their seats. Each
+crew member is an Eden entity of its own, listed under `crew` with its ID and group, so it can be
+named, edited and given waypoints like any unit. Without the flag a vehicle is empty.
+
+```sh
+aarma place B_MRAP_01_F '[4300,4000,0]' --crewed --workspace lap
+```
+
+On Arma 3 2.22.154089 a car brought a driver and a tank a crew of three in one
+group. A class with no crew of its own brings none, and the reply says so with `match` false.
+
+No command seats a unit that already exists. Do it in the unit's init, which runs when the
+mission starts: name the vehicle with `edit <id> name`, then give the unit an init such as
+`this moveInCargo zed_car;` (or `moveInDriver`, `moveInGunner`, `moveInCommander`). Place the
+unit before the vehicle: that order is the one measured. Moving a unit into a vehicle with `exec`
+inside Eden looks right in the editor and is not saved. In a preview, check with
+`<unit> in crew <vehicle>`.
+
+The typed commands cover placement with or without crew, attributes, triggers, connections, the
+player and playable roles, the mission's date and weather, membership in existing groups, and
+waypoints. For scripted behavior that starts at mission runtime, stage an SQF script and install
+it with `sync`.
 
 Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission
 identity first. Run a read-only probe after a write to check the changed state. `exec` gives

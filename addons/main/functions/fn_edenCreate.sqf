@@ -11,8 +11,10 @@ if (_waypoint) then {
 private _groupID = _request getOrDefault [AARMA_FIELD_GROUP_ID, -1];
 private _className = _request getOrDefault [AARMA_FIELD_CLASS_NAME, ""];
 private _position = _request getOrDefault [AARMA_FIELD_POSITION_ATL_M, []];
+private _crewed = _request getOrDefault [AARMA_FIELD_CREWED, false];
 private _reject = uiNamespace getVariable "aarma_fnc_reject";
 if (isNil "_kind" || {!(_kind in ["object", "trigger", "logic", "marker", "waypoint"])} ||
+    {isNil "_crewed"} || {!(_crewed isEqualType true)} || {_crewed && {_kind != "object"}} ||
     {!_waypoint && {_kind == "waypoint"}} ||
     {_waypoint && {!([_groupID] call (uiNamespace getVariable "aarma_fnc_edenID"))}} ||
     {isNil "_className"} || {!(_className isEqualType "")} || {_className == ""} ||
@@ -55,7 +57,7 @@ collect3DENHistory {
     _created = if (_waypoint) then {
         _group create3DENEntity ["Waypoint", _className, _position]
     } else {
-        create3DENEntity [_kind, _className, _position, true]
+        create3DENEntity [_kind, _className, _position, !_crewed]
     };
 };
 
@@ -64,6 +66,7 @@ if !(isNil "_created") then {
     _id = get3DENEntityID _created;
 };
 private _rows = [];
+private _crew = [];
 if (_id >= 0) then {
     private _entity = get3DENEntity _id;
     if (_entity isNotEqualTo -1) then {
@@ -71,8 +74,15 @@ if (_id >= 0) then {
         if (_heldKind != "") then {
             _rows pushBack ([_entity, _id, _heldKind] call (uiNamespace getVariable "aarma_fnc_edenReadEntity"));
         };
+        // A unit is its own crew, so it is left out.
+        if (_crewed && {_entity isEqualType objNull}) then {
+            {
+                _crew pushBack ([_x, get3DENEntityID _x, "object"] call (uiNamespace getVariable "aarma_fnc_edenReadEntity"));
+            } forEach ((crew _entity) - [_entity]);
+        };
     };
 };
+_response set [AARMA_FIELD_CREW, _crew];
 _response set [AARMA_FIELD_CREATED_ID, _id toFixed 0];
 _response set [AARMA_FIELD_ENTITIES, _rows];
 _response set [AARMA_FIELD_COUNTS_AFTER, call _counts];

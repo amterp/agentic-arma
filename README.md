@@ -262,6 +262,9 @@ player can switch to; `player` alone shows both. `attributes <id>` with no names
 attribute the loaded game defines for the entity, a module's own included, so a name for `edit`
 need not be guessed.
 
+`place --crewed` places a vehicle with its crew seated, each crew member an entity of its own.
+A unit that already exists is seated by its init, such as `this moveInCargo zed_car;`.
+
 `mission` shows the mission's date, time of day and weather, and sets them:
 `aarma mission --date 2035-06-24 --time 05:30 --overcast 0.6 --rain 0.3`.
 
@@ -271,8 +274,9 @@ A trigger's code is stored as text and first runs when the mission does. In the 
 trigger configured this way fired in a preview, and two that should not have fired did not. A
 unit stayed at a waypoint tied to a trigger until the trigger activated, and an owned trigger
 fired for its owner and not for another unit of the same side standing in it. The player was the
-unit named, a playable unit could be switched to, an init ran, and the date, time, overcast, fog
-and rain were the ones set
+unit named, a playable unit could be switched to, an init ran, the date, time, overcast, fog
+and rain were the ones set, a vehicle placed with crew had its driver, and a unit's init seated it
+as a passenger
 (`aarma game-suite`, Arma 3 2.22.154089).
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes

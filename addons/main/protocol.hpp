@@ -79,6 +79,8 @@
 #define AARMA_FIELD_COUNTS_AFTER "counts_after"
 #define AARMA_FIELD_COUNTS_BEFORE "counts_before"
 #define AARMA_FIELD_CREATED_ID "created_id"
+#define AARMA_FIELD_CREW "crew"
+#define AARMA_FIELD_CREWED "crewed"
 #define AARMA_FIELD_CUT "cut"
 #define AARMA_FIELD_DIR "dir"
 #define AARMA_FIELD_EDITOR_GENERATION "editor_generation"

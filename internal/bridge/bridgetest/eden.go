@@ -16,12 +16,25 @@ type edenEntity struct {
 	kind, class    string
 	groupID, index int
 	layerID        int
+	// vehicleID is the vehicle a unit placed as crew sits in, or -1.
+	vehicleID int
+}
+
+// Crew lists the units placed as a vehicle's crew.
+func (e *Editor) Crew(vehicleID int) []int {
+	var crew []int
+	for _, id := range slices.Sorted(maps.Keys(e.edges)) {
+		if e.edges[id].kind == "object" && e.edges[id].vehicleID == vehicleID {
+			crew = append(crew, id)
+		}
+	}
+	return crew
 }
 
 func (e *Editor) add(kind, class string, groupID, index int, position protocol.Value) int {
 	id := e.nextID
 	e.nextID++
-	e.edges[id] = edenEntity{kind: kind, class: class, groupID: groupID, index: index, layerID: -1}
+	e.edges[id] = edenEntity{kind: kind, class: class, groupID: groupID, index: index, layerID: -1, vehicleID: -1}
 	e.Entities[id] = map[string]protocol.Value{"position": position, "name": {Kind: "s"}}
 	if kind == "trigger" {
 		maps.Copy(e.Entities[id], eden.TriggerDefaults())
@@ -522,7 +535,8 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		var request protocol.EdenPlaceRequest
 		decodeErr := json.Unmarshal(body, &request)
 		position, posErr := protocol.EdenPosition(request.PositionATLM)
-		if !valid(decodeErr == nil, posErr == nil, request.ClassName != "", slices.Contains(protocol.EdenPlaceKinds, request.Kind)) {
+		if !valid(decodeErr == nil, posErr == nil, request.ClassName != "", slices.Contains(protocol.EdenPlaceKinds, request.Kind),
+			!request.Crewed || request.Kind == "object") {
 			return
 		}
 		kind := map[string]string{"B_Soldier_F": "object", "Land_HelipadEmpty_F": "object", "C_Offroad_01_F": "object",
@@ -535,9 +549,23 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		if request.ClassName == "B_Soldier_F" {
 			groupID = e.add("group", "", -1, -1, protocol.Value{Kind: "nil"})
 		}
+		// A crewed car's driver comes in a group made before the car.
+		crewed := request.Crewed && request.ClassName == "C_Offroad_01_F"
+		crewGroupID := -1
+		if crewed {
+			crewGroupID = e.add("group", "", -1, -1, protocol.Value{Kind: "nil"})
+		}
 		id := e.add(kind, request.ClassName, groupID, -1, e.placePosition(position))
+		crew := []protocol.EdenEntity{}
+		if crewed {
+			driverID := e.add("object", "C_man_1", crewGroupID, -1, e.Entities[id]["position"])
+			driver := e.edges[driverID]
+			driver.vehicleID = id
+			e.edges[driverID] = driver
+			crew = append(crew, e.row(driverID))
+		}
 		e.changeSerial++
-		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)},
+		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)}, Crew: crew,
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	case protocol.EdenAddWaypoint.Name:
 		request := protocol.EdenAddWaypointRequest{GroupID: -1}
@@ -565,7 +593,7 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		}
 		id := e.add("waypoint", className, request.GroupID, index, e.placePosition(position))
 		e.changeSerial += 2
-		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)},
+		reply(protocol.EdenCreateReply{Result: result, CreatedID: id, Entities: []protocol.EdenEntity{e.row(id)}, Crew: []protocol.EdenEntity{},
 			EdenCounts: protocol.EdenCounts{CountsBefore: before, CountsAfter: e.counts()}})
 	case protocol.EdenDelete.Name:
 		request := protocol.EdenDeleteRequest{EntityID: -1}

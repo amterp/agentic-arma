@@ -23,6 +23,7 @@ type createEdenCommand struct {
 	groupID   *int
 	className *string
 	positionM *string
+	crewed    *bool
 }
 
 func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEdenCommand {
@@ -38,6 +39,8 @@ func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEde
 	} else {
 		command.kind = must(ra.NewString("kind").SetFlagOnly(true).SetDefault("object").
 			SetEnumConstraint(protocol.EdenPlaceKinds).SetUsage("Eden entity kind.").Register(cmd))
+		command.crewed = must(ra.NewBool("crewed").SetFlagOnly(true).
+			SetUsage("Place a vehicle with the crew its class defines, seated. Each crew member is an Eden entity of its own, listed under crew.").Register(cmd))
 	}
 	classFlag, classUsage := "class", "The class name registered in the game."
 	if waypoint {
@@ -58,6 +61,7 @@ type edenCreateAsked struct {
 	ClassName    string          `json:"class_name"`
 	PositionATLM json.RawMessage `json:"position_atl_m"`
 	GroupID      *int            `json:"group_id,omitempty"`
+	Crewed       bool            `json:"crewed,omitempty"`
 }
 
 type edenWriteEvidence struct {
@@ -137,10 +141,14 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	}
 	var reply protocol.EdenCreateReply
 	if c.groupID == nil {
-		asked.Kind = *c.kind
+		asked.Kind, asked.Crewed = *c.kind, *c.crewed
+		if asked.Crewed && asked.Kind != "object" {
+			return c.badInput(stderr, "--crewed applies to objects")
+		}
 		reply, err = sendEdenWrite[protocol.EdenPlaceRequest, protocol.EdenCreateReply](ctx, deps, c.workspaceFlags, d, protocol.EdenPlace,
 			func(action protocol.Action) protocol.EdenPlaceRequest {
-				return protocol.EdenPlaceRequest{Action: action, Kind: asked.Kind, ClassName: asked.ClassName, PositionATLM: asked.PositionATLM}
+				return protocol.EdenPlaceRequest{Action: action, Kind: asked.Kind, ClassName: asked.ClassName, PositionATLM: asked.PositionATLM,
+					Crewed: asked.Crewed}
 			})
 	} else {
 		asked.Kind = "waypoint"
@@ -166,6 +174,8 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		CreatedID      *int            `json:"created_id"`
 		Held           *edenEntity     `json:"held"`
 		PositionDeltaM *[3]float64     `json:"position_delta_m,omitempty"`
+		Crew           []edenEntity    `json:"crew,omitempty"`
+		Notes          []string        `json:"notes,omitempty"`
 	}{Asked: asked}
 	if protocol.ValidEdenID(reply.CreatedID) {
 		output.CreatedID = &reply.CreatedID
@@ -194,6 +204,19 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	if c.groupID == nil && output.Held != nil && protocol.ValidEdenID(reply.Entities[0].GroupID) &&
 		reply.CountsAfter["group"]-reply.CountsBefore["group"] == 1 {
 		brought["group"] = 1
+	}
+	if asked.Crewed {
+		crewGroups := map[int]bool{}
+		for _, member := range reply.Crew {
+			output.Crew = append(output.Crew, displayEdenEntity(member))
+			crewGroups[member.GroupID] = true
+		}
+		brought["object"] += len(reply.Crew)
+		brought["group"] += len(crewGroups)
+		if len(reply.Crew) == 0 {
+			match = false
+			output.Notes = append(output.Notes, "The class brought no crew: it has no crew of its own, or it is not a vehicle. The entity was placed.")
+		}
 	}
 	output.edenWriteEvidence = writeEvidence(reply.EdenCounts, known, match, brought)
 	return finishEdenWrite(stdout, stderr, c.name, output, output.edenWriteEvidence)
