@@ -3,18 +3,19 @@
   "alias": "prune-old-workspace",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795914480539,
   "creator": "Alexander Terp",
   "description": "Every sync and restore leaves a full copy of the mission behind, and nothing removes them. While the game runs, nothing it has opened can go (it holds the files); a copy it never opened, such as a refused or superseded staged one, can. After it exits, every copy but the selected one and any a checkpoint needs can go. Decide when pruning runs and what it reports.",
   "effort": "s",
   "id": "a_389Ypxukw",
-  "position": "aO",
+  "position": "Zl",
   "provenance": "agent-approved",
   "title": "Prune old workspace copies",
   "type": "feature",
-  "updated_at_millis": 1795914480539,
+  "updated_at_millis": 1795914820677,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795914480539}
+    {"field":"column","value":"backlog-hi","at":1795914480539},
+    {"field":"column","value":"in-progress","at":1795914820677}
   ]
 }
