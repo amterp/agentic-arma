@@ -179,7 +179,7 @@ func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if rounded(asked) {
 		output.Notes = append(output.Notes, "The engine keeps numbers as 32-bit floats, so it received a rounded number. match compares what it received with what it holds.")
 	}
-	if reply.Found && *c.attribute == eden.TriggerType {
+	if reply.Found && strings.EqualFold(*c.attribute, eden.TriggerType) {
 		if note := effectConditionNote(ctx, d, status, *c.entity); note != "" {
 			output.Notes = append(output.Notes, note)
 		}
@@ -201,6 +201,9 @@ func effectConditionNote(ctx context.Context, d drive.Driver, status client.Stat
 		func(action protocol.Action) protocol.EdenAttributesRequest {
 			return protocol.EdenAttributesRequest{Action: action, EntityID: entityID, Attributes: []string{eden.TriggerEffectCondition}}
 		})
+	if err == nil && reply.Found && reply.Kind != "trigger" {
+		return ""
+	}
 	if err != nil || !reply.Found || len(reply.Held) != 1 {
 		return fmt.Sprintf("Writing the type also sets effectCondition to the type's text in the engine, and it could not be read back. "+
 			"Read it with `attributes %d effectCondition`.", entityID)

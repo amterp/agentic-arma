@@ -368,8 +368,11 @@ func keepEffectCondition(ctx context.Context, d drive.Driver, status client.Stat
 	if err != nil {
 		return writes, false, err
 	}
-	if !reply.Found || reply.Kind != "trigger" || len(reply.Held) != 1 || reply.Held[0].Held.Kind != "s" {
+	if !reply.Found || reply.Kind != "trigger" {
 		return writes, false, nil
+	}
+	if len(reply.Held) != 1 || reply.Held[0].Held.Kind != "s" {
+		return writes, false, errors.New("the trigger's effectCondition did not read back as text, so it could not be kept across the type write. Nothing was sent")
 	}
 	return append(writes, attributeWrite{"type", eden.TriggerEffectCondition, reply.Held[0].Held.Text}), true, nil
 }
