@@ -63,20 +63,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILT_COMMIT: ${{ needs.build.outputs.commit }}
         run: |
+          verify_tag() {
+            local refs remote_commit
+            refs=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
+              "$GITHUB_REF" "$GITHUB_REF^{}")
+            remote_commit=$(awk -v ref="$GITHUB_REF" '
+              $2 == ref { tag = $1 }
+              $2 == ref "^{}" { commit = $1 }
+              END { print (commit ? commit : tag) }
+            ' <<< "$refs")
+            if [[ "$remote_commit" != "$BUILT_COMMIT" ]]; then
+              printf '%s\n' 'The tag no longer points at the built commit.' >&2
+              exit 1
+            fi
+          }
+
           sha256sum --check SHA256SUMS
-          refs=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" \
-            "$GITHUB_REF" "$GITHUB_REF^{}")
-          remote_commit=$(awk -v ref="$GITHUB_REF" '
-            $2 == ref { tag = $1 }
-            $2 == ref "^{}" { commit = $1 }
-            END { print (commit ? commit : tag) }
-          ' <<< "$refs")
-          if [[ "$remote_commit" != "$BUILT_COMMIT" ]]; then
-            printf '%s\n' 'The tag no longer points at the built commit.' >&2
-            exit 1
-          fi
+          verify_tag
           gh release create "$GITHUB_REF_NAME" SHA256SUMS \
             "aarma-$GITHUB_REF_NAME-linux-amd64.tar.gz" \
             "aarma-$GITHUB_REF_NAME-windows-amd64.tar.gz" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$GITHUB_REF_NAME" \
             --notes "Built from commit $BUILT_COMMIT. See [build and verification instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$BUILT_COMMIT/docs/releases.md)."
+          verify_tag
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false

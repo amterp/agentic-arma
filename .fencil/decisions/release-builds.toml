@@ -23,3 +23,28 @@ and an independent build checks the connection to source. Building from the tag 
 also removes manual uploads from the release process.
 '''
 review = "Review the stamped build, checksum verification, and tag-driven publication process."
+
+[[revisions]]
+id = "43viyyto"
+base = "12unf3bi"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+A pushed vX.Y.Z tag triggers GitHub Actions to build and publish Windows amd64 CLI, DLL and PBO
+files and the Linux amd64 CLI. The release has SHA-256 checksums beside the archives. Both
+CLIs, the DLL and the PBO carry one build version that names the tag and full commit.
+The build uses pinned Go, MinGW-w64 and HEMTT, with HEMTT's bundled SQF reference. Anyone
+can run the same build script against the tag and compare the resulting archives or payloads.
+Keep release tags fixed with a GitHub tag ruleset that restricts updates and deletions.
+'''
+why = '''
+The extension runs as native code inside the game. A checksum detects a changed download,
+and an independent build checks the connection to source. Building from the tag in Actions
+also removes manual uploads from the release process. GitHub attaches assets to the tag name,
+so the tag must keep pointing at the built commit during upload and after publication.
+'''
+change = "Protect the connection between release assets and their source if a tag would otherwise move while GitHub uploads assets."
+review = "Review the publisher's tag checks and protection against moving release tags."

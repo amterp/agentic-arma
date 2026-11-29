@@ -58,6 +58,10 @@ checks the binaries and notices even if the host's tar or gzip encodes the archi
 
 ## Cut a release
 
+Before the first release, set a GitHub tag ruleset for `v*` that restricts updates and deletions
+with no bypass. GitHub attaches the release and its assets to the tag name, so that tag must keep
+pointing at the same commit. [GitHub tag rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+
 Push an annotated `vX.Y.Z` tag for a commit that passed CI. For example:
 
 ```sh
@@ -65,6 +69,7 @@ git tag -a v0.1.0 -m v0.1.0 <tested-commit>
 git push origin refs/tags/v0.1.0
 ```
 
-The [Release workflow](../.github/workflows/release.yml) builds the archives and publishes them
-with their checksums after checking that the remote tag still names the built commit. Use a new
-tag for a new build.
+The [Release workflow](../.github/workflows/release.yml) uploads the archives and checksums to a
+draft. It checks the remote tag before the upload and again before publishing. If a run stops
+after creating a draft, discard the unpublished draft before retrying. Use a new tag for a new
+build.
