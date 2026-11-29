@@ -120,6 +120,8 @@ To hand the work to an agent, copy `skills/aarma` from the archive into a skills
 harness reads, and put the extracted directory on its `PATH` so `@aarma` stays beside `aarma.exe`.
 Run `aarma wiki fetch` once so the agent can look up the game's script commands offline; it
 downloads the command index and nothing else, and the guide tells the agent not to fetch it itself.
+An agent that runs commands from WSL through Antigravity's `agy` must run `aarma.exe` with
+`< /dev/null`: with `agy`'s terminal as its input, the Windows program never starts.
 Then give the agent the scenario in one line. The agent reads `aarma guide`.
 [docs/releases.md](docs/releases.md) covers the Linux archive, which runs the guide, offline checks
 and lookups.
