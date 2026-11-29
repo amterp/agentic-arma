@@ -3,19 +3,28 @@
   "alias": "run-scripts-check",
   "alias_explicit": false,
   "area": "offline",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38CNe6xsi",
+      "body": "Run in the game (2.22): every step passed on VR and Stratis. Eden's save of a generated mission changed only formatting and editor details (line ends, number width, camera fields, an offset on the unit and group). Docs and the decision now say generated missions load and play on those two terrains.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795921200185
+    }
+  ],
   "created_at_millis": 1795919198340,
   "creator": "Alexander Terp",
   "description": "workspace new landed without the game. Run the script: it launches the generated mission on VR and Stratis, previews it as the player, saves from Eden and diffs Eden's file against the generated one. Record the result and fix what the game disagrees with.",
   "effort": "xs",
   "id": "a_38BXZJkWP",
-  "position": "Zc",
+  "position": "ZW",
   "provenance": "agent-approved",
   "title": "Run scripts/check-new-mission in the real game",
   "type": "research",
-  "updated_at_millis": 1795919644929,
+  "updated_at_millis": 1795921200202,
   "history": [
     {"field":"column","value":"next","at":1795919198340},
-    {"field":"column","value":"in-progress","at":1795919644929}
+    {"field":"column","value":"in-progress","at":1795919644929},
+    {"field":"column","value":"review","at":1795921200202}
   ]
 }

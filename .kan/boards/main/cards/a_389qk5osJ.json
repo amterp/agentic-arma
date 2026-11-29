@@ -3,13 +3,19 @@
   "alias": "run-aarma-test-in",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38AdiuDuS",
       "body": "Include one run with an edit made in Eden mid-lap (the addon should refuse the preview start), and confirm the game holds mission.sqm against writers during a test's preview: without that every run ends incomplete.",
       "author": "Alexander Terp",
       "created_at_millis": 1795917051647
+    },
+    {
+      "id": "c_38CNe9xet",
+      "body": "Run in the game (2.22): game-suite passes and now ends its lap with a scenario test through aarma test (pass, revision confirmed, 6.4 s). A test at 4x acceleration passed. mission.sqm refused writers before, during and after a preview. setAccTime holds any value given; 0 stops mission time and -1 runs it backward. An edit made right after the test's save made the test refuse before previewing (could_not_run, exit 3).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795921200215
     }
   ],
   "created_at_millis": 1795915168816,
@@ -17,13 +23,14 @@
   "description": "Scenario tests have run against the fake game only. Run a test end to end in the game, with the three mission-clock conformance cases, and record what setAccTime changes in a preview. Add scenario fixtures to game-suite, as docs/testing.md expects.",
   "effort": "m",
   "id": "a_389qk5osJ",
-  "position": "Ze",
+  "position": "ZV",
   "provenance": "agent-approved",
   "title": "Run aarma test in the real game",
   "type": "feature",
-  "updated_at_millis": 1795919338562,
+  "updated_at_millis": 1795921200233,
   "history": [
     {"field":"column","value":"next","at":1795915168816},
-    {"field":"column","value":"in-progress","at":1795919338562}
+    {"field":"column","value":"in-progress","at":1795919338562},
+    {"field":"column","value":"review","at":1795921200233}
   ]
 }

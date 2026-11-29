@@ -3,19 +3,28 @@
   "alias": "run-workspace-prune",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38CNeC09V",
+      "body": "Run beside the live game: the copy the game had open was reported held and kept with identical hashes, the other was removed; after the game stopped the held copy was removed, with the selected copy and checkpoint present. Found and fixed on the way: on Windows, sync and restore with no game running were refused, because the pipe client reported a missing game with a different error than the one the offline branch checks.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795921200247
+    }
+  ],
   "created_at_millis": 1795916841160,
   "creator": "Alexander Terp",
   "description": "Prune was tested with held files on Windows, not with the game. Sync once before starting the game, launch on the second copy, sync again and prune --apply: expect the never-opened copy removed and the opened one reported held and intact. Stop the game and apply again: expect it removed, with the selected copy and checkpoints present.",
   "effort": "xs",
   "id": "a_38AYFPxuw",
-  "position": "Zd",
+  "position": "ZU",
   "provenance": "agent-approved",
   "title": "Run workspace prune beside a live game",
   "type": "research",
-  "updated_at_millis": 1795919338577,
+  "updated_at_millis": 1795921200263,
   "history": [
     {"field":"column","value":"next","at":1795916841160},
-    {"field":"column","value":"in-progress","at":1795919338577}
+    {"field":"column","value":"in-progress","at":1795919338577},
+    {"field":"column","value":"review","at":1795921200263}
   ]
 }
