@@ -738,7 +738,7 @@ launch help
 launch
 --help
 ### STDOUT ###
-Start the game in the desktop session with the bridge mod loaded.
+Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.
 
 Usage:
   launch [mission] [OPTIONS]

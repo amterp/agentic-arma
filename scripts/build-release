@@ -97,6 +97,8 @@ cp /usr/share/doc/mingw-w64-x86-64-dev/copyright "$scratch/windows/licenses/ming
 cp /usr/share/doc/gcc-mingw-w64-x86-64-win32-runtime/copyright "$scratch/windows/licenses/gcc-runtime"
 
 for os in linux windows; do
+    mkdir -p "$scratch/$os/skills/aarma"
+    cp skills/aarma/SKILL.md "$scratch/$os/skills/aarma/"
     printf '%s\n' "$version" > "$scratch/$os/VERSION"
     tar --sort=name --format=ustar --mtime="@$commit_time" --owner=0 --group=0 --numeric-owner \
         --mode='a=rX,u+w' -I 'gzip -n' -cf "$scratch/assets/aarma-$tag-$os-amd64.tar.gz" \

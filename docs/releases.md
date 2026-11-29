@@ -12,6 +12,10 @@ Both archives include the project license, dependency notices, and a `VERSION` f
 archive into its own directory. On Windows, keep `@aarma` beside `aarma.exe` so `aarma launch`
 can find the mod.
 
+Run `aarma guide` for the scenario workflow. Both archives include `skills/aarma/SKILL.md`.
+To load it automatically for Arma 3 scenario work, copy the `aarma` skill directory into a
+skills directory your harness scans, and put the matching `aarma` executable on its `PATH`.
+
 ## Check the download
 
 On Linux or WSL, run this in the download directory. It checks each archive you downloaded.

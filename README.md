@@ -6,6 +6,9 @@ The CLI can run SQF, read game logs, manage mission copies, look up reference an
 check mission scripts.
 [docs/design.md](docs/design.md) describes how the parts fit together.
 
+Run `aarma guide` for the scenario workflow, or read the [agent guide](docs/agent-guide.md).
+Both [release archives](docs/releases.md) include a skill you can install in an agent harness.
+
 The project has three parts:
 
 - **A live bridge** into the running game and its Eden editor, so an agent can place units, run

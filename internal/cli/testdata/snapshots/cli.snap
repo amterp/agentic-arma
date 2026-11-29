@@ -1,7 +1,7 @@
 ### TITLE ###
 no arguments show help
 ### STDOUT ###
-Tools for building and checking single-player Arma 3 scenarios.
+Tools for building and checking single-player Arma 3 scenarios. Start with aarma guide.
 
 Usage:
   aarma [subcommand] [OPTIONS]
@@ -14,7 +14,8 @@ Commands:
   exec         Run SQF in Eden or single-player Arma 3.
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
   group        Join units to an Eden group and read back their membership.
-  launch       Start the game in the desktop session with the bridge mod loaded.
+  guide        Read the workflow for building and verifying a scenario.
+  launch       Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.
   log          Read, search, or list script errors in the Arma 3 log.
   notes        Search reviewed knowledge notes and rerun their SQF probes.
   place        Place an entity in Eden and report its measured position.
@@ -74,3 +75,30 @@ Arguments:
 
 Global options:
   -h, --help   Print usage string.
+
+### TITLE ###
+guide lists its topics
+### ARGS ###
+guide
+--help
+### STDOUT ###
+Read the workflow for building and verifying a scenario.
+
+Usage:
+  guide [topic] [OPTIONS]
+
+Arguments:
+      --topic str   (optional) Which section to print. Omit to see the workflow and topic list. Valid values: [workspace, build, preview, test, recover, all]
+
+Global options:
+  -h, --help   Print usage string.
+
+### TITLE ###
+guide refuses an unknown topic
+### ARGS ###
+guide
+invented-topic
+### STDERR ###
+aarma: Invalid 'topic' value: invented-topic (valid values: workspace, build, preview, test, recover, all)
+### EXIT ###
+2

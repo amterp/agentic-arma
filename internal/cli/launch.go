@@ -71,7 +71,7 @@ type launchCommand struct {
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
-	cmd := newCommand("launch", "Start the game in the desktop session with the bridge mod loaded.", stdout)
+	cmd := newCommand("launch", "Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.", stdout)
 	return launchCommand{
 		used: must(root.RegisterCmd(cmd)),
 		mission: must(ra.NewString("mission").SetOptional(true).

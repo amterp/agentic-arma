@@ -41,11 +41,12 @@ type Dependencies struct {
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
-	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios.", stdout)
+	root := newCommand(name, "Tools for building and checking single-player Arma 3 scenarios. Start with aarma guide.", stdout)
 	version := must(ra.NewBool("version").SetFlagOnly(true).
 		SetUsage("Print the build version.").Register(root))
 	wiki := registerWiki(root, stdout)
 	check := registerCheck(root, stdout)
+	guide := registerGuide(root, stdout)
 	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready.")
 	exec := registerLive(root, stdout, protocol.Exec, "Run SQF in Eden or single-player Arma 3.")
 	launch := registerLaunch(root, stdout)
@@ -89,6 +90,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *check.used {
 		return check.run(ctx, stdout, stderr, deps.HEMTT)
+	}
+	if *guide.used {
+		return guide.run(stdout, stderr)
 	}
 	if *status.used {
 		return status.run(ctx, stdout, stderr, deps)

@@ -1,5 +1,7 @@
 # The warm lap
 
+Start with the [agent guide](agent-guide.md) or `aarma guide` to build and check a scenario.
+
 The lap is the loop an agent repeats while it builds a scenario: change the mission, save it,
 bring in edited scripts, preview exactly that revision, check one condition and its log range,
 take a screenshot, and return to the editor. It runs without restarting the game. This page

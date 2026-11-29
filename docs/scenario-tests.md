@@ -1,5 +1,7 @@
 # Scenario tests
 
+For the scenario workflow, run `aarma guide test` or read the [agent guide](agent-guide.md#test).
+
 A scenario test says what must happen when a mission is played, and `aarma test` plays the mission
 and reports whether it did. Nobody can tell that from the mission's files.
 

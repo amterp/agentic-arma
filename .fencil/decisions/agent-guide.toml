@@ -1,0 +1,22 @@
+id = "agent-guide"
+question = "How does an agent with only a release archive learn the scenario workflow?"
+tags = ["cli", "knowledge", "release"]
+paths = ["docs/agent-guide.md", "docs/embed.go", "internal/cli/guide.go", "skills/aarma/SKILL.md", "scripts/build-release"]
+
+[[revisions]]
+id = "owojb58e"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The source guide is docs/agent-guide.md. Each CLI embeds it and exposes it offline through
+`aarma guide`. The default output gives the workflow and topic list. A topic prints one section,
+and `all` prints the full source. Each release archive includes an installable skill that points
+the harness to the guide in the matching CLI.'''
+why = '''
+An agent with only the archive needs the same workflow as a contributor reading the repo. Keeping
+one Markdown source avoids a second manual drifting as commands change. The short skill lets a
+harness discover the workflow, and the topic argument lets an agent load only the step it needs.'''
+review = "Review the choice to ship the guide in the CLI and put a short discovery skill in each release archive."
