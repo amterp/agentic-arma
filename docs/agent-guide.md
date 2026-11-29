@@ -477,11 +477,15 @@ When you combine recipes, decide the mission's outcome in one waiting block: cha
 there, then end. An ending takes seconds to close the mission, and every other waiting block
 keeps running until it does, so an outcome decided in two blocks can fire twice.
 
-No recipe covers the player's death, and no test should cause it. In a preview, a mission whose
-player died kept running, an ending called from the player's `Killed` handler never ended it,
-and `preview end` could not end it either: the game had to be stopped (`aarma notes show
-player-death-holds-preview`). Whether the same holds outside a preview is not known. Decide a
-loss on something else the mission can see, such as a unit it must protect.
+No recipe covers the player's death. In a preview, a mission whose player died kept running:
+a few seconds after the death the game showed its death screen, and an ending called from the
+player's `Killed` handler never ended the mission (`aarma notes show
+player-death-holds-preview`). Whether the same holds outside a preview is not known. A test may
+kill the player and assert what the mission does next, such as `!alive player` or a variable a
+`Killed` handler sets. It cannot assert that the mission ended. `aarma test` and `preview end`
+end such a preview by closing the death screen, and the game returns to the editor with no
+debriefing. To have a loss end the mission, decide it on something else the mission can see,
+such as a unit it must protect.
 
 No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
 cutscenes. For those, look up each function and command, and test what you write.

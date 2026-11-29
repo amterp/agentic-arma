@@ -82,6 +82,7 @@
 #define AARMA_FIELD_CREW "crew"
 #define AARMA_FIELD_CREWED "crewed"
 #define AARMA_FIELD_CUT "cut"
+#define AARMA_FIELD_DEATH_SCREEN_CLOSED "death_screen_closed"
 #define AARMA_FIELD_DIR "dir"
 #define AARMA_FIELD_EDITOR_GENERATION "editor_generation"
 #define AARMA_FIELD_ENDED "ended"

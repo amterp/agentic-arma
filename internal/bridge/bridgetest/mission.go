@@ -20,11 +20,25 @@ type Mission struct {
 	// LoseClockReads is how many of the next clock reads lose their reply.
 	LoseClockReads int
 
-	tickedAt time.Time
+	playerDiedAtSeconds *float64
+	tickedAt            time.Time
 }
+
+// deathScreenDelaySeconds is how long after the player's death the game
+// opens its death screen: closed at 3.51 seconds and open at 3.65 in game
+// 2.22.
+const deathScreenDelaySeconds = 3.6
 
 func (g *Game) startMission() {
 	g.Mission.Seconds, g.Mission.Acceleration, g.Mission.tickedAt = 0, 1, g.Clock.Now()
+	g.Mission.playerDiedAtSeconds = nil
+}
+
+// deathScreenOpen reports whether the game shows the screen that follows
+// the player's death, which holds the mission open against an ending.
+func (g *Game) deathScreenOpen() bool {
+	died := g.Mission.playerDiedAtSeconds
+	return g.mode == protocol.Preview && died != nil && g.Mission.Seconds-*died >= deathScreenDelaySeconds
 }
 
 func (g *Game) tickMission() {
@@ -46,7 +60,21 @@ func (g *Game) missionAnswer(script string) (Result, bool) {
 		text := strconv.FormatFloat(value, 'g', 6, 64)
 		return Result{Type: "SCALAR", Value: &text}, true
 	}
+	truth := func(value bool) (Result, bool) {
+		text := strconv.FormatBool(value)
+		return Result{Type: "BOOL", Value: &text}, true
+	}
 	switch {
+	case script == "player setDamage 1":
+		if g.Mission.playerDiedAtSeconds == nil {
+			died := g.Mission.Seconds
+			g.Mission.playerDiedAtSeconds = &died
+		}
+		return Result{Type: "nil"}, true
+	case script == "alive player":
+		return truth(g.Mission.playerDiedAtSeconds == nil)
+	case script == "!isNull findDisplay 58":
+		return truth(g.deathScreenOpen())
 	case script == "time toFixed 3" && g.Mission.LoseClockReads > 0:
 		g.Mission.LoseClockReads--
 		return Result{LoseReply: true}, true

@@ -262,6 +262,8 @@ the workspace, so none of them can stage or select another copy under a running 
 ## What happens to the preview
 
 The command ends the preview it started, and closes its debriefing, also after an interruption.
+When the player has died and the game shows its death screen, an ending does nothing, so the
+command closes that screen instead and the game returns to the editor with no debriefing.
 It does not end a preview with another serial, and sends nothing if another game process answers.
 `preview_end` in the record and a line on stderr say when the preview could not be confirmed
 ended; check `aarma status` before the next command.

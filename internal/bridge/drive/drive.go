@@ -377,7 +377,8 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 		return d.DebriefingClose(ctx, status, state.PreviewSerial)
 	}
 	debriefing, err := d.missionEnd(ctx, status, state.PreviewSerial, own)
-	if err != nil {
+	if err != nil || debriefing.Mode == protocol.Eden {
+		// A preview whose player had died goes back with no debriefing.
 		return debriefing, err
 	}
 	// The mission has ended, so nothing from here on may read as
@@ -390,7 +391,8 @@ func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, e
 }
 
 // MissionEnd ends the preview with the given serial and returns once its
-// debriefing has settled.
+// debriefing has settled, or once the editor has when the game was showing
+// the player's death and goes back with no debriefing.
 func (d Driver) MissionEnd(ctx context.Context, status client.Status, serial int) (client.Status, error) {
 	return d.missionEnd(ctx, status, serial, func(client.Status) error { return nil })
 }
@@ -401,10 +403,14 @@ func (d Driver) missionEnd(ctx context.Context, status client.Status, serial int
 		return protocol.PreviewRequest{Action: action, PreviewSerial: serial}
 	}
 	origin := status
+	next, waiting := protocol.Debrief, "the debriefing"
 	for {
 		reply, err := Send[protocol.PreviewRequest, protocol.MissionEndReply](ctx, d, status, protocol.MissionEnd, build)
 		if err != nil {
 			return status, err
+		}
+		if reply.DeathScreenClosed {
+			next, waiting = protocol.Eden, "the editor, after the player's death screen was closed"
 		}
 		if reply.Ended {
 			break
@@ -426,9 +432,9 @@ func (d Driver) missionEnd(ctx context.Context, status client.Status, serial int
 			return status, err
 		}
 	}
-	settled, last, err := d.Settled(ctx, origin, protocol.Debrief)
+	settled, last, err := d.Settled(ctx, origin, next)
 	if err != nil {
-		return status, &Unconfirmed{"the request to end the mission", "the debriefing", last, err}
+		return status, &Unconfirmed{"the request to end the mission", waiting, last, err}
 	}
 	return settled, nil
 }

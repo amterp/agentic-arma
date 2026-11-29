@@ -3480,3 +3480,202 @@ verdict file: convoy.verdict.json
 3
 ### GAME ###
 mode eden, saves 1
+
+### TITLE ###
+a test whose player died ends its preview by closing the death screen
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  player setDamage 1
+assertions:
+  - name: the mission is lost after the player dies
+    condition: |
+      missionLost
+    true_within_sim_seconds: 10
+### SCENE ###
+missionLost => true at 5
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "92a58f7b8effbd79bd7c500b1e3b8dbab7f8167acebec2e6b787af6f19092e8f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:05Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 4.899,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.263,
+    "mission_time_at_end_seconds": 5.154,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 20,
+    "samples_lost": 0
+  },
+  "setup": {
+    "outcome": "completed"
+  },
+  "assertions": [
+    {
+      "name": "the mission is lost after the player dies",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 10,
+      "result": "pass",
+      "detail": "Seen true at 4.891 sim seconds, within the limit of 10.",
+      "decided_at_sim_seconds": 4.891,
+      "decided_at_wall_seconds": 4.891,
+      "evaluations": 20,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.261,
+      "last_false_at_sim_seconds": 4.634,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a test whose player died moments ago ends its preview through the debriefing
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+setup: |
+  player setDamage 1
+assertions:
+  - name: the mission is lost after the player dies
+    condition: |
+      missionLost
+    true_within_sim_seconds: 10
+### SCENE ###
+missionLost => true
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "92a58f7b8effbd79bd7c500b1e3b8dbab7f8167acebec2e6b787af6f19092e8f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.016,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.263,
+    "mission_time_at_end_seconds": 0.271,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "setup": {
+    "outcome": "completed"
+  },
+  "assertions": [
+    {
+      "name": "the mission is lost after the player dies",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 10,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 10.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1

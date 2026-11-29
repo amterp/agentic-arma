@@ -6345,5 +6345,157 @@
       "input": "With display 58 open after the player's death in a preview, run (findDisplay 58) closeDisplay 2, once in a fresh preview and once after an endMission that had done nothing.",
       "observed": "Both times the game was in the editor within 2 seconds, with no debriefing display in between, the same game generation and a later editor generation. The next preview started normally."
     }
+  },
+  {
+    "name": "mission_end closes the death screen of a preview whose player died, and the game returns to the editor",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "then": [
+        {
+          "operation": "preview_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          }
+        },
+        {
+          "script": "player setDamage 1",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview"
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "alive player",
+          "want_outcome": "completed",
+          "want_value": "false",
+          "own_mission": true,
+          "await": "preview",
+          "advance_ms": 800
+        },
+        {
+          "script": "!isNull findDisplay 58",
+          "want_outcome": "completed",
+          "want_value": "true",
+          "own_mission": true,
+          "await": "preview"
+        },
+        {
+          "operation": "mission_end",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_fields": {
+            "ended": true,
+            "death_screen_closed": true
+          }
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "eden"
+        }
+      ]
+    }
+  },
+  {
+    "name": "mission_end ends a preview whose player died before the death screen opens, through the debriefing",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "then": [
+        {
+          "operation": "preview_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          }
+        },
+        {
+          "script": "player setDamage 1",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview"
+        },
+        {
+          "operation": "mission_end",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_fields": {
+            "ended": true,
+            "death_screen_closed": false
+          }
+        },
+        {
+          "operation": "debriefing_close",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          }
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "await": "eden"
+        }
+      ]
+    }
   }
 ]

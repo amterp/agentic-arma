@@ -163,6 +163,11 @@ type MissionEndReply struct {
 	Result
 	Ended        bool `json:"ended"`
 	ClockStarted bool `json:"clock_started"`
+	// DeathScreenClosed means the player was dead and the game was showing
+	// its death screen, which holds the mission open against an ending. The
+	// addon closed that screen instead, and the game then returns to the
+	// editor with no debriefing.
+	DeathScreenClosed bool `json:"death_screen_closed"`
 }
 
 // Value is one engine value as the addon reports it. Numbers travel as
