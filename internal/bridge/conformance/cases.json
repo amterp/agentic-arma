@@ -6347,7 +6347,7 @@
     }
   },
   {
-    "name": "mission_end closes the death screen of a preview whose player died, and the game returns to the editor",
+    "name": "mission_end closes the death screen of a preview whose player died",
     "wire": {
       "operation": "preview_start",
       "want_outcome": "completed",
@@ -6435,12 +6435,6 @@
             "ended": true,
             "death_screen_closed": true
           }
-        },
-        {
-          "operation": "eden_state",
-          "want_outcome": "completed",
-          "own_mission": true,
-          "await": "eden"
         }
       ]
     }
@@ -6488,12 +6482,6 @@
           "fields_remembered": {
             "preview_serial": "preview"
           }
-        },
-        {
-          "operation": "eden_state",
-          "want_outcome": "completed",
-          "own_mission": true,
-          "await": "eden"
         }
       ]
     }

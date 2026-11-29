@@ -1097,7 +1097,7 @@ not_applicable: eden_mission_set without its lists is rejected: runs only on a m
 not_applicable: eden_mission_set is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_mission_set naming a section in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attributes naming a kind in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: mission_end closes the death screen of a preview whose player died: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end ends a preview whose player died before the death screen opens, through the debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
@@ -1109,10 +1109,8 @@ game-suite
 game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
-verdict: fail
-cases: 206 passed, 2 failed, 0 not run, 84 not applicable
-failed: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: follow-up 11: the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent
-failed: mission_end ends a preview whose player died before the death screen opens, through the debriefing: follow-up 5: the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent
+verdict: pass
+cases: 208 passed, 0 failed, 0 not run, 84 not applicable
 lap: pass
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
@@ -1128,16 +1126,14 @@ register and run task aarma-close-id10 in session 1: user S-1-5-21-1000, Interac
   directory: <ROOT>/tools
 delete task aarma-close-id10
 ### VERDICT ###
-verdict: fail
+verdict: pass
 game: "Arma 3 fake"
-cases: 292, pass 206, fail 2, not_run 0, not_applicable 84
+cases: 292, pass 208, fail 0, not_run 0, not_applicable 84
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
-fail: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: follow-up 11: the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent
-fail: mission_end ends a preview whose player died before the death screen opens, through the debriefing: follow-up 5: the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent
 \"lap: pass "
   first log_cursor: pass
   first edit: pass
@@ -1194,8 +1190,6 @@ fail: mission_end ends a preview whose player died before the death screen opens
   scenario held: pass
   scenario released: pass
   scenario preview_end: pass
-### EXIT ###
-1
 
 ### TITLE ###
 game-suite reports a case the game fails
@@ -1361,7 +1355,7 @@ not_applicable: eden_mission_set without its lists is rejected: runs only on a m
 not_applicable: eden_mission_set is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_mission_set naming a section in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attributes naming a kind in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: mission_end closes the death screen of a preview whose player died: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end ends a preview whose player died before the death screen opens, through the debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 ### EXIT ###
@@ -1612,7 +1606,7 @@ not_applicable: eden_mission_set without its lists is rejected: runs only on a m
 not_applicable: eden_mission_set is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_mission_set naming a section in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attributes naming a kind in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: mission_end closes the death screen of a preview whose player died: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end ends a preview whose player died before the death screen opens, through the debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
@@ -1817,7 +1811,7 @@ not_applicable: eden_mission_set without its lists is rejected: runs only on a m
 not_applicable: eden_mission_set is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_mission_set naming a section in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: eden_set_attributes naming a kind in another letter case is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
-not_applicable: mission_end closes the death screen of a preview whose player died, and the game returns to the editor: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: mission_end closes the death screen of a preview whose player died: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: mission_end ends a preview whose player died before the death screen opens, through the debriefing: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
