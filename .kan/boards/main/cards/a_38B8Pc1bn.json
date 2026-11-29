@@ -22,6 +22,12 @@
       "body": "Second run, 2026-11-29: Gemini 4 Neon at high effort, with only the release archive built at 2200cc0 and the guide, built the convoy scenario and proved its win and loss in the real game in about 10 minutes with no help; its only failed command was wiki search with no local index. The supervisor reran its tests: the loss test passed; the win test passed twice and came back incomplete once on the same revision, because false_until_ending saw a true answer taken as the mission ended. Of the first run's fixes, the position match and the ending assertion held; the revision still changes once, on the first save after units settle. Six findings became cards.",
       "author": "Alexander Terp",
       "created_at_millis": 1795934096155
+    },
+    {
+      "id": "c_38Ip39wHw",
+      "body": "The fixes from both runs are on main at 924a013; the tip before its last README lines (78661ca) passed the real-game suite (214 passed, 0 failed) and all nine recipes, and the release rehearsal gave byte-identical archives from two clones.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795936553279
     }
   ],
   "created_at_millis": 1795918231328,
@@ -33,7 +39,7 @@
   "provenance": "approved",
   "title": "Build a real scenario with the tools, as an agent that has only the guide",
   "type": "research",
-  "updated_at_millis": 1795934096173,
+  "updated_at_millis": 1795936553279,
   "history": [
     {"field":"column","value":"next","at":1795918231328},
     {"field":"column","value":"in-progress","at":1795922802257},
