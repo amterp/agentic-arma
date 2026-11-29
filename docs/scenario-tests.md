@@ -13,8 +13,10 @@ The command saves the mission Eden has open, previews it, evaluates each asserti
 mission clock, ends the preview, and writes a verdict record. It exits 0 only when every assertion
 passed.
 
-Nothing on this page has run in the real game yet. The command is tested against the fake game
-only; see [What has not been checked](#what-has-not-been-checked).
+The command has run in game version 2.22.154089: a test of the fixture mission at four times
+speed passed with `revision_ran: confirmed`, and `game-suite` runs one such test in every run it
+starts. Its other cases are tested against the fake game; see
+[What has not been checked](#what-has-not-been-checked).
 
 ## The test file
 
@@ -259,7 +261,12 @@ preview, and only such a preview is ended. Three cases follow:
 
 ## What has not been checked
 
-- The whole command has run against the fake game only.
+- Only passing runs have been seen in the game. Unjudged, failed and refused runs are tested
+  against the fake game.
+- The fake game's answers for `time toFixed 3`, `accTime` and `setAccTime` match the game: the
+  three conformance cases for them passed in `aarma game-suite`. In a preview the game holds
+  whatever acceleration `setAccTime` is given and runs mission time at that rate, including 0,
+  which stops it, and negative values, which run it backward.
 - A preview's origin rests on three events sharing one frame number: the start call, Eden's
   announcement of the preview, and the preview's start. That was measured in game 2.22 for a
   start sent through `exec`. The addon's own handling of it has run against the fake game only.

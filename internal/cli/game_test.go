@@ -347,6 +347,11 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 		mode, _ := h.bridge.State()
 		return value("BOOL", strconv.FormatBool(wanted != nil && mode == protocol.Preview && h.initMarker == wanted[1] && unitName == wanted[1] &&
 			h.placedUnitIsOnRoute(script, "placed_"+wanted[1])))
+	// The suite's scenario test: the fixture's player is alive and stays so.
+	case strings.TrimSpace(script) == "alive player && isPlayer player" || strings.TrimSpace(script) == "!alive player":
+		mode, _ := h.bridge.State()
+		inPreview := mode == protocol.Preview
+		return value("BOOL", strconv.FormatBool(inPreview == !strings.HasPrefix(strings.TrimSpace(script), "!")))
 	case strings.Contains(script, `get3DENAttribute "name"`):
 		return value("ARRAY", "["+strconv.Quote(unitName)+"]")
 	case strings.Contains(script, "productVersion"):

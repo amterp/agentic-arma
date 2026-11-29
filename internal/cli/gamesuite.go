@@ -172,7 +172,7 @@ func (command gameSuiteCommand) run(ctx context.Context, stdout, stderr io.Write
 			// was launched with, and a sync or restore opens it under another.
 			report = gamesuite.Run(ctx, suite)
 			if own != nil {
-				lap = runLap(ctx, deps, suite.PID, own.rootDir, suiteWorkspaceName, filepath.Join(own.scratchDir, "scripts"),
+				lap = runLap(ctx, deps, suite.PID, own.rootDir, suiteWorkspaceName, filepath.Join(own.scratchDir, "scripts"), filepath.Join(own.scratchDir, "tests"),
 					launched.BridgeWaited.Milliseconds())
 			}
 		}

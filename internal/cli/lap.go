@@ -359,12 +359,67 @@ func (l *lap) restore(checkpoint, value string) {
 	})
 }
 
-// runLap runs the lap twice in one game, then the restore.
-func runLap(ctx context.Context, deps Dependencies, pid uint32, workspaceRoot, workspaceName, scriptsDir string, launchMS int64) gamesuite.Lap {
+// suiteScenario is the scenario test the suite runs on its fixture
+// mission: the fixture's player in a preview at four times speed.
+const suiteScenario = `version: 1
+wall_limit_seconds: 60
+time_acceleration: 4
+assertions:
+  - name: the fixture's player is alive in the preview
+    condition: |
+      alive player && isPlayer player
+    true_within_sim_seconds: 5
+  - name: the fixture's player stays alive
+    condition: |
+      !alive player
+    false_for_sim_seconds: 10
+`
+
+// scenario runs suiteScenario through aarma test, with its file and
+// verdict in testDir, which must be outside the workspace root.
+func (l *lap) scenario(testDir string) {
+	l.step("after", "scenario_test", func() (string, error) {
+		testFile, verdictFile := filepath.Join(testDir, "scenario.yaml"), filepath.Join(testDir, "scenario.verdict.json")
+		if err := os.MkdirAll(testDir, 0o700); err != nil {
+			return "", err
+		}
+		if err := os.WriteFile(testFile, []byte(suiteScenario), 0o600); err != nil {
+			return "", err
+		}
+		_, ran := l.inWorkspace("test", testFile, "--verdict", verdictFile)
+		var verdict struct {
+			Verdict string `json:"verdict"`
+			Mission struct {
+				RevisionRan string `json:"revision_ran"`
+			} `json:"mission"`
+			Counts map[string]int `json:"counts"`
+		}
+		body, err := os.ReadFile(verdictFile)
+		if err == nil {
+			err = json.Unmarshal(body, &verdict)
+		}
+		if err != nil {
+			return "", errors.Join(ran, fmt.Errorf("the scenario verdict could not be read: %w", err))
+		}
+		detail := fmt.Sprintf("verdict %s, revision_ran %s, assertions %v", verdict.Verdict, verdict.Mission.RevisionRan, verdict.Counts)
+		if ran == nil && (verdict.Verdict != "pass" || verdict.Mission.RevisionRan != "confirmed") {
+			ran = errors.New("aarma test exited 0 without a confirmed pass: " + detail)
+		}
+		if ran != nil {
+			return "", fmt.Errorf("%w (%s)", ran, detail)
+		}
+		return detail, nil
+	})
+}
+
+// runLap runs the lap twice in one game, then the restore, then the
+// suite's scenario test, whose files go in testDir.
+func runLap(ctx context.Context, deps Dependencies, pid uint32, workspaceRoot, workspaceName, scriptsDir, testDir string, launchMS int64) gamesuite.Lap {
 	l := &lap{ctx: ctx, deps: deps, pid: strconv.FormatUint(uint64(pid), 10), workspaceRoot: workspaceRoot,
 		workspace: workspaceName, scriptsDir: scriptsDir}
 	l.once("first", "lap_first")
 	l.once("second", "lap_second")
 	l.restore("lap-first", "lap_first")
+	l.scenario(testDir)
 	return gamesuite.NewLap(launchMS, l.steps)
 }

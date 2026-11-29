@@ -1058,11 +1058,11 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
   arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/tmp/aarma-suite-N/workspaces/ws-suite/copies/copy-id2/conformance.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
-register and run task aarma-close-id8 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+register and run task aarma-close-id9 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
   arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
   directory: <ROOT>/tools
-delete task aarma-close-id8
+delete task aarma-close-id9
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
@@ -1104,6 +1104,7 @@ not_applicable: mission_end outside an editor preview is rejected: the subject c
   after restore: pass
   after restored_name: pass
   after restored_scene: pass
+  after scenario_test: pass
 
 ### TITLE ###
 game-suite reports a case the game fails
