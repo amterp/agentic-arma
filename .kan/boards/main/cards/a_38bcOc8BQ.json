@@ -3,18 +3,19 @@
   "alias": "state-scene-limit-s",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "in-progress",
   "created_at_millis": 1795981349189,
   "creator": "Alexander Terp",
   "description": "The fourth trial's agent hit scene --limit 200 (maximum 32) and a test assertion name over 100 characters, neither stated in the guide.",
   "effort": "s",
   "id": "a_38bcOc8BQ",
-  "position": "aB",
+  "position": "Zl",
   "provenance": "agent-approved",
   "title": "State scene --limit's maximum and the test name length in the guide",
   "type": "chore",
-  "updated_at_millis": 1795981349189,
+  "updated_at_millis": 1795984299379,
   "history": [
-    {"field":"column","value":"next","at":1795981349189}
+    {"field":"column","value":"next","at":1795981349189},
+    {"field":"column","value":"in-progress","at":1795984299379}
   ]
 }

@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "workflow",
   "column": "uncommitted",
+  "comments": [
+    {
+      "id": "c_38cr93y18",
+      "body": "The owner's thoughts (2026-11-29): an in-game way like the feedback box, clear to the agent what is meant for it; the CLI can watch for new feedback or messages during a session; live requests should be in the log like feedback; whether a live request and feedback share one avenue is open, and the player may be expected to make intent clear in the message; 'I'm happy to think through that more'.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984299410
+    }
+  ],
   "created_at_millis": 1795983727604,
   "creator": "Alexander Terp",
   "description": "The owner, in feedback typed while playing (2026-11-29): 'possibility of live eden interaction? agent seeing actively running session and live interacts/injects things' and 'not sure it has to be eden, i just mean the idea'. The pieces exist: the recording is appended while the mission runs, and exec runs script in a running preview. Undecided: what an agent may change mid-play, how it hears the player (the feedback box), how fast it must react, and whether this is a game master the player talks to.",
@@ -13,7 +21,7 @@
   "provenance": "human-raised",
   "title": "Live play: an agent watches a running session and acts on it",
   "type": "feature",
-  "updated_at_millis": 1795983727604,
+  "updated_at_millis": 1795984299410,
   "history": [
     {"field":"column","value":"uncommitted","at":1795983727604}
   ]

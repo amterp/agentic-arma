@@ -3,18 +3,27 @@
   "alias": "a-manual-playthrough",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38cr91Kw6",
+      "body": "The owner noticed Eden show 'scenario saved' right after launch --play --workspace opened the editor, before he pressed Play.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984299395
+    }
+  ],
   "created_at_millis": 1795983727656,
   "creator": "Alexander Terp",
   "description": "The owner's second playthrough of altis_air_assault reports revision status files_changed_since although he only launched with --play and pressed Play. Find what wrote to the copy after the recording opened (launch's settle save timing, Eden's autosave on preview, the debriefing) and make the status say what ran.",
   "effort": "s",
   "id": "a_38ccGrcRv",
-  "position": "aE",
+  "position": "Zn",
   "provenance": "agent-approved",
   "title": "A manual playthrough reads files_changed_since with nothing edited",
   "type": "bug",
-  "updated_at_millis": 1795983727656,
+  "updated_at_millis": 1795984299395,
   "history": [
-    {"field":"column","value":"next","at":1795983727656}
+    {"field":"column","value":"next","at":1795983727656},
+    {"field":"column","value":"in-progress","at":1795984299339}
   ]
 }

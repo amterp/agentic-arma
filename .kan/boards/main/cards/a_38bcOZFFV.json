@@ -3,18 +3,19 @@
   "alias": "after-the-player",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "next",
+  "column": "in-progress",
   "created_at_millis": 1795981349163,
   "creator": "Alexander Terp",
   "description": "The fourth trial's revision ended a loss with BIS_fnc_endMission from a script other than the player's Killed handler, so the guide's sentence (about that handler) seemed not to apply, and the mission never ended once the player was dead. The trial agent found the mechanism: BIS_fnc_endMission exits in single player while the player is dead unless BIS_fnc_endMission_checkAliveState is false. State the wider rule in the guide's Script section and script-player-death, with a knowledge note and probe.",
   "effort": "s",
   "id": "a_38bcOZFFV",
-  "position": "aA",
+  "position": "Zm",
   "provenance": "agent-approved",
   "title": "After the player dies only failMission ends a mission: say so where agents look",
   "type": "chore",
-  "updated_at_millis": 1795981349163,
+  "updated_at_millis": 1795984299358,
   "history": [
-    {"field":"column","value":"next","at":1795981349163}
+    {"field":"column","value":"next","at":1795981349163},
+    {"field":"column","value":"in-progress","at":1795984299358}
   ]
 }
