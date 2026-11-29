@@ -941,6 +941,247 @@
     }
   },
   {
+    "name": "say is rejected in Eden",
+    "wire": {
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "say as the player completes in a preview",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say as a side's headquarters completes in a preview",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "hq_side": "WEST",
+        "hq_identity": "HQ",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say on the system channel completes without a speaker",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "channel": "system",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say names a unit the mission does not have",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "aarma_no_such_unit",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": "no_unit"
+      }
+    }
+  },
+  {
+    "name": "say refuses the vehicle channel for a unit on foot",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "vehicle",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": "unit_on_foot"
+      }
+    }
+  },
+  {
+    "name": "say names a headquarters identity no config holds",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "hq_side": "WEST",
+        "hq_identity": "aarma_no_such_identity",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": "no_identity"
+      }
+    }
+  },
+  {
+    "name": "say rejects a sound name that holds a folder",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "..\\line.ogg"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a sound name with a forward slash",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "a/line.ogg"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a sound that is not a sound file",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "line.sqf"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a line with no speaker",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a line with two speakers",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "hq_side": "WEST",
+        "hq_identity": "HQ",
+        "channel": "side",
+        "text": "Hello."
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a headquarters on the group channel",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "hq_side": "WEST",
+        "hq_identity": "HQ",
+        "channel": "group",
+        "text": "Hello."
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects an empty line",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": ""
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a channel it does not know",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "radio",
+        "text": "Hello."
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "say rejects a text that is not a string",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": 5
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
     "name": "preview_state is rejected in Eden",
     "wire": {
       "operation": "preview_state",

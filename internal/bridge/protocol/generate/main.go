@@ -92,6 +92,19 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_BODY_BYTES %d\n", transport.MaxBodyBytes)
 	fmt.Fprintf(&out, "#define AARMA_MAX_TIMEOUT_MS %d\n", protocol.MaxTimeoutMs)
 	fmt.Fprintf(&out, "#define AARMA_WATCH_ALIVE_S %d\n", protocol.WatchAliveSeconds)
+	fmt.Fprintf(&out, "#define AARMA_MAX_SAY_TEXT_CHARS %d\n", protocol.MaxSayTextChars)
+	for _, define := range [][2]string{{"SPEAKER_PATTERN", protocol.SaySpeakerPattern}, {"IDENTITY_PATTERN", protocol.SayIdentityPattern},
+		{"SOUND_PATTERN", protocol.SaySoundPattern}, {"PLAYER", protocol.SayPlayer}, {"DEFAULT_IDENTITY", protocol.SayDefaultIdentity},
+		{"NO_UNIT", protocol.SayNoUnit}, {"UNIT_DEAD", protocol.SayUnitDead}, {"UNIT_ON_FOOT", protocol.SayUnitOnFoot},
+		{"NO_IDENTITY", protocol.SayNoIdentity}} {
+		// A pattern holds no backslash and no quote, so it is the same text in SQF.
+		fmt.Fprintf(&out, "#define AARMA_SAY_%s \"%s\"\n", define[0], define[1])
+	}
+	for _, channel := range protocol.SayChannels {
+		fmt.Fprintf(&out, "#define AARMA_SAY_CHANNEL_%s %q\n", strings.ToUpper(channel), channel)
+	}
+	sides, _ := json.Marshal(protocol.SaySides)
+	fmt.Fprintf(&out, "#define AARMA_SAY_SIDES %s\n", sides)
 	fmt.Fprintf(&out, "#define AARMA_WAKE %q\n", transport.CallbackFunction)
 
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ID %d\n", protocol.MaxEdenID)

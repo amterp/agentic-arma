@@ -243,6 +243,13 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 				MissionTimeS: strconv.FormatFloat(g.Mission.Seconds, 'f', 3, 64)}
 			reply(ending)
 		}
+	case protocol.Say.Name:
+		var request protocol.SayRequest
+		if valid(json.Unmarshal(body, &request) == nil, request.Validate() == nil) {
+			said := g.say(request)
+			said.Result = result
+			reply(said)
+		}
 	case protocol.WatchAlive.Name:
 		if valid() {
 			reply(protocol.WatchAliveReply{Result: result, RecordingID: g.WatchAlive()})

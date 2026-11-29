@@ -17,7 +17,7 @@ var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribu
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
 	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
 	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles,
-	EdenMissionGet, EdenMissionSet, MissionEnding, WatchAlive}
+	EdenMissionGet, EdenMissionSet, MissionEnding, WatchAlive, Say}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})

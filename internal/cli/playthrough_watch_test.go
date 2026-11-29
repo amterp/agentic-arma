@@ -67,12 +67,28 @@ func (w *watched) noGame() *int {
 }
 
 func (w *watched) start(args ...string) {
+	w.command(append([]string{"playthrough", "watch"}, args...)...)
+}
+
+// command starts any aarma command beside the game.
+func (w *watched) command(args ...string) {
 	w.stdout.Reset()
 	w.stderr.Reset()
 	w.done = make(chan int, 1)
-	go func() {
-		w.done <- cli.Run(w.t.Context(), append([]string{"playthrough", "watch"}, args...), &w.stdout, &w.stderr, w.deps)
-	}()
+	go func() { w.done <- cli.Run(w.t.Context(), args, &w.stdout, &w.stderr, w.deps) }()
+}
+
+// finished lets a command run to its end and returns its exit code.
+func (w *watched) finished() int {
+	w.t.Helper()
+	w.pass(time.Second)
+	select {
+	case code := <-w.done:
+		return code
+	default:
+		w.t.Fatalf("the command is still running:\n%s%s", w.stdout.String(), w.stderr.String())
+		return 0
+	}
 }
 
 // pass lets time go by, the game running a frame every 50 ms.

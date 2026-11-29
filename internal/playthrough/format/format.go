@@ -66,6 +66,11 @@ const (
 	RequestPrefix = "!"
 )
 
+// ChatChannelOf maps a say event's channel to the number the engine's chat
+// handler reports for the same line. A channel that is not here never
+// reaches that handler.
+var ChatChannelOf = map[string]string{"global": "0", "side": "1", "command": "2", "group": "3", "vehicle": "4", "system": SystemChannel}
+
 // EchoMarks are every form of the line shown back to the player.
 var EchoMarks = []string{FeedbackEchoMark, EchoNote, EchoRequestSent, EchoRequestUnwatched}
 
@@ -89,23 +94,26 @@ const CutFileLimit = "file_limit"
 type Kind string
 
 const (
-	KindOpen             Kind = "open"
-	KindEntity           Kind = "entity"
-	KindPlayer           Kind = "player"
-	KindUnits            Kind = "units"
-	KindVehicles         Kind = "vehicles"
-	KindGroups           Kind = "groups"
-	KindTasks            Kind = "tasks"
-	KindTriggers         Kind = "triggers"
-	KindKill             Kind = "kill"
-	KindGetIn            Kind = "get_in"
-	KindGetOut           Kind = "get_out"
-	KindEngine           Kind = "engine"
-	KindWaypoint         Kind = "waypoint"
-	KindCombatMode       Kind = "combat_mode"
-	KindTaskCurrent      Kind = "task_current"
-	KindChat             Kind = "chat"
-	KindFeedback         Kind = "feedback"
+	KindOpen        Kind = "open"
+	KindEntity      Kind = "entity"
+	KindPlayer      Kind = "player"
+	KindUnits       Kind = "units"
+	KindVehicles    Kind = "vehicles"
+	KindGroups      Kind = "groups"
+	KindTasks       Kind = "tasks"
+	KindTriggers    Kind = "triggers"
+	KindKill        Kind = "kill"
+	KindGetIn       Kind = "get_in"
+	KindGetOut      Kind = "get_out"
+	KindEngine      Kind = "engine"
+	KindWaypoint    Kind = "waypoint"
+	KindCombatMode  Kind = "combat_mode"
+	KindTaskCurrent Kind = "task_current"
+	KindChat        Kind = "chat"
+	KindFeedback    Kind = "feedback"
+	// KindSay is a line the bridge spoke in the mission for an agent,
+	// written before the engine is asked to show it.
+	KindSay              Kind = "say"
 	KindScriptError      Kind = "script_error"
 	KindScriptErrorLimit Kind = "script_error_limit"
 	KindEnded            Kind = "ended"
@@ -176,12 +184,16 @@ type Event struct {
 	Channel       string `json:"channel,omitempty"`
 	From          string `json:"from,omitempty"`
 	Typed         string `json:"typed,omitempty"`
-	Text          string `json:"text,omitempty"`
-	Message       string `json:"message,omitempty"`
-	File          string `json:"file,omitempty"`
-	Line          string `json:"line,omitempty"`
-	Ending        string `json:"ending,omitempty"`
-	Failed        string `json:"failed,omitempty"`
+	// Identity is the headquarters identity a say event spoke as, with
+	// Side; Sound the sound file played with it.
+	Identity string `json:"identity,omitempty"`
+	Sound    string `json:"sound,omitempty"`
+	Text     string `json:"text,omitempty"`
+	Message  string `json:"message,omitempty"`
+	File     string `json:"file,omitempty"`
+	Line     string `json:"line,omitempty"`
+	Ending   string `json:"ending,omitempty"`
+	Failed   string `json:"failed,omitempty"`
 }
 
 // KindSpec says what a kind of event must carry. Columns names the cells of
@@ -217,6 +229,7 @@ var Kinds = map[Kind]KindSpec{
 	// A radio message the game speaks without writing it has no text.
 	KindChat:             {Required: []string{"sim_s"}},
 	KindFeedback:         {Required: []string{"sim_s", "text"}},
+	KindSay:              {Required: []string{"sim_s", "channel", "text"}},
 	KindScriptError:      {Required: []string{"sim_s", "message"}},
 	KindScriptErrorLimit: {Required: []string{"sim_s"}},
 	KindEnded:            {Required: []string{"sim_s"}},

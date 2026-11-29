@@ -15,6 +15,8 @@ type (
 var (
 	Kinds     = format.Kinds
 	EchoMarks = format.EchoMarks
+	// ChatChannelOf maps a say event's channel to a chat event's.
+	ChatChannelOf = format.ChatChannelOf
 )
 
 const (
@@ -42,6 +44,7 @@ const (
 	KindEntity           = format.KindEntity
 	KindPlayer           = format.KindPlayer
 	KindUnits            = format.KindUnits
+	KindSay              = format.KindSay
 	KindVehicles         = format.KindVehicles
 	KindGroups           = format.KindGroups
 	KindTasks            = format.KindTasks

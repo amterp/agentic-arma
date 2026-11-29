@@ -66,9 +66,11 @@ type TimelineEvent struct {
 	Label string `json:"label,omitempty"`
 	// Watched is whether the game believed an agent was watching when the
 	// message was taken. Nil for a recording that does not say.
-	Watched    *bool    `json:"watched,omitempty"`
-	From       string   `json:"from,omitempty"`
-	Channel    string   `json:"channel,omitempty"`
+	Watched *bool  `json:"watched,omitempty"`
+	From    string `json:"from,omitempty"`
+	Channel string `json:"channel,omitempty"`
+	// Sound is the sound file a say event played with its line.
+	Sound      string   `json:"sound,omitempty"`
 	Message    string   `json:"message,omitempty"`
 	File       string   `json:"file,omitempty"`
 	Line       string   `json:"line,omitempty"`
@@ -89,6 +91,9 @@ type TimelineEvent struct {
 	FileLine int `json:"-"`
 	// entityIDs are the entities the event is about, for filtering.
 	entityIDs []string
+	// side is the side of an event that names one without an entity, as a
+	// line spoken by a headquarters does.
+	side string
 }
 
 // PlayerSample is the player's state at one mission second.
@@ -167,6 +172,9 @@ type builder struct {
 	hasEnded   bool
 	// taskCurrentAt is where the last task_current event sits in Events.
 	taskCurrentAt *int
+	// said holds the lines the bridge spoke whose own chat line has not
+	// come yet.
+	said []saidLine
 	// whole is set when the recording is read as a finished whole, where an
 	// earlier event may still be changed. A followed recording has already
 	// printed it.
@@ -335,10 +343,26 @@ func (b *builder) add(record Record) {
 		if event.Channel == SystemChannel && isEcho(event.Text) {
 			return
 		}
+		if b.spokenByBridge(event, simS) {
+			return
+		}
 		out.Text, out.From, out.Channel = event.Text, event.From, event.Channel
 		out.entityIDs = []string{event.UnitID}
 		if event.Text == "" {
 			out.Kind = ChatNoText
+		}
+		b.emit(out)
+	case KindSay:
+		out.Channel, out.Text, out.Sound = event.Channel, event.Text, event.Sound
+		if event.UnitID != "" {
+			out.Unit, out.entityIDs = b.label(event.UnitID), []string{event.UnitID}
+		}
+		if event.Side != "" {
+			out.From, out.side = strings.TrimSpace(event.Side+" "+event.Identity), event.Side
+		}
+		// A headquarters' line never reaches the chat handler.
+		if channel, heard := ChatChannelOf[event.Channel]; heard && event.Side == "" {
+			b.said = append(b.said, saidLine{channel: channel, unitID: event.UnitID, text: event.Text, simS: simS})
 		}
 		b.emit(out)
 	case KindFeedback:
@@ -397,6 +421,32 @@ func (b *builder) add(record Record) {
 func (b *builder) emit(event TimelineEvent) {
 	event.FileLine = b.fileLine
 	b.t.Events = append(b.t.Events, event)
+}
+
+// saidLine is a line the bridge spoke, kept until the chat handler's own
+// record of it comes.
+type saidLine struct {
+	channel, unitID, text string
+	simS                  float64
+}
+
+// saidWindowS is how long after a say event its chat line may come.
+const saidWindowS = 5
+
+// spokenByBridge reports whether a chat event is the engine showing a line
+// a say event already holds, and forgets that line, so one say event hides
+// one chat event. The vehicle and system channels report no speaking unit
+// the two events could be matched by.
+func (b *builder) spokenByBridge(chat Event, simS float64) bool {
+	b.said = slices.DeleteFunc(b.said, func(line saidLine) bool { return simS-line.simS > saidWindowS })
+	for i, line := range b.said {
+		anyUnit := line.unitID == "" || chat.Channel == ChatChannelOf["vehicle"]
+		if line.channel == chat.Channel && line.text == chat.Text && (anyUnit || line.unitID == chat.UnitID) {
+			b.said = slices.Delete(b.said, i, i+1)
+			return true
+		}
+	}
+	return false
 }
 
 func isEcho(text string) bool {
@@ -655,6 +705,9 @@ func (t *Timeline) About(event TimelineEvent, text string) bool {
 // recorded on that side, or it names none whose side is known, as a message,
 // a task change or a trigger's activation does.
 func (t *Timeline) OnSide(event TimelineEvent, side string) bool {
+	if event.side != "" {
+		return strings.EqualFold(event.side, side)
+	}
 	sided := false
 	for _, id := range event.entityIDs {
 		entity, known := t.Entities[id]

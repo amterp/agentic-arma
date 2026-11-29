@@ -67,6 +67,9 @@ type Game struct {
 	partial      assembly
 	aborted      func()
 	playthrough  playthroughRecording
+	// Units are the mission's units besides the player, by the name of
+	// the variable that holds each.
+	Units map[string]Unit
 }
 
 type Result struct {

@@ -50,6 +50,7 @@ class CfgFunctions {
             class missionEnd {};
             class missionEnding {};
             class watchAlive {};
+            class say {};
             class debriefingClose {};
             class editorEvent {};
             class editorState {};

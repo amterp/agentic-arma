@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -145,6 +146,64 @@ func (g *Game) RecordFeedback(text string) {
 	seconds := int(g.Mission.Seconds)
 	g.RecordEvent(format.Event{K: format.KindChat, SimS: simS(g.Mission.Seconds), Channel: format.SystemChannel, Typed: "false",
 		Text: fmt.Sprintf("[%d:%02d] %s%s", seconds/60, seconds%60, echo, text)})
+}
+
+// Unit is someone in the fake's mission who can be made to speak.
+type Unit struct {
+	ID   string
+	Side string
+	Dead bool
+	// InVehicle is whether the unit has a vehicle channel to speak on.
+	InVehicle bool
+}
+
+// hqIdentities are the headquarters identities the fake's config holds.
+var hqIdentities = []string{protocol.SayDefaultIdentity, "PAPA_BEAR"}
+
+// say is the addon's say handler: it records the line, and the chat
+// handler then records the same line again when the engine shows it, which
+// it does for a unit on the player's side and for the system channel.
+func (g *Game) say(request protocol.SayRequest) protocol.SayReply {
+	var reply protocol.SayReply
+	var unit *Unit
+	if request.Speaker != "" {
+		units := map[string]Unit{protocol.SayPlayer: {ID: PlayerEntityID, Side: "WEST"}}
+		for name, unit := range g.Units {
+			units[name], units[unit.ID] = unit, unit
+		}
+		found, known := units[request.Speaker]
+		switch {
+		case !known:
+			reply.Problem = protocol.SayNoUnit
+		case found.Dead:
+			reply.Problem = protocol.SayUnitDead
+		case request.Channel == protocol.SayVehicle && !found.InVehicle:
+			reply.Problem = protocol.SayUnitOnFoot
+		}
+		unit = &found
+	}
+	if request.HQSide != "" && !slices.Contains(hqIdentities, request.HQIdentity) {
+		reply.Problem = protocol.SayNoIdentity
+	}
+	if reply.Problem != "" {
+		return reply
+	}
+	said := format.Event{K: format.KindSay, SimS: simS(g.Mission.Seconds), Channel: request.Channel, Text: request.Text,
+		Side: request.HQSide, Identity: request.HQIdentity, Sound: request.Sound}
+	if unit != nil {
+		said.UnitID = unit.ID
+	}
+	g.RecordEvent(said)
+	shown := request.Channel == protocol.SaySystem ||
+		(unit != nil && unit.Side == "WEST" && request.Channel != protocol.SayDirect && request.Channel != protocol.SayVehicle)
+	if shown {
+		g.RecordEvent(format.Event{K: format.KindChat, SimS: simS(g.Mission.Seconds), Channel: format.ChatChannelOf[request.Channel],
+			UnitID: said.UnitID, Text: request.Text, Typed: "false"})
+	}
+	if request.Sound != "" {
+		reply.SoundDurationS = 1
+	}
+	return reply
 }
 
 // WatchAlive is the addon taking a watching agent's heartbeat. It returns

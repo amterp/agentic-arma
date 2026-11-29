@@ -34,6 +34,7 @@ Commands:
   preview       Start a single-player preview from Eden, or end one and return to Eden.
   restore       Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
   save          Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
+  say           Speak one line in the running mission, as one of its units or as a side's headquarters. See aarma guide live.
   scene         Read a filtered page of Eden entities.
   screenshot    Capture the game's rendered frame to a PNG and confirm the file was written.
   status        Check whether the live Arma 3 bridge is ready. With no game running for this Windows user it says so and exits 3, so it also confirms that no game is running before a launch.
