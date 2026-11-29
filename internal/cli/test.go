@@ -173,7 +173,7 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		fmt.Fprintf(stdout, "preview: %s\n", record.PreviewEnd)
 	}
 	if record.Log != nil && record.Log.ScriptErrors != nil {
-		logged, read := record.Log.ScriptErrors, fmt.Sprintf("%s log --errors --file %s --from-byte %d", name, record.Log.File, *record.Log.StartByte)
+		logged, read := record.Log.ScriptErrors, fmt.Sprintf("%s log --errors --profile-dir '%s' --file '%s' --from-byte %d", name, record.Log.ProfileDir, record.Log.File, *record.Log.StartByte)
 		switch {
 		case !logged.Complete:
 			fmt.Fprintf(stdout, "log: the game's log was not read whole for script errors (%s). Script errors found in what was read: %d. The verdict does not count them. Read: %s\n", logged.IncompleteReason, logged.Count, read)
@@ -381,10 +381,16 @@ const (
 )
 
 // closeLog reads the range for script errors and ends it where the reading
-// stopped, so the errors recorded are the errors in the range.
+// stopped, so the errors recorded are the errors in the range. It reads no
+// further than the report's size when it is called, plus the entry being
+// written there: a preview left running can log faster than a reader reads.
 func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, logEnd logPosition) {
 	if log.StartByte == nil {
 		return
+	}
+	file, sizeBytes := logEnd()
+	if file != "" && file != log.File {
+		log.EndFile, sizeBytes = file, nil
 	}
 	found := &scenario.LogErrors{Entries: []scenario.LogEntry{}}
 	log.ScriptErrors = found
@@ -404,7 +410,7 @@ func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, l
 		}
 		omittedBytes += page.OmittedBytes
 		stuck := page.More && page.NextByte == from
-		if page.More && !stuck {
+		if page.More && !stuck && (sizeBytes == nil || page.NextByte < *sizeBytes) {
 			from = page.NextByte
 			continue
 		}
@@ -413,7 +419,6 @@ func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, l
 			continue
 		}
 		log.EndByte = &page.NextByte
-		file, _ := logEnd()
 		switch {
 		case stuck:
 			found.IncompleteReason = fmt.Sprintf("the reader could not get past byte %d of the report", from)
@@ -421,9 +426,8 @@ func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, l
 			found.IncompleteReason = fmt.Sprintf("the game was still writing an entry at byte %d", page.NextByte)
 		case omittedBytes > 0:
 			found.IncompleteReason = fmt.Sprintf("%d bytes of lines too long to read were skipped", omittedBytes)
-		case file != "" && file != log.File:
-			log.EndFile = file
-			found.IncompleteReason = fmt.Sprintf("the game moved on to another report, %s, which was not read", file)
+		case log.EndFile != "":
+			found.IncompleteReason = fmt.Sprintf("the game moved on to another report, %s, which was not read", log.EndFile)
 		}
 		found.Complete = found.IncompleteReason == ""
 		return

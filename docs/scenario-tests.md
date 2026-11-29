@@ -221,7 +221,7 @@ command found when it read that range for script errors:
 
 When the count is not zero or the reading is incomplete, the command also prints a line starting
 `log:` with the command that reads the errors:
-`aarma log --errors --file <file> --from-byte <start_byte>`.
+`aarma log --errors --profile-dir '<profile_dir>' --file '<file>' --from-byte <start_byte>`.
 
 The log is evidence only: no assertion reads it, and neither a logged error nor a log that
 cannot be found changes a verdict. An error in a condition makes its assertion unjudged, but an

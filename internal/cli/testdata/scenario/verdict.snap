@@ -2864,7 +2864,7 @@ run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
-log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -2968,7 +2968,7 @@ run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
-log: script errors the game logged during the run: 2. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: script errors the game logged during the run: 2. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -3078,7 +3078,7 @@ run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
-log: script errors the game logged during the run: 7. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: script errors the game logged during the run: 7. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -3207,7 +3207,7 @@ run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
-log: the game's log was not read whole for script errors (the game was still writing an entry at byte 303). Script errors found in what was read: 1. The verdict does not count them. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: the game's log was not read whole for script errors (the game was still writing an entry at byte 303). Script errors found in what was read: 1. The verdict does not count them. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -3311,7 +3311,7 @@ run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
 preview: ended; the game is back in the editor
-log: the game's log was not read whole for script errors (the game moved on to another report, arma3_2000-01-02.rpt, which was not read). Script errors found in what was read: 0. The verdict does not count them. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: the game's log was not read whole for script errors (the game moved on to another report, arma3_2000-01-02.rpt, which was not read). Script errors found in what was read: 0. The verdict does not count them. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -3410,7 +3410,7 @@ verdict: could_not_run
 reason: the preview did not start: the game acknowledged the request to start a preview, and the wait for the preview to start ended first; the game last reported eden, editor generation 1: context deadline exceeded
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 preview: nothing to end; the game is in the editor
-log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --file arma3_2000-01-01.rpt --from-byte 90
+log: script errors the game logged during the run: 1. The verdict does not count them, and an error in init.sqf, spawned code or an event handler shows only here. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
 verdict file: convoy.verdict.json
 ### VERDICT ###
 {
@@ -3671,6 +3671,105 @@ verdict file: convoy.verdict.json
     "script_errors": {
       "count": 0,
       "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a new report is named also when the old one ends in an unfinished script error
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      convoyLead distance getMarkerPos "bridge" < 50
+    true_within_sim_seconds: 2
+### SCENE ###
+convoyLead distance getMarkerPos "bridge" < 50 => true
+after preview_start log-unfinished-error
+at 0 new-report
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: ended; the game is back in the editor
+log: the game's log was not read whole for script errors (the game was still writing an entry at byte 90). Script errors found in what was read: 0. The verdict does not count them. Read: aarma log --errors --profile-dir '<ROOT>/profile' --file 'arma3_2000-01-01.rpt' --from-byte 90
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "a1b1d806e830da2b2776e7e8f18d0ba0faa1556f4f4bf96e539bad34b7c692cc"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 0.014,
+    "preview_end": 0.513
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 0.269,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 1,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "pass",
+      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.008,
+      "decided_at_wall_seconds": 0.008,
+      "evaluations": 1,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.008,
+      "log_end_byte": 9
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_file": "arma3_2000-01-02.rpt",
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": false,
+      "incomplete_reason": "the game was still writing an entry at byte 90",
       "entries": []
     }
   },
