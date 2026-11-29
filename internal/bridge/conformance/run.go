@@ -55,18 +55,19 @@ func (c WireCase) ScriptText() string {
 // RunWire runs one case and returns nil when the subject behaved as the
 // case says. An error wrapping ErrCannotEnter means the case did not run.
 func RunWire(ctx context.Context, subject Subject, c WireCase) error {
-	if err := runWireStep(ctx, subject, c); err != nil {
+	remembered := map[string]float64{}
+	if err := runWireStep(ctx, subject, c, remembered); err != nil {
 		return err
 	}
 	for i, step := range c.Then {
-		if err := runWireStep(ctx, subject, step); err != nil {
+		if err := runWireStep(ctx, subject, step, remembered); err != nil {
 			return fmt.Errorf("follow-up %d: %w", i+1, err)
 		}
 	}
 	return nil
 }
 
-func runWireStep(ctx context.Context, subject Subject, c WireCase) error {
+func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered map[string]float64) error {
 	mode := c.Mode
 	if mode == "" {
 		mode = protocol.Eden
@@ -175,7 +176,7 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase) error {
 		return nil
 	}
 	if c.Operation != "" {
-		return checkTyped(c, op, body, reply)
+		return checkTyped(c, op, body, reply, remembered)
 	}
 	result, err := protocol.Decode[protocol.ExecReply](reply)
 	if err != nil {
@@ -228,7 +229,7 @@ func clip(text []byte) string {
 // checkTyped checks the reply to a typed operation. The reply is decoded as
 // the client decodes it first, so a field the addon left out or added fails
 // the case whether or not the case names it.
-func checkTyped(c WireCase, op protocol.Operation, body, reply []byte) error {
+func checkTyped(c WireCase, op protocol.Operation, body, reply []byte, remembered map[string]float64) error {
 	decoded := reflect.New(op.Reply).Interface()
 	result, err := protocol.DecodeReplyInto(reply, decoded)
 	if err != nil {
@@ -273,14 +274,27 @@ func checkTyped(c WireCase, op protocol.Operation, body, reply []byte) error {
 		}
 	}
 	if delta := c.WantDelta; delta != nil {
+		from := delta.Before
 		before, _ := fieldAt(fields, delta.Before)
-		after, _ := fieldAt(fields, delta.After)
 		first, beforeOK := before.(float64)
+		if delta.BeforeRemembered != "" {
+			from = "the remembered " + delta.BeforeRemembered
+			first, beforeOK = remembered[delta.BeforeRemembered]
+		}
+		after, _ := fieldAt(fields, delta.After)
 		second, afterOK := after.(float64)
 		if !beforeOK || !afterOK || second-first != float64(delta.By) {
-			return fmt.Errorf("reply field %q did not increase by %d from %q: %s",
-				delta.After, delta.By, delta.Before, clip(reply))
+			return fmt.Errorf("reply field %q does not differ by %d from %s (%v): %s",
+				delta.After, delta.By, from, first, clip(reply))
 		}
+	}
+	for name, path := range c.Remember {
+		value, _ := fieldAt(fields, path)
+		number, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("reply field %q, to remember as %q, is not a number: %s", path, name, clip(reply))
+		}
+		remembered[name] = number
 	}
 	return nil
 }

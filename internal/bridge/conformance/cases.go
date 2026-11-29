@@ -39,6 +39,9 @@ type WireCase struct {
 	// WantGreater names two numeric reply fields; the first must exceed the second.
 	WantGreater []string    `json:"want_greater,omitempty"`
 	WantDelta   *FieldDelta `json:"want_delta,omitempty"`
+	// Remember keeps numeric reply fields, by a name of the case's choosing,
+	// for a later step's WantDelta.
+	Remember map[string]string `json:"remember,omitempty"`
 	// WantDiffer names two reply fields that must not be equal.
 	WantDiffer []string `json:"want_differ,omitempty"`
 	// OwnMission marks a case that may run only on a mission the run made
@@ -67,10 +70,13 @@ type WireCase struct {
 	WantErrorMessage string `json:"want_error_message,omitempty"`
 }
 
+// FieldDelta says a numeric reply field differs by exactly By from another
+// field of the same reply, or from a value an earlier step remembered.
 type FieldDelta struct {
-	Before string `json:"before"`
-	After  string `json:"after"`
-	By     int    `json:"by"`
+	Before           string `json:"before,omitempty"`
+	BeforeRemembered string `json:"before_remembered,omitempty"`
+	After            string `json:"after"`
+	By               int    `json:"by"`
 }
 
 type Probe struct {
@@ -99,6 +105,9 @@ func Cases() ([]Case, error) {
 			if err := validateWire(*c.Wire); err != nil {
 				return nil, fmt.Errorf("conformance case %q: %w", c.Name, err)
 			}
+			if err := validateRemembered(*c.Wire); err != nil {
+				return nil, fmt.Errorf("conformance case %q: %w", c.Name, err)
+			}
 			for _, step := range c.Wire.Then {
 				if !c.Wire.OwnMission || !step.OwnMission || len(step.Then) != 0 ||
 					step.Mode != "" || step.Enter != "" || step.FakeOnly != "" {
@@ -112,6 +121,26 @@ func Cases() ([]Case, error) {
 		names[c.Name] = true
 	}
 	return cases, nil
+}
+
+// validateRemembered checks that every delta has one starting point and
+// that a remembered one was set by an earlier step.
+func validateRemembered(c WireCase) error {
+	remembered := map[string]bool{}
+	for _, step := range append([]WireCase{c}, c.Then...) {
+		if delta := step.WantDelta; delta != nil {
+			if (delta.Before == "") == (delta.BeforeRemembered == "") {
+				return fmt.Errorf("want_delta needs exactly one of before and before_remembered")
+			}
+			if delta.BeforeRemembered != "" && !remembered[delta.BeforeRemembered] {
+				return fmt.Errorf("want_delta reads %q, which no earlier step remembers", delta.BeforeRemembered)
+			}
+		}
+		for name := range step.Remember {
+			remembered[name] = true
+		}
+	}
+	return nil
 }
 
 func (c WireCase) operation() (protocol.Operation, error) {

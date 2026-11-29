@@ -2190,5 +2190,234 @@
       "input": "Save a mission holding a two-unit group with one waypoint, start a preview, end it, and record every Eden event with its frame number.",
       "observed": "On the frame OnMissionPreviewEnd fired, and after it, OnEntityParentChanged fired once for the waypoint and OnEditableEntityAdded fired for the entities. No OnHistoryChange or attribute event fired. Starting the preview had raised one OnHistoryChange between OnBeforeMissionPreview and OnMissionPreview."
     }
+  },
+  {
+    "name": "a placement raises the change count by one",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "changes": "change_serial"
+      },
+      "then": [
+        {
+          "operation": "eden_place",
+          "fields": {
+            "kind": "object",
+            "class_name": "Land_HelipadEmpty_F",
+            "position_atl_m": [
+              4330,
+              4300,
+              0
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a deletion raises the change count by one",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "changes": "change_serial"
+      },
+      "then": [
+        {
+          "operation": "eden_delete",
+          "fields": {
+            "entity_id": 7
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "found_before": true,
+            "found_after": false
+          }
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 1
+          }
+        },
+        {
+          "script": "do3DENAction \"Undo\"; nil",
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "an undo raises the change count by one",
+    "wire": {
+      "operation": "eden_delete",
+      "fields": {
+        "entity_id": 7
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "found_before": true,
+        "found_after": false
+      },
+      "then": [
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "remember": {
+            "changes": "change_serial"
+          }
+        },
+        {
+          "script": "do3DENAction \"Undo\"; nil",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a new waypoint raises the change count by two",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "changes": "change_serial"
+      },
+      "then": [
+        {
+          "operation": "eden_add_waypoint",
+          "fields": {
+            "group_id": 0,
+            "class_name": "Move",
+            "position_atl_m": [
+              4340,
+              4300,
+              0
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a rejected write leaves the change count alone",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "changes": "change_serial"
+      },
+      "then": [
+        {
+          "operation": "eden_add_waypoint",
+          "fields": {
+            "group_id": 0,
+            "class_name": "aarma_nonexistent_waypoint",
+            "position_atl_m": [
+              4200,
+              4255,
+              2
+            ]
+          },
+          "want_outcome": "rejected",
+          "own_mission": true,
+          "want_message": "the class is unavailable for this Eden entity kind"
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 0
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "moving one unit to another group raises the change count by three",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "changes": "change_serial"
+      },
+      "then": [
+        {
+          "operation": "eden_group",
+          "fields": {
+            "group_id": 0,
+            "unit_ids": [
+              7
+            ]
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_fields": {
+            "source_groups.0.group_id": "6"
+          }
+        },
+        {
+          "operation": "eden_state",
+          "want_outcome": "completed",
+          "own_mission": true,
+          "want_delta": {
+            "before_remembered": "changes",
+            "after": "change_serial",
+            "by": 3
+          }
+        }
+      ]
+    }
   }
 ]
