@@ -88,11 +88,19 @@ func Unlink(link string) error {
 // WriteLocked reports whether another process holds the file open in a way
 // that refuses writers, as the game does with every mission file it read.
 func WriteLocked(path string) (bool, error) {
+	return shareLocked(path, windows.GENERIC_WRITE)
+}
+
+func PruneLocked(path string) (bool, error) {
+	return shareLocked(path, windows.GENERIC_WRITE|windows.DELETE)
+}
+
+func shareLocked(path string, access uint32) (bool, error) {
 	name, err := windows.UTF16PtrFromString(path)
 	if err != nil {
 		return false, err
 	}
-	handle, err := windows.CreateFile(name, windows.GENERIC_WRITE,
+	handle, err := windows.CreateFile(name, access,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE, nil, windows.OPEN_EXISTING, 0, 0)
 	if errors.Is(err, windows.ERROR_SHARING_VIOLATION) {
 		return true, nil
@@ -101,4 +109,21 @@ func WriteLocked(path string) (bool, error) {
 		return false, err
 	}
 	return false, windows.CloseHandle(handle)
+}
+
+func JunctionTarget(path string) (string, error) {
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return "", err
+	}
+	var data windows.Win32finddata
+	handle, err := windows.FindFirstFile(name, &data)
+	if err != nil {
+		return "", err
+	}
+	_ = windows.FindClose(handle)
+	if data.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT == 0 || data.Reserved0 != mountPointTag {
+		return "", nil
+	}
+	return os.Readlink(path)
 }

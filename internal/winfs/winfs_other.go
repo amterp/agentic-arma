@@ -24,3 +24,13 @@ func Unlink(link string) error {
 // WriteLocked is always false here: only Windows refuses a writer because
 // another process has the file open.
 func WriteLocked(string) (bool, error) { return false, nil }
+
+func PruneLocked(string) (bool, error) { return false, nil }
+
+func JunctionTarget(path string) (string, error) {
+	info, err := os.Lstat(path)
+	if err != nil || info.Mode()&os.ModeSymlink == 0 {
+		return "", err
+	}
+	return os.Readlink(path)
+}
