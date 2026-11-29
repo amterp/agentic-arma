@@ -20,7 +20,7 @@ commit_time=$(git show -s --format=%ct "$commit")
 version=$tag+$commit
 
 source ./scripts/build-toolchain
-export LC_ALL=C TZ=UTC GOENV=off GOTOOLCHAIN=local GOWORK=off GOAMD64=v1
+export LC_ALL=C TZ=UTC GOENV=off GOTOOLCHAIN=local GOWORK=off GOAMD64=v1 GOFIPS140=off
 export SOURCE_DATE_EPOCH="$commit_time"
 unset GOEXPERIMENT CGO_CFLAGS CGO_CPPFLAGS CGO_CXXFLAGS CGO_FFLAGS CGO_LDFLAGS
 unset TAR_OPTIONS GZIP
@@ -45,7 +45,7 @@ fi
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -p "$scratch/source" "$scratch/linux" "$scratch/windows/@aarma/addons" "$scratch/assets"
-git archive "$commit" | tar -x -C "$scratch/source"
+git -c core.autocrlf=false -c core.eol=lf archive "$commit" | tar -x -C "$scratch/source"
 cd "$scratch/source"
 
 export GOFLAGS="-mod=readonly -ldflags=-X=github.com/amterp/agentic-arma/internal/buildversion.Value=$version"
