@@ -140,11 +140,11 @@ not json
 ### TIMELINE ###
 {"index":1,"at_sim_s":1,"kind":"feedback","text":"first"}
 {"index":2,"at_sim_s":2,"kind":"feedback","text":"after three dropped lines"}
-{"index":3,"at_sim_s":4,"kind":"unknown:weather"}
+{"index":3,"at_sim_s":4,"kind":"unknown","unknown_kind":"weather"}
 ### ENDING ###
 {"state":"none","detail":"the lines stop at 0:04 with no close: the game was closed, the mission aborted, or it is still running"}
 ### PROBLEMS ###
-{"missing_lines":3,"dropped":3,"cut":"file_limit","incomplete_last_line":true,"bad_lines":[{"line":4,"reason":"the line is not a JSON object"},{"line":5,"reason":"a units row has 2 cells, not 8"},{"line":6,"reason":"a kill event has no sim_s"}],"unknown_kinds":["weather"]}
+{"missing_lines":3,"dropped":3,"cut":"file_limit","incomplete_last_line":true,"bad_lines":[{"line":4,"reason":"the line is not a JSON object"},{"line":5,"reason":"a units row has 2 cells, not 8"},{"line":6,"reason":"a kill event has no sim_s"}],"unknown_kind_lines":1}
 
 ### TITLE ###
 a recording of a newer format is refused by its version

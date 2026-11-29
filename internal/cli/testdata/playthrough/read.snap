@@ -1283,7 +1283,8 @@ events
       {
         "index": 3,
         "at_sim_s": 3,
-        "kind": "unknown:weather"
+        "kind": "unknown",
+        "unknown_kind": "weather"
       }
     ]
   },
@@ -1293,7 +1294,7 @@ events
   "kinds_in_recording": {
     "chat": 1,
     "feedback": 1,
-    "unknown:weather": 1
+    "unknown": 1
   },
   "incomplete": {
     "missing_lines": 3,
@@ -1304,9 +1305,7 @@ events
         "reason": "the line is not a JSON object"
       }
     ],
-    "unknown_kinds": [
-      "weather"
-    ]
+    "unknown_kind_lines": 1
   }
 }
 ### STORE ###

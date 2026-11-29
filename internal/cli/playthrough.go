@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -297,11 +298,22 @@ func (r *missionResolver) load(ctx context.Context) {
 	r.Inventory, r.err = r.store.Inventory(ctx)
 }
 
-// namesAnotherHost reports whether a folder name from a recording is a UNC
-// or device path. A mission's script can forge the name, and asking Windows
-// about such a path connects to the host it names, so none is ever opened.
-func namesAnotherHost(dir string) bool {
-	return len(dir) >= 2 && strings.ContainsRune(`\/`, rune(dir[0])) && strings.ContainsRune(`\/`, rune(dir[1]))
+// localFolder reports whether a folder name from a recording may be looked
+// up in the file system. A mission's script can forge the name, and asking
+// Windows about a UNC or device path, in any of its spellings (\\host,
+// \\?\UNC, \??\UNC, \??\GLOBALROOT), connects to the host it names and
+// offers it the user's credentials. So on Windows only the form the game
+// writes is opened: a drive letter, a colon and a path with no doubled
+// separator and no question mark.
+func localFolder(dir string, windows bool) bool {
+	if strings.Contains(dir, `\\`) || strings.Contains(dir, "//") || strings.Contains(dir, "?") {
+		return false
+	}
+	if !windows {
+		return strings.HasPrefix(dir, "/")
+	}
+	letter := len(dir) >= 3 && (dir[0]|0x20) >= 'a' && (dir[0]|0x20) <= 'z'
+	return letter && dir[1] == ':' && (dir[2] == '\\' || dir[2] == '/')
 }
 
 func folderName(dir string) string {
@@ -313,7 +325,7 @@ func (r *missionResolver) find(dir string) *workspace.Copy {
 	if dir == "" {
 		return nil
 	}
-	if !namesAnotherHost(dir) {
+	if localFolder(dir, runtime.GOOS == "windows") {
 		if recordedDir, err := os.Stat(dir); err == nil && recordedDir.IsDir() {
 			for i := range r.Copies {
 				if copyDir, err := os.Stat(r.Copies[i].MissionDir); err == nil && os.SameFile(recordedDir, copyDir) {
@@ -876,13 +888,16 @@ func (c playthroughCommand) runPrune(store playthrough.Store, now time.Time) (an
 		Detail    string `json:"detail,omitempty"`
 	}
 	result := struct {
-		Applied      bool              `json:"applied"`
-		OlderThan    string            `json:"older_than"`
-		Recordings   []pruned          `json:"recordings"`
-		RemovedBytes int64             `json:"removed_bytes"`
-		WouldRemove  int64             `json:"would_remove_bytes"`
-		KeptFeedback int               `json:"kept_with_feedback"`
-		Store        playthrough.Usage `json:"store_after"`
+		Applied      bool     `json:"applied"`
+		OlderThan    string   `json:"older_than"`
+		Recordings   []pruned `json:"recordings"`
+		RemovedBytes int64    `json:"removed_bytes"`
+		WouldRemove  int64    `json:"would_remove_bytes"`
+		KeptFeedback int      `json:"kept_with_feedback"`
+		// KeptUnreadable counts recordings in a format this aarma does not
+		// read, which it cannot search for feedback and never removes.
+		KeptUnreadable int               `json:"kept_unreadable_format"`
+		Store          playthrough.Usage `json:"store_after"`
 	}{Applied: *c.pruneApply, OlderThan: olderThan.String(), Recordings: []pruned{}}
 	code := 0
 	for _, entry := range entries {
@@ -890,9 +905,18 @@ func (c playthroughCommand) runPrune(store playthrough.Store, now time.Time) (an
 			continue
 		}
 		item := pruned{ID: entry.ID, StartedAt: entry.StartedAt.Format("2006-01-02T15:04:05Z"), SizeBytes: entry.SizeBytes}
-		// A file with no readable first line has no origin and no feedback
-		// to keep; it goes unless an origin was asked for.
-		if _, open, err := store.Header(entry.ID); err == nil {
+		// A file that is no recording has no origin and no feedback to
+		// keep; it goes unless an origin was asked for. A recording in a
+		// format this aarma cannot read may hold either, so it stays.
+		_, open, err := store.Header(entry.ID)
+		var newer *playthrough.UnsupportedFormatError
+		if errors.As(err, &newer) {
+			item.Result, item.Detail = "kept_unreadable_format", newer.Error()
+			result.KeptUnreadable++
+			result.Recordings = append(result.Recordings, item)
+			continue
+		}
+		if err == nil {
 			item.Origin = playthrough.Origin(open)
 		}
 		if *c.pruneOrigin != "" && item.Origin != *c.pruneOrigin {

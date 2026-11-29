@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"slices"
 )
 
 // maxRecordingBytes bounds how much of a file is read. The extension stops a
@@ -51,13 +50,16 @@ type Problems struct {
 	IncompleteLastLine bool      `json:"incomplete_last_line,omitempty"`
 	BadLines           []BadLine `json:"bad_lines,omitempty"`
 	BadLinesOmitted    int       `json:"bad_lines_omitted,omitempty"`
-	UnknownKinds       []string  `json:"unknown_kinds,omitempty"`
+	// UnknownKindLines counts lines whose kind this reader does not know.
+	// The kinds' names are the recording's own text and are shown only on
+	// the timeline, with the rest of what the game wrote.
+	UnknownKindLines int `json:"unknown_kind_lines,omitempty"`
 }
 
 // None reports whether the recording parsed without any problem.
 func (p Problems) None() bool {
 	return p.MissingLines == 0 && p.Dropped == 0 && p.Cut == "" && !p.IncompleteLastLine && !p.OverSizeLimit &&
-		len(p.BadLines) == 0 && p.BadLinesOmitted == 0 && len(p.UnknownKinds) == 0
+		len(p.BadLines) == 0 && p.BadLinesOmitted == 0 && p.UnknownKindLines == 0
 }
 
 // Recording is a parsed recording file.
@@ -130,7 +132,6 @@ func Read(r io.Reader) (*Recording, error) {
 	if missing := requiredMissing(open); missing != "" {
 		rec.bad(1, "the open event has no "+missing)
 	}
-	unknown := map[string]bool{}
 	last := int64(0)
 	for number := 2; ; number++ {
 		text, complete, err := readLine(reader)
@@ -164,7 +165,7 @@ func Read(r io.Reader) (*Recording, error) {
 		}
 		spec, known := Kinds[event.K]
 		if !known {
-			unknown[string(event.K)] = true
+			rec.Problems.UnknownKindLines++
 			rec.Records = append(rec.Records, Record{Line: line.Line, Event: event, UnknownKind: true})
 			continue
 		}
@@ -182,10 +183,6 @@ func Read(r io.Reader) (*Recording, error) {
 		}
 	}
 	rec.Problems.OverSizeLimit = limited.N <= 0
-	for kind := range unknown {
-		rec.Problems.UnknownKinds = append(rec.Problems.UnknownKinds, kind)
-	}
-	slices.Sort(rec.Problems.UnknownKinds)
 	return rec, nil
 }
 

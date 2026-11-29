@@ -45,5 +45,17 @@ func (d Dir) List() ([]recorder.File, error) {
 }
 
 func (d Dir) CreateNew(name string) (io.WriteCloser, error) {
-	return os.OpenFile(d.path+string(os.PathSeparator)+name, os.O_WRONLY|os.O_CREATE|os.O_EXCL|os.O_APPEND, 0o600)
+	file, err := os.OpenFile(d.path+string(os.PathSeparator)+name, os.O_WRONLY|os.O_CREATE|os.O_EXCL|os.O_APPEND, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	return appendOnly{file}, nil
 }
+
+// appendOnly is all of a recording file its writer can reach. The file
+// itself, handed out as an io.WriteCloser, would still truncate, seek and
+// read for a caller that asserted it to another interface.
+type appendOnly struct{ file io.WriteCloser }
+
+func (a appendOnly) Write(line []byte) (int, error) { return a.file.Write(line) }
+func (a appendOnly) Close() error                   { return a.file.Close() }

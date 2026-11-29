@@ -21,6 +21,11 @@ type Entity struct {
 	GroupID string
 }
 
+// UnknownKind is the kind of every timeline event whose recorded kind this
+// reader does not know. The recorded name is text the game chose, so it never
+// becomes a kind, a count's name or a filter.
+const UnknownKind = "unknown"
+
 // TimelineEvent is one thing that happened, recorded by a handler in the game
 // or derived here from two samples. A derived event says so and names the two
 // mission times it lies between; AtSimS is then the later one.
@@ -30,6 +35,9 @@ type TimelineEvent struct {
 	BetweenSimS *[2]float64 `json:"between_sim_s,omitempty"`
 	Kind        string      `json:"kind"`
 	Derived     bool        `json:"derived,omitempty"`
+	// UnknownKind is the kind's name as the recording wrote it, when this
+	// reader does not know it and Kind is UnknownKind.
+	UnknownKind string `json:"unknown_kind,omitempty"`
 
 	Unit       string `json:"unit,omitempty"`
 	Vehicle    string `json:"vehicle,omitempty"`
@@ -179,7 +187,7 @@ func (b *builder) add(record Record) {
 	}
 	out := TimelineEvent{AtSimS: simS, Kind: string(event.K), WallUnixMs: record.WallUnixMs}
 	if record.UnknownKind {
-		out.Kind = "unknown:" + string(event.K)
+		out.Kind, out.UnknownKind = UnknownKind, string(event.K)
 		b.emit(out)
 		return
 	}

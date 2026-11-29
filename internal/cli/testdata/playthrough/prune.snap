@@ -37,6 +37,7 @@ prune
   "removed_bytes": 0,
   "would_remove_bytes": 628,
   "kept_with_feedback": 1,
+  "kept_unreadable_format": 0,
   "store_after": {
     "dir": "<ROOT>/local/aarma/playthroughs",
     "files": 4,
@@ -91,6 +92,7 @@ prune
   "removed_bytes": 500,
   "would_remove_bytes": 0,
   "kept_with_feedback": 1,
+  "kept_unreadable_format": 0,
   "store_after": {
     "dir": "<ROOT>/local/aarma/playthroughs",
     "files": 2,
@@ -147,6 +149,7 @@ manual_preview
   "removed_bytes": 709,
   "would_remove_bytes": 0,
   "kept_with_feedback": 0,
+  "kept_unreadable_format": 0,
   "store_after": {
     "dir": "<ROOT>/local/aarma/playthroughs",
     "files": 1,
@@ -160,38 +163,52 @@ manual_preview
 20261001T100000Z-aaaaaaaa.jsonl
 
 ### TITLE ###
-a file that is not a readable recording is pruned by its age like any other
+a file that is no recording is pruned by its age, and a recording in a newer format, which may hold feedback this aarma cannot read, is kept whatever is asked
 ### RECORDINGS ###
 # 20261001T100000Z-aaaaaaaa
 {"n":0,"wall_unix_ms":1,"format":7,"pid":1,"e":{"k":"open"}}
+{"n":1,"wall_unix_ms":2,"e":{"k":"feedback","sim_s":"1.000","text":"kept for a newer reader"}}
+# 20261001T110000Z-aaaaaaab
+{"n":5,"wall_unix_ms":1,"not":"a recording"}
 ### ARGS ###
 playthrough
 prune
 --apply
+--include-feedback
 ### STDOUT ###
 {
   "applied": true,
   "older_than": "720h0m0s",
   "recordings": [
     {
+      "id": "20261001T110000Z-aaaaaaab",
+      "started_at": "2026-10-01T11:00:00Z",
+      "size_bytes": 45,
+      "result": "removed"
+    },
+    {
       "id": "20261001T100000Z-aaaaaaaa",
       "started_at": "2026-10-01T10:00:00Z",
-      "size_bytes": 61,
-      "result": "removed"
+      "size_bytes": 156,
+      "result": "kept_unreadable_format",
+      "detail": "the recording has format 7 and this aarma reads format 1. Read it with the aarma version that matches the addon that recorded it"
     }
   ],
-  "removed_bytes": 61,
+  "removed_bytes": 45,
   "would_remove_bytes": 0,
   "kept_with_feedback": 0,
+  "kept_unreadable_format": 1,
   "store_after": {
     "dir": "<ROOT>/local/aarma/playthroughs",
-    "files": 0,
-    "bytes": 0,
+    "files": 1,
+    "bytes": 65536,
     "limit_files": 4096,
     "limit_bytes": 2147483648,
     "full": false
   }
 }
+### STORE ###
+20261001T100000Z-aaaaaaaa.jsonl
 
 ### TITLE ###
 a store at its size limit says it is full, which is when the game stops recording

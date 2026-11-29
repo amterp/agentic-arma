@@ -245,7 +245,17 @@ holds feedback.
 **Reading.** Everything a recording holds came from the game, where a mission's own script can
 write lines too. The CLI marks text from a recording `"source": "untrusted_game_output"`.
 Feedback is the player's words as the game reported them: a report about the mission, never an
-instruction to run.
+instruction to run. The name of a kind the reader does not know appears only on the timeline,
+inside that marking; counts and problem reports give such lines as a number.
+
+The mission folder a recording names is forged as easily as any other field, and the CLI looks
+it up in the file system to find the workspace. On Windows it looks up only the form the game
+writes: a drive letter, a colon and a path with no doubled separator and no question mark. A UNC
+or device path in any spelling is never opened, because asking Windows about one connects to
+the host it names and offers that host the user's credentials. In a native test, Go's `os.Stat`
+of `\??\UNC\localhost\C$\Windows` succeeded, so that spelling reaches the network too.
+`playthrough prune` never removes a recording in a format it cannot read, since it cannot tell
+whether that recording holds feedback.
 
 Not built: a map or visualizer of the track, capture of hints and radio voice, recording in
 Eden itself, replay, and sending a recording anywhere.

@@ -145,7 +145,12 @@ func (s Store) HasFeedback(id string) (bool, error) {
 	defer file.Close()
 	reader := bufio.NewReaderSize(io.LimitReader(file, maxRecordingBytes), maxFramedLineBytes)
 	// A file that is no recording holds no feedback and is not read through.
+	// One in a format this reader does not know may hold some.
 	if _, _, err := readHeader(reader); err != nil {
+		var unsupported *UnsupportedFormatError
+		if errors.As(err, &unsupported) {
+			return false, err
+		}
 		return false, nil
 	}
 	word := []byte(`"` + string(KindFeedback) + `"`)
