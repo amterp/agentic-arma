@@ -3,13 +3,19 @@
   "alias": "the-first-save-after",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "backlog-hi",
   "comments": [
     {
       "id": "c_38HnlBJDV",
       "body": "Agent-approved: a defect or a docs gap in what the owner asked for, found by the scenario trial; no new interface.",
       "author": "Alexander Terp",
       "created_at_millis": 1795934120415
+    },
+    {
+      "id": "c_38IXO4l6w",
+      "body": "Docs landed: the guide and the scenario test docs say that save_changed_contents can be true once after units have run in a preview or the mission was reloaded, why, and that the verdict's revision is still the files its preview ran; a reviewed note records the measurement. The fix is still open: measure whether Eden adds atlOffset on load or only after simulation, then save once after launch or after a test's preview; dropping the lines from the digest is the fallback.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795935874323
     }
   ],
   "created_at_millis": 1795934096218,
@@ -17,12 +23,13 @@
   "description": "What remains of the moving-revision defect: once units have been simulated in a preview or reloaded, Eden writes atlOffset lines of well under a millimeter for them, so the first save afterward differs once and then stays stable. Say so in the guide where a test's save_changed_contents is explained; a fix that drops or settles those lines is a later question.",
   "effort": "s",
   "id": "a_38Hn89uGE",
-  "position": "Zr",
+  "position": "ap",
   "provenance": "agent-approved",
   "title": "The first save after units settle still changes the revision",
   "type": "bug",
-  "updated_at_millis": 1795934120415,
+  "updated_at_millis": 1795935874341,
   "history": [
-    {"field":"column","value":"in-progress","at":1795934096218}
+    {"field":"column","value":"in-progress","at":1795934096218},
+    {"field":"column","value":"backlog-hi","at":1795935874341}
   ]
 }

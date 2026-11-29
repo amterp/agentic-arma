@@ -3,13 +3,19 @@
   "alias": "false-until-ending",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38HnlA5RX",
       "body": "Agent-approved: a defect or a docs gap in what the owner asked for, found by the scenario trial; no new interface.",
       "author": "Alexander Terp",
       "created_at_millis": 1795934120401
+    },
+    {
+      "id": "c_38IXO15s5",
+      "body": "Fixed: an answer the runner cannot place before the ending is no longer a sample. false_until_ending passes on the samples known to be before the ending, names the seconds before the ending it did not observe, and lists set-aside answers in the record; one that read true opens the detail and gets its own printed line. An answer placed before the ending by a later read that found the mission running now fails if true, where it was unjudged. In game 2.22.154089 the second trial's win test passed ten times of ten on one revision. No run set aside a true answer, so that path is proven on the fake game only. Two Gemini reviews, four findings, fixed.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795935874292
     }
   ],
   "created_at_millis": 1795934096195,
@@ -17,12 +23,13 @@
   "description": "Seen in the second scenario trial: a win test passed twice and came back incomplete once on the same revision. The condition was '!alive supplyTruck || ...'; an answer taken as the mission ended read true because the mission's teardown removes the unit, and the runner cannot place that answer before or after the ending, so the assertion was unjudged. The guide's own example, '!alive hostage', has the same shape.",
   "effort": "s",
   "id": "a_38Hn87SNe",
-  "position": "Zq",
+  "position": "ZH",
   "provenance": "agent-approved",
   "title": "false_until_ending is judged by chance when the ending makes its condition true",
   "type": "bug",
-  "updated_at_millis": 1795934120401,
+  "updated_at_millis": 1795935874309,
   "history": [
-    {"field":"column","value":"in-progress","at":1795934096195}
+    {"field":"column","value":"in-progress","at":1795934096195},
+    {"field":"column","value":"review","at":1795935874309}
   ]
 }
