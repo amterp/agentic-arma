@@ -101,7 +101,7 @@ func TestBuildWritesAudioConversationAndManifest(t *testing.T) {
 		t.Errorf("the radio line has %d samples; the squelch should make it longer than %d", len(radio.PCM), len(dry.PCM))
 	}
 	conversation, _ := staging.ReadFile("dialogue/m01.bikb")
-	for _, want := range []string{"class order_move", `text = "Bravo 2, move to Kavala.";`, `speech[] = { "sound\dialogue\m01\order_move.wav" };`} {
+	for _, want := range []string{"class order_move", `text = "Bravo 2, move to Kavala.";`, `speech[] = { "\sound\dialogue\m01\order_move.wav" };`} {
 		if !strings.Contains(string(conversation), want) {
 			t.Errorf("the conversation file lacks %q:\n%s", want, conversation)
 		}

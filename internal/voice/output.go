@@ -27,9 +27,12 @@ func ManifestPath(topic string) string {
 }
 
 // SpeechReference is how a .bikb sentence names its sound file: the mission-
-// relative path with backslashes, the form the game resolves.
+// relative path with backslashes and a leading backslash. Without that
+// backslash the game looks the path up as a word of its radio protocol and
+// plays nothing (probe case "kbTell resolves a .bikb sound path only with a
+// leading backslash").
 func SpeechReference(missionPath string) string {
-	return strings.ReplaceAll(missionPath, "/", `\`)
+	return `\` + strings.ReplaceAll(missionPath, "/", `\`)
 }
 
 // Conversation writes the .bikb file kbTell reads: one sentence class per
