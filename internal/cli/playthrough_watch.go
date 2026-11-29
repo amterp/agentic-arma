@@ -145,6 +145,9 @@ func (f watchFlags) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 	w := &watch{f: f, deps: deps, store: store, stdout: stdout, stderr: stderr, options: options, id: *f.id,
 		beating: !*f.noHeartbeat && options.PrintsRequests(), beats: make(chan watchBeat, 1)}
 	started := deps.Clock.Now()
+	// A heartbeat still on its way when the watch ends is given up.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	// A recording named by its ID is read before the game hears anything,
 	// so reading a finished one never says that an agent is watching.
 	if w.id != "" {

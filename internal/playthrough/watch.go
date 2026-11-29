@@ -71,7 +71,12 @@ type Watcher struct {
 	// writes that sample only when a group changes, so a group that
 	// stands still is judged when the units are sampled.
 	groups [][]string
-	still  map[string]*stillGroup
+	// groupsAtS is the mission time of the groups sample held. A sample
+	// of many rows comes as several lines with one time.
+	groupsAtS float64
+	// sampledAtS is when each unit's position was last read.
+	sampledAtS map[string]float64
+	still      map[string]*stillGroup
 
 	lastKillS float64
 	quietTold bool
@@ -79,7 +84,7 @@ type Watcher struct {
 
 func NewWatcher(header Line, open Event, options WatchOptions) *Watcher {
 	return &Watcher{options: options, follower: NewFollower(header, open),
-		positions: map[string][3]float64{}, dead: map[string]bool{}, still: map[string]*stillGroup{}}
+		positions: map[string][3]float64{}, dead: map[string]bool{}, sampledAtS: map[string]float64{}, still: map[string]*stillGroup{}}
 }
 
 // Timeline is the recording as far as it has been followed.
@@ -170,24 +175,30 @@ func (w *Watcher) signals(event Event, simS float64) []TimelineEvent {
 	case KindPlayer:
 		if len(event.PosASL) == 3 && b.playerID != "" {
 			w.positions[b.playerID] = position(event.PosASL[0], event.PosASL[1], event.PosASL[2])
+			w.sampledAtS[b.playerID] = simS
 		}
 	case KindUnits:
 		for _, row := range event.Rows {
 			id := cell(row, KindUnits, "id")
 			w.positions[id] = position(cell(row, KindUnits, "x"), cell(row, KindUnits, "y"), cell(row, KindUnits, "z"))
 			w.dead[id] = cell(row, KindUnits, "alive") == "false"
+			w.sampledAtS[id] = simS
 		}
+		// By the time units are sampled again, every line of the last
+		// groups sample has come, so a group missing from it is gone.
+		listed := map[string]bool{}
+		for _, row := range w.groups {
+			listed[cell(row, KindGroups, "id")] = true
+		}
+		maps.DeleteFunc(w.still, func(id string, _ *stillGroup) bool { return !listed[id] })
 		out = w.stillGroups(simS)
 	case KindKill:
 		w.lastKillS, w.quietTold = simS, false
 	case KindGroups:
-		w.groups = event.Rows
-		gone := maps.Clone(w.still)
-		for _, row := range event.Rows {
-			delete(gone, cell(row, KindGroups, "id"))
-		}
-		for id := range gone {
-			delete(w.still, id)
+		if w.groups != nil && simS == w.groupsAtS {
+			w.groups = append(w.groups, event.Rows...)
+		} else {
+			w.groups, w.groupsAtS = slices.Clone(event.Rows), simS
 		}
 		out = w.stillGroups(simS)
 	}
@@ -214,6 +225,11 @@ func (w *Watcher) stillGroups(simS float64) []TimelineEvent {
 func (w *Watcher) stillGroup(row []string, simS float64) (TimelineEvent, bool) {
 	id, leaderID := cell(row, KindGroups, "id"), cell(row, KindGroups, "leader_id")
 	at, placed := w.positions[leaderID]
+	// A leader whose line of this sample has not come yet is judged when
+	// it has: its position here is five seconds old.
+	if placed && w.sampledAtS[leaderID] != simS {
+		return TimelineEvent{}, false
+	}
 	if !placed || w.dead[leaderID] || cell(row, KindGroups, "unit_count") == "0" {
 		delete(w.still, id)
 		return TimelineEvent{}, false

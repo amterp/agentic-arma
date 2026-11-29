@@ -194,7 +194,9 @@ func (g *Game) say(request protocol.SayRequest) protocol.SayReply {
 		said.UnitID = unit.ID
 	}
 	g.RecordEvent(said)
-	shown := request.Channel == protocol.SaySystem ||
+	// The player is shown the system and global channels whoever speaks,
+	// and the side, command and group channels of a unit on their side.
+	shown := request.Channel == protocol.SaySystem || request.Channel == protocol.SayGlobal ||
 		(unit != nil && unit.Side == "WEST" && request.Channel != protocol.SayDirect && request.Channel != protocol.SayVehicle)
 	if shown {
 		g.RecordEvent(format.Event{K: format.KindChat, SimS: simS(g.Mission.Seconds), Channel: format.ChatChannelOf[request.Channel],

@@ -225,29 +225,41 @@ func (t *Tail) Feed(data []byte) ([]Record, error) {
 	var records []Record
 	for len(data) > 0 {
 		end := bytes.IndexByte(data, '\n')
+		piece := data
+		if end >= 0 {
+			piece = data[:end]
+		}
+		// Read takes a line and its line break into a buffer of
+		// maxFramedLineBytes, so a line of that length is already too long.
+		if t.skipping || len(t.pending)+len(piece) >= maxFramedLineBytes {
+			t.pending, t.skipping = nil, true
+		} else {
+			t.pending = append(t.pending, piece...)
+		}
 		if end < 0 {
-			if t.pending = append(t.pending, data...); len(t.pending) > maxFramedLineBytes {
-				t.pending, t.skipping = nil, true
-			}
 			break
 		}
-		text := bytes.TrimRight(append(t.pending, data[:end]...), "\r")
-		data, t.pending = data[end+1:], nil
-		t.lines++
+		text, tooLong := bytes.TrimRight(t.pending, "\r"), t.skipping
+		data, t.pending, t.skipping = data[end+1:], nil, false
 		switch {
-		case t.lines == 1:
-			if t.skipping {
+		case t.lines == 0:
+			if tooLong {
 				return nil, ErrNotRecording
 			}
 			header, open, err := parseHeader(text)
 			if err != nil {
 				return nil, err
 			}
-			t.rec.Header, t.rec.Open, t.parser.rec = header, open, &t.rec
-		case t.skipping:
-			t.skipping = false
+			t.lines, t.rec.Header, t.rec.Open, t.parser.rec = 1, header, open, &t.rec
+			if missing := requiredMissing(open); missing != "" {
+				t.rec.bad(1, "the open event has no "+missing)
+			}
+			continue
+		case tooLong:
+			t.lines++
 			t.rec.bad(t.lines, "the line is not a JSON object")
 		default:
+			t.lines++
 			if record, ok := t.parser.parse(t.lines, text); ok {
 				records = append(records, record)
 			}

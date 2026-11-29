@@ -1002,6 +1002,22 @@
     }
   },
   {
+    "name": "say on the direct channel completes for a text that holds markup",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "direct",
+        "text": "a < b & c"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
     "name": "say names a unit the mission does not have",
     "wire": {
       "mode": "preview",
