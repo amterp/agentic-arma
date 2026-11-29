@@ -16,7 +16,9 @@
     "aarma wiki search spawn"
   ],
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "ebcbb4409dfc652912c5869818b1dde183721436ebdcac60999a753a113508fc"
   }
 }

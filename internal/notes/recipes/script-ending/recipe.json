@@ -8,7 +8,8 @@
   ],
   "silent_failures": [
     "An ending name with no `CfgDebriefing` class still ends the mission, with a debriefing that has none of your text.",
-    "Code after the ending call still runs until the mission closes. Do not start anything there."
+    "The ending call returns at once and the mission closes later: 13 seconds of mission time later in the test. Code after the call still runs, so do not start anything there.",
+    "Do not end the mission from the player's death. In a preview, the call returned and the mission never ended once the player was dead: see the note `player-death-holds-preview`."
   ],
   "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: `aarma status` reports `debriefing` once the mission has ended.",
   "not_observed": [
@@ -21,7 +22,9 @@
   ],
   "ends_mission": true,
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "34d7e600f491ccd164acec128c009b02216339f79e0bbc83533b286a1bb8901f"
   }
 }

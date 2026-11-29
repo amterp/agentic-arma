@@ -254,6 +254,13 @@ mission end from inside it, so such a test ends with one assertion that can neve
 The recipe passes when every other assertion passed and that one was cut short because the game
 went to the debriefing.
 
+Do not write a test that kills the player. Measured in game 2.22.154089, in a preview of the
+one-soldier mission with no respawn settings: after `player setDamage 1` the mission kept running
+with the player dead. `BIS_fnc_endMission` spawned from the player's `Killed` handler returned, and
+the mission had not ended 110 seconds later. `failMission` did not end it, and the game
+acknowledged `aarma preview end` without leaving the preview. Only stopping the game got out, so
+a recipe for the player's death was dropped. The note `player-death-holds-preview` records this.
+
 The script prints each passing recipe's file digest and the game version, which are what a
 recipe's `proof` records. It stops only the game its own launch started, also when it fails
 midway, and keeps every verdict and log excerpt in a folder beside the build.

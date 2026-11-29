@@ -18,7 +18,9 @@
     "aarma wiki search distance2D"
   ],
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "f512874d792e2f60d33b3135bc45838cfb06746c715028826d721f09713dd7e2"
   }
 }

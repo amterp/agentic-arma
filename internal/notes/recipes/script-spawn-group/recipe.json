@@ -8,7 +8,8 @@
   ],
   "silent_failures": [
     "A class name that does not exist creates no unit and raises no error here. Count the group's units afterward.",
-    "Units created on top of each other or inside an object can be thrown or killed. Give the placement radius some meters."
+    "Units created on top of each other or inside an object can be thrown or killed. Give the placement radius some meters.",
+    "A new group already has a waypoint at index 0, so the first one you add is index 1: `count waypoints` read 2 after one `addWaypoint`. Find yours by counting from the end."
   ],
   "check": "`count units <group>`, `side <group>` and `waypointPosition [<group>, <index>]`, from `aarma exec` or an assertion.",
   "look_up": [
@@ -18,7 +19,9 @@
     "aarma wiki search createGroup"
   ],
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "198b0a48e7f1a1287d5ccc4f48f68afd1b2a6785c1b508c1f28a22104c82a94e"
   }
 }

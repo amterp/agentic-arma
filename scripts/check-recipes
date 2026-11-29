@@ -169,7 +169,7 @@ for id in "${ordered[@]}"; do
         continue
     fi
     step ok "log: no script error during the preview"
-    step PROVEN "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
+    step passed "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
 done
 
 id=finish

@@ -10,14 +10,16 @@
   ],
   "check": "`player diarySubjectExists \"Diary\"` and `count (player allDiaryRecords \"Diary\")`, from `aarma exec` or an assertion. The call itself returns the record, which is null when nothing was added.",
   "not_observed": [
-    "The entries on the map screen, and the order they are listed in."
+    "The entries on the map screen and the order they are listed in. `allDiaryRecords` returned the newest entry first."
   ],
   "look_up": [
     "aarma wiki search createDiaryRecord",
     "aarma wiki search createDiarySubject"
   ],
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "ca8b83101b78780f5e575219900a6c89e4bbbfb87151a4f6654222613b2f9de8"
   }
 }

@@ -267,7 +267,6 @@ test that proves it.
 | `script-react` | Run code when a set of units is dead or the player reaches a place |
 | `script-spawn-group` | Create a group while the mission runs and send it somewhere |
 | `script-briefing` | Add briefing entries to the map screen |
-| `script-player-death` | End with a loss of your own when the player dies |
 | `script-description-ext` | Name the mission and its author, and set the loading-screen text |
 | `script-message` | Show the player a hint, system text or radio text |
 
@@ -288,6 +287,12 @@ Read `script-init` first. Put the recipe's code in your staging directory, chang
 text, install it with `sync`, and write a test for what it must do in your mission. A script
 error in `init.sqf`, in spawned code or in an event handler stops that code and shows only in the
 log, so read `aarma log --errors` after every preview.
+
+No recipe covers the player's death, and no test should cause it. In a preview, a mission whose
+player died kept running, an ending called from the player's `Killed` handler never ended it,
+and `preview end` could not end it either: the game had to be stopped (`aarma notes show
+player-death-holds-preview`). Whether the same holds outside a preview is not known. Decide a
+loss on something else the mission can see, such as a unit it must protect.
 
 No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
 cutscenes. For those, look up each function and command, and test what you write.

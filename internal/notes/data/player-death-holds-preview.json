@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "id": "player-death-holds-preview",
+  "claim": "After the player died in an Eden preview of a one-soldier mission with no respawn settings, the mission kept running with the player dead. BIS_fnc_endMission spawned from the player's Killed handler returned and the mission did not end in the 110 seconds watched. failMission did not end it either, and the game acknowledged a request to end the preview without leaving it within 30 seconds. The game had to be stopped.",
+  "game_version": "2.22.154089",
+  "checked_on": "2026-11-28",
+  "source": "docs/testing.md, Recipes, the paragraph on the player's death."
+}

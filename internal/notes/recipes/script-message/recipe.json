@@ -19,6 +19,6 @@
   ],
   "proof": {
     "status": "unproven",
-    "reason": "Its test can only show that the commands ran without a script error. Whether the text appeared is not observed."
+    "reason": "Its test passed in game 2.22.154089, which shows only that the commands ran without a script error. Whether any text appeared was not observed."
   }
 }

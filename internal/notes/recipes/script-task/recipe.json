@@ -20,7 +20,9 @@
     "aarma functions BIS_fnc_taskState"
   ],
   "proof": {
-    "status": "unproven",
-    "reason": "Its test has not run in the game yet."
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-28",
+    "files_sha256": "55d8159e87b0a2e9a70e8e39ff190295b0dcc93b675cf560f4a19480ab6067a1"
   }
 }
