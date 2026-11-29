@@ -338,9 +338,35 @@ One unit is the player: making another unit the player clears it on the first, a
 names both as `player_id_before` and `player_id_after`. In a preview, check with
 `player isEqualTo <name>` and `<name> in switchableUnits`.
 
+### Date, time and weather
+
+`mission` shows the date, the time of day and the weather the mission starts with. Flags set
+them, and the reply gives `asked`, `held` and `match` for each attribute written.
+
+```sh
+aarma mission
+aarma mission --date 2035-06-24 --time 05:30 --overcast 0.6 --fog 0.1 --rain 0.3 --workspace lap
+aarma mission --overcast-forecast 1 --rain-forecast 0.8 --workspace lap
+```
+
+Overcast, fog and rain run from 0 to 1. Each has a forecast the weather moves toward, over the
+`forecast_after_s` seconds `mission` shows. The engine holds the time in hours, so `--time 05:30`
+is reported as `5.5`. Fog is held as a value, a decay and a base height; `--fog` changes the value
+and writes the other two back as they were. Rain normally follows the cloud cover; `--rain` and
+`--rain-forecast` also set `IntelRainIsForced`, so the rain is the value given. Rain needs cloud
+to fall from, so give it an overcast above about 0.5.
+
+Any other mission attribute goes by name: `--attribute <name>` reads it and `--attribute <name>
+--value <json>` writes it, in section `Intel` unless `--section Scenario` is given. Wind,
+lightning and waves follow rain's pattern (`IntelWindIsForced`, `IntelWindStart`). The engine
+ignores a name it does not know and checks no value, so read an attribute before writing it and
+keep its shape. The multiplayer section and the editor's own preferences cannot be named.
+
+In a preview, check with `date`, `daytime`, `overcast`, `fog` and `rain`.
+
 The typed commands cover placement, attributes, triggers, connections, the player and playable
-roles, membership in existing groups, and waypoints. They do not yet crew a vehicle or set the
-mission's date and weather. For scripted behavior that starts at mission runtime, stage an SQF
+roles, the mission's date and weather, membership in existing groups, and waypoints. They do not
+yet crew a vehicle. For scripted behavior that starts at mission runtime, stage an SQF
 script and install it with `sync`.
 
 Prefer the typed commands for writes. If you need `exec`, check the game's mode and mission

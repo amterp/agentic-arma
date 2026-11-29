@@ -11,6 +11,8 @@ var (
 	EdenConnect       = operation[EdenConnectRequest, EdenConnectReply]("eden_connect", "eden_connect", "aarma_fnc_edenConnect", []Mode{Eden})
 	EdenConnections   = read[EdenConnectionsRequest, EdenConnectionsReply]("eden_connections", "aarma_fnc_edenConnections", []Mode{Eden})
 	EdenRoles         = operation[EdenRolesRequest, EdenRolesReply]("eden_roles", "eden_roles", "aarma_fnc_edenRoles", []Mode{Eden})
+	EdenMissionGet    = read[EdenMissionGetRequest, EdenMissionGetReply]("eden_mission_get", "aarma_fnc_edenMissionGet", []Mode{Eden})
+	EdenMissionSet    = operation[EdenMissionSetRequest, EdenMissionSetReply]("eden_mission_set", "eden_mission_set", "aarma_fnc_edenMissionSet", []Mode{Eden})
 )
 
 const (
@@ -232,4 +234,70 @@ type EdenRole struct {
 func (role *EdenRole) UnmarshalJSON(body []byte) error {
 	type row EdenRole
 	return decodeEdenRecord(body, (*row)(role))
+}
+
+// EdenMissionSections are the sections of mission attributes a request may
+// name. The editor has others: one holds multiplayer settings and one the
+// user's own editor preferences, and neither is the mission's to set here.
+var EdenMissionSections = []string{"Intel", "Scenario"}
+
+// ValidEdenMissionNames reports whether sections and attributes pair up as
+// one request's mission attributes.
+func ValidEdenMissionNames(sections, attributes []string) bool {
+	if len(sections) != len(attributes) || !ValidEdenAttributeNames(attributes) {
+		return false
+	}
+	return !slices.ContainsFunc(sections, func(section string) bool { return !slices.Contains(EdenMissionSections, section) })
+}
+
+// EdenMissionGetRequest reads mission attributes, each named by a section
+// and a name, pairwise.
+type EdenMissionGetRequest struct {
+	Action
+	Sections   []string `json:"sections"`
+	Attributes []string `json:"attributes"`
+}
+
+type EdenMissionGetReply struct {
+	Result
+	Held []EdenHeldMissionAttribute `json:"held_attributes"`
+}
+
+type EdenHeldMissionAttribute struct {
+	Section   string `json:"section"`
+	Attribute string `json:"attribute"`
+	Held      Value  `json:"held"`
+}
+
+func (held *EdenHeldMissionAttribute) UnmarshalJSON(body []byte) error {
+	type row EdenHeldMissionAttribute
+	return decodeEdenRecord(body, (*row)(held))
+}
+
+// EdenMissionSetRequest writes mission attributes as one step in the
+// editor's history and reads each back. The engine's write command returns
+// nothing and ignores a name it does not know, so the reply has no
+// accepted flag: what is held is the only answer.
+type EdenMissionSetRequest struct {
+	Action
+	Sections   []string          `json:"sections"`
+	Attributes []string          `json:"attributes"`
+	Values     []json.RawMessage `json:"values"`
+}
+
+type EdenMissionSetReply struct {
+	Result
+	Writes []EdenMissionAttributeSet `json:"writes"`
+}
+
+type EdenMissionAttributeSet struct {
+	Section   string `json:"section"`
+	Attribute string `json:"attribute"`
+	Received  Value  `json:"received"`
+	Held      Value  `json:"held"`
+}
+
+func (set *EdenMissionAttributeSet) UnmarshalJSON(body []byte) error {
+	type row EdenMissionAttributeSet
+	return decodeEdenRecord(body, (*row)(set))
 }

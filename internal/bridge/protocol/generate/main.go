@@ -51,6 +51,8 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ATTRIBUTE_NAME %d\n", protocol.MaxEdenAttributeName)
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_CONNECTIONS %d\n", protocol.MaxEdenConnections)
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ROLES %d\n", protocol.MaxEdenRoles)
+	missionSections, _ := json.Marshal(protocol.EdenMissionSections)
+	fmt.Fprintf(&out, "#define AARMA_EDEN_MISSION_SECTIONS %s\n", missionSections)
 	var connections []string
 	for _, rule := range protocol.EdenConnectionRules {
 		from, _ := json.Marshal(rule.FromKinds)
@@ -92,7 +94,8 @@ func render() []byte {
 		reflect.TypeFor[protocol.GameMod](), reflect.TypeFor[protocol.ConfigRow](), reflect.TypeFor[protocol.FunctionRow](),
 		reflect.TypeFor[protocol.EdenHeldAttribute](), reflect.TypeFor[protocol.EdenAttributeSet](),
 		reflect.TypeFor[protocol.EdenConnectedEnd](), reflect.TypeFor[protocol.EdenConnectionRow](),
-		reflect.TypeFor[protocol.EdenRole]()} {
+		reflect.TypeFor[protocol.EdenRole](), reflect.TypeFor[protocol.EdenHeldMissionAttribute](),
+		reflect.TypeFor[protocol.EdenMissionAttributeSet]()} {
 		fields = append(fields, protocol.FieldNames(record)...)
 	}
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))

@@ -58,6 +58,51 @@ func (e *Editor) roles(named []int) ([]protocol.EdenRole, bool) {
 	return roles, more
 }
 
+// missionAttributes are the mission attributes the fake knows, keyed by
+// section and name. The engine has many more; these are the ones the typed
+// commands write. Their values here are invented.
+func (e *Editor) missionAttributes() map[string]protocol.Value {
+	if e.mission == nil {
+		array := func(numbers ...float32) protocol.Value {
+			items := make([]protocol.Value, len(numbers))
+			for i, number := range numbers {
+				items[i] = protocol.Number(number)
+			}
+			return protocol.Value{Kind: "a", Items: items}
+		}
+		e.mission = map[string]protocol.Value{}
+		for name, value := range map[string]protocol.Value{
+			eden.IntelDate: array(2035, 6, 24), eden.IntelTimeH: protocol.Number(12), eden.IntelForecastAfterS: protocol.Number(1800),
+			eden.IntelOvercast: protocol.Number(0.25), eden.IntelOvercastForecast: protocol.Number(0.25),
+			eden.IntelFog: array(0, 0, 0), eden.IntelFogForecast: array(0, 0, 0),
+			eden.IntelRainForced: {Kind: "b"}, eden.IntelRain: protocol.Number(0), eden.IntelRainForecast: protocol.Number(0),
+		} {
+			e.mission[eden.Intel+"/"+name] = value
+		}
+	}
+	return e.mission
+}
+
+// MissionAttribute is what the fake's mission holds under a section and a
+// name, and whether it knows the name.
+func (e *Editor) MissionAttribute(section, name string) (protocol.Value, bool) {
+	for key, held := range e.missionAttributes() {
+		if strings.EqualFold(key, section+"/"+name) {
+			return held, true
+		}
+	}
+	return protocol.Value{}, false
+}
+
+// The engine takes a mission attribute's name in any letter case.
+func (e *Editor) setMissionAttribute(section, name string, value protocol.Value) {
+	for key := range e.missionAttributes() {
+		if strings.EqualFold(key, section+"/"+name) {
+			e.mission[key] = value
+		}
+	}
+}
+
 // edenLink is one connection, under the engine's class name.
 type edenLink struct {
 	class    string
@@ -133,12 +178,14 @@ type Scene struct {
 	entities map[int]map[string]protocol.Value
 	edges    map[int]edenEntity
 	links    []edenLink
+	mission  map[string]protocol.Value
 	nextID   int
 }
 
 // Scene copies what the editor holds, for a test's stand-in mission file.
 func (e *Editor) Scene() Scene {
-	scene := Scene{entities: make(map[int]map[string]protocol.Value), edges: maps.Clone(e.edges), links: slices.Clone(e.links), nextID: e.nextID}
+	scene := Scene{entities: make(map[int]map[string]protocol.Value), edges: maps.Clone(e.edges), links: slices.Clone(e.links),
+		mission: maps.Clone(e.missionAttributes()), nextID: e.nextID}
 	for id, attributes := range e.Entities {
 		scene.entities[id] = maps.Clone(attributes)
 	}
@@ -148,8 +195,9 @@ func (e *Editor) Scene() Scene {
 // SetScene replaces what the editor holds, as loading a mission file does.
 func (e *Editor) SetScene(scene Scene) {
 	// Copied again, so that one saved scene can be loaded more than once.
-	loaded := (&Editor{Entities: scene.entities, edges: scene.edges, links: scene.links, nextID: scene.nextID}).Scene()
+	loaded := (&Editor{Entities: scene.entities, edges: scene.edges, links: scene.links, mission: scene.mission, nextID: scene.nextID}).Scene()
 	e.Entities, e.edges, e.links, e.nextID, e.undoDelete = loaded.entities, loaded.edges, loaded.links, loaded.nextID, nil
+	e.mission = loaded.mission
 }
 
 // Rows lists every entity in Eden ID order.
@@ -406,6 +454,48 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 		}
 		answer.RolesAfter, answer.More = e.roles(named)
 		answer.More = answer.More || moreBefore
+		reply(answer)
+	case protocol.EdenMissionGet.Name:
+		var request protocol.EdenMissionGetRequest
+		if !valid(json.Unmarshal(body, &request) == nil, protocol.ValidEdenMissionNames(request.Sections, request.Attributes)) {
+			return
+		}
+		answer := protocol.EdenMissionGetReply{Result: result, Held: []protocol.EdenHeldMissionAttribute{}}
+		for i, name := range request.Attributes {
+			held, known := e.MissionAttribute(request.Sections[i], name)
+			if !known {
+				held = protocol.Value{Kind: "nil"}
+			}
+			answer.Held = append(answer.Held, protocol.EdenHeldMissionAttribute{Section: request.Sections[i], Attribute: name, Held: held})
+		}
+		reply(answer)
+	case protocol.EdenMissionSet.Name:
+		var request protocol.EdenMissionSetRequest
+		decodeErr := json.Unmarshal(body, &request)
+		values := make([]protocol.Value, 0, len(request.Values))
+		for _, raw := range request.Values {
+			if value, err := protocol.Received(raw); err == nil && value.Kind != "nil" {
+				values = append(values, value)
+			}
+		}
+		if !valid(decodeErr == nil, protocol.ValidEdenMissionNames(request.Sections, request.Attributes),
+			len(values) == len(request.Attributes), len(request.Values) == len(values)) {
+			return
+		}
+		// The engine ignores a name it does not know, and counts it as a
+		// change all the same.
+		for i, name := range request.Attributes {
+			e.setMissionAttribute(request.Sections[i], name, values[i])
+		}
+		answer := protocol.EdenMissionSetReply{Result: result, Writes: []protocol.EdenMissionAttributeSet{}}
+		for i, name := range request.Attributes {
+			held, known := e.MissionAttribute(request.Sections[i], name)
+			if !known {
+				held = protocol.Value{Kind: "nil"}
+			}
+			answer.Writes = append(answer.Writes, protocol.EdenMissionAttributeSet{Section: request.Sections[i], Attribute: name, Received: values[i], Held: held})
+		}
+		e.changeSerial += len(values) + 1
 		reply(answer)
 	case protocol.EdenConnections.Name:
 		request := protocol.EdenConnectionsRequest{EntityID: -1}

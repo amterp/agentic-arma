@@ -348,6 +348,16 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case strings.Contains(script, "aarma_go = true"):
 		h.released = true
 		return value("BOOL", "true")
+	case strings.Contains(script, "overcast"):
+		mode, _ := h.bridge.State()
+		holds := func(attribute string, want any) bool {
+			held, _ := h.bridge.Eden.MissionAttribute(eden.Intel, attribute)
+			return fmt.Sprint(held.Display()) == fmt.Sprint(want)
+		}
+		fog, _ := h.bridge.Eden.MissionAttribute(eden.Intel, eden.IntelFog)
+		return value("BOOL", strconv.FormatBool(mode == protocol.Preview && holds(eden.IntelDate, []int{2031, 3, 9}) && holds(eden.IntelTimeH, 5.5) &&
+			holds(eden.IntelOvercast, 0.75) && len(fog.Items) == 3 && fmt.Sprint(fog.Items[0].Display()) == "0.25" &&
+			holds(eden.IntelRainForced, true) && holds(eden.IntelRain, 0.5)))
 	case strings.Contains(script, "switchableUnits"):
 		mode, _ := h.bridge.State()
 		holds := func(unitName, attribute string) bool {

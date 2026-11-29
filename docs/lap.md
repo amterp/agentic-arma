@@ -124,11 +124,12 @@ seconds.
 ## Repeating it
 
 `aarma game-suite` runs the lap twice on a workspace it makes from the fixture, then restores the
-first lap's checkpoint and checks that Eden holds the first lap's placed unit and nothing where
-the second lap placed its own. It then runs the scenario steps: on units it places itself it
-builds a route whose first waypoint waits for a trigger and a trigger owned by a unit standing
-outside it, saves, reloads the mission, and in one more preview requires that the unit waits and
-the owned trigger stays quiet for five seconds, then that both respond once `exec` releases
-them. The same preview checks that the player is the unit the steps named, that a unit they made
-playable can be switched to and another cannot, and that an init they set ran. It records each step's result and time under `lap` in its verdict file. A failed step
-fails the verdict. The times are recorded and never judged.
+first lap's checkpoint and checks that Eden holds the first lap's placed unit and nothing where the
+second lap placed its own. It then runs the scenario steps: on units it places itself it builds a
+route whose first waypoint waits for a trigger and a trigger owned by a unit standing outside it,
+saves, reloads the mission, and in one more preview requires that the unit waits and the owned
+trigger stays quiet for five seconds, then that both respond once `exec` releases them. The same
+preview checks that the player is the unit the steps named, that a unit they made playable can be
+switched to and another cannot, and that an init they set ran. It checks that the date, time of day,
+overcast, fog and rain are the ones the steps set. It records each step's result and time under
+`lap` in its verdict file. A failed step fails the verdict. The times are recorded and never judged.

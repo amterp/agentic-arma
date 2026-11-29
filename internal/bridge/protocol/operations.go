@@ -16,7 +16,8 @@ import (
 var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribute, Screenshot,
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
 	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
-	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles}
+	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles,
+	EdenMissionGet, EdenMissionSet}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})

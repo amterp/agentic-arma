@@ -5488,5 +5488,660 @@
       "want_message": "operation is not available in this game state",
       "own_mission": true
     }
+  },
+  {
+    "name": "mission attributes written in one request read back as written, and again from a read",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel"
+        ],
+        "attributes": [
+          "IntelDate",
+          "IntelTime",
+          "IntelWeatherStart",
+          "IntelFogStart",
+          "IntelRainIsForced",
+          "IntelRainStart"
+        ],
+        "values": [
+          [
+            2031,
+            3,
+            9
+          ],
+          5.5,
+          0.75,
+          [
+            0.25,
+            0.5,
+            10
+          ],
+          true,
+          0.5
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "writes": [
+          {
+            "section": "Intel",
+            "attribute": "IntelDate",
+            "received": [
+              "a",
+              [
+                [
+                  "n",
+                  "2031.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "3.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "9.00000000000000000000"
+                ]
+              ]
+            ],
+            "held": [
+              "a",
+              [
+                [
+                  "n",
+                  "2031.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "3.00000000000000000000"
+                ],
+                [
+                  "n",
+                  "9.00000000000000000000"
+                ]
+              ]
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelTime",
+            "received": [
+              "n",
+              "5.50000000000000000000"
+            ],
+            "held": [
+              "n",
+              "5.50000000000000000000"
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelWeatherStart",
+            "received": [
+              "n",
+              "0.75000000000000000000"
+            ],
+            "held": [
+              "n",
+              "0.75000000000000000000"
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelFogStart",
+            "received": [
+              "a",
+              [
+                [
+                  "n",
+                  "0.25000000000000000000"
+                ],
+                [
+                  "n",
+                  "0.50000000000000000000"
+                ],
+                [
+                  "n",
+                  "10.00000000000000000000"
+                ]
+              ]
+            ],
+            "held": [
+              "a",
+              [
+                [
+                  "n",
+                  "0.25000000000000000000"
+                ],
+                [
+                  "n",
+                  "0.50000000000000000000"
+                ],
+                [
+                  "n",
+                  "10.00000000000000000000"
+                ]
+              ]
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelRainIsForced",
+            "received": [
+              "b",
+              true
+            ],
+            "held": [
+              "b",
+              true
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelRainStart",
+            "received": [
+              "n",
+              "0.50000000000000000000"
+            ],
+            "held": [
+              "n",
+              "0.50000000000000000000"
+            ]
+          }
+        ]
+      },
+      "then": [
+        {
+          "operation": "eden_mission_get",
+          "fields": {
+            "sections": [
+              "Intel",
+              "Intel",
+              "Intel",
+              "Intel",
+              "Intel",
+              "Intel"
+            ],
+            "attributes": [
+              "IntelDate",
+              "IntelTime",
+              "IntelWeatherStart",
+              "IntelFogStart",
+              "IntelRainIsForced",
+              "IntelRainStart"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "held_attributes": [
+              {
+                "section": "Intel",
+                "attribute": "IntelDate",
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "2031.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "3.00000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "9.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "section": "Intel",
+                "attribute": "IntelTime",
+                "held": [
+                  "n",
+                  "5.50000000000000000000"
+                ]
+              },
+              {
+                "section": "Intel",
+                "attribute": "IntelWeatherStart",
+                "held": [
+                  "n",
+                  "0.75000000000000000000"
+                ]
+              },
+              {
+                "section": "Intel",
+                "attribute": "IntelFogStart",
+                "held": [
+                  "a",
+                  [
+                    [
+                      "n",
+                      "0.25000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "0.50000000000000000000"
+                    ],
+                    [
+                      "n",
+                      "10.00000000000000000000"
+                    ]
+                  ]
+                ]
+              },
+              {
+                "section": "Intel",
+                "attribute": "IntelRainIsForced",
+                "held": [
+                  "b",
+                  true
+                ]
+              },
+              {
+                "section": "Intel",
+                "attribute": "IntelRainStart",
+                "held": [
+                  "n",
+                  "0.50000000000000000000"
+                ]
+              }
+            ]
+          },
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a mission attribute is read under its name in any letter case",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ],
+        "values": [
+          9.5
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "writes": [
+          {
+            "section": "Intel",
+            "attribute": "IntelTime",
+            "received": [
+              "n",
+              "9.50000000000000000000"
+            ],
+            "held": [
+              "n",
+              "9.50000000000000000000"
+            ]
+          }
+        ]
+      },
+      "then": [
+        {
+          "operation": "eden_mission_get",
+          "own_mission": true,
+          "fields": {
+            "sections": [
+              "Intel"
+            ],
+            "attributes": [
+              "inteltime"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "held_attributes": [
+              {
+                "section": "Intel",
+                "attribute": "inteltime",
+                "held": [
+                  "n",
+                  "9.50000000000000000000"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "a mission attribute the engine does not know is ignored and reads back as nothing",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel",
+          "Intel"
+        ],
+        "attributes": [
+          "nosuchattribute",
+          "IntelTime"
+        ],
+        "values": [
+          1,
+          7.25
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "want_fields": {
+        "writes": [
+          {
+            "section": "Intel",
+            "attribute": "nosuchattribute",
+            "received": [
+              "n",
+              "1.00000000000000000000"
+            ],
+            "held": [
+              "nil"
+            ]
+          },
+          {
+            "section": "Intel",
+            "attribute": "IntelTime",
+            "received": [
+              "n",
+              "7.25000000000000000000"
+            ],
+            "held": [
+              "n",
+              "7.25000000000000000000"
+            ]
+          }
+        ]
+      },
+      "then": [
+        {
+          "operation": "eden_mission_get",
+          "fields": {
+            "sections": [
+              "Scenario"
+            ],
+            "attributes": [
+              "nosuchattribute"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "held_attributes": [
+              {
+                "section": "Scenario",
+                "attribute": "nosuchattribute",
+                "held": [
+                  "nil"
+                ]
+              }
+            ]
+          },
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "eden_mission_set naming the multiplayer section is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Multiplayer"
+        ],
+        "attributes": [
+          "respawn"
+        ],
+        "values": [
+          1
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set naming the editor's preferences is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Preferences"
+        ],
+        "attributes": [
+          "anything"
+        ],
+        "values": [
+          1
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set with more sections than names is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel",
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ],
+        "values": [
+          1
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set with fewer values than names is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel",
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime",
+          "IntelDate"
+        ],
+        "values": [
+          1
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set with a null value is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ],
+        "values": [
+          null
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set with no names is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {
+        "sections": [],
+        "attributes": [],
+        "values": []
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_set without its lists is rejected",
+    "wire": {
+      "operation": "eden_mission_set",
+      "fields": {},
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_get naming the multiplayer section is rejected",
+    "wire": {
+      "operation": "eden_mission_get",
+      "fields": {
+        "sections": [
+          "Multiplayer"
+        ],
+        "attributes": [
+          "respawn"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "eden_mission_get with a section that is not text is rejected",
+    "wire": {
+      "operation": "eden_mission_get",
+      "fields": {
+        "sections": [
+          1
+        ],
+        "attributes": [
+          "IntelTime"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "eden_mission_get with seventeen names is rejected",
+    "wire": {
+      "operation": "eden_mission_get",
+      "fields": {
+        "sections": [
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel",
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime",
+          "IntelTime"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "eden_mission_set is rejected in a preview",
+    "wire": {
+      "operation": "eden_mission_set",
+      "mode": "preview",
+      "fields": {
+        "sections": [
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ],
+        "values": [
+          5
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_mission_get is rejected in a preview",
+    "wire": {
+      "operation": "eden_mission_get",
+      "mode": "preview",
+      "fields": {
+        "sections": [
+          "Intel"
+        ],
+        "attributes": [
+          "IntelTime"
+        ]
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
   }
 ]

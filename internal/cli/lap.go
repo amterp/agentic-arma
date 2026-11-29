@@ -371,14 +371,15 @@ const (
 	ownerStartM  = "[4275,4000,0]"
 )
 
-var scenarioStepNames = []string{"route", "owner", "roles", "save", "sync", "connections_reloaded", "roles_reloaded", "preview_start",
-	"roles_held", "held", "released", "preview_end"}
+var scenarioStepNames = []string{"route", "owner", "roles", "settings", "save", "sync", "connections_reloaded", "roles_reloaded",
+	"settings_reloaded", "preview_start", "roles_held", "settings_held", "held", "released", "preview_end"}
 
 // scenario proves in one preview that what the scenario commands set up
 // works, beyond reading back: a waypoint waits for the trigger it is tied
 // to, an owned trigger fires for its owner and not for another unit of the
 // owner's side, the player is the unit named, a playable unit can be
-// switched to, and an init runs.
+// switched to, an init runs, and the mission starts on the date, at the
+// time and in the weather set.
 func (l *lap) scenario() {
 	const lapName = "scenario"
 	var waitingTriggerID, ownedTriggerID, bystanderID, ownerID string
@@ -426,6 +427,9 @@ func (l *lap) scenario() {
 		` && { !isNil "aarma_go_fired" } && { !isNil "aarma_owner_fired" }`
 	const rolesHeld = `player isEqualTo aarma_bystander && { aarma_owner in switchableUnits } && { !(aarma_walker in switchableUnits) }` +
 		` && { (missionNamespace getVariable ["aarma_init_ran", objNull]) isEqualTo aarma_bystander }`
+	// Rain needs cloud cover to fall from, so the overcast is high.
+	const settingsHeld = `(date select [0, 3]) isEqualTo [2031,3,9] && { abs (daytime - 5.5) < 0.1 } && { abs (overcast - 0.75) < 0.05 }` +
+		` && { abs (fog - 0.25) < 0.05 } && { abs (rain - 0.5) < 0.1 }`
 	steps := map[string]func() (string, error){
 		// The first waypoint is where the unit stands, so nothing but the
 		// trigger keeps the unit from going on to the second.
@@ -490,6 +494,34 @@ func (l *lap) scenario() {
 				return "", fmt.Errorf("after the reload Eden holds player %v and playable %v, want %s and [%s]", shown["player_id"], playable, bystanderID, ownerID)
 			}
 			return "", nil
+		},
+		"settings": func() (string, error) {
+			return "", matched("mission", "--date", "2031-03-09", "--time", "05:30", "--overcast", "0.75", "--fog", "0.25", "--rain", "0.5")
+		},
+		"settings_reloaded": func() (string, error) {
+			shown, err := l.bridge("mission")
+			if err != nil {
+				return "", err
+			}
+			held := map[string]string{}
+			settings, _ := shown["settings"].([]any)
+			for _, row := range settings {
+				setting, _ := row.(map[string]any)
+				held[fmt.Sprint(setting["setting"])] = fmt.Sprint(setting["held"])
+			}
+			for setting, want := range map[string]string{"date": "[2031 3 9]", "time_h": "5.5", "overcast": "0.75", "rain_forced": "true", "rain": "0.5"} {
+				if held[setting] != want {
+					return "", fmt.Errorf("after the reload the mission holds %s for %s, want %s", held[setting], setting, want)
+				}
+			}
+			return "", nil
+		},
+		"settings_held": func() (string, error) {
+			waited, err := l.bridge("wait", settingsHeld, "--timeout", "20s")
+			if err == nil {
+				err = expect(waited, "outcome", "held")
+			}
+			return settingsHeld, err
 		},
 		"roles_held": func() (string, error) {
 			waited, err := l.bridge("wait", rolesHeld, "--timeout", "20s")

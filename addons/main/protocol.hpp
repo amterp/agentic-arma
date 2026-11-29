@@ -10,6 +10,7 @@
 #define AARMA_MAX_EDEN_ATTRIBUTE_NAME 64
 #define AARMA_MAX_EDEN_CONNECTIONS 64
 #define AARMA_MAX_EDEN_ROLES 64
+#define AARMA_EDEN_MISSION_SECTIONS ["Intel","Scenario"]
 #define AARMA_EDEN_CONNECTIONS [["sync","Sync",["object","logic","trigger","waypoint"],["object","logic","trigger","waypoint"],16],["trigger_owner","TriggerOwner",["object","group"],["trigger"],1],["waypoint_activation","WaypointActivation",["waypoint"],["trigger"],16]]
 #define AARMA_MAX_CONFIG_ARRAY 16
 #define AARMA_MAX_CONFIG_BUDGET_MS 20
@@ -54,8 +55,10 @@
 #define AARMA_OP_EDEN_CONNECT "eden_connect"
 #define AARMA_OP_EDEN_CONNECTIONS "eden_connections"
 #define AARMA_OP_EDEN_ROLES "eden_roles"
-#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles"]
-#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]],["function_heads",["aarma_fnc_functionHeads",["eden","preview","single_player","debriefing"]]],["preview_origin",["aarma_fnc_previewOrigin",["preview","debriefing"]]],["eden_attributes",["aarma_fnc_edenAttributes",["eden"]]],["eden_set_attributes",["aarma_fnc_edenSetAttributes",["eden"]]],["eden_connect",["aarma_fnc_edenConnect",["eden"]]],["eden_connections",["aarma_fnc_edenConnections",["eden"]]],["eden_roles",["aarma_fnc_edenRoles",["eden"]]]]
+#define AARMA_OP_EDEN_MISSION_GET "eden_mission_get"
+#define AARMA_OP_EDEN_MISSION_SET "eden_mission_set"
+#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set"]
+#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]],["function_heads",["aarma_fnc_functionHeads",["eden","preview","single_player","debriefing"]]],["preview_origin",["aarma_fnc_previewOrigin",["preview","debriefing"]]],["eden_attributes",["aarma_fnc_edenAttributes",["eden"]]],["eden_set_attributes",["aarma_fnc_edenSetAttributes",["eden"]]],["eden_connect",["aarma_fnc_edenConnect",["eden"]]],["eden_connections",["aarma_fnc_edenConnections",["eden"]]],["eden_roles",["aarma_fnc_edenRoles",["eden"]]],["eden_mission_get",["aarma_fnc_edenMissionGet",["eden"]]],["eden_mission_set",["aarma_fnc_edenMissionSet",["eden"]]]]
 #define AARMA_FIELD_ACCEPTED "accepted"
 #define AARMA_FIELD_AFTER_ID "after_id"
 #define AARMA_FIELD_AFTER_INDEX "after_index"
@@ -150,6 +153,8 @@
 #define AARMA_FIELD_SCENARIO "scenario"
 #define AARMA_FIELD_SCRIPT "script"
 #define AARMA_FIELD_SCRIPT_ERRORS "script_errors"
+#define AARMA_FIELD_SECTION "section"
+#define AARMA_FIELD_SECTIONS "sections"
 #define AARMA_FIELD_SOURCE_CHARS "source_chars"
 #define AARMA_FIELD_SOURCE_GROUPS "source_groups"
 #define AARMA_FIELD_SQF_TYPE "sqf_type"

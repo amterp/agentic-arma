@@ -507,14 +507,15 @@ indeterminate if delivery may have started and it cannot read a correlated resul
 Every operation after the hello is admitted the same way `exec` is, by one addon function, and then
 only in the game states its definition lists. A typed operation carries data and never script. These
 include saving, reading and editing attributes, reading the scene, placing and deleting entities,
-grouping units, connecting entities, assigning the player and playable roles, adding and reading
-waypoints, capturing screenshots, and changing preview state. An attribute's value can be code, such
-as a trigger's condition or an object's init: the handler hands it to the editor as text and runs
-none of it, and the game runs it when the mission does, as it runs code typed into the editor. The
-handlers make the engine calls and return what the engine said. Sequencing, polling, comparing, and
-file checks are in Go. The protocol version is unchanged and so is the hello. The addon lists one
-capability per operation, and a command checks every capability it will need before its first write,
-so an older addon is named and nothing is sent to it.
+grouping units, connecting entities, assigning the player and playable roles, reading and setting
+the mission's date and weather, adding and reading waypoints, capturing screenshots, and changing
+preview state. An attribute's value can be code, such as a trigger's condition or an object's init:
+the handler hands it to the editor as text and runs none of it, and the game runs it when the
+mission does, as it runs code typed into the editor. The handlers make the engine calls and return
+what the engine said. Sequencing, polling, comparing, and file checks are in Go. The protocol
+version is unchanged and so is the hello. The addon lists one capability per operation, and a
+command checks every capability it will need before its first write, so an older addon is named and
+nothing is sent to it.
 
 A reply to a typed operation is `completed` with every field of its type, or `rejected` with a
 reason and no other field. The client refuses a completed reply with a field missing, so a field
@@ -957,6 +958,14 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     game, so nothing is stored in the repository and a mod's attributes appear. A module's own
     attributes are on its class: a Show/Hide module set through `edit` and joined to one unit
     with `connect sync` hid that unit in a preview and no other.
+  - The mission's date, time and weather are mission attributes in a section named `Intel`. The
+    command that writes them returns nothing and ignores a name it does not know, so the handler
+    reads each one back and the reply has no accepted flag. Fog is three numbers: value, decay and
+    base height, and a bare number left garbage. Rain follows the overcast unless a separate
+    attribute forces it. A preview started on the date, at the time and with the overcast, fog and
+    forced rain written, and the suite's scenario steps repeat it. A request may name the `Intel`
+    and `Scenario` sections only: the editor keeps multiplayer settings and the user's own
+    preferences in others.
   - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
     another group removed the emptied group.
   - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).

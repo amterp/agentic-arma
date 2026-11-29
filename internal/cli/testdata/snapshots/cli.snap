@@ -24,6 +24,7 @@ Commands:
   guide         Read the workflow for building and verifying a scenario.
   launch        Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.
   log           Read, search, or list script errors in the Arma 3 log.
+  mission       Show the mission's date, time and weather in Eden, or set the ones given and report what the engine holds afterward.
   notes         Search reviewed knowledge notes and script recipes, show one, and rerun the notes' SQF probes.
   place         Place an entity in Eden and report its measured position.
   playable      Make units playable, so the player can switch to them, or not playable.

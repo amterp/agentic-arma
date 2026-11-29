@@ -61,6 +61,9 @@ class CfgFunctions {
             class edenConnect {};
             class edenConnections {};
             class edenRoles {};
+            class edenMissionGet {};
+            class edenMissionSet {};
+            class edenMissionNames {};
         };
     };
 };

@@ -1,0 +1,76 @@
+### TITLE ###
+mission shows the date, time and weather, sets the ones given, and keeps fog's decay and base
+### RUN mission ###
+### STDOUT ###
+{"settings":[{"setting":"date","section":"Intel","attribute":"IntelDate","held":[2035,6,24]},{"setting":"time_h","section":"Intel","attribute":"IntelTime","held":12},{"setting":"overcast","section":"Intel","attribute":"IntelWeatherStart","held":0.25},{"setting":"overcast_forecast","section":"Intel","attribute":"IntelWeatherForecast","held":0.25},{"setting":"fog","section":"Intel","attribute":"IntelFogStart","held":[0,0,0]},{"setting":"fog_forecast","section":"Intel","attribute":"IntelFogForecast","held":[0,0,0]},{"setting":"rain_forced","section":"Intel","attribute":"IntelRainIsForced","held":false},{"setting":"rain","section":"Intel","attribute":"IntelRainStart","held":0},{"setting":"rain_forecast","section":"Intel","attribute":"IntelRainForecast","held":0},{"setting":"forecast_after_s","section":"Intel","attribute":"IntelTimeOfChanges","held":1800}],"notes":[]}
+### RUN mission --date 2031-03-09 --time 05:30 --overcast 0.75 --fog 0.25 --rain 0.5 ###
+### STDOUT ###
+{"writes":[{"flag":"date","section":"Intel","attribute":"IntelDate","asked":[2031,3,9],"received":[2031,3,9],"held":[2031,3,9],"match":true},{"flag":"time","section":"Intel","attribute":"IntelTime","asked":5.5,"received":5.5,"held":5.5,"match":true},{"flag":"overcast","section":"Intel","attribute":"IntelWeatherStart","asked":0.75,"received":0.75,"held":0.75,"match":true},{"flag":"fog","section":"Intel","attribute":"IntelFogStart","asked":[0.25,0,0],"received":[0.25,0,0],"held":[0.25,0,0],"match":true},{"flag":"rain","section":"Intel","attribute":"IntelRainStart","asked":0.5,"received":0.5,"held":0.5,"match":true},{"section":"Intel","attribute":"IntelRainIsForced","asked":true,"received":true,"held":true,"match":true}],"match":true,"notes":[]}
+### RUN mission --attribute IntelFogStart --value [0.25,0.5,10] ###
+### STDOUT ###
+{"writes":[{"section":"Intel","attribute":"IntelFogStart","asked":[0.25,0.5,10],"received":[0.25,0.5,10],"held":[0.25,0.5,10],"match":true}],"match":true,"notes":[]}
+### RUN mission --fog 0.5 --overcast-forecast 1 --fog-forecast 0 --rain-forecast 0.25 ###
+### STDOUT ###
+{"writes":[{"flag":"overcast-forecast","section":"Intel","attribute":"IntelWeatherForecast","asked":1,"received":1,"held":1,"match":true},{"flag":"fog","section":"Intel","attribute":"IntelFogStart","asked":[0.5,0.5,10],"received":[0.5,0.5,10],"held":[0.5,0.5,10],"match":true},{"flag":"fog-forecast","section":"Intel","attribute":"IntelFogForecast","asked":[0,0,0],"received":[0,0,0],"held":[0,0,0],"match":true},{"flag":"rain-forecast","section":"Intel","attribute":"IntelRainForecast","asked":0.25,"received":0.25,"held":0.25,"match":true},{"section":"Intel","attribute":"IntelRainIsForced","asked":true,"received":true,"held":true,"match":true}],"match":true,"notes":[]}
+### RUN mission ###
+### STDOUT ###
+{"settings":[{"setting":"date","section":"Intel","attribute":"IntelDate","held":[2031,3,9]},{"setting":"time_h","section":"Intel","attribute":"IntelTime","held":5.5},{"setting":"overcast","section":"Intel","attribute":"IntelWeatherStart","held":0.75},{"setting":"overcast_forecast","section":"Intel","attribute":"IntelWeatherForecast","held":1},{"setting":"fog","section":"Intel","attribute":"IntelFogStart","held":[0.5,0.5,10]},{"setting":"fog_forecast","section":"Intel","attribute":"IntelFogForecast","held":[0,0,0]},{"setting":"rain_forced","section":"Intel","attribute":"IntelRainIsForced","held":true},{"setting":"rain","section":"Intel","attribute":"IntelRainStart","held":0.5},{"setting":"rain_forecast","section":"Intel","attribute":"IntelRainForecast","held":0.25},{"setting":"forecast_after_s","section":"Intel","attribute":"IntelTimeOfChanges","held":1800}],"notes":[]}
+### RUN mission --attribute IntelTime ###
+### STDOUT ###
+{"settings":[{"setting":"time_h","section":"Intel","attribute":"IntelTime","held":5.5}],"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+mission reports a name the engine does not know and refuses what it cannot send
+### RUN mission --attribute nosuchattribute --value 1 ###
+### STDOUT ###
+{"writes":[{"section":"Intel","attribute":"nosuchattribute","asked":1,"received":1,"held":null,"match":false}],"match":false,"notes":["The mission holds nothing under Intel /"nosuchattribute/": the engine ignores a name it does not know.","The engine does not hold what was asked. It checks no value: read the attribute first and write one of the same shape."]}
+### EXIT ###
+1
+### RUN mission --attribute nosuchattribute ###
+### STDOUT ###
+{"settings":[{"section":"Intel","attribute":"nosuchattribute","held":null}],"notes":["The mission holds nothing under Intel /"nosuchattribute/"."]}
+### RUN mission --attribute nosuchattribute --section Scenario ###
+### STDOUT ###
+{"settings":[{"section":"Scenario","attribute":"nosuchattribute","held":null}],"notes":["The mission holds nothing under Scenario /"nosuchattribute/"."]}
+### RUN mission --date 2031-02-30 ###
+### STDERR ###
+aarma mission: --date wants a date as YYYY-MM-DD. Nothing was sent
+### EXIT ###
+2
+### RUN mission --time 25:00 ###
+### STDERR ###
+aarma mission: --time wants a time of day as HH:MM. Nothing was sent
+### EXIT ###
+2
+### RUN mission --overcast 1.5 ###
+### STDERR ###
+aarma: 'overcast' value 1.5 is > maximum 1
+### EXIT ###
+2
+### RUN mission --value 1 ###
+### STDERR ###
+aarma mission: --value needs --attribute. Nothing was sent
+### EXIT ###
+2
+### RUN mission --attribute IntelTime --value nope ###
+### STDERR ###
+aarma mission: --value wants a JSON value. Nothing was sent
+### EXIT ###
+2
+### RUN mission --attribute IntelTime --value 5 --date 2031-03-09 ###
+### STDERR ###
+aarma mission: give --attribute on its own, without the date and weather flags. Nothing was sent
+### EXIT ###
+2
+### RUN mission --attribute IntelTime --section Multiplayer ###
+### STDERR ###
+aarma: Invalid 'section' value: Multiplayer (valid values: Intel, Scenario)
+### EXIT ###
+2
+### RUN mission ###
+### STDOUT ###
+{"settings":[{"setting":"date","section":"Intel","attribute":"IntelDate","held":[2035,6,24]},{"setting":"time_h","section":"Intel","attribute":"IntelTime","held":12},{"setting":"overcast","section":"Intel","attribute":"IntelWeatherStart","held":0.25},{"setting":"overcast_forecast","section":"Intel","attribute":"IntelWeatherForecast","held":0.25},{"setting":"fog","section":"Intel","attribute":"IntelFogStart","held":[0,0,0]},{"setting":"fog_forecast","section":"Intel","attribute":"IntelFogForecast","held":[0,0,0]},{"setting":"rain_forced","section":"Intel","attribute":"IntelRainIsForced","held":false},{"setting":"rain","section":"Intel","attribute":"IntelRainStart","held":0},{"setting":"rain_forecast","section":"Intel","attribute":"IntelRainForecast","held":0},{"setting":"forecast_after_s","section":"Intel","attribute":"IntelTimeOfChanges","held":1800}],"notes":[]}
+### GAME ###
+mode eden, saves 0, mission file version=1;

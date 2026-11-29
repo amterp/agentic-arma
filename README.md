@@ -232,9 +232,9 @@ position returns JSON null. `place` takes an object class by default. Use `--kin
 logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
 type is found whatever its case and reads back as the game spells it, such as `Move`.
 
-Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger`, `connect`, `player`, `playable`
-or `waypoint add`, and the game refuses the write unless Eden still has that workspace's selected
-mission open.
+Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger`, `connect`, `player`, `playable`,
+`mission` or `waypoint add`, and the game refuses the write unless Eden still has that workspace's
+selected mission open.
 
 `trigger <id>` configures a placed trigger: its area, who activates it, its condition, the code
 it runs on activation and deactivation, whether it repeats, and its timer. Without flags it shows
@@ -262,13 +262,17 @@ player can switch to; `player` alone shows both. `attributes <id>` with no names
 attribute the loaded game defines for the entity, a module's own included, so a name for `edit`
 need not be guessed.
 
+`mission` shows the mission's date, time of day and weather, and sets them:
+`aarma mission --date 2035-06-24 --time 05:30 --overcast 0.6 --rain 0.3`.
+
 The engine checks none of this. It reports success for a value it then replaces with its own, so
 `trigger` refuses a malformed value before sending and reports what the engine holds afterward.
 A trigger's code is stored as text and first runs when the mission does. In the real game a
 trigger configured this way fired in a preview, and two that should not have fired did not. A
 unit stayed at a waypoint tied to a trigger until the trigger activated, and an owned trigger
 fired for its owner and not for another unit of the same side standing in it. The player was the
-unit named, a playable unit could be switched to, and an init ran
+unit named, a playable unit could be switched to, an init ran, and the date, time, overcast, fog
+and rain were the ones set
 (`aarma game-suite`, Arma 3 2.22.154089).
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes
