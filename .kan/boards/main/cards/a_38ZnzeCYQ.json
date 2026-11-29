@@ -3,19 +3,28 @@
   "alias": "launch-play-warns",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38ehwquib",
+      "body": "Done in a9fbd94: after the bridge answers, launch --play compares the profile's aspect from getResolution with the screen's and prints one warning naming Options \u003e Video \u003e Aspect Ratio when they differ beyond the measured tolerance; read-only. Checked in the game on scratch profiles. Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795988712445
+    }
+  ],
   "created_at_millis": 1795977028427,
   "creator": "Alexander Terp",
   "description": "The owner's own profile kept a 16:9 aspect from an older monitor, so on his ultra-wide screen --play opened with the interface in a 16:9 area; he fixed it by setting Aspect Ratio to Auto (non-stretched) in Video options. Another user will hit the same thing and not know why. Once the bridge is up, launch --play can compare the profile's aspect (getResolution) with the screen's and print one line naming the setting to change. Read-only; the CLI writes no profile settings.",
   "effort": "s",
   "id": "a_38ZnzeCYQ",
-  "position": "Zl",
+  "position": "Yzt",
   "provenance": "ai-proposed",
   "title": "launch --play warns when the profile's aspect ratio does not match the screen",
   "type": "enhancement",
-  "updated_at_millis": 1795987532932,
+  "updated_at_millis": 1795988712467,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795977028427},
-    {"field":"column","value":"in-progress","at":1795987532932}
+    {"field":"column","value":"in-progress","at":1795987532932},
+    {"field":"column","value":"review","at":1795988712467}
   ]
 }

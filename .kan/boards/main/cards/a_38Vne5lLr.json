@@ -3,7 +3,7 @@
   "alias": "hemtt-reports-false",
   "alias_explicit": false,
   "area": "offline",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38dnQfVUy",
@@ -16,6 +16,12 @@
       "body": "Refined (integrator): the findings come from check's stub config.cpp having no requiredVersion; the stub now states the supported version, so HEMTT checks against it and raises no false finding. No filter or count is needed; the earlier 'counted' wording was the integrator's, not the owner's.",
       "author": "Alexander Terp",
       "created_at_millis": 1795987846974
+    },
+    {
+      "id": "c_38ehwm5Vx",
+      "body": "Done in 8f7a5c2: check's stub addon declares requiredVersion 2.22, so HEMTT checks against it and the false version findings (player 0.50, GetInMan 1.58) no longer appear; new decision supported-game-version, marked for review; the real-HEMTT test was fixed and now covers both. Gemini review: no findings.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795988712406
     }
   ],
   "created_at_millis": 1795967481939,
@@ -23,14 +29,15 @@
   "description": "Seen while proving the boarding recipe: HEMTT's reference data says GetInMan/GetOutMan need game 1.58 and that 'player requires version 0.50', which are false on game 2.22. check and test --lint pass these to agents as findings, and check-recipes fails a recipe on any lint finding, so the recipe avoided those event handlers. Decide whether version findings below the supported game version are dropped, or reported apart from real ones.",
   "effort": "s",
   "id": "a_38Vne5lLr",
-  "position": "Zm",
+  "position": "Yzu",
   "provenance": "approved",
   "title": "HEMTT reports false version findings that reach agents through check",
   "type": "bug",
-  "updated_at_millis": 1795987846974,
+  "updated_at_millis": 1795988712427,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795967481939},
     {"field":"column","value":"next","at":1795986539892},
-    {"field":"column","value":"in-progress","at":1795987532911}
+    {"field":"column","value":"in-progress","at":1795987532911},
+    {"field":"column","value":"review","at":1795988712427}
   ]
 }

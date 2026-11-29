@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "script-board-vehicle",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-lo",
+  "created_at_millis": 1795988712497,
+  "creator": "Alexander Terp",
+  "description": "The boarding recipe polls vehicle player because HEMTT's false version findings failed it on GetInMan/GetOutMan; those findings are gone, so the event handlers may now be the simpler, exact form. Re-prove the recipe if changed.",
+  "effort": "s",
+  "id": "a_38ehwvH6j",
+  "position": "a3",
+  "provenance": "ai-proposed",
+  "title": "script-board-vehicle could use GetInMan and GetOutMan now",
+  "type": "chore",
+  "updated_at_millis": 1795988712497,
+  "history": [
+    {"field":"column","value":"backlog-lo","at":1795988712497}
+  ]
+}
