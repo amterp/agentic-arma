@@ -1,0 +1,21 @@
+version: 1
+wall_limit_seconds: 120
+setup: |
+  [] spawn {
+    sleep 2;
+    player moveInCargo boardTruck;
+    waitUntil { sleep 0.5; ({ _x in boardTruck } count boardSquad) == 2 };
+    testSquadAboard = true;
+    sleep 10;
+    testPlayerOut = true;
+    player action ["GetOut", boardTruck];
+  };
+assertions:
+  - name: nobody in the squad gets out before the player does
+    condition: |
+      (missionNamespace getVariable ["testSquadAboard", false]) && { !(missionNamespace getVariable ["testPlayerOut", false]) } && { ({ _x in boardTruck } count boardSquad) < 2 }
+    false_for_sim_seconds: 14
+  - name: the squad gets out when the player does
+    condition: |
+      (missionNamespace getVariable ["testPlayerOut", false]) && { !(player in boardTruck) } && { ({ _x in boardTruck } count boardSquad) == 0 }
+    true_within_sim_seconds: 45

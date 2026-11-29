@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "script-board-vehicle",
+  "does": "Puts the AI in the player's group into a vehicle's cargo seats when the player gets in, and takes them out when the player gets out.",
+  "needs": [
+    "The vehicle and the squad's units, each in a variable or array the handlers can reach.",
+    "Enough free cargo seats for the squad. `vehicle emptyPositions \"Cargo\"` counts them.",
+    "A wait that runs for the whole mission, as here, so the squad follows the player each time."
+  ],
+  "silent_failures": [
+    "With the player as leader, `[unit] orderGetIn true` moved nobody in 30 seconds, also after `assignAsCargo`. The GetInCargo action works whatever the unit was ordered.",
+    "A unit for whom the vehicle has no free cargo seat stays on foot. Check the count after boarding.",
+    "`unassignVehicle` and `allowGetIn false` left a seated squad in the vehicle for 30 seconds. The GetOut action takes a unit out at once."
+  ],
+  "check": "Count the squad aboard with `{ _x in <vehicle> } count <squad>` from `aarma exec` or an assertion, after the player gets in and after the player gets out.",
+  "not_observed": [
+    "How the units walk to the vehicle, and how long that takes from farther than the 15 m the test used."
+  ],
+  "look_up": [
+    "aarma wiki search action",
+    "aarma wiki search emptyPositions",
+    "aarma wiki search vehicle",
+    "aarma wiki search waitUntil"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-11-29",
+    "files_sha256": "54eb54c505f28419b0934df6dd2972195966c35fa976fa76e83615606dd09e38"
+  }
+}

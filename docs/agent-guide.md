@@ -469,6 +469,7 @@ test that proves it.
 | `script-player-death` | Lose the mission when the player dies |
 | `script-react` | Run code when a set of units is dead or the player reaches a place |
 | `script-spawn-group` | Create a group while the mission runs and send it somewhere |
+| `script-board-vehicle` | Have the player's AI squad get into a vehicle with the player, and out again |
 | `script-briefing` | Add briefing entries to the map screen |
 | `script-description-ext` | Name the mission and its author, and set the loading-screen text |
 | `script-message` | Show the player a hint, system text or radio text |

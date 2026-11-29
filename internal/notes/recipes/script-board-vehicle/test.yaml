@@ -1,0 +1,13 @@
+version: 1
+wall_limit_seconds: 90
+setup: |
+  [] spawn { sleep 6; player moveInCargo boardTruck; };
+assertions:
+  - name: the squad stays on foot until the player gets in
+    condition: |
+      ({ _x in boardTruck } count boardSquad) > 0
+    false_for_sim_seconds: 4
+  - name: the squad boards when the player does
+    condition: |
+      player in boardTruck && { ({ _x in boardTruck } count boardSquad) == 2 }
+    true_within_sim_seconds: 30

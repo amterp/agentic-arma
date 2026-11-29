@@ -9,7 +9,8 @@
   ],
   "silent_failures": [
     "A state change that names an ID no task has does nothing and raises no error. Keep each ID in one place.",
-    "The state is text and must be one the game knows: CREATED, ASSIGNED, SUCCEEDED, FAILED, CANCELED. Another word leaves the task as it was."
+    "The state is text and must be one the game knows: CREATED, ASSIGNED, SUCCEEDED, FAILED, CANCELED. Another word leaves the task as it was.",
+    "`\"<id>\" call BIS_fnc_taskDescription` returns `[[description], [title], [marker]]`, each part a one-element array, so comparing a part with a string is never true. Read the title with `((\"<id>\" call BIS_fnc_taskDescription) select 1) select 0`."
   ],
   "check": "Read a task's state with `\"<id>\" call BIS_fnc_taskState` and the player's current task with `player call BIS_fnc_taskCurrent`, from `aarma exec` or an assertion.",
   "not_observed": [
@@ -23,7 +24,7 @@
   "proof": {
     "status": "proven",
     "game_version": "2.22.154089",
-    "checked_on": "2026-11-28",
-    "files_sha256": "55d8159e87b0a2e9a70e8e39ff190295b0dcc93b675cf560f4a19480ab6067a1"
+    "checked_on": "2026-11-29",
+    "files_sha256": "3086d5df9d8f5fac4fa8eb79af684006157a568de51da0700387c6f961856f5c"
   }
 }

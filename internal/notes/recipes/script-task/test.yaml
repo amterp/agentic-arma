@@ -27,3 +27,7 @@ assertions:
     condition: |
       toUpper ("taskKeepTruck" call BIS_fnc_taskState) == "FAILED"
     true_within_sim_seconds: 20
+  - name: the first task's title reads back from its description
+    condition: |
+      ((("taskReachBridge" call BIS_fnc_taskDescription) select 1) select 0) == "Reach the bridge"
+    true_within_sim_seconds: 4
