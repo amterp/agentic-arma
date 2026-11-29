@@ -11,12 +11,9 @@
 # Steam running, no game running, and an aarma.exe from scripts/build-windows.
 # It needs Go and HEMTT on this side.
 #
-# A recipe passes when its verdict is `pass` and counts no script error in
-# the game's log. A recipe marked "ends_mission" ends its own
-# mission, which a test cannot watch from inside: its last assertion is one
-# that can never be decided, and the recipe passes when every other
-# assertion passed and that one was cut short by the game going to the
-# debriefing.
+# A recipe's tests are its test.yaml and any test-<word>.yaml beside it. Each
+# runs in its own preview of the recipe's files, and the recipe passes when
+# every one's verdict is `pass` and counts no script error in the game's log.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
@@ -30,18 +27,12 @@ for tool in jq go hemtt; do
     command -v "$tool" >/dev/null 2>&1 || { echo "check-recipes needs $tool on the PATH." >&2; exit 1; }
 done
 
-# Recipes that end their mission run last: if one leaves the game outside
-# the editor, the others have already run.
-ids=("$@")
-if [ ${#ids[@]} -eq 0 ]; then
-    for dir in "$recipes"/*/; do ids+=("$(basename "$dir")"); done
+ordered=("$@")
+if [ ${#ordered[@]} -eq 0 ]; then
+    for dir in "$recipes"/*/; do ordered+=("$(basename "$dir")"); done
 fi
-ordered=()
-for wanted in false true; do
-    for id in "${ids[@]}"; do
-        [ -f "$recipes/$id/recipe.json" ] || { echo "No recipe named $id." >&2; exit 1; }
-        if [ "$(jq -r '.ends_mission // false' "$recipes/$id/recipe.json")" = "$wanted" ]; then ordered+=("$id"); fi
-    done
+for id in "${ordered[@]}"; do
+    [ -f "$recipes/$id/recipe.json" ] || { echo "No recipe named $id." >&2; exit 1; }
 done
 
 if [ -n "$aarma" ]; then
@@ -63,11 +54,14 @@ fail() { step FAIL "$1"; failures=$((failures + 1)); }
 "$linux" workspace new seed VR --workspace-root "$work/offline" >"$work/offline-new.json"
 seed=$(dirname "$(jq -r .mission_path "$work/offline-new.json")")
 for id in "${ordered[@]}"; do
-    if "$linux" test "$recipes/$id/test.yaml" --validate-only --lint >"$work/$id.validate.out" 2>&1; then
-        step ok "test file is valid and lints clean"
-    else
-        fail "test file: see $work/$id.validate.out"
-    fi
+    for test in "$recipes/$id"/test.yaml "$recipes/$id"/test-*.yaml; do
+        [ -f "$test" ] || continue
+        if "$linux" test "$test" --validate-only --lint >"$work/$id.$(basename "$test").validate.out" 2>&1; then
+            step ok "$(basename "$test") is valid and lints clean"
+        else
+            fail "$(basename "$test"): see $work/$id.$(basename "$test").validate.out"
+        fi
+    done
     mission=$work/offline-missions/$id/recipe.VR
     mkdir -p "$mission"
     cp -r "$seed/." "$mission/"
@@ -136,54 +130,77 @@ if ! jq -e '.log.script_errors.count >= 1' "$work/log-check.verdict.json" >/dev/
 fi
 step ok "a script error in init.sqf is counted in the verdict"
 
+# run_test <mission directory> <test file> <label>: a fresh preview of the
+# mission's files, judged by the test. It leaves the verdict at $verdict and
+# the command's exit code in $code, and returns nonzero when there is no
+# verdict to read.
 game_versions=
-for id in "${ordered[@]}"; do
+run_test() {
+    local mode
     mode=$("$aarma" status --pid "$pid" | jq -r .mode) || mode=unreachable
     if [ "$mode" != "eden" ]; then
-        fail "the game is in \"$mode\", not the editor, so this and every later recipe did not run"
-        break
+        fail "$3: the game is in \"$mode\", not the editor"
+        return 1
     fi
-    "$aarma" restore "$name" baseline "${ws[@]}" --pid "$pid" >"$work/$id.restore.out" 2>&1 ||
-        { fail "restore: see $work/$id.restore.out"; continue; }
-    "$aarma" sync "$name" "$(wslpath -w "$recipes/$id/mission")" "${ws[@]}" --pid "$pid" >"$work/$id.sync.out" 2>&1 ||
-        { fail "sync: see $work/$id.sync.out"; continue; }
-
-    cp "$recipes/$id/test.yaml" "$work/$id.test.yaml"
-    verdict=$work/$id.verdict.json
+    "$aarma" restore "$name" baseline "${ws[@]}" --pid "$pid" >"$work/$3.restore.out" 2>&1 ||
+        { fail "$3: restore: see $work/$3.restore.out"; return 1; }
+    "$aarma" sync "$name" "$(wslpath -w "$1")" "${ws[@]}" --pid "$pid" >"$work/$3.sync.out" 2>&1 ||
+        { fail "$3: sync: see $work/$3.sync.out"; return 1; }
+    cp "$2" "$work/$3.yaml"
+    verdict=$work/$3.verdict.json
     code=0
-    (cd "$work" && "$aarma" test "$(wslpath -w "$work/$id.test.yaml")" --workspace "$name" "${ws[@]}" --pid "$pid" \
-        --verdict "$(wslpath -w "$verdict")" >"$work/$id.test.out" 2>&1) || code=$?
+    (cd "$work" && "$aarma" test "$(wslpath -w "$work/$3.yaml")" --workspace "$name" "${ws[@]}" --pid "$pid" \
+        --verdict "$(wslpath -w "$verdict")" >"$work/$3.test.out" 2>&1) || code=$?
     if [ ! -s "$verdict" ]; then
-        fail "test wrote no verdict (exit $code): see $work/$id.test.out"
-        continue
+        fail "$3: test wrote no verdict (exit $code): see $work/$3.test.out"
+        return 1
     fi
     game_versions="$game_versions$(jq -r '.game_version // "unknown"' "$verdict")"$'\n'
+}
 
-    if [ "$(jq -r '.ends_mission // false' "$recipes/$id/recipe.json")" = true ]; then
-        # Everything but the last assertion passed, and the last was cut
-        # short by the mission ending.
-        if jq -e '.mission.revision_ran == "confirmed" and .counts.fail == 0 and .counts.not_run == 0 and .counts.unjudged == 1
-                and (.assertions[-1].result == "unjudged") and (.assertions[-1].detail | test("is now in \"debriefing\""))' "$verdict" >/dev/null; then
-            step ok "test: every assertion before the ending passed, and the mission went to its debriefing"
+# Before trusting a pass of an ending assertion, show that one can fail: the
+# ending recipe's mission wins as ConvoySaved, and this test asserts the loss.
+id=ending-check
+if [ -d "$recipes/script-ending" ]; then
+    sed -e 's/ending: ConvoySaved/ending: ConvoyLost/' -e 's/outcome: win/outcome: loss/' \
+        "$recipes/script-ending/test.yaml" >"$work/ending-check.source.yaml"
+    if ! run_test "$recipes/script-ending/mission" "$work/ending-check.source.yaml" ending-check; then
+        echo "The check that an ending assertion can fail did not run, so no recipe was run." >&2
+        exit 1
+    fi
+    if ! jq -e '.verdict == "fail" and .ending.mission_ended == "yes" and .ending.outcome == "win"
+            and ([.assertions[] | select(.expect == "ends_within_sim_seconds")][0].result == "fail")' "$verdict" >/dev/null; then
+        echo "A test asserting the wrong ending did not fail on it, so no recipe was run: see $verdict" >&2
+        exit 1
+    fi
+    step ok "a test that asserts another ending than the mission's fails"
+fi
+
+for id in "${ordered[@]}"; do
+    proven=1
+    for test in "$recipes/$id"/test.yaml "$recipes/$id"/test-*.yaml; do
+        [ -f "$test" ] || continue
+        label=$id.$(basename "$test" .yaml)
+        run_test "$recipes/$id/mission" "$test" "$label" || { proven=0; continue; }
+        if [ "$code" -eq 0 ] && jq -e '.verdict == "pass"' "$verdict" >/dev/null; then
+            step ok "$(basename "$test"): pass"
         else
-            fail "test: want all but the last assertion passed and the game in the debriefing: see $verdict"
+            fail "$(basename "$test"): exit $code, verdict $(jq -r .verdict "$verdict"): see $verdict"
+            proven=0
             continue
         fi
-    elif [ "$code" -eq 0 ] && jq -e '.verdict == "pass"' "$verdict" >/dev/null; then
-        step ok "test: pass"
-    else
-        fail "test: exit $code, verdict $(jq -r .verdict "$verdict"): see $verdict"
-        continue
+        # Errors in init.sqf, spawned code and event handlers reach only the
+        # log, and the verdict counts them without failing on them.
+        if jq -e '.log.script_errors.complete == true and .log.script_errors.count == 0' "$verdict" >/dev/null; then
+            step ok "$(basename "$test"): no script error in the log during the run"
+        else
+            fail "$(basename "$test"): the verdict's log.script_errors is not a complete count of 0: see $verdict"
+            proven=0
+        fi
+    done
+    if [ "$proven" -eq 1 ]; then
+        step passed "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
     fi
-
-    # Errors in init.sqf, spawned code and event handlers reach only the log,
-    # and the verdict counts them without failing on them.
-    if ! jq -e '.log.script_errors.complete == true and .log.script_errors.count == 0' "$verdict" >/dev/null; then
-        fail "the verdict's log.script_errors is not a complete count of 0: see $verdict"
-        continue
-    fi
-    step ok "log: no script error during the run"
-    step passed "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
 done
 
 id=finish

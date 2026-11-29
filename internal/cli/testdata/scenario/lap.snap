@@ -16,6 +16,7 @@ run: run1
 verdict: incomplete
 reason: the mission's files changed during the run, so no result can be tied to one revision
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -51,12 +52,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 1.813,
+    "judging": 1.858,
     "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 2.068,
+    "mission_time_at_end_seconds": 2.108,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -70,16 +71,21 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "Seen true at 1.807 sim seconds, within the limit of 3.",
-      "decided_at_sim_seconds": 1.807,
-      "decided_at_wall_seconds": 1.807,
+      "detail": "Seen true at 1.847 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 1.847,
+      "decided_at_wall_seconds": 1.847,
       "evaluations": 8,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 1.55,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 1.585,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -707,7 +713,8 @@ run: run1
 verdict: incomplete
 reason: the game left the preview this run started and is now in "preview"
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.522 sim seconds.
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.537 sim seconds.
+ending: How the mission ended is not known: the game is in "preview" and recorded no ending for the preview.
 preview: not ended: the game is in preview 2, and this command was asked to end preview 1. Nothing was sent
 verdict file: convoy.verdict.json
 ### STDERR ###
@@ -739,17 +746,17 @@ aarma test: the preview this run started was not ended: the game is in preview 2
   "game_version": "Arma 3 fake",
   "protocol_version": "1",
   "started_at": "2000-01-01T00:00:00Z",
-  "ended_at": "2000-01-01T00:00:01Z",
+  "ended_at": "2000-01-01T00:00:10Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.778,
+    "judging": 10.633,
     "preview_end": 0.003
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 0.783,
+    "mission_time_at_end_seconds": 0.798,
     "time_acceleration": {
       "at_start": 1
     },
@@ -763,16 +770,21 @@ aarma test: the preview this run started was not ended: the game is in preview 2
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 30,
       "result": "unjudged",
-      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.522 sim seconds.",
-      "decided_at_sim_seconds": 0.522,
-      "decided_at_wall_seconds": 0.773,
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.537 sim seconds.",
+      "decided_at_sim_seconds": 0.537,
+      "decided_at_wall_seconds": 10.625,
       "evaluations": 3,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.522,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "unknown",
+    "debriefing": "unknown",
+    "detail": "How the mission ended is not known: the game is in \"preview\" and recorded no ending for the preview."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -816,6 +828,7 @@ test
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -849,12 +862,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.014,
+    "judging": 0.024,
     "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 0.269,
+    "mission_time_at_end_seconds": 0.274,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -868,15 +881,20 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 2,
       "result": "pass",
-      "detail": "Seen true at 0.008 sim seconds, within the limit of 2.",
-      "decided_at_sim_seconds": 0.008,
-      "decided_at_wall_seconds": 0.008,
+      "detail": "Seen true at 0.013 sim seconds, within the limit of 2.",
+      "decided_at_sim_seconds": 0.013,
+      "decided_at_wall_seconds": 0.013,
       "evaluations": 1,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.008,
+      "max_gap_sim_seconds": 0.013,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -1182,6 +1200,7 @@ at 1 block-verdict
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 ### STDERR ###
 aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" is not this run's verdict; the summary below is the only record of the result
@@ -1209,6 +1228,7 @@ at 1 replace-verdict
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 ### STDERR ###
 aarma test: the verdict could not be written: <SYSTEM ERROR>. The file at "convoy.verdict.json" is not this run's verdict; the summary below is the only record of the result
@@ -1478,6 +1498,7 @@ run: run1
 verdict: incomplete
 reason: which revision the preview ran is not confirmed (unknown), so no result can be tied to the mission's files. The game does not hold the mission file against writers, so the file could have changed since Eden read it.
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -1513,12 +1534,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.785,
+    "judging": 0.81,
     "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 1.04,
+    "mission_time_at_end_seconds": 1.06,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1532,16 +1553,21 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "Seen true at 0.779 sim seconds, within the limit of 3.",
-      "decided_at_sim_seconds": 0.779,
-      "decided_at_wall_seconds": 0.779,
+      "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 0.799,
+      "decided_at_wall_seconds": 0.799,
       "evaluations": 4,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.522,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -1578,6 +1604,7 @@ at 1 sync
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -1611,12 +1638,12 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 1.813,
+    "judging": 1.858,
     "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 2.068,
+    "mission_time_at_end_seconds": 2.108,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1630,16 +1657,21 @@ verdict file: convoy.verdict.json
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "Seen true at 1.807 sim seconds, within the limit of 3.",
-      "decided_at_sim_seconds": 1.807,
-      "decided_at_wall_seconds": 1.807,
+      "detail": "Seen true at 1.847 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 1.847,
+      "decided_at_wall_seconds": 1.847,
       "evaluations": 8,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 1.55,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 1.585,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -1817,6 +1849,7 @@ arrived => true at 1
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### STDERR ###
@@ -1852,12 +1885,12 @@ HEMTT may download its own reference data.
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.787,
+    "judging": 0.812,
     "preview_end": 0.513
   },
   "judging": {
     "mission_time_at_start_seconds": 0.263,
-    "mission_time_at_end_seconds": 1.042,
+    "mission_time_at_end_seconds": 1.062,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -1874,16 +1907,21 @@ HEMTT may download its own reference data.
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "Seen true at 0.779 sim seconds, within the limit of 3.",
-      "decided_at_sim_seconds": 0.779,
-      "decided_at_wall_seconds": 0.779,
+      "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 0.799,
+      "decided_at_wall_seconds": 0.799,
       "evaluations": 4,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.522,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -1921,6 +1959,7 @@ run: run1
 verdict: could_not_run
 reason: the setup script did not complete, so the mission is in an unknown state: the request reached the game and its result is not known (read exec reply: context canceled). which revision the preview ran is not confirmed (unknown), so no result can be tied to the mission's files. The game does not hold the mission file against writers, so the file could have changed since Eden read it.
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -1956,7 +1995,7 @@ verdict file: convoy.verdict.json
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 10,
+    "judging": 10.005,
     "preview_end": 0.513
   },
   "setup": {
@@ -1973,6 +2012,11 @@ verdict file: convoy.verdict.json
       "samples_lost": 0
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -2010,7 +2054,8 @@ run: run1
 verdict: incomplete
 reason: the game left the preview this run started and is now in "preview"
 assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.522 sim seconds.
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.537 sim seconds.
+ending: How the mission ended is not known: another game process answers where the preview was started.
 preview: not ended: another game process answers where the preview was started. Nothing was sent
 verdict file: convoy.verdict.json
 ### STDERR ###
@@ -2042,17 +2087,17 @@ aarma test: the preview this run started was not ended: another game process ans
   "game_version": "Arma 3 fake",
   "protocol_version": "1",
   "started_at": "2000-01-01T00:00:00Z",
-  "ended_at": "2000-01-01T00:00:01Z",
+  "ended_at": "2000-01-01T00:00:10Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.778,
+    "judging": 10.547,
     "preview_end": 0.001
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 0.783,
+    "mission_time_at_end_seconds": 0.798,
     "time_acceleration": {
       "at_start": 1
     },
@@ -2066,16 +2111,21 @@ aarma test: the preview this run started was not ended: another game process ans
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "unjudged",
-      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.522 sim seconds.",
-      "decided_at_sim_seconds": 0.522,
-      "decided_at_wall_seconds": 0.773,
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.537 sim seconds.",
+      "decided_at_sim_seconds": 0.537,
+      "decided_at_wall_seconds": 10.541,
       "evaluations": 3,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.522,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "unknown",
+    "debriefing": "unknown",
+    "detail": "How the mission ended is not known: another game process answers where the preview was started."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",
@@ -2112,6 +2162,7 @@ after preview_state#2 game-replaced
 run: run1
 verdict: pass
 assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: not confirmed ended: the game changed state since the command read it; nothing was sent
 verdict file: convoy.verdict.json
 ### STDERR ###
@@ -2147,12 +2198,12 @@ aarma test: the preview this run started was not confirmed ended: the game chang
   "seconds_taken": {
     "save": 0.008,
     "preview_start": 0.259,
-    "judging": 0.785,
+    "judging": 0.81,
     "preview_end": 0.004
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
-    "mission_time_at_end_seconds": 1.04,
+    "mission_time_at_end_seconds": 1.06,
     "time_acceleration": {
       "at_start": 1,
       "at_end": 1
@@ -2166,16 +2217,21 @@ aarma test: the preview this run started was not confirmed ended: the game chang
       "expect": "true_within_sim_seconds",
       "limit_sim_seconds": 3,
       "result": "pass",
-      "detail": "Seen true at 0.779 sim seconds, within the limit of 3.",
-      "decided_at_sim_seconds": 0.779,
-      "decided_at_wall_seconds": 0.779,
+      "detail": "Seen true at 0.799 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 0.799,
+      "decided_at_wall_seconds": 0.799,
       "evaluations": 4,
       "samples_lost": 0,
-      "max_gap_sim_seconds": 0.261,
-      "last_false_at_sim_seconds": 0.522,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
       "log_end_byte": 90
     }
   ],
+  "ending": {
+    "mission_ended": "no",
+    "debriefing": "no",
+    "detail": "The mission was still running when judging stopped."
+  },
   "log": {
     "profile_dir": "<ROOT>/profile",
     "file": "arma3_2000-01-01.rpt",

@@ -37,6 +37,16 @@ addMissionEventHandler ["EachFrame", {
     [] call (uiNamespace getVariable "aarma_fnc_pump");
 }, [_registration]];
 
+if (_entry == "preview") then {
+    // The event's values are kept with the preview they belong to, since
+    // they are read after the mission is gone.
+    addMissionEventHandler ["Ended", {
+        params ["_endType"];
+        uiNamespace setVariable ["aarma_ended", [uiNamespace getVariable "aarma_previews",
+            uiNamespace getVariable ["aarma_preview_origin", ""], _endType, time toFixed 3]];
+    }];
+};
+
 addMissionEventHandler ["ExtensionCallback", {
     if ((_thisArgs select 0) != (uiNamespace getVariable "aarma_registration")) exitWith {
         removeMissionEventHandler ["ExtensionCallback", _thisEventHandler];

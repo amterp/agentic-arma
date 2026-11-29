@@ -8,25 +8,24 @@
   ],
   "silent_failures": [
     "An ending name with no `CfgDebriefing` class still ends the mission, with a debriefing that has none of your text.",
-    "The ending call returns at once and the mission closes later: 13 seconds of mission time later in the test. Code after the call still runs, so do not start anything there.",
-    "Every other waiting block keeps running until the mission closes, so a second outcome can still fire after the first. Decide the outcome in one block, as the code does, and change tasks there before the ending call.",
-    "Do not end the mission from the player's death. In a preview, the call returned and the mission never ended once the player was dead and the game showed its death screen: see the note `player-death-holds-preview`."
+    "The ending call returns at once and the mission ends later: 13 seconds of mission time later in the test. Code after the call still runs, so do not start anything there.",
+    "A loss shows no debriefing in a preview. The game stays in the mission, paused on its mission-failed screen, and `aarma status` goes on reporting `preview`.",
+    "Every other waiting block keeps running until the mission ends, so a second outcome can still fire after the first, and a loss that comes after a win was asked for replaces the win. Decide the outcome in one block, as the code does, and change tasks there before the ending call.",
+    "The player's death does not end a mission. A mission that should be lost when the player dies has to call the loss ending itself: see the note `player-death-holds-preview`."
   ],
-  "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: `aarma status` reports `debriefing` once the mission has ended. The code sets `endingRequested` after the call only so its test can see that the call returned; a mission does not need it.",
+  "check": "Before the ending: `isClass (missionConfigFile >> \"CfgDebriefing\" >> \"<name>\")`. The ending itself: an `ends_within_sim_seconds` assertion in a test, with `ending` and `outcome`, as `test.yaml` and `test-loss.yaml` have. Every verdict file also records how the mission ended, under `ending`.",
   "not_observed": [
     "The debriefing screen and its text.",
-    "The loss branch: the test ends the mission as a win.",
     "Whether a task notification shown just before the ending call is seen before the debriefing."
   ],
   "look_up": [
     "aarma functions BIS_fnc_endMission",
     "aarma wiki search endMission"
   ],
-  "ends_mission": true,
   "proof": {
     "status": "proven",
     "game_version": "2.22.154089",
     "checked_on": "2026-11-28",
-    "files_sha256": "34d7e600f491ccd164acec128c009b02216339f79e0bbc83533b286a1bb8901f"
+    "files_sha256": "0d5ee3865c283b0f5a14da1fc236dac4e5f88b5ef7d90a42fd0a0cb31608c0e9"
   }
 }

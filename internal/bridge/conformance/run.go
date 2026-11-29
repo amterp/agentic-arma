@@ -77,6 +77,9 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered ma
 	}
 	if c.Await != "" {
 		mode = c.Await
+		if err := subject.Advance(ctx, time.Duration(c.WaitMs)*time.Millisecond); err != nil {
+			return err
+		}
 		if err := subject.Await(ctx, mode); err != nil {
 			return err
 		}

@@ -8,5 +8,4 @@
     } else {
         ["ConvoyLost", false] call BIS_fnc_endMission;
     };
-    endingRequested = true;
 };

@@ -1,0 +1,19 @@
+id = "mission-ending-observed"
+question = "How does a test learn that a mission ended, as which ending, and whether it was won or lost?"
+tags = ["testing", "bridge", "addon"]
+paths = ["addons/main/functions/fn_missionEnding.sqf", "addons/main/functions/fn_register.sqf", "internal/bridge/drive/drive.go", "internal/bridge/protocol/operations.go"]
+
+[[revisions]]
+id = "xeihs7s0"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Through one read operation, `mission_ending`, served in the editor, a preview and a debriefing. When a preview starts the addon adds a handler for the engine's `Ended` mission event; the handler stores in `uiNamespace` the preview's serial, the start request the preview names, the event's ending name and `time toFixed 3`, and does nothing else. The operation reports that record, and beside it what the engine's `missionEnd` command and the mission clock say now. The client decides what they mean. A record whose serial and request are the caller's is a completed mission, a win, wherever the game is when asked. With no such record, and only while the addon says the running preview is the caller's, `missionEnd` with its failed flag set is a failed mission, a loss; `KILLED` without that flag is the player's death, which is not an ending. Anything else is unknown. Win or loss is the engine's flag, never a variable a script set. A loss is seen at the first read after it, so its time lies between two reads unless the mission clock stands still. Nothing is read from the screen.
+'''
+why = '''
+Measured in game 2.22.154089: a completed mission (`endMission`, `BIS_fnc_endMission` with true, the bridge's own ending) raises `Ended` with the name as written and goes to the debriefing, or straight to the editor when the scenario switches its debriefing off; a failed one (`failMission`, `BIS_fnc_endMission` with false) raises no event and shows no debriefing, and the game stays in the preview, paused on its mission-failed screen. So one mechanism cannot serve both. The stored record carries the serial and request because `uiNamespace` and `missionEnd` both keep the last mission's values in the editor and so cannot by themselves say which preview they are about. The engine's flag is used because `BIS_fnc_endMission`'s own variables say what was asked for: a win overtaken by `failMission` before it arrives is a failure. A new operation, not new fields on an existing reply, for the reason decision preview-origin gives: replies are decoded strictly and a capability tells an older addon apart. The addon stores and reports and holds no logic, as the testing rules ask. It touches none of the trust rules: no listener, nothing launched, written or fetched.
+'''
+review = "How endings are observed was designed and measured during the work, without the owner."

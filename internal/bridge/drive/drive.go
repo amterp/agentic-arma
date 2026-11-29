@@ -509,3 +509,76 @@ func (d Driver) OpenMission(ctx context.Context, status client.Status, scenario 
 		}
 	}
 }
+
+// Ending is how the mission of one preview ended, as far as the game says.
+type Ending struct {
+	// Ended is false while the mission runs.
+	Ended bool
+	// Failed tells a mission the engine ended as failed from one it ended
+	// as completed.
+	Failed bool
+	// Name is the ending's name as the mission's script gave it.
+	Name string
+	// MissionTimeS is the mission clock, as `time toFixed 3`: at the ending
+	// for a completed mission, and at this reading for a failed or running
+	// one.
+	MissionTimeS string
+	// Mode is where the game was when it was read.
+	Mode protocol.Mode
+	// PlayerKilled is set while the mission runs on after the player's death.
+	PlayerKilled bool
+}
+
+// EndingUnknown means the game could not say how the caller's preview
+// ended: it is somewhere that keeps no account of that preview.
+type EndingUnknown struct{ Why string }
+
+func (e *EndingUnknown) Error() string { return e.Why }
+
+// killedEndType is what the engine's missionEnd reports from the player's
+// death on, though the mission has not ended.
+const killedEndType = "KILLED"
+
+// EndingOf reads how the owned preview's mission ended, and changes nothing.
+// A completed mission is known by the engine's Ended event, which the addon
+// keeps with the preview's serial and start request, so it is read wherever
+// the game has gone since. A failed mission raises no event and stays in the
+// preview, where only the engine's own account of the running mission shows
+// it; that account is trusted only while the addon says the preview is the
+// caller's.
+func (d Driver) EndingOf(ctx context.Context, owned Owned) (Ending, error) {
+	status, err := d.Status(ctx)
+	if err != nil {
+		return Ending{}, err
+	}
+	if owned.Process != "" && status.Generation.Process != owned.Process {
+		return Ending{}, &EndingUnknown{"another game process answers where the preview was started"}
+	}
+	if !slices.Contains(protocol.MissionEnding.Modes, status.Mode) {
+		return Ending{}, &EndingUnknown{fmt.Sprintf("the game is in %q, where it keeps no account of the preview", status.Mode)}
+	}
+	reply, err := Send[protocol.ActionRequest, protocol.MissionEndingReply](ctx, d, status, protocol.MissionEnding, plain)
+	if err != nil {
+		return Ending{}, err
+	}
+	ending := Ending{Mode: status.Mode, MissionTimeS: reply.MissionTimeS}
+	if reply.EndedSerial == owned.Serial && reply.EndedRequestID == owned.RequestID {
+		ending.Ended, ending.Name, ending.MissionTimeS = true, reply.EndedEndType, reply.EndedTimeS
+		return ending, nil
+	}
+	if status.Mode != protocol.Preview || reply.PreviewSerial != owned.Serial {
+		return Ending{}, &EndingUnknown{fmt.Sprintf("the game is in %q and recorded no ending for the preview", status.Mode)}
+	}
+	if err := d.ownPreview(ctx, status, owned.Serial, owned.RequestID); errors.As(err, new(*NotOwnPreview)) {
+		return Ending{}, &EndingUnknown{err.Error()}
+	} else if err != nil {
+		return Ending{}, err
+	}
+	switch {
+	case reply.Failed:
+		ending.Ended, ending.Failed, ending.Name = true, true, reply.EndType
+	case reply.EndType == killedEndType:
+		ending.PlayerKilled = true
+	}
+	return ending, nil
+}

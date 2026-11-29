@@ -11,15 +11,11 @@ assertions:
     condition: |
       getText (missionConfigFile >> "CfgDebriefing" >> "ConvoySaved" >> "title") == "Mission accomplished"
     true_within_sim_seconds: 4
-  - name: no ending is asked for before the outcome is known
+  - name: a saved convoy ends the mission as a win
+    ending: ConvoySaved
+    outcome: win
+    ends_within_sim_seconds: 40
+  - name: the convoy is never counted lost before the mission ends
     condition: |
-      missionNamespace getVariable ["endingRequested", false]
-    false_for_sim_seconds: 4
-  - name: the ending call returned
-    condition: |
-      missionNamespace getVariable ["endingRequested", false]
-    true_within_sim_seconds: 30
-  - name: the mission is still running (never decided, the ending cuts it short)
-    condition: |
-      false
-    false_for_sim_seconds: 600
+      missionNamespace getVariable ["convoyOutcome", ""] == "lost"
+    false_until_ending: true

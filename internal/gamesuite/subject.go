@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
@@ -32,15 +33,19 @@ type gameSubject struct {
 }
 
 // Admit keeps a case that needs the run's own mission from reaching any
-// other. In the editor the request must be bound to the very state that
-// was confirmed; elsewhere, to the same game process, since the suite
-// itself moved the game there from that state.
+// other. In the editor a request that changes anything must be bound to the
+// very state that was confirmed; elsewhere, and for an operation that only
+// reads, to the same game process, since the suite itself moved the game
+// there from that state.
 func (s *gameSubject) Admit(hello protocol.HelloReply, c conformance.WireCase) error {
 	if !c.OwnMission {
 		return nil
 	}
+	reads := slices.ContainsFunc(protocol.Operations, func(op protocol.Operation) bool {
+		return op.Read && op.Name == c.Operation
+	})
 	if s.owned == nil || hello.Generation.Process != s.owned.Generation.Process ||
-		(hello.Mode == protocol.Eden && hello.Generation != s.owned.Generation) {
+		(hello.Mode == protocol.Eden && !reads && hello.Generation != s.owned.Generation) {
 		return errors.New("the game is no longer in the state in which Eden was confirmed to have the run's own mission open; nothing was sent")
 	}
 	return nil

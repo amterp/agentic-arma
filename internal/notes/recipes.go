@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -38,14 +39,14 @@ type Recipe struct {
 	Check          string   `json:"check"`
 	NotObserved    []string `json:"not_observed,omitempty"`
 	LookUp         []string `json:"look_up,omitempty"`
-	// EndsMission marks a recipe whose code ends the mission, which its
-	// test proves by being cut short: see scripts/check-recipes.
-	EndsMission bool  `json:"ends_mission,omitempty"`
-	Proof       Proof `json:"proof"`
+	Proof          Proof    `json:"proof"`
 	// Mission holds the files under mission/, by path inside a mission
-	// folder, and Test the scenario test, both as authored.
+	// folder, and Test the scenario test in test.yaml, both as authored.
 	Mission []MissionFile `json:"-"`
 	Test    string        `json:"-"`
+	// MoreTests holds the recipe's other scenario tests, by file name, for
+	// code with a branch one run of the mission cannot take.
+	MoreTests []MissionFile `json:"-"`
 }
 
 type MissionFile struct{ Path, Text string }
@@ -85,6 +86,8 @@ func LoadRecipes(root fs.FS) ([]Recipe, error) {
 	return result, nil
 }
 
+var moreTestName = regexp.MustCompile(`^test-[a-z0-9]+\.yaml$`)
+
 func loadRecipe(root fs.FS, entry fs.DirEntry) (Recipe, error) {
 	if !entry.IsDir() {
 		return Recipe{}, errors.New("a recipe is a directory")
@@ -113,8 +116,16 @@ func loadRecipe(root fs.FS, entry fs.DirEntry) (Recipe, error) {
 		return Recipe{}, err
 	}
 	for _, file := range top {
+		if moreTestName.MatchString(file.Name()) && !file.IsDir() {
+			text, err := fs.ReadFile(root, path.Join(dir, file.Name()))
+			if err != nil {
+				return Recipe{}, err
+			}
+			recipe.MoreTests = append(recipe.MoreTests, MissionFile{file.Name(), unixLines(text)})
+			continue
+		}
 		if !slices.Contains([]string{"recipe.json", "test.yaml", "mission"}, file.Name()) {
-			return Recipe{}, fmt.Errorf("unexpected %q: a recipe holds recipe.json, test.yaml and mission/", file.Name())
+			return Recipe{}, fmt.Errorf("unexpected %q: a recipe holds recipe.json, test.yaml, mission/ and tests named test-<word>.yaml", file.Name())
 		}
 	}
 	mission := path.Join(dir, "mission")
@@ -164,8 +175,10 @@ func (r Recipe) validate(dir string) error {
 			return fmt.Errorf("mission file %q is empty or not one sync installs", file.Path)
 		}
 	}
-	if _, problems := scenario.Parse([]byte(r.Test)); len(problems) > 0 {
-		return fmt.Errorf("test.yaml: %s", problems[0])
+	for _, test := range append([]MissionFile{{"test.yaml", r.Test}}, r.MoreTests...) {
+		if _, problems := scenario.Parse([]byte(test.Text)); len(problems) > 0 {
+			return fmt.Errorf("%s: %s", test.Path, problems[0])
+		}
 	}
 	proof := r.Proof
 	switch proof.Status {
@@ -189,11 +202,11 @@ func (r Recipe) validate(dir string) error {
 	return nil
 }
 
-// FilesSHA256 is a digest of the mission files and the test.
+// FilesSHA256 is a digest of the mission files and every test.
 func (r Recipe) FilesSHA256() string {
-	files := append([]MissionFile{{"test.yaml", r.Test}}, r.Mission...)
-	for i := range r.Mission {
-		files[i+1].Path = "mission/" + files[i+1].Path
+	files := append([]MissionFile{{"test.yaml", r.Test}}, r.MoreTests...)
+	for _, file := range r.Mission {
+		files = append(files, MissionFile{"mission/" + file.Path, file.Text})
 	}
 	slices.SortFunc(files, func(a, b MissionFile) int { return strings.Compare(a.Path, b.Path) })
 	hash := sha256.New()

@@ -43,6 +43,9 @@ type Judging struct {
 	// of an assertion decided now. It may be nil.
 	LogEndByte   func() *int64
 	PollInterval time.Duration
+	// Ending reads how this run's mission ended, changing nothing. With
+	// settle it may wait a bounded time for a game that is between states.
+	Ending func(ctx context.Context, settle bool) (drive.Ending, error)
 }
 
 // Judge runs the test's setup and evaluates its assertions in the preview
@@ -58,6 +61,15 @@ func Judge(ctx context.Context, test Test, j Judging, record *Record) string {
 		j.PollInterval = DefaultPollInterval
 	}
 	run := &run{Judging: j, ctx: ctx, record: record, answeredAt: j.Now()}
+	reason := run.judge(test)
+	// Read before the caller ends the preview, so an ending the caller's
+	// own cleanup causes is never taken for the mission's.
+	run.recordEnding()
+	return reason
+}
+
+func (run *run) judge(test Test) string {
+	j, record := run.Judging, run.record
 
 	if test.Setup != "" {
 		reply, err := run.exec(test.Setup)
@@ -105,6 +117,7 @@ func Judge(ctx context.Context, test Test, j Judging, record *Record) string {
 	record.Judging = &JudgingRecord{MissionTimeAtStartSeconds: rounded(start), MissionTimeAtEndSeconds: rounded(start),
 		TimeAcceleration: acceleration}
 	run.start, run.last, run.began = start, start, j.Now()
+	run.notEndedAt = start
 	run.wallLimit = time.Duration(test.WallLimitSeconds * float64(time.Second))
 	for i := range record.Assertions {
 		run.pending = append(run.pending, &pending{AssertionRecord: &record.Assertions[i], condition: test.Assertions[i].Condition})
@@ -129,6 +142,212 @@ type run struct {
 	began      time.Time
 	wallLimit  time.Duration
 	answeredAt time.Time
+
+	// ending is set once the game has said the mission ended.
+	ending *observedEnding
+	// endingUnknown says why the last read could not tell.
+	endingUnknown string
+	// notEndedAt is the mission time of the last read that found the
+	// mission running.
+	notEndedAt   float64
+	playerKilled bool
+	// waited is set once a read has waited out a game between states, so
+	// the wait is not paid twice.
+	waited bool
+}
+
+// observedEnding is an ending the game reported. The mission ended no
+// earlier than earliest and no later than latest, in mission time: a
+// completed mission's ending is timed by the engine, and a failed one is
+// seen at the first read after it.
+type observedEnding struct {
+	name             string
+	failed           bool
+	earliest, latest float64
+	mode             protocol.Mode
+}
+
+func (e observedEnding) outcome() string {
+	if e.failed {
+		return Loss
+	}
+	return Win
+}
+
+// plainEnding is a name safe to repeat in a sentence this program writes.
+func plainEnding(name string) string {
+	if PlainEndingName(name) {
+		return name
+	}
+	return "a name that is not a plain ending name (it is in ending.name)"
+}
+
+// look asks the game once how the mission ended, unless that is known.
+func (r *run) look(settle bool) {
+	if r.Ending == nil || r.ending != nil {
+		return
+	}
+	settle = settle && !r.waited
+	r.waited = r.waited || settle
+	seen, err := r.Ending(context.WithoutCancel(r.ctx), settle)
+	var unknown *drive.EndingUnknown
+	switch {
+	case errors.As(err, &unknown):
+		r.endingUnknown = unknown.Why
+		return
+	case err != nil:
+		r.endingUnknown = "the game did not answer when asked: " + err.Error()
+		return
+	}
+	at, err := strconv.ParseFloat(seen.MissionTimeS, 64)
+	if err != nil || math.IsInf(at, 0) || math.IsNaN(at) {
+		r.endingUnknown = "the game gave a mission time that is not a number"
+		return
+	}
+	r.endingUnknown = ""
+	switch {
+	case !seen.Ended:
+		r.notEndedAt, r.playerKilled = max(r.notEndedAt, at), seen.PlayerKilled
+	case seen.Failed:
+		earliest := min(r.notEndedAt, at)
+		// A failed mission's clock stops at the failure unless the player
+		// had died, so a clock that stands still is the time it failed.
+		if again, err := r.Ending(context.WithoutCancel(r.ctx), false); err == nil && again.Failed && again.MissionTimeS == seen.MissionTimeS {
+			earliest = at
+		}
+		r.ending = &observedEnding{seen.Name, true, earliest, at, seen.Mode}
+	default:
+		r.ending = &observedEnding{seen.Name, false, at, at, seen.Mode}
+	}
+}
+
+// left is called when a request found the game outside the preview.
+func (r *run) left() string {
+	r.look(true)
+	if r.ending != nil {
+		return r.endingReason()
+	}
+	return r.leftPreview()
+}
+
+func (r *run) endingReason() string {
+	e := r.ending
+	when := fmt.Sprintf("at %s sim seconds", seconds(e.latest-r.start))
+	if e.earliest != e.latest {
+		when = fmt.Sprintf("between %s and %s sim seconds", seconds(e.earliest-r.start), seconds(e.latest-r.start))
+	}
+	return fmt.Sprintf("the mission ended as %s (%s) %s", plainEnding(e.name), e.outcome(), when)
+}
+
+func (r *run) endingAssertion() *pending {
+	for _, assertion := range r.pending {
+		if assertion.Expect == EndsWithin {
+			return assertion
+		}
+	}
+	return nil
+}
+
+// judgeEnding decides an ending assertion against the ending the game
+// reported. Times count from the start of judging. A known mismatch fails
+// whatever else is uncertain.
+func judgeEnding(want AssertedEnding, limit float64, e observedEnding, start float64) (result, detail string) {
+	earliest, latest := e.earliest-start, e.latest-start
+	reported := fmt.Sprintf("The mission ended as %s, a %s", plainEnding(e.name), e.outcome())
+	switch {
+	case !strings.EqualFold(want.Name, e.name):
+		return Fail, fmt.Sprintf("%s, and the assertion names %s.", reported, want.Name)
+	case want.Outcome != "" && want.Outcome != e.outcome():
+		return Fail, fmt.Sprintf("%s, and the assertion expects a %s.", reported, want.Outcome)
+	case earliest >= limit+clockMarginSeconds:
+		return Fail, fmt.Sprintf("%s, no earlier than %s sim seconds, after the limit of %s.", reported, seconds(earliest), seconds(limit))
+	case latest <= limit-clockMarginSeconds:
+		return Pass, fmt.Sprintf("%s, at %s sim seconds, within the limit of %s.", reported, seconds(latest), seconds(limit))
+	}
+	return Unjudged, fmt.Sprintf("%s, between %s and %s sim seconds, and the limit is %s. Which side of the limit it ended on is not known.", reported, seconds(earliest), seconds(latest), seconds(limit))
+}
+
+// settleEnding decides what the mission's ending decides: the assertion
+// about it, and the conditions that had to hold until it.
+func (r *run) settleEnding() {
+	e := r.ending
+	at := e.latest - r.start
+	for _, assertion := range r.pending {
+		// A completed mission's clock stops at its ending, which bounds an
+		// answer whose closing clock read was lost.
+		if unplaced := assertion.unplaced; unplaced != nil && !assertion.decided && !e.failed {
+			assertion.unplaced = nil
+			r.sample(assertion, unplaced.reply, unplaced.before, at)
+		}
+	}
+	if asserted := r.endingAssertion(); asserted != nil && !asserted.decided {
+		result, detail := judgeEnding(*asserted.Ending, asserted.LimitSimSeconds, *e, r.start)
+		r.decide(asserted, result, at, detail)
+	}
+	r.closeUntilEnding(at)
+}
+
+// closeUntilEnding decides the conditions that had to hold until the
+// ending, once the assertion about the ending is decided.
+func (r *run) closeUntilEnding(at float64) {
+	asserted := r.endingAssertion()
+	if asserted == nil || !asserted.decided {
+		return
+	}
+	for _, assertion := range r.pending {
+		if assertion.Expect != FalseUntilEnding || assertion.decided {
+			continue
+		}
+		switch {
+		case asserted.Result != Pass:
+			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the mission did not end as the assertion %q requires, so there is no ending to hold until. It was false at each of %d usable samples.", asserted.Name, assertion.Evaluations))
+		case assertion.cleanInWindow == 0:
+			r.decide(assertion, Unjudged, at, "No evaluation returned a result before the mission ended, so nothing is known about the time before the ending.")
+		default:
+			r.decide(assertion, Pass, at, fmt.Sprintf("False at each of %d samples up to the mission's ending at %s sim seconds, the last at %s, the largest gap between them %s sim seconds, %d samples lost.",
+				assertion.Evaluations, seconds(at), seconds(*assertion.LastFalseAtSimSeconds), seconds(*assertion.MaxGapSimSeconds), assertion.SamplesLost))
+		}
+	}
+}
+
+// recordEnding puts what the game said about the mission's ending in the
+// record, asking once more if no ending is known yet.
+func (r *run) recordEnding() {
+	r.look(true)
+	record := &EndingRecord{MissionEnded: Unknown, Debriefing: Unknown}
+	r.record.Ending = record
+	switch e := r.ending; {
+	case r.Ending == nil:
+		record.Detail = "The addon in the game cannot say how a mission ended."
+	case e != nil:
+		record.MissionEnded, record.Outcome = Yes, e.outcome()
+		name, truncated := cut(e.name)
+		record.Name = &GameText{Source: gameOutputSource, Value: name, Truncated: truncated}
+		record.MissionTimeSeconds = roundedPointer(e.latest)
+		if r.record.Judging != nil {
+			record.AtSimSeconds = roundedPointer(e.latest - r.start)
+			if e.earliest != e.latest {
+				record.NotBeforeSimSeconds = roundedPointer(e.earliest - r.start)
+			}
+		}
+		switch {
+		case e.failed:
+			record.Debriefing = No
+			record.Detail = "The mission ended as failed. The game then stays in the mission on its mission-failed screen and shows no debriefing."
+		case e.mode == protocol.Debrief:
+			record.Debriefing = Yes
+		default:
+			record.Detail = fmt.Sprintf("The game was in %q when it was asked, so whether a debriefing showed is not known.", e.mode)
+		}
+	case r.endingUnknown != "":
+		record.Detail = "How the mission ended is not known: " + r.endingUnknown + "."
+	default:
+		record.MissionEnded, record.Debriefing = No, No
+		record.Detail = "The mission was still running when judging stopped."
+		if r.playerKilled {
+			record.Detail = "The player had died and the mission was still running when judging stopped. The player's death does not end a mission."
+		}
+	}
 }
 
 type pending struct {
@@ -203,7 +422,7 @@ func (r *run) explain(err error) string {
 	var lost *client.Indeterminate
 	switch {
 	case errors.Is(err, errLeftPreview):
-		return r.leftPreview()
+		return r.left()
 	case errors.As(err, &lost):
 		return "the request reached the game and its result is not known (" + lost.Error() + ")"
 	}
@@ -234,10 +453,25 @@ func (r *run) rounds(acceleration float64) string {
 			stop = "the run was interrupted"
 		}
 		if stop != "" {
-			r.giveUp(stop)
-			return stop
+			return r.stopped(stop)
 		}
 	}
+}
+
+// stopped ends the judging for a reason. It asks about the ending first,
+// since the mission may have ended since the last round, and returns the
+// reason any assertion was left undecided, if one was.
+func (r *run) stopped(stop string) string {
+	r.look(false)
+	if r.ending != nil {
+		r.settleEnding()
+		stop = r.endingReason()
+	}
+	if r.undecided() == 0 {
+		return ""
+	}
+	r.giveUp(stop)
+	return stop
 }
 
 // limitReached says why no further round may start, if one may not.
@@ -260,6 +494,17 @@ func (r *run) limitReached() string {
 // round evaluates each undecided assertion once, with the mission clock read
 // on both sides of it. It returns a reason when judging must stop.
 func (r *run) round(acceleration float64) string {
+	// A failed mission stays in the preview, so only asking shows it.
+	r.look(false)
+	if r.ending != nil {
+		return r.endingReason()
+	}
+	if asserted := r.endingAssertion(); asserted != nil && !asserted.decided {
+		if running := r.notEndedAt - r.start; running >= asserted.LimitSimSeconds+clockMarginSeconds {
+			r.decide(asserted, Fail, running, fmt.Sprintf("The mission was still running at %s sim seconds, past the limit of %s.", seconds(running), seconds(asserted.LimitSimSeconds)))
+			r.closeUntilEnding(running)
+		}
+	}
 	held, err := r.number("accTime")
 	if stop, lost := r.unanswered(err, nil); stop != "" || lost {
 		return stop
@@ -272,7 +517,7 @@ func (r *run) round(acceleration float64) string {
 		return stop
 	}
 	for _, assertion := range r.pending {
-		if assertion.decided {
+		if assertion.decided || assertion.Expect == EndsWithin {
 			continue
 		}
 		if unplaced := assertion.unplaced; unplaced != nil {
@@ -335,7 +580,7 @@ func (r *run) unanswered(err error, assertion *pending) (stop string, lost bool)
 	case err == nil:
 		return "", false
 	case errors.Is(err, errLeftPreview):
-		return r.leftPreview(), true
+		return r.left(), true
 	case errors.As(err, &bad):
 		return bad.text, true
 	}
@@ -364,6 +609,10 @@ func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64
 	a.sampledFrom = before
 	inside := after <= limit-clockMarginSeconds
 	past := before >= limit+clockMarginSeconds
+	if a.Expect == FalseUntilEnding {
+		// Its limit is the ending, which every sample precedes.
+		inside, past = true, false
+	}
 	if inside {
 		a.cleanInWindow++
 	}
@@ -371,6 +620,8 @@ func (r *run) sample(a *pending, reply protocol.ExecReply, before, after float64
 	switch {
 	case held && inside && a.Expect == TrueWithin:
 		r.decide(a, Pass, after, fmt.Sprintf("Seen true at %s sim seconds, within the limit of %s.", seconds(after), seconds(limit)))
+	case held && a.Expect == FalseUntilEnding:
+		r.decide(a, Fail, after, fmt.Sprintf("Seen true at %s sim seconds, before the mission ended.", seconds(after)))
 	case held && inside:
 		r.decide(a, Fail, after, fmt.Sprintf("Seen true at %s sim seconds, inside the %s it had to stay false.", seconds(after), seconds(limit)))
 	case held:
@@ -434,6 +685,10 @@ func (r *run) undecided() int {
 func (r *run) giveUp(reason string) {
 	for _, assertion := range r.pending {
 		if assertion.decided {
+			continue
+		}
+		if assertion.Expect == EndsWithin {
+			r.decide(assertion, Unjudged, r.last-r.start, fmt.Sprintf("Not decided: %s. The mission was last known to be running at %s sim seconds.", reason, seconds(r.notEndedAt-r.start)))
 			continue
 		}
 		detail := fmt.Sprintf("Not decided: %s. It had %d usable samples", reason, assertion.Evaluations)

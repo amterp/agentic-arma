@@ -57,6 +57,8 @@ type Editor struct {
 	changeSerial  int
 	cleanSerial   int
 	previewSerial int
+	// ended is the last Ended event, which outlives its preview.
+	ended ended
 	// previewCandidate is the request the editor's last announcement of a
 	// coming preview was made under, and previewOrigin the one the running
 	// preview was. Both are empty for a start no request made.
@@ -224,6 +226,14 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 			reject(protocol.NotEditorPreview)
 		} else if valid() {
 			reply(protocol.PreviewOriginReply{Result: result, PreviewSerial: eden.previewSerial, StartRequestID: eden.previewOrigin})
+		}
+	case protocol.MissionEnding.Name:
+		if valid() {
+			ending := protocol.MissionEndingReply{Result: result, PreviewSerial: eden.previewSerial,
+				EndedSerial: eden.ended.serial, EndedRequestID: eden.ended.requestID, EndedEndType: eden.ended.endType,
+				EndedTimeS: eden.ended.at, EndType: g.Mission.endType, Failed: g.Mission.failed,
+				MissionTimeS: strconv.FormatFloat(g.Mission.Seconds, 'f', 3, 64)}
+			reply(ending)
 		}
 	case protocol.PreviewState.Name:
 		if valid() {

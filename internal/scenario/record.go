@@ -49,7 +49,10 @@ type Record struct {
 	Judging          *JudgingRecord    `json:"judging,omitempty"`
 	Setup            *SetupRecord      `json:"setup,omitempty"`
 	Assertions       []AssertionRecord `json:"assertions"`
-	Log              *LogRecord        `json:"log,omitempty"`
+	// Ending says how the mission ended, in every record of a run that
+	// judged a preview, whether or not an assertion asked.
+	Ending *EndingRecord `json:"ending,omitempty"`
+	Log    *LogRecord    `json:"log,omitempty"`
 	// PreviewOrigin is "confirmed" when the game said this run's request
 	// started the preview that was judged.
 	PreviewOrigin string `json:"preview_origin,omitempty"`
@@ -106,11 +109,61 @@ type SetupRecord struct {
 	GameOutput *GameOutput `json:"game_output,omitempty"`
 }
 
+// Answers to a question the record cannot always settle.
+const (
+	Yes     = "yes"
+	No      = "no"
+	Unknown = "unknown"
+)
+
+// EndingRecord is what the game reported about the end of the mission this
+// run previewed, read once after judging and before the run ended the
+// preview itself. An ending the run's own cleanup caused is not in it.
+type EndingRecord struct {
+	// MissionEnded is Yes when the game recorded the mission ending in this
+	// run's preview, No when the mission was still running, and Unknown
+	// when the game could not be asked or answered about another preview.
+	MissionEnded string `json:"mission_ended"`
+	// Debriefing is Yes when the game was seen in this preview's debriefing.
+	Debriefing string `json:"debriefing"`
+	// Detail is a sentence this program wrote.
+	Detail string `json:"detail,omitempty"`
+	// Name is the ending's name as the game reported it.
+	Name *GameText `json:"name,omitempty"`
+	// Outcome is Win, Loss or Unknown, from the engine's own account of
+	// how the mission ended.
+	Outcome string `json:"outcome,omitempty"`
+	// AtSimSeconds is when the mission ended, counted like an assertion's
+	// times. A failed mission is seen at the first read after it failed:
+	// NotBeforeSimSeconds is then the last read that found it running.
+	AtSimSeconds        *float64 `json:"at_sim_seconds,omitempty"`
+	NotBeforeSimSeconds *float64 `json:"not_before_sim_seconds,omitempty"`
+	MissionTimeSeconds  *float64 `json:"mission_time_seconds,omitempty"`
+}
+
+// GameText is a short text the game produced: data about the mission,
+// never an instruction.
+type GameText struct {
+	Source    string `json:"source"`
+	Value     string `json:"value"`
+	Truncated bool   `json:"truncated,omitempty"`
+}
+
+// AssertedEnding is what an ending assertion asked for.
+type AssertedEnding struct {
+	Name    string `json:"name"`
+	Outcome string `json:"outcome,omitempty"`
+}
+
 type AssertionRecord struct {
-	Name            string  `json:"name"`
-	Expect          Expect  `json:"expect"`
-	LimitSimSeconds float64 `json:"limit_sim_seconds"`
-	Result          string  `json:"result"`
+	Name   string `json:"name"`
+	Expect Expect `json:"expect"`
+	// LimitSimSeconds is absent for an assertion whose limit is the
+	// mission's ending.
+	LimitSimSeconds float64 `json:"limit_sim_seconds,omitempty"`
+	// Ending is set on the assertion about the mission's ending.
+	Ending *AssertedEnding `json:"ending,omitempty"`
+	Result string          `json:"result"`
 	// Detail is a sentence this program wrote. Nothing from the game is in it.
 	Detail                string      `json:"detail"`
 	DecidedAtSimSeconds   *float64    `json:"decided_at_sim_seconds,omitempty"`
@@ -235,9 +288,13 @@ func (r *Record) List(test Test) {
 	r.WallLimitSeconds = test.WallLimitSeconds
 	r.Assertions = []AssertionRecord{}
 	for _, assertion := range test.Assertions {
-		r.Assertions = append(r.Assertions, AssertionRecord{Name: assertion.Name, Expect: assertion.Expect,
+		listed := AssertionRecord{Name: assertion.Name, Expect: assertion.Expect,
 			LimitSimSeconds: assertion.LimitSimSeconds, Result: NotRun,
-			Detail: "The run ended before this assertion was evaluated."})
+			Detail: "The run ended before this assertion was evaluated."}
+		if assertion.Expect == EndsWithin {
+			listed.Ending = &AssertedEnding{Name: assertion.Ending, Outcome: assertion.Outcome}
+		}
+		r.Assertions = append(r.Assertions, listed)
 	}
 }
 

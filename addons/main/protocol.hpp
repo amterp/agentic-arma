@@ -57,8 +57,9 @@
 #define AARMA_OP_EDEN_ROLES "eden_roles"
 #define AARMA_OP_EDEN_MISSION_GET "eden_mission_get"
 #define AARMA_OP_EDEN_MISSION_SET "eden_mission_set"
-#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set"]
-#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]],["function_heads",["aarma_fnc_functionHeads",["eden","preview","single_player","debriefing"]]],["preview_origin",["aarma_fnc_previewOrigin",["preview","debriefing"]]],["eden_attributes",["aarma_fnc_edenAttributes",["eden"]]],["eden_set_attributes",["aarma_fnc_edenSetAttributes",["eden"]]],["eden_connect",["aarma_fnc_edenConnect",["eden"]]],["eden_connections",["aarma_fnc_edenConnections",["eden"]]],["eden_roles",["aarma_fnc_edenRoles",["eden"]]],["eden_mission_get",["aarma_fnc_edenMissionGet",["eden"]]],["eden_mission_set",["aarma_fnc_edenMissionSet",["eden"]]]]
+#define AARMA_OP_MISSION_ENDING "mission_ending"
+#define AARMA_CAPABILITIES ["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set","mission_ending"]
+#define AARMA_HANDLERS [["hello",["aarma_fnc_hello",["eden","preview","single_player","debriefing"]]],["exec",["aarma_fnc_execute",["eden","preview","single_player","debriefing"]]],["eden_mission",["aarma_fnc_edenMission",["eden"]]],["eden_save",["aarma_fnc_edenSave",["eden"]]],["eden_set_attribute",["aarma_fnc_edenSetAttribute",["eden"]]],["screenshot",["aarma_fnc_screenshot",["eden","preview","single_player","debriefing"]]],["preview_start",["aarma_fnc_previewStart",["eden"]]],["preview_state",["aarma_fnc_previewState",["preview","debriefing"]]],["mission_end",["aarma_fnc_missionEnd",["preview"]]],["debriefing_close",["aarma_fnc_debriefingClose",["debriefing"]]],["eden_scene",["aarma_fnc_edenScene",["eden"]]],["eden_waypoints",["aarma_fnc_edenWaypoints",["eden"]]],["eden_place",["aarma_fnc_edenCreate",["eden"]]],["eden_delete",["aarma_fnc_edenDelete",["eden"]]],["eden_group",["aarma_fnc_edenGroup",["eden"]]],["eden_add_waypoint",["aarma_fnc_edenCreate",["eden"]]],["eden_state",["aarma_fnc_edenState",["eden"]]],["eden_open_mission",["aarma_fnc_edenOpenMission",["eden"]]],["game_info",["aarma_fnc_gameInfo",["eden","preview","single_player","debriefing"]]],["config_classes",["aarma_fnc_configClasses",["eden","preview","single_player","debriefing"]]],["function_heads",["aarma_fnc_functionHeads",["eden","preview","single_player","debriefing"]]],["preview_origin",["aarma_fnc_previewOrigin",["preview","debriefing"]]],["eden_attributes",["aarma_fnc_edenAttributes",["eden"]]],["eden_set_attributes",["aarma_fnc_edenSetAttributes",["eden"]]],["eden_connect",["aarma_fnc_edenConnect",["eden"]]],["eden_connections",["aarma_fnc_edenConnections",["eden"]]],["eden_roles",["aarma_fnc_edenRoles",["eden"]]],["eden_mission_get",["aarma_fnc_edenMissionGet",["eden"]]],["eden_mission_set",["aarma_fnc_edenMissionSet",["eden"]]],["mission_ending",["aarma_fnc_missionEnding",["eden","preview","debriefing"]]]]
 #define AARMA_FIELD_ACCEPTED "accepted"
 #define AARMA_FIELD_AFTER_ID "after_id"
 #define AARMA_FIELD_AFTER_INDEX "after_index"
@@ -85,7 +86,12 @@
 #define AARMA_FIELD_DEATH_SCREEN_CLOSED "death_screen_closed"
 #define AARMA_FIELD_DIR "dir"
 #define AARMA_FIELD_EDITOR_GENERATION "editor_generation"
+#define AARMA_FIELD_END_TYPE "end_type"
 #define AARMA_FIELD_ENDED "ended"
+#define AARMA_FIELD_ENDED_END_TYPE "ended_end_type"
+#define AARMA_FIELD_ENDED_REQUEST_ID "ended_request_id"
+#define AARMA_FIELD_ENDED_SERIAL "ended_serial"
+#define AARMA_FIELD_ENDED_TIME_S "ended_time_s"
 #define AARMA_FIELD_ENDS "ends"
 #define AARMA_FIELD_ENTITIES "entities"
 #define AARMA_FIELD_ENTITY_ID "entity_id"
@@ -96,6 +102,7 @@
 #define AARMA_FIELD_EXPECT_LOAD_SERIAL "expect_load_serial"
 #define AARMA_FIELD_EXPECT_MISSION_DIR "expect_mission_dir"
 #define AARMA_FIELD_EXPECT_SAVE_COUNT "expect_save_count"
+#define AARMA_FIELD_FAILED "failed"
 #define AARMA_FIELD_FIELDS "fields"
 #define AARMA_FIELD_FILE "file"
 #define AARMA_FIELD_FILE_NAME "file_name"
@@ -122,6 +129,7 @@
 #define AARMA_FIELD_MESSAGE "message"
 #define AARMA_FIELD_MISSION_DIR "mission_dir"
 #define AARMA_FIELD_MISSION_NAME "mission_name"
+#define AARMA_FIELD_MISSION_TIME_S "mission_time_s"
 #define AARMA_FIELD_MODE "mode"
 #define AARMA_FIELD_MODS "mods"
 #define AARMA_FIELD_MORE "more"

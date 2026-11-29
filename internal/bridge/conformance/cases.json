@@ -6501,5 +6501,440 @@
         }
       ]
     }
+  },
+  {
+    "name": "mission_ending reports nothing ended in a running preview",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-none",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "",
+            "failed": false
+          },
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_end",
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "debriefing_close",
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a mission ended with endMission raises the Ended event, which mission_ending reports in the debriefing and in the editor",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-won",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "script": "endMission \"aarmaCaseWon\"; nil",
+          "await": "preview",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "debriefing",
+          "want_fields": {
+            "ended_request_id": "ending-won",
+            "ended_end_type": "aarmaCaseWon",
+            "end_type": "aarmaCaseWon",
+            "failed": false
+          },
+          "want_delta": {
+            "before_remembered": "preview",
+            "after": "ended_serial",
+            "by": 0
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "debriefing_close",
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "eden",
+          "want_fields": {
+            "ended_request_id": "ending-won",
+            "ended_end_type": "aarmaCaseWon"
+          },
+          "want_delta": {
+            "before_remembered": "preview",
+            "after": "ended_serial",
+            "by": 0
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a mission ended with failMission raises no Ended event and stays in the preview, where mission_ending reports the failure",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-lost",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "script": "failMission \"aarmaCaseLost\"; nil",
+          "await": "preview",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "aarmaCaseLost",
+            "failed": true
+          },
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true,
+          "wait_ms": 1000
+        },
+        {
+          "script": "!isNull findDisplay 58",
+          "await": "preview",
+          "want_value": "true",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_end",
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_fields": {
+            "ended": true,
+            "death_screen_closed": true
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "eden",
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "BIS_fnc_endMission with true ends the mission about 13 seconds later, through the Ended event",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-function-won",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "script": "[\"aarmaCaseWon\", true] spawn BIS_fnc_endMission; nil",
+          "await": "preview",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "",
+            "failed": false
+          },
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true,
+          "wait_ms": 8000
+        },
+        {
+          "operation": "mission_ending",
+          "wait_ms": 8000,
+          "await": "debriefing",
+          "want_fields": {
+            "ended_request_id": "ending-function-won",
+            "ended_end_type": "aarmaCaseWon",
+            "failed": false
+          },
+          "want_delta": {
+            "before_remembered": "preview",
+            "after": "ended_serial",
+            "by": 0
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "debriefing_close",
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "BIS_fnc_endMission with false fails the mission about 13 seconds later, with no Ended event and no debriefing",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-function-lost",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "script": "[\"aarmaCaseLost\", false] spawn BIS_fnc_endMission; nil",
+          "await": "preview",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "",
+            "failed": false
+          },
+          "want_outcome": "completed",
+          "own_mission": true,
+          "wait_ms": 8000
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "aarmaCaseLost",
+            "failed": true
+          },
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true,
+          "wait_ms": 8000
+        },
+        {
+          "operation": "mission_end",
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_fields": {
+            "ended": true,
+            "death_screen_closed": true
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "eden",
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "the player's death reads as KILLED and not failed, and the mission runs on",
+    "wire": {
+      "operation": "preview_start",
+      "want_outcome": "completed",
+      "own_mission": true,
+      "id": "ending-killed",
+      "then": [
+        {
+          "operation": "preview_state",
+          "await": "preview",
+          "remember": {
+            "preview": "preview_serial"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "script": "player setDamage 1",
+          "await": "preview",
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_ending",
+          "await": "preview",
+          "want_fields": {
+            "end_type": "KILLED",
+            "failed": false
+          },
+          "want_greater": [
+            "preview_serial",
+            "ended_serial"
+          ],
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "mission_end",
+          "await": "preview",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "debriefing_close",
+          "await": "debriefing",
+          "fields_remembered": {
+            "preview_serial": "preview"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "mission_ending is rejected in single player",
+    "wire": {
+      "operation": "mission_ending",
+      "mode": "single_player",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "a win overtaken by a failure is a failure",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, spawn BIS_fnc_endMission with true, call failMission with the same ending name 3 seconds later, and read missionEnd then and 14 seconds after that.",
+      "observed": "missionEnd read [name, true, false] at once, display 58 was open and the mission clock stood at the moment of the failMission. 14 seconds later nothing had changed: no Ended event, no debriefing, the game still in preview mode and paused."
+    }
+  },
+  {
+    "name": "a failed mission after the player's death keeps its clock running",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, run player setDamage 1, read missionEnd for 6 seconds, then call failMission and read it again.",
+      "observed": "missionEnd read [\"KILLED\", false, false] from the first read after the death, with mission time advancing and display 58 open from 3.9 seconds. After failMission it read [name, true, true], the game reported preview mode and not paused, and no Ended event had been raised."
+    }
+  },
+  {
+    "name": "a mission with its debriefing switched off goes from its ending straight to the editor",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "With debriefing = 0 in description.ext, call endMission in a preview and read the game's status and missionEnd every half second.",
+      "observed": "The first status, half a second later, was the editor; no debriefing mode was seen. The Ended event had been raised with the ending's name, a value its handler put in uiNamespace was readable in the editor, and missionEnd still read [name, false, false] there."
+    }
+  },
+  {
+    "name": "missionEnd is empty in a fresh preview and keeps its value in the editor",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read missionEnd at game start in the editor, half a second into a preview started after another mission had ended, and in the editor after each ending.",
+      "observed": "[\"\", false, false] at game start; [] in the fresh preview; in the editor after an ending, the value the ended mission had, whichever way it ended."
+    }
+  },
+  {
+    "name": "mission state differs once the mission has ended",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "After endMission in a preview, in the debriefing, read alive player, a missionNamespace variable init.sqf set, time, and a CfgDebriefing class of the mission config.",
+      "observed": "alive player was false although the player had not died. The variable and the config class still read, and time stood at the value the Ended event's handler had read, to the millisecond. The debriefing display was open 3 frames and 0.3 seconds after the event."
+    }
   }
 ]

@@ -145,7 +145,12 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		case "pause":
 			return func() { fake.Paused = true }
 		case "mission-ends":
-			return func() { fake.Enter(protocol.Debrief) }
+			return func() { fake.EndMission("End1", false) }
+		case "mission-ends-as":
+			// "mission-ends-as ConvoySaved win": the mission ends itself.
+			return func() { fake.EndMission(words[1], words[2] == "loss") }
+		case "player-dies":
+			return fake.KillPlayer
 		case "frames-stop":
 			return func() { fake.FramesStopped = true }
 		case "accelerate":
@@ -268,9 +273,10 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			fake.Enter(protocol.Mode(words[1]))
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
-		case "addon-without-origin":
+		case "addon-without-origin", "addon-without-ending":
+			missing := map[string]string{"addon-without-origin": protocol.PreviewOrigin.Name, "addon-without-ending": protocol.MissionEnding.Name}[words[0]]
 			for _, op := range protocol.Operations {
-				if op.Name != protocol.PreviewOrigin.Name {
+				if op.Name != missing {
 					fake.Capabilities = append(fake.Capabilities, op.Capability)
 				}
 			}
@@ -288,6 +294,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			lint = true
 		case "hemtt":
 			hemtt = fakeHEMTT(t, len(words) > 1 && words[1] == "broken")
+		case "no-debriefing":
+			fake.Mission.NoDebriefing = true
 		case "hold-acceleration":
 			fake.Mission.HoldAcceleration = true
 		case "no-report":

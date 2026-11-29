@@ -139,6 +139,8 @@ func (s fakeSubject) Enter(_ context.Context, mode protocol.Mode) error {
 }
 
 func (s fakeSubject) Await(_ context.Context, mode protocol.Mode) error {
+	// The game moves between modes on a frame.
+	s.game.Frame()
 	if got, _ := s.game.State(); got != mode {
 		return fmt.Errorf("the game is in %q and never reached %q", got, mode)
 	}

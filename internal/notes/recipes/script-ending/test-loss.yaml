@@ -1,0 +1,9 @@
+version: 1
+wall_limit_seconds: 120
+setup: |
+  [] spawn { sleep 6; convoyOutcome = "lost"; };
+assertions:
+  - name: a lost convoy ends the mission as a loss
+    ending: ConvoyLost
+    outcome: loss
+    ends_within_sim_seconds: 40

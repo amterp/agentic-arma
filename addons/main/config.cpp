@@ -48,6 +48,7 @@ class CfgFunctions {
             class previewState {};
             class previewOrigin {};
             class missionEnd {};
+            class missionEnding {};
             class debriefingClose {};
             class editorEvent {};
             class editorState {};

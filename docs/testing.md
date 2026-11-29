@@ -245,27 +245,28 @@ scripts/check-recipes <output-directory>/aarma.exe [id ...]
 `--offline` validates and lints every recipe's test and checks its files inside the mission
 `workspace new` writes, without the game. The second form does that first and stops there on a
 finding. It then makes one workspace on VR, launches it once, and for each recipe restores the
-empty mission, syncs the recipe's files and runs its test. A recipe passes on a `pass` verdict
-whose `log.script_errors` has a count of 0 and is complete; that range starts before the preview
-does, so it covers `init.sqf`. Before the first recipe the script tests a mission whose
-`init.sqf` has an error and stops unless that verdict counts it. The restore means no recipe
-sees another's files.
+empty mission, syncs the recipe's files and runs each of its tests (`test.yaml` and every
+`test-<word>.yaml`), restoring and syncing again before each. A recipe passes when every test
+gives a `pass` verdict whose `log.script_errors` has a count of 0 and is complete; that range
+starts before the preview does, so it covers `init.sqf`. The restore means no test sees another
+recipe's files or another test's preview.
 
-A recipe that ends its own mission is marked `ends_mission` and runs last. A test cannot watch a
-mission end from inside it, so such a test ends with one assertion that can never be decided.
-The recipe passes when every other assertion passed and that one was cut short because the game
-went to the debriefing.
+Before the first recipe the script runs two checks of the checker, and stops unless both hold.
+A mission whose `init.sqf` has an error must give a verdict that counts it. The ending recipe's
+mission, which wins, must give `fail` under a test that asserts its loss, so that a pass of an
+ending assertion is known to depend on which ending the game reported.
 
 No recipe covers the player's death. Measured in game 2.22.154089, in a preview of the
 one-soldier mission with no respawn settings: after `player setDamage 1` the mission kept running
-with the player dead, and about 3.6 seconds later the game opened its death screen.
-`BIS_fnc_endMission` spawned from the player's `Killed` handler returned, and the mission had not
-ended 110 seconds later. `failMission` and `endMission` did not end it while that screen was
-open. Closing the screen returned the game to the editor with no debriefing, and that is how
-`aarma preview end` and `aarma test` end such a preview. The note `player-death-holds-preview`
-and three conformance observations record this. A test may therefore kill the player; a recipe
-that loses the mission on the player's death is still unwritten, since no ending call was seen
-to work.
+with the player dead, the engine's `missionEnd` read `["KILLED", false, false]`, and about 3.6
+seconds later the game opened its mission-failed screen (display 58). `failMission` called after
+that did fail the mission: `missionEnd` then read the ending's name with its failed flag set. No
+debriefing followed, because a failed mission shows none in a preview: the game stays on that
+screen, which an earlier reading of this took for a mission that never ended. Closing the screen
+returns the game to the editor, and that is how `aarma preview end` and `aarma test` end such a
+preview. The note `player-death-holds-preview` and the conformance cases for `mission_ending`
+record this. A recipe that loses the mission on the player's death can therefore be proven with
+an ending assertion, and is still unwritten.
 
 The script prints each passing recipe's file digest and the game version, which are what a
 recipe's `proof` records. It stops only the game its own launch started, also when it fails

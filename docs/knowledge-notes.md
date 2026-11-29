@@ -73,6 +73,7 @@ Add one directory per recipe to `internal/notes/recipes/`, named by the recipe's
 |---|---|
 | `mission/` | The files as they sit in a mission folder: `.sqf` files and `description.ext`. Start the code from `init.sqf`, as a mission does. |
 | `test.yaml` | A [scenario test](scenario-tests.md) that passes only if the code did its job. |
+| `test-<word>.yaml` | Optional further tests, one for each case a single run cannot show, such as the loss of a recipe whose `test.yaml` shows the win. The word is lowercase letters and digits. |
 | `recipe.json` | The fields below. |
 
 | Field | What to enter |
@@ -84,7 +85,6 @@ Add one directory per recipe to `internal/notes/recipes/`, named by the recipe's
 | `check` | How a reader confirms it worked in their own mission. |
 | `not_observed` | What the test could not see, such as text on screen. Leave it out if nothing. |
 | `look_up` | Commands that print the exact arguments of what the code calls. |
-| `ends_mission` | `true` when the code ends the mission. Its test then ends with an assertion that can never be decided, as [the procedure](testing.md#recipes) explains. |
 | `proof` | `status` is `proven` or `unproven`. A proven recipe gives `game_version`, `checked_on` and `files_sha256`. An unproven one gives a `reason`. |
 
 Three rules make a passing test mean something:
@@ -100,10 +100,10 @@ Three rules make a passing test mean something:
   `log.script_errors`, and `scripts/check-recipes` fails the recipe on any.
 
 A recipe starts `unproven`. Run `scripts/check-recipes` in the game
-([procedure](testing.md#recipes)). For each recipe that passes with no logged error, set `proof`
-by hand to `proven` with the game version from the verdict, the date, and the digest the script
-printed. The CLI refuses a proven recipe whose files differ from that digest, so any later edit
-to `mission/` or `test.yaml` needs another run in the game. Nothing a run produces is committed.
+([procedure](testing.md#recipes)). For each recipe whose every test passes with no logged error,
+set `proof` by hand to `proven` with the game version from the verdict, the date, and the digest
+the script printed. The CLI refuses a proven recipe whose files differ from that digest, so any
+later edit to `mission/` or to a test needs another run in the game. Nothing a run produces is committed.
 
 A reviewer reads the code against the game's own function headers (`aarma functions`), checks
 each silent failure was seen or is cited, and compares `proof` with the verdict files of the run.

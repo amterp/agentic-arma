@@ -46,6 +46,9 @@ type WireCase struct {
 	// reading its status only. The step never drives the game there, so it
 	// cannot start or end a preview of its own.
 	Await protocol.Mode `json:"await,omitempty"`
+	// WaitMs lets this much time pass before Await, for a mode the game
+	// reaches by itself some time after an earlier step.
+	WaitMs int `json:"wait_ms,omitempty"`
 	// FieldsRemembered sets request fields to values an earlier step
 	// remembered: field name to remembered name.
 	FieldsRemembered map[string]string `json:"fields_remembered,omitempty"`

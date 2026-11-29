@@ -550,6 +550,16 @@ makes after it, is credited to the request, also when it uses another preview mo
 spectator, play from here). The mission previewed is still the one the request was admitted
 against, with no counted edit since.
 
+How a preview's mission ended is recorded the same way. The addon adds a handler for the
+engine's `Ended` mission event when a preview starts, and the handler stores the event's ending
+name and the mission time with the preview's serial and the request it names. `mission_ending`
+reports that record, and beside it what the engine's `missionEnd` command says about the mission
+now running. The first identifies a completed mission's ending wherever the game has gone since.
+The second is the only sign of a failed mission, which raises no event and stays in the preview,
+and the client trusts it only while the addon says the running preview is the one it started.
+The addon stores and reports; the client decides what the values mean
+([scenario tests](scenario-tests.md#assert-how-the-mission-ends)).
+
 `aarma test` and
 `preview end --request-id` act on a preview only when it names their request. An addon without
 `preview_origin` is told apart by its capabilities: `preview start` then reports the origin as

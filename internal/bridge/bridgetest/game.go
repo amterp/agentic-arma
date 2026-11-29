@@ -223,6 +223,7 @@ func (g *Game) ReplaceProcess() {
 	g.replacements++
 	g.Eden.previewSerial = 0
 	g.Eden.previewCandidate, g.Eden.previewOrigin = "", ""
+	g.Eden.ended = ended{}
 	g.Enter(protocol.Eden)
 }
 
@@ -307,7 +308,7 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	}
 	response := protocol.Header{Version: g.Version, Operation: header.Operation, ID: header.ID}
 	if header.Operation == protocol.Status.Name {
-		reply := protocol.HelloReply{Header: response, Mode: g.mode, Capabilities: []string{}, Paused: g.Paused}
+		reply := protocol.HelloReply{Header: response, Mode: g.mode, Capabilities: []string{}, Paused: g.Paused || g.missionStopped()}
 		if header.Version == g.Version {
 			g.hello = negotiation{header.ID, connection, g.Clock.Now()}
 			reply.Generation = g.generation

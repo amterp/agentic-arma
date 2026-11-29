@@ -25,10 +25,14 @@ import (
 )
 
 const (
-	testFileMaxBytes   = 1 << 20
-	testSaveLimit      = 20 * time.Second
-	testPreviewLimit   = 90 * time.Second
-	testVerdictSuffix  = ".verdict.json"
+	testFileMaxBytes  = 1 << 20
+	testSaveLimit     = 20 * time.Second
+	testPreviewLimit  = 90 * time.Second
+	testVerdictSuffix = ".verdict.json"
+	// testEndingLimit bounds one question about how the mission ended,
+	// with its wait for a game that is between states.
+	testEndingLimit    = 10 * time.Second
+	testEndingPoll     = 250 * time.Millisecond
 	testVerdictMaxRead = 16 << 20
 )
 
@@ -169,6 +173,9 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			fmt.Fprintf(stdout, "%s: %s: %s\n", assertion.Result, assertion.Name, assertion.Detail)
 		}
 	}
+	if ending := record.Ending; ending != nil {
+		fmt.Fprintf(stdout, "ending: %s\n", describeEnding(*ending))
+	}
 	if record.PreviewEnd != "" {
 		fmt.Fprintf(stdout, "preview: %s\n", record.PreviewEnd)
 	}
@@ -229,7 +236,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	// anything else.
 	flags := workspaceFlags{workspace: &workspaceName, root: c.workspaceRoot}
 	mission, guarded, err := flags.hold(ctx, deps, d, editor, false,
-		protocol.EdenSave, protocol.PreviewStart, protocol.PreviewState, protocol.PreviewOrigin, protocol.MissionEnd, protocol.DebriefingClose)
+		protocol.EdenSave, protocol.PreviewStart, protocol.PreviewState, protocol.PreviewOrigin, protocol.MissionEnd, protocol.DebriefingClose, protocol.MissionEnding)
 	if errors.Is(err, fs.ErrNotExist) {
 		return fmt.Sprintf("there is no workspace named %s under the workspace root. `%s workspace list` names the ones there are", workspaceName, name), ""
 	}
@@ -294,7 +301,13 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		reason = "the addon in the game did not say that this run's request started the preview, so nothing was set up or judged"
 	default:
 		record.PreviewOrigin = started.Origin
-		reason = c.judge(ctx, deps, bridge, preview, test, record, logEnd)
+		owned := drive.Owned{Serial: started.Serial, RequestID: started.RequestID, Process: editor.Generation.Process}
+		ending := func(ctx context.Context, settle bool) (drive.Ending, error) {
+			asking := driver(testEndingLimit)
+			asking.PID = editor.PID
+			return endingOf(ctx, asking, owned, settle)
+		}
+		reason = c.judge(ctx, deps, bridge, preview, test, record, logEnd, ending)
 	}
 
 	if started.Serial != 0 {
@@ -342,6 +355,23 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		revisionProblem = "the mission's files changed during the run, so no result can be tied to one revision"
 	}
 	return reason, revisionProblem
+}
+
+// describeEnding is the summary line for how the mission ended. The
+// ending's name is game text, so it is repeated only when it is a plain name.
+func describeEnding(ending scenario.EndingRecord) string {
+	if ending.MissionEnded != scenario.Yes {
+		return ending.Detail
+	}
+	name := "a name that is not a plain ending name (see ending.name in the verdict file)"
+	if scenario.PlainEndingName(ending.Name.Value) {
+		name = ending.Name.Value
+	}
+	text := fmt.Sprintf("the mission ended as %s (%s)", name, ending.Outcome)
+	if ending.AtSimSeconds != nil {
+		text += fmt.Sprintf(" at %g sim seconds", *ending.AtSimSeconds)
+	}
+	return text + "; debriefing: " + ending.Debriefing
 }
 
 // logPosition is the game's newest report and its size now, or no size when
@@ -439,7 +469,8 @@ func closeLog(ctx context.Context, deps Dependencies, log *scenario.LogRecord, l
 }
 
 // judge reads the game's version and judges the assertions in the preview.
-func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client.Client, preview client.Status, test scenario.Test, record *scenario.Record, logEnd logPosition) string {
+func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client.Client, preview client.Status, test scenario.Test, record *scenario.Record, logEnd logPosition,
+	ending func(context.Context, bool) (drive.Ending, error)) string {
 	pin := client.PinOf(preview)
 	if reply, err := bridge.Exec(ctx, client.Target{PID: pin.PID, Timeout: 10 * time.Second, Pin: &pin}, client.ProductVersionScript); err == nil && reply.Value != nil {
 		record.GameVersion = strings.Trim(*reply.Value, `"`)
@@ -449,12 +480,31 @@ func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client
 	reason := scenario.Judge(ctx, test, scenario.Judging{
 		Bridge: bridge, Preview: pin, Sleep: deps.Clock.Sleep, Now: deps.Clock.Now,
 		LogEndByte: func() *int64 { _, size := logEnd(); return size },
+		Ending:     ending,
 	}, record)
 	record.SecondsTaken.Judging = float64(deps.Clock.Now().Sub(began).Milliseconds()) / 1000
 	if reason == "" && record.Judging != nil {
 		reason = record.Judging.EndedEarly
 	}
 	return reason
+}
+
+// endingOf reads how the owned preview's mission ended. A game that has
+// just left the preview passes through states that keep no account of it,
+// and a completed mission is seen ended a moment before its debriefing is
+// up; with settle, and in that moment, it asks again until the driver's
+// deadline.
+func endingOf(ctx context.Context, d drive.Driver, owned drive.Owned, settle bool) (drive.Ending, error) {
+	for {
+		seen, err := d.EndingOf(ctx, owned)
+		arriving := err == nil && seen.Ended && !seen.Failed && seen.Mode == protocol.Preview
+		if !arriving && (err == nil || !settle) {
+			return seen, err
+		}
+		if d.Deadline.Sub(d.Now()) <= testEndingPoll || d.Sleep(ctx, testEndingPoll) != nil {
+			return seen, err
+		}
+	}
 }
 
 // refuseTestPaths says why the test file or the verdict path may not be
@@ -572,6 +622,9 @@ func lintTest(ctx context.Context, runner check.Runner, test scenario.Test) ([]s
 		scripts, where = append(scripts, test.Setup), append(where, staged{"setup", test.SetupLine})
 	}
 	for _, assertion := range test.Assertions {
+		if assertion.Expect == scenario.EndsWithin {
+			continue
+		}
 		scripts = append(scripts, assertion.Condition)
 		where = append(where, staged{fmt.Sprintf("the condition of %q", assertion.Name), assertion.ConditionLine})
 	}

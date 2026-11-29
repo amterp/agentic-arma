@@ -194,12 +194,12 @@ test
 aarma test: <ROOT>/tests/convoy.yaml: line 2: the field `version` appears twice. Keep one.
 aarma test: <ROOT>/tests/convoy.yaml: line 4: unknown field "captures" in the file. The fields are: version, wall_limit_seconds, time_acceleration, setup, assertions.
 aarma test: <ROOT>/tests/convoy.yaml: line 5: unknown field "<<" in the file. The fields are: version, wall_limit_seconds, time_acceleration, setup, assertions.
-aarma test: <ROOT>/tests/convoy.yaml: line 11: an assertion takes one of `true_within_sim_seconds` and `false_for_sim_seconds`, not both. Write two assertions.
-aarma test: <ROOT>/tests/convoy.yaml: line 12: the assertion has no limit. Add `true_within_sim_seconds: N` (the condition must be seen true within N seconds of mission time) or `false_for_sim_seconds: N` (it must stay false for N).
+aarma test: <ROOT>/tests/convoy.yaml: line 11: an assertion takes one of `true_within_sim_seconds`, `false_for_sim_seconds`, `false_until_ending` and `ends_within_sim_seconds`. Write one assertion for each.
+aarma test: <ROOT>/tests/convoy.yaml: line 12: the assertion has no limit. Add `true_within_sim_seconds: N` (the condition must be seen true within N seconds of mission time), `false_for_sim_seconds: N` (it must stay false for N), `false_until_ending: true` (it must stay false until the mission ends) or, with `ending`, `ends_within_sim_seconds: N` (the mission must end within N).
 aarma test: <ROOT>/tests/convoy.yaml: line 15: `name` is missing. Add `name`: what the assertion claims, in a few words.
-aarma test: <ROOT>/tests/convoy.yaml: line 18: unknown field "timeout" in an assertion. The fields are: name, condition, true_within_sim_seconds, false_for_sim_seconds.
+aarma test: <ROOT>/tests/convoy.yaml: line 18: unknown field "timeout" in an assertion. The fields are: name, condition, true_within_sim_seconds, false_for_sim_seconds, false_until_ending, ending, outcome, ends_within_sim_seconds.
 aarma test: <ROOT>/tests/convoy.yaml: line 19: `condition` is missing. Add `condition: |` with the SQF on the lines below it.
-aarma test: <ROOT>/tests/convoy.yaml: line 21: an assertion must be a set of `field: value` lines with these fields: name, condition, true_within_sim_seconds, false_for_sim_seconds.
+aarma test: <ROOT>/tests/convoy.yaml: line 21: an assertion must be a set of `field: value` lines with these fields: name, condition, true_within_sim_seconds, false_for_sim_seconds, false_until_ending, ending, outcome, ends_within_sim_seconds.
 ### EXIT ###
 1
 ### GAME ###
@@ -504,6 +504,98 @@ test
 --lint
 ### STDERR ###
 aarma test: <ROOT>/tests/convoy.yaml: line 1: `wall_limit_seconds` is missing. Add `wall_limit_seconds`: how long the run may take by the wall clock before undecided assertions are given up on.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+a valid file may assert the ending and what holds until it
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy's arrival wins the mission
+    ending: ConvoySaved
+    outcome: win
+    ends_within_sim_seconds: 60
+  - name: the hostage is alive when the mission ends
+    condition: |
+      !alive hostage
+    false_until_ending: true
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDOUT ###
+valid: 2 assertions, wall limit 60 seconds
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+an ending assertion's fields are checked
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: no ending is named
+    ends_within_sim_seconds: 60
+  - name: a second ending, quoted, with a condition and an outcome that is neither
+    ending: "Convoy Saved"
+    outcome: draw
+    condition: |
+      true
+    ends_within_sim_seconds: 60
+  - name: a condition does not take an ending
+    ending: ConvoySaved
+    outcome: win
+    condition: |
+      true
+    true_within_sim_seconds: 5
+  - name: two limits
+    condition: |
+      true
+    false_for_sim_seconds: 5
+    false_until_ending: true
+  - name: until the ending takes only true
+    condition: |
+      true
+    false_until_ending: 5
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 4: `ending` is missing. Add `ending`: the name the mission's ending call gives, which is its class in CfgDebriefing.
+aarma test: <ROOT>/tests/convoy.yaml: line 6: the assertion at line 4 already asserts the ending. A mission ends once, so a test takes one `ends_within_sim_seconds` assertion.
+aarma test: <ROOT>/tests/convoy.yaml: line 7: `ending` must be an ending's name written plainly: 1 to 64 letters, digits and underscores, without quotes.
+aarma test: <ROOT>/tests/convoy.yaml: line 8: `outcome` must be `win` or `loss`. Leave it out to assert the ending's name alone.
+aarma test: <ROOT>/tests/convoy.yaml: line 9: an assertion with `ends_within_sim_seconds` is about the mission ending and takes no `condition`. Put the condition in an assertion of its own.
+aarma test: <ROOT>/tests/convoy.yaml: line 13: `ending` belongs to an assertion with `ends_within_sim_seconds`, which has no condition.
+aarma test: <ROOT>/tests/convoy.yaml: line 14: `outcome` belongs to an assertion with `ends_within_sim_seconds`, which has no condition.
+aarma test: <ROOT>/tests/convoy.yaml: line 22: an assertion takes one of `true_within_sim_seconds`, `false_for_sim_seconds`, `false_until_ending` and `ends_within_sim_seconds`. Write one assertion for each.
+aarma test: <ROOT>/tests/convoy.yaml: line 26: `false_until_ending` takes only `true`: the limit is the mission's ending.
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+false_until_ending needs an ending assertion
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the hostage is alive when the mission ends
+    condition: |
+      !alive hostage
+    false_until_ending: true
+### ARGS ###
+test
+<ROOT>/tests/convoy.yaml
+--validate-only
+### STDERR ###
+aarma test: <ROOT>/tests/convoy.yaml: line 4: `false_until_ending` needs an assertion with `ends_within_sim_seconds` in the same test, which says which ending the mission must reach.
 ### EXIT ###
 1
 ### GAME ###

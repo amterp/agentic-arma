@@ -50,3 +50,28 @@ the scripts that were reviewed. Mission script for a task or an ending is severa
 '''
 change = "Adds the recipe kind: mission files and a scenario test in a directory, proven or unproven, with a digest binding the proof to the files."
 review = "Adds a second kind of authored knowledge and a new stored format; made without the owner beyond the rule that knowledge enters only by reviewed change."
+
+[[revisions]]
+id = "vqoef866"
+base = "30os2311"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Embed reviewed, versioned JSON notes. Each note carries one claim, the game version and date
+checked, and either a short SQF probe with an explicit expected result or a cited source.
+Probes declare their game modes and produce a non-nil result. The explicit probe command
+uses the existing bridge, identifies the target build and reports which probes passed,
+differed, were skipped or could not be checked. A recipe is a second kind of note, for code that does a whole job: a directory holding the mission files as a mission would hold them, a scenario test, and a description of what the code needs, what fails silently and what the test could not observe. It is unproven until its test passes in the game with no script error logged; a proven recipe names the game version, the date and a digest of its files and test, and the CLI refuses it when the files no longer match. Proof is set by hand from a run's verdict and reviewed. `notes search` finds recipes by their text and files and `notes show` prints one as text; `notes probe` rechecks notes only. A recipe may hold further tests beside `test.yaml`, named `test-<word>.yaml`, for cases one run cannot show, such as a win and a loss. All are covered by the digest, and the recipe is proven only when every one passed, each in its own preview. The `ends_mission` field is gone: a recipe that ends its mission asserts the ending like any other test.'''
+why = '''
+A narrow claim and its evidence help a later reader decide whether it applies to their mission.
+An executable probe can detect a change after a game update. Source-only notes can cover
+observations that require equipment or game transitions a short bridge request cannot arrange.
+Embedding the reviewed collection keeps lookup offline and keeps the probe command tied to
+the scripts that were reviewed. Mission script for a task or an ending is several files and needs a running mission to prove, which one claim and a one-request probe cannot hold; keeping it beside the notes gives a reader one place to search. Storing the real files means the code a reader copies is the code the test ran. The digest exists because a recipe edited after its run would otherwise keep saying proven. Recipes are shown as text because JSON would escape every line of code a reader wants to copy.
+
+A test can now assert an ending, so the special case in which a recipe's last assertion could never be decided is unnecessary, and the recipe for endings needs two runs to show both outcomes.'''
+change = "A recipe may hold several tests; ends_mission is removed."
+review = "Changes the recipe format (extra test files, one field removed) during the work, without the owner."

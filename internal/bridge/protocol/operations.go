@@ -17,7 +17,7 @@ var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribu
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
 	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
 	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles,
-	EdenMissionGet, EdenMissionSet}
+	EdenMissionGet, EdenMissionSet, MissionEnding}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
@@ -28,6 +28,7 @@ var (
 	PreviewState     = read[ActionRequest, PreviewStateReply]("preview_state", "aarma_fnc_previewState", []Mode{Preview, Debrief})
 	PreviewOrigin    = read[ActionRequest, PreviewOriginReply]("preview_origin", "aarma_fnc_previewOrigin", []Mode{Preview, Debrief})
 	MissionEnd       = operation[PreviewRequest, MissionEndReply]("mission_end", "mission_end", "aarma_fnc_missionEnd", []Mode{Preview})
+	MissionEnding    = read[ActionRequest, MissionEndingReply]("mission_ending", "aarma_fnc_missionEnding", []Mode{Eden, Preview, Debrief})
 	DebriefingClose  = operation[PreviewRequest, Result]("debriefing_close", "debriefing_close", "aarma_fnc_debriefingClose", []Mode{Debrief})
 	EdenState        = read[ActionRequest, EdenStateReply]("eden_state", "aarma_fnc_edenState", []Mode{Eden})
 	EdenOpenMission  = operation[EdenOpenMissionRequest, EdenOpenMissionReply]("eden_open_mission", "eden_open_mission", "aarma_fnc_edenOpenMission", []Mode{Eden})
@@ -168,6 +169,35 @@ type MissionEndReply struct {
 	// addon closed that screen instead, and the game then returns to the
 	// editor with no debriefing.
 	DeathScreenClosed bool `json:"death_screen_closed"`
+}
+
+// MissionEndingReply is what the game knows about how a mission ended. It
+// has two parts, because the engine ends a mission in two ways.
+//
+// A mission that ends as completed raises the engine's Ended event, and the
+// addon keeps what the event said with the preview it happened in: the
+// Ended fields. They outlive the preview, so they are also served in the
+// editor, and they name their preview so that one preview's ending is never
+// read as another's. EndedSerial is 0 when no preview has ended that way.
+//
+// A mission that ends as failed raises no event and shows no debriefing:
+// the game stays in the mission on its mission-failed screen. EndType and
+// Failed are the engine's own account of the mission the game is in now
+// (the missionEnd command), which is the only place a failure shows.
+// EndType is empty while the mission has not ended. It is "KILLED", with
+// Failed false, after the player's death, which does not end the mission.
+type MissionEndingReply struct {
+	Result
+	PreviewSerial  int    `json:"preview_serial"`
+	EndedSerial    int    `json:"ended_serial"`
+	EndedRequestID string `json:"ended_request_id"`
+	EndedEndType   string `json:"ended_end_type"`
+	// EndedTimeS is the mission clock at the event, as `time toFixed 3`.
+	EndedTimeS string `json:"ended_time_s"`
+	EndType    string `json:"end_type"`
+	Failed     bool   `json:"failed"`
+	// MissionTimeS is the mission clock now, as `time toFixed 3`.
+	MissionTimeS string `json:"mission_time_s"`
 }
 
 // Value is one engine value as the addon reports it. Numbers travel as

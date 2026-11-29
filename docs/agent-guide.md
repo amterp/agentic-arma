@@ -477,18 +477,22 @@ log. `aarma test` counts those errors in its verdict (see Test). After a manual 
 `aarma log --errors` yourself.
 
 When you combine recipes, decide the mission's outcome in one waiting block: change the tasks
-there, then end. An ending takes seconds to close the mission, and every other waiting block
-keeps running until it does, so an outcome decided in two blocks can fire twice.
+there, then end. `BIS_fnc_endMission` ends the mission about 13 seconds of mission time after
+the call, and every other waiting block keeps running until then, so an outcome decided in two
+blocks can fire twice, and a loss that fires after a win was asked for replaces the win.
 
-No recipe covers the player's death. In a preview, a mission whose player died kept running:
-a few seconds after the death the game showed its death screen, and an ending called from the
-player's `Killed` handler never ended the mission (`aarma notes show
-player-death-holds-preview`). Whether the same holds outside a preview is not known. A test may
-kill the player and assert what the mission does next, such as `!alive player` or a variable a
-`Killed` handler sets. It cannot assert that the mission ended. `aarma test` and `preview end`
-end such a preview by closing the death screen, and the game returns to the editor with no
-debriefing. To have a loss end the mission, decide it on something else the mission can see,
-such as a unit it must protect.
+Prove each ending with a test that asserts it (see Test): one test file for the win and one for
+the loss, each with a `setup` that brings its outcome about. In a preview a win goes to the
+debriefing. A loss shows no debriefing: the game stays in the mission, paused on its
+mission-failed screen, and `status` goes on reporting `preview`. Do not wait for `debriefing`
+to detect a loss.
+
+No recipe covers the player's death. The death does not end a mission: the mission runs on, and
+a few seconds later the game shows its mission-failed screen (`aarma notes show
+player-death-holds-preview`). A mission that must be lost when the player dies has to call its
+loss ending itself, for example from the player's `Killed` handler. A test can kill the player
+in `setup` and assert that ending. `aarma test` and `preview end` end such a preview by closing
+the screen, and the game returns to the editor with no debriefing.
 
 No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
 cutscenes. For those, look up each function and command, and test what you write.
@@ -582,7 +586,8 @@ assertions:
 Write `setup` and each `condition` as a literal YAML block (`|`). Conditions must return booleans
 and leave the game unchanged. Give each assertion exactly one limit. `true_within_sim_seconds`
 requires a true sample inside the limit. `false_for_sim_seconds` requires false samples through
-the limit. To assert that something stays true, negate it as in the hostage example. For an event
+the limit. To assert that something stays true, negate it as in the hostage example. The other
+two limits are about the mission's ending and are described below. For an event
 that can finish between samples, have the mission record it in a variable and assert on that
 value with a default. Mission time starts counting after setup. `wall_limit_seconds` caps
 judging in real time. Use `--validate-only` to check the file without touching the game or
@@ -595,6 +600,37 @@ Lint cannot check globals, and HEMTT may need its own reference data.
 aarma test tests/convoy.yaml --validate-only
 aarma test tests/convoy.yaml --workspace lap
 ```
+
+To prove that the mission ends, and how, add an ending assertion. It has no `condition`:
+
+```yaml
+  - name: the convoy's arrival wins the mission
+    ending: ConvoySaved
+    outcome: win
+    ends_within_sim_seconds: 60
+  - name: the hostage is alive when the mission ends
+    condition: |
+      !alive hostage
+    false_until_ending: true
+```
+
+`ending` is the name your script passes to the ending call. `outcome` is `win` or `loss` and may
+be left out. The assertion passes when the game ends the mission as that ending and outcome
+inside the limit. It fails when the mission ends as another ending or the other outcome, ends
+late, or is still running past the limit. The limit counts to the moment the mission ends, about
+13 seconds of mission time after a `BIS_fnc_endMission` call. A test may hold one ending
+assertion, so write the win and the loss as two test files.
+
+`false_until_ending: true` requires its condition false at every sample until the mission ends
+as the ending assertion says. Use it for what must hold up to the ending when you cannot say how
+long that is. Every other assertion still undecided when the mission ends comes back `unjudged`
+with the ending named, so give `true_within_sim_seconds` and `false_for_sim_seconds` limits
+shorter than the time to the ending.
+
+Every verdict record has an `ending` object, and the command prints an `ending:` line, whether
+or not the test asserted an ending: `mission_ended` and `debriefing` are each `yes`, `no` or
+`unknown`, with the ending's `name` (untrusted game text), `outcome` and `at_sim_seconds` when it
+ended. A mission that ended when you did not expect it is named there.
 
 `test` saves the mission Eden has open in the workspace, confirms the save, and guards preview
 start against an edit after that save or a different mission.
@@ -617,6 +653,7 @@ The fake game pass in `internal/cli/testdata/scenario/verdict.snap` prints these
 run: run1
 verdict: pass
 assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+ending: The mission was still running when judging stopped.
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
 ```

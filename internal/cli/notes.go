@@ -174,6 +174,9 @@ func showNote(all []notes.Note, recipes []notes.Recipe, id string) (string, bool
 		list("What fails silently", recipe.SilentFailures)
 		fmt.Fprintf(&b, "\n## How to check it worked\n\n%s\n", recipe.Check)
 		code("The test that proves it (`"+name+" test`)", "yaml", recipe.Test)
+		for _, test := range recipe.MoreTests {
+			code("Another test that proves it, "+test.Path, "yaml", test.Text)
+		}
 		list("Look up exact arguments", recipe.LookUp)
 		fmt.Fprintf(&b, "\nFiles sha256: %s\n", recipe.FilesSHA256())
 		return b.String(), true

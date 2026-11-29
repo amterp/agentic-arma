@@ -41,6 +41,19 @@ const (
 	TrueWithin Expect = "true_within_sim_seconds"
 	// FalseFor passes when the condition is false at every sample through the limit.
 	FalseFor Expect = "false_for_sim_seconds"
+	// EndsWithin passes when the mission ends within the limit as the
+	// ending the assertion names. It has no condition.
+	EndsWithin Expect = "ends_within_sim_seconds"
+	// FalseUntilEnding passes when the test's ending assertion passed and
+	// the condition was false at every sample up to that ending.
+	FalseUntilEnding Expect = "false_until_ending"
+)
+
+// Outcomes of an ending. An assertion's Outcome is empty when it asserts
+// only the ending's name.
+const (
+	Win  = "win"
+	Loss = "loss"
 )
 
 type Test struct {
@@ -60,6 +73,9 @@ type Assertion struct {
 	ConditionLine   int
 	Expect          Expect
 	LimitSimSeconds float64
+	// Ending and Outcome are what an EndsWithin assertion asserts.
+	Ending  string
+	Outcome string
 }
 
 // Problem is one thing wrong with a test file, worded so its author can fix it.
@@ -77,9 +93,13 @@ func (p Problem) String() string {
 
 var (
 	rootFields      = []string{"version", "wall_limit_seconds", "time_acceleration", "setup", "assertions"}
-	assertionFields = []string{"name", "condition", string(TrueWithin), string(FalseFor)}
-	decimal         = regexp.MustCompile(`^(0|[1-9][0-9]*)(\.[0-9]+)?$`)
-	yamlErrorLine   = regexp.MustCompile(`^yaml: line (\d+): (.*)$`)
+	assertionFields = []string{"name", "condition", string(TrueWithin), string(FalseFor), string(FalseUntilEnding),
+		"ending", "outcome", string(EndsWithin)}
+	limitFields = []Expect{TrueWithin, FalseFor, FalseUntilEnding, EndsWithin}
+	// endingName is a config class name, which is what an ending is.
+	endingName    = regexp.MustCompile(`^[A-Za-z0-9_]{1,64}$`)
+	decimal       = regexp.MustCompile(`^(0|[1-9][0-9]*)(\.[0-9]+)?$`)
+	yamlErrorLine = regexp.MustCompile(`^yaml: line (\d+): (.*)$`)
 )
 
 // Parse reads a test file. It returns every problem it finds, in file order;
@@ -183,6 +203,8 @@ func (p *parser) test(root *yaml.Node) Test {
 		p.problem(list, "`assertions` has %d entries; at most %d are allowed. Split the test into several files.", len(list.Content), MaxAssertions)
 	}
 	names := map[string]int{}
+	endingLine := 0
+	var untilEnding []*yaml.Node
 	for _, item := range list.Content {
 		assertion, ok := p.assertion(item)
 		if !ok {
@@ -193,7 +215,20 @@ func (p *parser) test(root *yaml.Node) Test {
 		} else {
 			names[assertion.Name] = item.Line
 		}
+		switch {
+		case assertion.Expect == EndsWithin && endingLine != 0:
+			p.problem(item, "the assertion at line %d already asserts the ending. A mission ends once, so a test takes one `%s` assertion.", endingLine, EndsWithin)
+		case assertion.Expect == EndsWithin:
+			endingLine = item.Line
+		case assertion.Expect == FalseUntilEnding:
+			untilEnding = append(untilEnding, item)
+		}
 		test.Assertions = append(test.Assertions, assertion)
+	}
+	if endingLine == 0 {
+		for _, item := range untilEnding {
+			p.problem(item, "`%s` needs an assertion with `%s` in the same test, which says which ending the mission must reach.", FalseUntilEnding, EndsWithin)
+		}
 	}
 	return test
 }
@@ -207,23 +242,57 @@ func (p *parser) assertion(item *yaml.Node) (Assertion, bool) {
 	if node, found := p.required(item, fields, "name", "Add `name`: what the assertion claims, in a few words."); found {
 		assertion.Name = p.name(node)
 	}
+	var limits []Expect
+	for _, limit := range limitFields {
+		if _, found := fields[string(limit)]; found {
+			limits = append(limits, limit)
+		}
+	}
+	switch len(limits) {
+	case 0:
+		p.problem(item, "the assertion has no limit. Add `%s: N` (the condition must be seen true within N seconds of mission time), `%s: N` (it must stay false for N), `%s: true` (it must stay false until the mission ends) or, with `ending`, `%s: N` (the mission must end within N).", TrueWithin, FalseFor, FalseUntilEnding, EndsWithin)
+	case 1:
+		assertion.Expect = limits[0]
+	default:
+		p.problem(fields[string(limits[1])], "an assertion takes one of `%s`, `%s`, `%s` and `%s`. Write one assertion for each.", TrueWithin, FalseFor, FalseUntilEnding, EndsWithin)
+	}
+	limit := fields[string(assertion.Expect)]
+	switch assertion.Expect {
+	case TrueWithin, FalseFor, EndsWithin:
+		assertion.LimitSimSeconds = p.number(limit, string(assertion.Expect), 0, false, MaxSimLimitSeconds)
+	case FalseUntilEnding:
+		if !p.plain(limit, string(FalseUntilEnding)) || limit.Value != "true" {
+			p.problem(limit, "`%s` takes only `true`: the limit is the mission's ending.", FalseUntilEnding)
+		}
+	}
+	if assertion.Expect == EndsWithin {
+		if node, found := fields["condition"]; found {
+			p.problem(node, "an assertion with `%s` is about the mission ending and takes no `condition`. Put the condition in an assertion of its own.", EndsWithin)
+		}
+		if node, found := p.required(item, fields, "ending", "Add `ending`: the name the mission's ending call gives, which is its class in CfgDebriefing."); found {
+			if p.plain(node, "ending") && endingName.MatchString(node.Value) {
+				assertion.Ending = node.Value
+			} else {
+				p.problem(node, "`ending` must be an ending's name written plainly: 1 to 64 letters, digits and underscores, without quotes.")
+			}
+		}
+		if node, found := fields["outcome"]; found {
+			if p.plain(node, "outcome") && (node.Value == Win || node.Value == Loss) {
+				assertion.Outcome = node.Value
+			} else {
+				p.problem(node, "`outcome` must be `%s` or `%s`. Leave it out to assert the ending's name alone.", Win, Loss)
+			}
+		}
+		return assertion, true
+	}
+	for _, field := range []string{"ending", "outcome"} {
+		if node, found := fields[field]; found {
+			p.problem(node, "`%s` belongs to an assertion with `%s`, which has no condition.", field, EndsWithin)
+		}
+	}
 	if node, found := p.required(item, fields, "condition", "Add `condition: |` with the SQF on the lines below it."); found {
 		assertion.Condition = p.script(node, "condition")
 		assertion.ConditionLine = node.Line
-	}
-	within, hasWithin := fields[string(TrueWithin)]
-	stays, hasStays := fields[string(FalseFor)]
-	switch {
-	case hasWithin && hasStays:
-		p.problem(stays, "an assertion takes one of `%s` and `%s`, not both. Write two assertions.", TrueWithin, FalseFor)
-	case hasWithin:
-		assertion.Expect = TrueWithin
-		assertion.LimitSimSeconds = p.number(within, string(TrueWithin), 0, false, MaxSimLimitSeconds)
-	case hasStays:
-		assertion.Expect = FalseFor
-		assertion.LimitSimSeconds = p.number(stays, string(FalseFor), 0, false, MaxSimLimitSeconds)
-	default:
-		p.problem(item, "the assertion has no limit. Add `%s: N` (the condition must be seen true within N seconds of mission time) or `%s: N` (it must stay false for N).", TrueWithin, FalseFor)
 	}
 	return assertion, true
 }
@@ -364,3 +433,8 @@ func (p *parser) script(node *yaml.Node, what string) string {
 
 // requestOverheadBytes is room for the rest of an exec request around its script.
 const requestOverheadBytes = 1024
+
+// PlainEndingName reports whether the text is spelled as an ending's name
+// may be in a test file, which makes it safe to print beside this
+// program's own words.
+func PlainEndingName(name string) bool { return endingName.MatchString(name) }
