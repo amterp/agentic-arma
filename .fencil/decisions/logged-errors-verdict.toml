@@ -1,0 +1,20 @@
+id = "logged-errors-verdict"
+question = "Does a script error in the game's log change a scenario test's verdict?"
+tags = ["testing", "cli"]
+paths = ["internal/cli/test.go", "internal/scenario/record.go", "docs/scenario-tests.md"]
+
+[[revisions]]
+id = "znhaghsv"
+date = 2026-11-29
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "No. A test that passes its assertions is a pass even when the game logged script errors during the run. `aarma test` counts the errors logged from before its preview starts to after it ends, records them in the verdict as `log.script_errors`, and prints a line naming the command that shows them."
+why = "An error in init.sqf, spawned code or an event handler reaches only the log, so a reader of the verdict must be told about it. Judging on it would let any logged error from code that is not the mission's fail every test, and a pass is tied to explicit assertions (decision scenario-test-verdict). The alternative put to the owner was to make such a pass incomplete."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-28
+  quote = "agreed with 1"
+  note = "Asked whether a test that passes its assertions should still read as a pass when the game logged a script error. Option 1 of the choices put to the owner was to keep the pass and report the error in the record and on stdout; the other was to make such a pass incomplete. The words were relayed by the agent that asked."
