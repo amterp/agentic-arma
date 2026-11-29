@@ -58,6 +58,8 @@ class CfgFunctions {
             class functionHeads {};
             class edenAttributes {};
             class edenSetAttributes {};
+            class edenConnect {};
+            class edenConnections {};
         };
     };
 };

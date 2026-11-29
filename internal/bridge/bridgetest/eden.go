@@ -29,11 +29,33 @@ func (e *Editor) add(kind, class string, groupID, index int, position protocol.V
 	return id
 }
 
+// edenLink is one connection, under the engine's class name.
+type edenLink struct {
+	class    string
+	from, to int
+}
+
+// Linked reports whether a connection of the engine's class joins two
+// entities, in either order.
+func (e *Editor) Linked(class string, a, b int) bool {
+	return slices.ContainsFunc(e.links, func(link edenLink) bool {
+		return link.class == class && ((link.from == a && link.to == b) || (link.from == b && link.to == a))
+	})
+}
+
+func (e *Editor) unlink(drop func(edenLink) bool) {
+	e.links = slices.DeleteFunc(e.links, drop)
+}
+
+func (e *Editor) hasOwner(triggerID int) bool {
+	return slices.ContainsFunc(e.links, func(link edenLink) bool { return link.class == "TriggerOwner" && link.to == triggerID })
+}
+
 // write stores a value the way the engine does and returns what the entity
 // then holds: nil under a name the entity has no attribute for.
 func (e *Editor) write(id int, attribute string, value protocol.Value) protocol.Value {
 	attributes := e.Entities[id]
-	if held, known := eden.HeldTrigger(attribute, value, false); known && e.edges[id].kind == "trigger" {
+	if held, known := eden.HeldTrigger(attribute, value, e.hasOwner(id)); known && e.edges[id].kind == "trigger" {
 		attributes[attribute] = held
 	} else if _, known := attributes[attribute]; known {
 		attributes[attribute] = stored(attribute, value)
@@ -70,12 +92,13 @@ func (e *Editor) row(id int) protocol.EdenEntity {
 type Scene struct {
 	entities map[int]map[string]protocol.Value
 	edges    map[int]edenEntity
+	links    []edenLink
 	nextID   int
 }
 
 // Scene copies what the editor holds, for a test's stand-in mission file.
 func (e *Editor) Scene() Scene {
-	scene := Scene{entities: make(map[int]map[string]protocol.Value), edges: maps.Clone(e.edges), nextID: e.nextID}
+	scene := Scene{entities: make(map[int]map[string]protocol.Value), edges: maps.Clone(e.edges), links: slices.Clone(e.links), nextID: e.nextID}
 	for id, attributes := range e.Entities {
 		scene.entities[id] = maps.Clone(attributes)
 	}
@@ -85,8 +108,8 @@ func (e *Editor) Scene() Scene {
 // SetScene replaces what the editor holds, as loading a mission file does.
 func (e *Editor) SetScene(scene Scene) {
 	// Copied again, so that one saved scene can be loaded more than once.
-	loaded := (&Editor{Entities: scene.entities, edges: scene.edges, nextID: scene.nextID}).Scene()
-	e.Entities, e.edges, e.nextID, e.undoDelete = loaded.entities, loaded.edges, loaded.nextID, nil
+	loaded := (&Editor{Entities: scene.entities, edges: scene.edges, links: scene.links, nextID: scene.nextID}).Scene()
+	e.Entities, e.edges, e.links, e.nextID, e.undoDelete = loaded.entities, loaded.edges, loaded.links, loaded.nextID, nil
 }
 
 // Rows lists every entity in Eden ID order.
@@ -132,6 +155,11 @@ func (e *Editor) delete(id int) {
 	}
 	delete(e.edges, id)
 	delete(e.Entities, id)
+	e.unlink(func(link edenLink) bool {
+		_, fromExists := e.edges[link.from]
+		_, toExists := e.edges[link.to]
+		return !fromExists || !toExists
+	})
 	if meta.kind == "object" {
 		e.deleteEmptyGroup(meta.groupID)
 	}
@@ -262,6 +290,68 @@ func (e *Editor) operateScene(op protocol.Operation, body []byte, result protoco
 			}
 			// Each attribute change, and the one history step they share.
 			e.changeSerial += len(values) + 1
+		}
+		reply(answer)
+	case protocol.EdenConnect.Name:
+		request := protocol.EdenConnectRequest{ToID: -1}
+		if !valid(json.Unmarshal(body, &request) == nil, request.Valid()) {
+			return
+		}
+		rule, _ := protocol.EdenConnectionRule(request.Connection)
+		to, toExists := e.edges[request.ToID]
+		answer := protocol.EdenConnectReply{Result: result, ToKind: to.kind, Ends: []protocol.EdenConnectedEnd{}}
+		kindsFit := slices.Contains(rule.ToKinds, to.kind)
+		for _, id := range request.FromIDs {
+			from, exists := e.edges[id]
+			toExists = toExists && exists
+			kindsFit = kindsFit && slices.Contains(rule.FromKinds, from.kind)
+			answer.Ends = append(answer.Ends, protocol.EdenConnectedEnd{EntityID: id, Kind: from.kind,
+				ConnectedBefore: e.Linked(rule.Class, id, request.ToID)})
+		}
+		if !toExists {
+			reject(protocol.UnknownEdenEntity)
+			return
+		}
+		if !kindsFit {
+			reject(protocol.WrongConnectionKinds)
+			return
+		}
+		for i, id := range request.FromIDs {
+			switch {
+			case request.Remove:
+				e.unlink(func(link edenLink) bool {
+					return link.class == rule.Class && ((link.from == id && link.to == request.ToID) || (link.from == request.ToID && link.to == id))
+				})
+			case !e.Linked(rule.Class, id, request.ToID):
+				if rule.Class == "TriggerOwner" {
+					// A trigger has one owner: a new one replaces the old.
+					e.unlink(func(link edenLink) bool { return link.class == rule.Class && link.to == request.ToID })
+				}
+				e.links = append(e.links, edenLink{rule.Class, id, request.ToID})
+			}
+			answer.Ends[i].ConnectedAfter = e.Linked(rule.Class, id, request.ToID)
+		}
+		e.changeSerial += len(request.FromIDs) + 1
+		reply(answer)
+	case protocol.EdenConnections.Name:
+		request := protocol.EdenConnectionsRequest{EntityID: -1}
+		if !valid(json.Unmarshal(body, &request) == nil, protocol.ValidEdenID(request.EntityID)) {
+			return
+		}
+		meta, found := e.edges[request.EntityID]
+		answer := protocol.EdenConnectionsReply{Result: result, Found: found, Kind: meta.kind, Connections: []protocol.EdenConnectionRow{}}
+		for _, link := range e.links {
+			other := link.to
+			if link.to == request.EntityID {
+				other = link.from
+			} else if link.from != request.EntityID {
+				continue
+			}
+			if len(answer.Connections) == protocol.MaxEdenConnections {
+				answer.More = true
+				break
+			}
+			answer.Connections = append(answer.Connections, protocol.EdenConnectionRow{Connection: link.class, EntityID: other, Kind: e.edges[other].kind})
 		}
 		reply(answer)
 	case protocol.EdenPlace.Name:

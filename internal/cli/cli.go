@@ -77,6 +77,8 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	functions := registerFunctions(root, stdout)
 	trigger := registerTrigger(root, stdout)
 	attributes := registerAttributes(root, stdout)
+	connect := registerConnect(root, stdout)
+	connections := registerConnections(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -190,6 +192,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *attributes.used {
 		return attributes.run(ctx, stdout, stderr, deps)
+	}
+	if *connect.used {
+		return connect.run(ctx, stdout, stderr, deps)
+	}
+	if *connections.used {
+		return connections.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

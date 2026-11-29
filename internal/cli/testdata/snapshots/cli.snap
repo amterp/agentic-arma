@@ -7,38 +7,40 @@ Usage:
   aarma [subcommand] [OPTIONS]
 
 Commands:
-  attributes   Read named attributes of an entity in Eden.
-  check        Check mission structure and SQF scripts in an Arma 3 mission folder.
-  checkpoint   Copy or list saved workspace mission files.
-  classes      Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
-  delete       Delete an Eden entity and check whether its ID still resolves.
-  dump         Read game data from the running game into this machine's cache.
-  edit         Change one attribute of an entity in Eden and report what the engine holds afterward.
-  exec         Run SQF in Eden or single-player Arma 3.
-  find         Search the dumped classes of a modset by class name or display name. Works with the game closed.
-  functions    Show a dumped game function's file and the comment it begins with, or list the functions whose name contains the text. Works with the game closed.
-  game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
-  group        Join units to an Eden group and read back their membership.
-  guide        Read the workflow for building and verifying a scenario.
-  launch       Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.
-  log          Read, search, or list script errors in the Arma 3 log.
-  notes        Search reviewed knowledge notes and script recipes, show one, and rerun the notes' SQF probes.
-  place        Place an entity in Eden and report its measured position.
-  preview      Start a single-player preview from Eden, or end one and return to Eden.
-  restore      Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
-  save         Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
-  scene        Read a filtered page of Eden entities.
-  screenshot   Capture the game's rendered frame to a PNG and confirm the file was written.
-  status       Check whether the live Arma 3 bridge is ready.
-  stop         Ask the game to close, and end its process if it does not.
-  sync         Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.
-  terrain      List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.
-  test         Run a scenario test: preview the workspace's mission, judge each named assertion, and write a verdict record.
-  trigger      Show an Eden trigger's settings, or set the ones given and report what the engine holds afterward.
-  wait         Run an SQF condition again and again until it returns true or the time runs out.
-  waypoint     Add or read a group's waypoints in Eden.
-  wiki         Read the local SQF command and event reference.
-  workspace    Manage copies of missions for Eden.
+  attributes    Read named attributes of an entity in Eden.
+  check         Check mission structure and SQF scripts in an Arma 3 mission folder.
+  checkpoint    Copy or list saved workspace mission files.
+  classes       Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
+  connect       Join Eden entities, or take a connection away, and report whether each is joined afterward.
+  connections   List what an Eden entity is joined to.
+  delete        Delete an Eden entity and check whether its ID still resolves.
+  dump          Read game data from the running game into this machine's cache.
+  edit          Change one attribute of an entity in Eden and report what the engine holds afterward.
+  exec          Run SQF in Eden or single-player Arma 3.
+  find          Search the dumped classes of a modset by class name or display name. Works with the game closed.
+  functions     Show a dumped game function's file and the comment it begins with, or list the functions whose name contains the text. Works with the game closed.
+  game-suite    Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
+  group         Join units to an Eden group and read back their membership.
+  guide         Read the workflow for building and verifying a scenario.
+  launch        Start the game in the desktop session with the bridge mod loaded. Use --workspace to open a mission in Eden and wait for the bridge.
+  log           Read, search, or list script errors in the Arma 3 log.
+  notes         Search reviewed knowledge notes and script recipes, show one, and rerun the notes' SQF probes.
+  place         Place an entity in Eden and report its measured position.
+  preview       Start a single-player preview from Eden, or end one and return to Eden.
+  restore       Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
+  save          Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
+  scene         Read a filtered page of Eden entities.
+  screenshot    Capture the game's rendered frame to a PNG and confirm the file was written.
+  status        Check whether the live Arma 3 bridge is ready.
+  stop          Ask the game to close, and end its process if it does not.
+  sync          Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.
+  terrain       List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.
+  test          Run a scenario test: preview the workspace's mission, judge each named assertion, and write a verdict record.
+  trigger       Show an Eden trigger's settings, or set the ones given and report what the engine holds afterward.
+  wait          Run an SQF condition again and again until it returns true or the time runs out.
+  waypoint      Add or read a group's waypoints in Eden.
+  wiki          Read the local SQF command and event reference.
+  workspace     Manage copies of missions for Eden.
 
 Arguments:
       --version   Print the build version.

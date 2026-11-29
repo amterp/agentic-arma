@@ -49,6 +49,9 @@ type WireCase struct {
 	// FieldsRemembered sets request fields to values an earlier step
 	// remembered: field name to remembered name.
 	FieldsRemembered map[string]string `json:"fields_remembered,omitempty"`
+	// FieldsRememberedLists sets request fields to lists of remembered
+	// values: field name to remembered names.
+	FieldsRememberedLists map[string][]string `json:"fields_remembered_lists,omitempty"`
 	// Remember keeps numeric reply fields, by a name of the case's choosing,
 	// for a later step's WantDelta or FieldsRemembered.
 	Remember map[string]string `json:"remember,omitempty"`
@@ -179,7 +182,7 @@ func validateWire(c WireCase) error {
 		return err
 	}
 	switch op.Name {
-	case protocol.EdenSave.Name, protocol.EdenSetAttribute.Name, protocol.EdenSetAttributes.Name, protocol.EdenPlace.Name,
+	case protocol.EdenSave.Name, protocol.EdenSetAttribute.Name, protocol.EdenSetAttributes.Name, protocol.EdenConnect.Name, protocol.EdenPlace.Name,
 		protocol.EdenDelete.Name, protocol.EdenGroup.Name, protocol.EdenAddWaypoint.Name:
 		if !c.OwnMission {
 			return fmt.Errorf("sends %s without own_mission", c.Operation)

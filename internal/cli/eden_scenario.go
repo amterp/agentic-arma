@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
@@ -330,7 +331,7 @@ func (c triggerCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 	} else if !matched {
 		result.Notes = append(result.Notes, "The engine holds a different value from one it received. The writes happened; read the trigger again before deciding what to do.")
 	}
-	if c.cmd.Configured("owner-activation") {
+	if c.cmd.Configured("owner-activation") && !matched {
 		result.Notes = append(result.Notes, "Owner activation applies only to a trigger that has an owner. Without one the engine reads it back as owner whatever was written.")
 	}
 	if !printJSON(stdout, stderr, "trigger", result) {
@@ -432,6 +433,192 @@ func (c attributesCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		output.Notes = append(output.Notes, "A null value means the entity holds nothing under that name: the name is wrong for this kind of entity, or the attribute is unset.")
 	}
 	if !printJSON(stdout, stderr, "attributes", output) {
+		return exitIncomplete
+	}
+	if !reply.Found {
+		return exitFailed
+	}
+	return 0
+}
+
+// connectionWord is a connection as a command names it: the wire name
+// with hyphens, or the engine's class name for one the commands do not make.
+func connectionWord(class string) string {
+	for _, rule := range protocol.EdenConnectionRules {
+		if strings.EqualFold(rule.Class, class) {
+			return strings.ReplaceAll(rule.Name, "_", "-")
+		}
+	}
+	return class
+}
+
+func connectionWords() []string {
+	words := make([]string, len(protocol.EdenConnectionRules))
+	for i, rule := range protocol.EdenConnectionRules {
+		words[i] = strings.ReplaceAll(rule.Name, "_", "-")
+	}
+	return words
+}
+
+type connectCommand struct {
+	bridgeFlags
+	workspaceFlags
+	used       *bool
+	connection *string
+	to         *int
+	from       *[]int
+	remove     *bool
+}
+
+func registerConnect(root *ra.Cmd, stdout io.Writer) connectCommand {
+	cmd := newCommand("connect", "Join Eden entities, or take a connection away, and report whether each is joined afterward.", stdout)
+	return connectCommand{
+		used: must(root.RegisterCmd(cmd)),
+		connection: must(ra.NewString("connection").SetEnumConstraint(connectionWords()).
+			SetUsage("sync joins objects, logic, triggers and waypoints. trigger-owner makes one unit or group the trigger's owner. waypoint-activation makes waypoints wait for the trigger.").Register(cmd)),
+		to: must(ra.NewInt("to-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).
+			SetUsage("The Eden ID the others are joined to: the trigger, for trigger-owner and waypoint-activation.").Register(cmd)),
+		from: must(ra.NewIntSlice("from-id").SetVariadic(true).
+			SetUsage("The Eden IDs to join to it: the owner, the waypoints, or the entities to synchronize.").Register(cmd)),
+		remove: must(ra.NewBool("remove").SetFlagOnly(true).
+			SetUsage("Take the connections away instead of making them.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "connect", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
+	}
+}
+
+func (c connectCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	request := protocol.EdenConnectRequest{Connection: strings.ReplaceAll(*c.connection, "-", "_"), FromIDs: *c.from, ToID: *c.to, Remove: *c.remove}
+	if !request.Valid() {
+		rule, _ := protocol.EdenConnectionRule(request.Connection)
+		takes := fmt.Sprintf("1 to %d distinct Eden IDs", rule.MaxFrom)
+		if rule.MaxFrom == 1 {
+			takes = "one Eden ID"
+		}
+		fmt.Fprintf(stderr, "%s connect: %s takes %s to join, never the ID joined to. Nothing was sent\n", name, *c.connection, takes)
+		return exitUsage
+	}
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	status, err := d.Status(ctx)
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	if *c.workspace != "" {
+		mission, guarded, err := c.hold(ctx, deps, d, status, false, protocol.EdenConnect)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		defer mission.Close()
+		d = guarded
+	}
+	reply, err := drive.Send[protocol.EdenConnectRequest, protocol.EdenConnectReply](ctx, d, status, protocol.EdenConnect,
+		func(action protocol.Action) protocol.EdenConnectRequest {
+			request.Action = action
+			return request
+		})
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	if len(reply.Ends) != len(request.FromIDs) {
+		return c.fail(stdout, stderr, fmt.Errorf("the game answered for %d ends where %d were sent", len(reply.Ends), len(request.FromIDs)))
+	}
+	type end struct {
+		EntityID        int    `json:"entity_id"`
+		Kind            string `json:"kind"`
+		ConnectedBefore bool   `json:"connected_before"`
+		ConnectedAfter  bool   `json:"connected_after"`
+	}
+	output := struct {
+		Connection string   `json:"connection"`
+		Asked      string   `json:"asked"`
+		ToID       int      `json:"to_id"`
+		ToKind     string   `json:"to_kind"`
+		Ends       []end    `json:"ends"`
+		Match      bool     `json:"match"`
+		Notes      []string `json:"notes"`
+	}{*c.connection, "connected", *c.to, reply.ToKind, []end{}, true, []string{}}
+	if *c.remove {
+		output.Asked = "not_connected"
+	}
+	for i, held := range reply.Ends {
+		if held.EntityID != request.FromIDs[i] {
+			return c.fail(stdout, stderr, fmt.Errorf("the game answered for entity %d where %d was sent", held.EntityID, request.FromIDs[i]))
+		}
+		output.Ends = append(output.Ends, end{held.EntityID, held.Kind, held.ConnectedBefore, held.ConnectedAfter})
+		output.Match = output.Match && held.ConnectedAfter != *c.remove
+	}
+	switch {
+	case !output.Match:
+		output.Notes = append(output.Notes, "Eden does not hold what was asked for at least one end. Read `connections` before deciding what to do.")
+	case request.Connection == "trigger_owner" && !*c.remove:
+		output.Notes = append(output.Notes, "A trigger has one owner, so this replaced any earlier one. `trigger --owner-activation` says which of the owner's group must be in the area; set `--activation none` for the owner alone to count.")
+	}
+	if !printJSON(stdout, stderr, "connect", output) {
+		return exitIncomplete
+	}
+	if !output.Match {
+		return exitFailed
+	}
+	return 0
+}
+
+type connectionsCommand struct {
+	bridgeFlags
+	used   *bool
+	entity *int
+}
+
+func registerConnections(root *ra.Cmd, stdout io.Writer) connectionsCommand {
+	cmd := newCommand("connections", "List what an Eden entity is joined to.", stdout)
+	return connectionsCommand{
+		used: must(root.RegisterCmd(cmd)),
+		entity: must(ra.NewInt("entity-id").SetMin(0, true).SetMax(protocol.MaxEdenID, true).
+			SetUsage("The entity's Eden ID.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "connections", "10s"),
+	}
+}
+
+func (c connectionsCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	status, err := d.Status(ctx)
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	reply, err := drive.Send[protocol.EdenConnectionsRequest, protocol.EdenConnectionsReply](ctx, d, status, protocol.EdenConnections,
+		func(action protocol.Action) protocol.EdenConnectionsRequest {
+			return protocol.EdenConnectionsRequest{Action: action, EntityID: *c.entity}
+		})
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	type row struct {
+		Connection string `json:"connection"`
+		EntityID   int    `json:"entity_id"`
+		Kind       string `json:"kind"`
+	}
+	output := struct {
+		EntityID    int      `json:"entity_id"`
+		Found       bool     `json:"found"`
+		Kind        string   `json:"kind"`
+		Connections []row    `json:"connections"`
+		More        bool     `json:"more"`
+		Notes       []string `json:"notes"`
+	}{*c.entity, reply.Found, reply.Kind, []row{}, reply.More, []string{}}
+	for _, connection := range reply.Connections {
+		output.Connections = append(output.Connections, row{connectionWord(connection.Connection), connection.EntityID, connection.Kind})
+	}
+	if !reply.Found {
+		output.Notes = append(output.Notes, "No entity has this ID.")
+	}
+	if reply.More {
+		output.Notes = append(output.Notes, fmt.Sprintf("The entity has more connections than the %d listed.", protocol.MaxEdenConnections))
+	}
+	if !printJSON(stdout, stderr, "connections", output) {
 		return exitIncomplete
 	}
 	if !reply.Found {

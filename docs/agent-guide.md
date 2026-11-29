@@ -247,6 +247,44 @@ aarma wait '!isNil "zed_fired"' --timeout 20s
 A trigger checks its condition every half second, so a trigger that should not fire is shown by
 its variable still being unset several seconds in.
 
+### Connections
+
+`connect <connection> <to-id> <from-id>...` joins entities, and `--remove` takes a connection
+away. `connections <id>` lists what an entity is joined to.
+
+```sh
+aarma connect trigger-owner 8 1 --workspace lap
+aarma trigger 8 --activation none --owner-activation owner --workspace lap
+aarma connect waypoint-activation 8 9 --workspace lap
+aarma connect sync 8 1 3 --workspace lap
+aarma connections 8
+```
+
+- `trigger-owner <trigger> <unit-or-group>` makes the trigger watch one unit or group instead
+  of a side. A trigger has one owner, and a new one replaces the old. Then set
+  `trigger --activation none --owner-activation owner` (or `whole-group`, `group-leader`,
+  `any-group-member`). Owner activation holds only after the owner is connected, so connect
+  first.
+- `waypoint-activation <trigger> <waypoint>...` makes each waypoint wait: the group reaches the
+  waypoint and stays there until the trigger has activated. A waypoint's ID comes from
+  `waypoint add` or `waypoint list`.
+- `sync <to> <from>...` synchronizes objects, logic entities, triggers and waypoints. It is how
+  a module is told which units it applies to.
+
+The reply gives `connected_before` and `connected_after` for each end, and `match` says whether
+Eden holds what was asked. The engine itself would store a connection between any two entities
+under any name, so the game-side handler refuses a pair the connection is not meant for, such as
+an owner that is not a unit or group.
+
+Prove a connection in a preview, as with a trigger. In a preview the engine puts a waypoint 0 at
+the group's start, so the first waypoint you added is `currentWaypoint` 1:
+
+```sh
+aarma wait 'time > 5 && { currentWaypoint group zed_walker == 1 }' --timeout 30s
+aarma exec 'zed_go = true'
+aarma wait 'currentWaypoint group zed_walker == 2' --timeout 30s
+```
+
 ### Attributes
 
 `attributes <id> <name>...` reads up to 16 attributes without writing anything, which `edit`
@@ -262,8 +300,8 @@ aarma edit 1 init '"this setVariable [\"zed_role\", \"scout\"];"' --workspace la
 An object's `init` is SQF the mission runs when the object is created, with `this` as the object.
 The engine takes an attribute's name in any letter case.
 
-The typed commands cover placement, attributes, triggers, membership in existing groups, and
-waypoints. They do not yet link entities, assign the player role, crew a vehicle or set the
+The typed commands cover placement, attributes, triggers, connections, membership in existing
+groups, and waypoints. They do not yet assign the player role, crew a vehicle or set the
 mission's date and weather. Use a seed mission with the roles you need, or have the user set and
 save those properties in Eden on the workspace copy. For scripted behavior that starts at mission
 runtime, stage an SQF script and install it with `sync`.

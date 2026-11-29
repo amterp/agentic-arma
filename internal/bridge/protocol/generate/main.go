@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -48,6 +49,14 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_GROUP_UNITS %d\n", protocol.MaxEdenGroupUnits)
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ATTRIBUTES %d\n", protocol.MaxEdenAttributes)
 	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_ATTRIBUTE_NAME %d\n", protocol.MaxEdenAttributeName)
+	fmt.Fprintf(&out, "#define AARMA_MAX_EDEN_CONNECTIONS %d\n", protocol.MaxEdenConnections)
+	var connections []string
+	for _, rule := range protocol.EdenConnectionRules {
+		from, _ := json.Marshal(rule.FromKinds)
+		to, _ := json.Marshal(rule.ToKinds)
+		connections = append(connections, fmt.Sprintf("[%q,%q,%s,%s,%d]", rule.Name, rule.Class, from, to, rule.MaxFrom))
+	}
+	fmt.Fprintf(&out, "#define AARMA_EDEN_CONNECTIONS [%s]\n", strings.Join(connections, ","))
 	for name, value := range map[string]int{"PATH": protocol.MaxConfigPath, "FIELDS": protocol.MaxConfigFields, "NAME": protocol.MaxConfigName,
 		"PAGE": protocol.MaxConfigPage, "BUDGET_MS": protocol.MaxConfigBudgetMs, "ENTRIES": protocol.MaxConfigEntries, "TEXT": protocol.MaxConfigText,
 		"ARRAY": protocol.MaxConfigArray, "NESTED": protocol.MaxConfigNested, "NESTED_TEXT": protocol.MaxConfigNestedText,
@@ -80,7 +89,8 @@ func render() []byte {
 	for _, record := range []reflect.Type{reflect.TypeFor[protocol.ScriptError](), reflect.TypeFor[protocol.EdenEntity](),
 		reflect.TypeFor[protocol.EdenMembership](), reflect.TypeFor[protocol.EdenGroupRef](),
 		reflect.TypeFor[protocol.GameMod](), reflect.TypeFor[protocol.ConfigRow](), reflect.TypeFor[protocol.FunctionRow](),
-		reflect.TypeFor[protocol.EdenHeldAttribute](), reflect.TypeFor[protocol.EdenAttributeSet]()} {
+		reflect.TypeFor[protocol.EdenHeldAttribute](), reflect.TypeFor[protocol.EdenAttributeSet](),
+		reflect.TypeFor[protocol.EdenConnectedEnd](), reflect.TypeFor[protocol.EdenConnectionRow]()} {
 		fields = append(fields, protocol.FieldNames(record)...)
 	}
 	fmt.Fprintf(&out, "#define AARMA_CAPABILITIES [%s]\n", strings.Join(capabilities, ","))
@@ -96,7 +106,8 @@ func render() []byte {
 		"WRONG_PREVIEW": protocol.WrongPreview, "NOT_EDITOR_PREVIEW": protocol.NotEditorPreview, "UNKNOWN_EDEN_GROUP": protocol.UnknownEdenGroup,
 		"UNKNOWN_EDEN_UNIT": protocol.UnknownEdenUnit, "UNKNOWN_EDEN_CLASS": protocol.UnknownEdenClass,
 		"UNKNOWN_WAYPOINT": protocol.UnknownWaypoint, "UNKNOWN_CONFIG_CLASS": protocol.UnknownConfigClass, "STATE_CHANGED": protocol.StateChanged,
-		"WRONG_EDEN_KIND": protocol.WrongEdenKind} {
+		"WRONG_EDEN_KIND": protocol.WrongEdenKind, "UNKNOWN_EDEN_ENTITY": protocol.UnknownEdenEntity,
+		"WRONG_CONNECTION_KINDS": protocol.WrongConnectionKinds} {
 		messages = append(messages, fmt.Sprintf("#define AARMA_%s %q\n", name, value))
 	}
 	slices.Sort(messages)

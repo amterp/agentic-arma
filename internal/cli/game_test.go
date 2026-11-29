@@ -193,6 +193,8 @@ type fakeHost struct {
 	bridge      *bridgetest.Game
 	scenes      []bridgetest.Scene
 	wrongNumber bool
+	// released is whether the scenario steps have let the walker go.
+	released bool
 	// pidReused: once the suite is running, the game exits and another
 	// process takes its pid.
 	pidReused, suiteRunning bool
@@ -343,6 +345,13 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
 	unitName := h.bridge.Eden.Entities[bridgetest.FixtureEntityID]["name"].Text
 	switch {
+	case strings.Contains(script, "aarma_go = true"):
+		h.released = true
+		return value("BOOL", "true")
+	case strings.Contains(script, "aarma_walker"):
+		mode, _ := h.bridge.State()
+		wantsReleased := strings.Contains(script, `!isNil "aarma_go_fired"`)
+		return value("BOOL", strconv.FormatBool(mode == protocol.Preview && h.scenarioIsSetUp() && h.released == wantsReleased))
 	case strings.Contains(script, "aarma_trigger_"):
 		mode, _ := h.bridge.State()
 		held := mode == protocol.Preview
@@ -372,6 +381,59 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 		return value("SCALAR", "1.23457e+06")
 	}
 	return bridgetest.EngineAnswer(script)
+}
+
+// scenarioIsSetUp says whether the fake's mission would behave as the
+// scenario steps require: the first waypoint of the walker's two is tied to
+// a trigger that waits for the variable the steps set, and a trigger around
+// another soldier fires for its owner alone, who stands outside it.
+func (h *fakeHost) scenarioIsSetUp() bool {
+	editor := h.bridge.Eden
+	number := func(value protocol.Value) float64 {
+		parsed, _ := strconv.ParseFloat(value.Text, 64)
+		return parsed
+	}
+	rows := editor.Rows()
+	named := func(name string) (protocol.EdenEntity, bool) {
+		index := slices.IndexFunc(rows, func(row protocol.EdenEntity) bool { return row.Name == name })
+		if index < 0 {
+			return protocol.EdenEntity{}, false
+		}
+		return rows[index], true
+	}
+	walker, hasWalker := named("aarma_walker")
+	owner, hasOwner := named("aarma_owner")
+	var route []protocol.EdenEntity
+	for _, row := range rows {
+		if row.Kind == "waypoint" && row.GroupID == walker.GroupID {
+			route = append(route, row)
+		}
+	}
+	slices.SortFunc(route, func(a, b protocol.EdenEntity) int { return a.Index - b.Index })
+	waits, owned := false, false
+	for _, trigger := range rows {
+		held := editor.Entities[trigger.EntityID]
+		if trigger.Kind != "trigger" {
+			continue
+		}
+		if held[eden.TriggerOnActivation].Text == "aarma_go_fired = true;" && strings.Contains(held[eden.TriggerCondition].Text, `"aarma_go"`) {
+			waits = len(route) == 2 && editor.Linked("WaypointActivation", route[0].EntityID, trigger.EntityID)
+		}
+		size := held[eden.TriggerSize]
+		if held[eden.TriggerOnActivation].Text == "aarma_owner_fired = true;" && held[eden.TriggerCondition].Text == "this" &&
+			held[eden.TriggerActivation].Text == "NONE" && held[eden.TriggerOwnerActivation].Text == "VEHICLE" && len(size.Items) == 3 {
+			inside := func(unit protocol.EdenEntity) bool {
+				east := (number(unit.PositionATLM.Items[0]) - number(trigger.PositionATLM.Items[0])) / number(size.Items[0])
+				north := (number(unit.PositionATLM.Items[1]) - number(trigger.PositionATLM.Items[1])) / number(size.Items[1])
+				return east*east+north*north <= 1
+			}
+			bystander := slices.ContainsFunc(rows, func(row protocol.EdenEntity) bool {
+				return row.ClassName == "B_Soldier_F" && row.EntityID != owner.EntityID && inside(row)
+			})
+			owned = editor.Linked("TriggerOwner", owner.EntityID, trigger.EntityID) && bystander && !inside(owner)
+		}
+	}
+	return hasWalker && hasOwner && waits && owned
 }
 
 var triggerMustFire = regexp.MustCompile(`!isNil "(\w+)"`)

@@ -4365,5 +4365,855 @@
       "want_message": "operation is not available in this game state",
       "own_mission": true
     }
+  },
+  {
+    "name": "a trigger takes one owner, and a second replaces the first",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "trigger_owner",
+            "from_ids": [
+              1
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "to_kind": "trigger",
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "connections": [
+              {
+                "connection": "TriggerOwner",
+                "entity_id": "1",
+                "kind": "object"
+              }
+            ],
+            "more": false
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "trigger_owner",
+            "from_ids": [
+              3
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "3",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": [
+              {
+                "connection": "TriggerOwner",
+                "entity_id": "3",
+                "kind": "object"
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "trigger_owner",
+            "from_ids": [
+              0
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "0",
+                "kind": "group",
+                "connected_before": false,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": [
+              {
+                "connection": "TriggerOwner",
+                "entity_id": "0",
+                "kind": "group"
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "trigger_owner",
+            "from_ids": [
+              0
+            ],
+            "remove": true
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "0",
+                "kind": "group",
+                "connected_before": true,
+                "connected_after": false
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": []
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a trigger's owner activation holds what is written once it has an owner",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "trigger_owner",
+            "from_ids": [
+              1
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "activationByOwner"
+            ],
+            "values": [
+              "GROUP"
+            ]
+          },
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "writes.0.held": [
+              "s",
+              "GROUP"
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "sync joins several entities to one, is listed from both ends, and is removed",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "sync",
+            "from_ids": [
+              1,
+              3
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "to_kind": "trigger",
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": true
+              },
+              {
+                "entity_id": "3",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "sync",
+            "from_ids": [
+              1,
+              3
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": true,
+                "connected_after": true
+              },
+              {
+                "entity_id": "3",
+                "kind": "object",
+                "connected_before": true,
+                "connected_after": true
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": [
+              {
+                "connection": "Sync",
+                "entity_id": "1",
+                "kind": "object"
+              },
+              {
+                "connection": "Sync",
+                "entity_id": "3",
+                "kind": "object"
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "sync",
+            "from_ids": [
+              1
+            ],
+            "remove": true
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": true,
+                "connected_after": false
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "sync",
+            "from_ids": [
+              1
+            ],
+            "remove": true
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "ends": [
+              {
+                "entity_id": "1",
+                "kind": "object",
+                "connected_before": false,
+                "connected_after": false
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": [
+              {
+                "connection": "Sync",
+                "entity_id": "3",
+                "kind": "object"
+              }
+            ]
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a waypoint is tied to the trigger that activates it",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_add_waypoint",
+          "fields": {
+            "group_id": 0,
+            "class_name": "MOVE",
+            "position_atl_m": [
+              4075,
+              4100,
+              0
+            ]
+          },
+          "want_outcome": "completed",
+          "remember": {
+            "waypoint": "created_id"
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "waypoint_activation",
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "fields_remembered_lists": {
+            "from_ids": [
+              "waypoint"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "to_kind": "trigger",
+            "ends.0.kind": "waypoint",
+            "ends.0.connected_before": false,
+            "ends.0.connected_after": true
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections.0.connection": "WaypointActivation",
+            "connections.0.kind": "waypoint",
+            "more": false
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "waypoint"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": []
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a connection between entities of the wrong kinds is refused, though the engine would store it",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4300,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "waypoint_activation",
+            "from_ids": [
+              1
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "rejected",
+          "want_message": "the connection does not join entities of these Eden kinds",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connect",
+          "fields": {
+            "connection": "sync",
+            "from_ids": [
+              0
+            ],
+            "remove": false
+          },
+          "fields_remembered": {
+            "to_id": "trigger"
+          },
+          "want_outcome": "rejected",
+          "want_message": "the connection does not join entities of these Eden kinds",
+          "own_mission": true
+        },
+        {
+          "operation": "eden_connections",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "connections": []
+          },
+          "own_mission": true
+        },
+        {
+          "operation": "eden_delete",
+          "fields_remembered": {
+            "entity_id": "trigger"
+          },
+          "want_outcome": "completed",
+          "own_mission": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "a trigger owner connection between two units is refused",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "trigger_owner",
+        "from_ids": [
+          1
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "the connection does not join entities of these Eden kinds",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection to an entity that does not exist is refused",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          1
+        ],
+        "to_id": 900000,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "at least one ID does not name an Eden entity",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection from an entity that does not exist is refused",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          900000
+        ],
+        "to_id": 1,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "at least one ID does not name an Eden entity",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection the bridge does not offer is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "Crew",
+        "from_ids": [
+          1
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection under the engine's class name is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "Sync",
+        "from_ids": [
+          1
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection with no from end is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection from an entity to itself is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          1,
+          3
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection naming one from end twice is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          1,
+          1
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a trigger owner connection with two owners is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "trigger_owner",
+        "from_ids": [
+          1,
+          3
+        ],
+        "to_id": 5,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a connection whose remove is not a boolean is rejected",
+    "wire": {
+      "operation": "eden_connect",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          1
+        ],
+        "to_id": 3,
+        "remove": "yes"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_connections with a negative entity is rejected",
+    "wire": {
+      "operation": "eden_connections",
+      "fields": {
+        "entity_id": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_connections reports an entity that does not exist",
+    "wire": {
+      "operation": "eden_connections",
+      "fields": {
+        "entity_id": 900000
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "found": false,
+        "kind": "",
+        "connections": [],
+        "more": false
+      }
+    }
+  },
+  {
+    "name": "eden_connect is rejected in a preview",
+    "wire": {
+      "operation": "eden_connect",
+      "mode": "preview",
+      "fields": {
+        "connection": "sync",
+        "from_ids": [
+          1
+        ],
+        "to_id": 3,
+        "remove": false
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
+    }
   }
 ]

@@ -145,13 +145,20 @@ func runWireStep(ctx context.Context, subject Subject, c WireCase, remembered ma
 		if body, err = json.Marshal(request); err != nil {
 			return err
 		}
-		if len(c.Override) > 0 || len(c.Fields) > 0 || len(c.FieldsRemembered) > 0 {
+		if len(c.Override) > 0 || len(c.Fields) > 0 || len(c.FieldsRemembered) > 0 || len(c.FieldsRememberedLists) > 0 {
 			var message map[string]any
 			if err := json.Unmarshal(body, &message); err != nil {
 				return err
 			}
 			for field, name := range c.FieldsRemembered {
 				message[field] = remembered[name]
+			}
+			for field, names := range c.FieldsRememberedLists {
+				values := make([]float64, len(names))
+				for i, name := range names {
+					values[i] = remembered[name]
+				}
+				message[field] = values
 			}
 			for _, fields := range []map[string]any{c.Fields, c.Override} {
 				for key, value := range fields {

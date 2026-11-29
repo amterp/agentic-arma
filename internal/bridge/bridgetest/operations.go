@@ -20,6 +20,7 @@ type Editor struct {
 	// Entities holds each entity's attributes by Eden ID.
 	Entities   map[int]map[string]protocol.Value
 	edges      map[int]edenEntity
+	links      []edenLink
 	nextID     int
 	undoDelete func()
 	// PlacePosition lets a test simulate an engine-adjusted position.

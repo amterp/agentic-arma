@@ -362,6 +362,191 @@ func (l *lap) once(lapName, value string) {
 	}
 }
 
+// Where the scenario steps place their own units, east of everything the
+// fixture and the laps hold. The conformance cases move the fixture's units
+// between groups, so these steps rely on none of them.
+const (
+	walkerStartM = "[4200,4000,0]"
+	bystanderM   = "[4250,4000,0]"
+	ownerStartM  = "[4275,4000,0]"
+)
+
+var scenarioStepNames = []string{"route", "owner", "save", "sync", "connections_reloaded", "preview_start", "held", "released", "preview_end"}
+
+// scenario proves in one preview that what the scenario commands set up
+// works, beyond reading back: a waypoint waits for the trigger it is tied
+// to, and an owned trigger fires for its owner and not for another unit of
+// the owner's side.
+func (l *lap) scenario() {
+	const lapName = "scenario"
+	var waitingTriggerID, ownedTriggerID string
+	var revisionSynced, previewSerial, previewRequestID string
+	created := func(args ...string) (string, error) {
+		placed, err := l.inWorkspace(args...)
+		if err == nil {
+			err = expect(placed, "match", true)
+		}
+		id, _ := placed["created_id"].(float64)
+		return strconv.Itoa(int(id)), err
+	}
+	// soldier places a unit, names it, and returns its ID and its group's.
+	soldier := func(positionM, unitName string) (string, string, error) {
+		placed, err := l.inWorkspace("place", "B_Soldier_F", positionM)
+		if err == nil {
+			err = expect(placed, "match", true)
+		}
+		if err != nil {
+			return "", "", err
+		}
+		held, _ := placed["held"].(map[string]any)
+		id, _ := held["entity_id"].(float64)
+		groupID, isNumber := held["group_id"].(float64)
+		if !isNumber {
+			return "", "", fmt.Errorf("the placed unit reports no group: %v", placed)
+		}
+		unitID := strconv.Itoa(int(id))
+		named, err := l.inWorkspace("edit", unitID, "name", strconv.Quote(unitName))
+		if err == nil {
+			err = expect(named, "match", true)
+		}
+		return unitID, strconv.Itoa(int(groupID)), err
+	}
+	matched := func(args ...string) error {
+		output, err := l.inWorkspace(args...)
+		if err == nil {
+			err = expect(output, "match", true)
+		}
+		return err
+	}
+	const held = `time > 5 && { currentWaypoint group aarma_walker == 1 } && { aarma_walker distance2D [4200,4000] < 3 }` +
+		` && { isNil "aarma_go_fired" } && { isNil "aarma_owner_fired" }`
+	const released = `currentWaypoint group aarma_walker == 2 && { aarma_walker distance2D [4200,4000] > 5 }` +
+		` && { !isNil "aarma_go_fired" } && { !isNil "aarma_owner_fired" }`
+	steps := map[string]func() (string, error){
+		// The first waypoint is where the unit stands, so nothing but the
+		// trigger keeps the unit from going on to the second.
+		"route": func() (string, error) {
+			_, walkerGroupID, err := soldier(walkerStartM, "aarma_walker")
+			if err != nil {
+				return "", err
+			}
+			first, err := created("waypoint", "add", walkerGroupID, "Move", walkerStartM)
+			if err != nil {
+				return "", err
+			}
+			if _, err := created("waypoint", "add", walkerGroupID, "Move", "[4200,4100,0]"); err != nil {
+				return "", err
+			}
+			if waitingTriggerID, err = created("place", "EmptyDetector", "[4200,4300,0]", "--kind", "trigger"); err != nil {
+				return "", err
+			}
+			return "waypoint " + first + " waits for trigger " + waitingTriggerID, errors.Join(
+				matched("trigger", waitingTriggerID, "--condition", `missionNamespace getVariable ["aarma_go", false]`, "--on-activation", "aarma_go_fired = true;"),
+				matched("connect", "waypoint-activation", waitingTriggerID, first))
+		},
+		// Another unit of the owner's side stands in the area from the
+		// start; the owner stands 25 meters outside it.
+		"owner": func() (string, error) {
+			if _, _, err := soldier(bystanderM, "aarma_bystander"); err != nil {
+				return "", err
+			}
+			ownerID, _, err := soldier(ownerStartM, "aarma_owner")
+			if err != nil {
+				return "", err
+			}
+			if ownedTriggerID, err = created("place", "EmptyDetector", bystanderM, "--kind", "trigger"); err != nil {
+				return "", err
+			}
+			return "trigger " + ownedTriggerID + " is owned by entity " + ownerID, errors.Join(
+				matched("connect", "trigger-owner", ownedTriggerID, ownerID),
+				matched("trigger", ownedTriggerID, "--size-m", "[8,8]", "--activation", "none", "--owner-activation", "owner",
+					"--condition", "this", "--on-activation", "aarma_owner_fired = true;"))
+		},
+		"save": func() (string, error) {
+			saved, err := l.inWorkspace("save")
+			if err == nil {
+				err = expect(saved, "outcome", "saved")
+			}
+			return "", err
+		},
+		"sync": func() (string, error) {
+			dir := filepath.Join(l.scriptsDir, lapName)
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				return "", err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "init.sqf"), []byte("diag_log \"aarma fixture init: scenario\";\n"), 0o600); err != nil {
+				return "", err
+			}
+			synced, err := l.bridge("sync", l.workspace, dir, "--workspace-root", l.workspaceRoot)
+			if err == nil {
+				err = errors.Join(expect(synced, "outcome", "selected"), expect(synced, "opened_in_game", true))
+			}
+			revisionSynced, _ = synced["revision_sha256"].(string)
+			return "", err
+		},
+		// Eden has loaded the synced copy's file, so these connections are
+		// ones the saved file carried.
+		"connections_reloaded": func() (string, error) {
+			for triggerID, want := range map[string]string{waitingTriggerID: "waypoint-activation", ownedTriggerID: "trigger-owner"} {
+				listed, err := l.bridge("connections", triggerID)
+				if err != nil {
+					return "", err
+				}
+				rows, _ := listed["connections"].([]any)
+				if len(rows) != 1 {
+					return "", fmt.Errorf("trigger %s has %d connections after the reload, want one %s: %v", triggerID, len(rows), want, listed)
+				}
+				row, _ := rows[0].(map[string]any)
+				if err := expect(row, "connection", want); err != nil {
+					return "", err
+				}
+			}
+			return "", nil
+		},
+		"preview_start": func() (string, error) {
+			started, err := l.inWorkspace("preview", "start")
+			if serial, isNumber := started["preview_serial"].(float64); isNumber {
+				previewSerial = strconv.Itoa(int(serial))
+			}
+			previewRequestID, _ = started["preview_request_id"].(string)
+			if err == nil {
+				err = errors.Join(expect(started, "revision_ran", "confirmed"), expect(started, "revision_sha256", revisionSynced))
+			}
+			return "ran revision " + revisionSynced, err
+		},
+		"held": func() (string, error) {
+			waited, err := l.bridge("wait", held, "--timeout", "30s")
+			if err == nil {
+				err = expect(waited, "outcome", "held")
+			}
+			return held, err
+		},
+		"released": func() (string, error) {
+			if _, err := l.bridge("exec", "aarma_go = true; aarma_owner setPos "+bystanderM+"; true"); err != nil {
+				return "", err
+			}
+			waited, err := l.bridge("wait", released, "--timeout", "30s")
+			if err == nil {
+				err = expect(waited, "outcome", "held")
+			}
+			return released, err
+		},
+		"preview_end": func() (string, error) {
+			if previewSerial == "" || previewRequestID == "" {
+				return "", errors.New("no preview of the scenario steps' own is known to be running")
+			}
+			ended, err := l.bridge("preview", "end", "--preview-serial", previewSerial, "--request-id", previewRequestID)
+			if err == nil {
+				err = expect(ended, "mode", "eden")
+			}
+			return "", err
+		},
+	}
+	for _, stepName := range scenarioStepNames {
+		l.step(lapName, stepName, steps[stepName])
+	}
+}
+
 // fixtureGroup is the Eden ID of the group the fixture's first unit is in.
 func (l *lap) fixtureGroup() (string, error) {
 	page, err := l.bridge("scene", "--kind", "object", "--limit", "1")
@@ -442,9 +627,9 @@ assertions:
     false_for_sim_seconds: 10
 `
 
-// scenario runs suiteScenario through aarma test, with its file and
+// scenarioTest runs suiteScenario through aarma test, with its file and
 // verdict in testDir, which must be outside the workspace root.
-func (l *lap) scenario(testDir string) {
+func (l *lap) scenarioTest(testDir string) {
 	l.step("after", "scenario_test", func() (string, error) {
 		testFile, verdictFile := filepath.Join(testDir, "scenario.yaml"), filepath.Join(testDir, "scenario.verdict.json")
 		if err := os.MkdirAll(testDir, 0o700); err != nil {
@@ -481,13 +666,14 @@ func (l *lap) scenario(testDir string) {
 }
 
 // runLap runs the lap twice in one game, then the restore, then the
-// suite's scenario test, whose files go in testDir.
+// suite's scenario test, whose files go in testDir, then the scenario steps.
 func runLap(ctx context.Context, deps Dependencies, pid uint32, workspaceRoot, workspaceName, scriptsDir, testDir string, launchMS int64) gamesuite.Lap {
 	l := &lap{ctx: ctx, deps: deps, pid: strconv.FormatUint(uint64(pid), 10), workspaceRoot: workspaceRoot,
 		workspace: workspaceName, scriptsDir: scriptsDir}
 	l.once("first", "lap_first")
 	l.once("second", "lap_second")
 	l.restore("lap-first", "lap_first")
-	l.scenario(testDir)
+	l.scenarioTest(testDir)
+	l.scenario()
 	return gamesuite.NewLap(launchMS, l.steps)
 }

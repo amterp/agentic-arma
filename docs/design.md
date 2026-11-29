@@ -507,8 +507,8 @@ indeterminate if delivery may have started and it cannot read a correlated resul
 Every operation after the hello is admitted the same way `exec` is, by one addon function, and
 then only in the game states its definition lists. A typed operation carries data and never
 script. These include saving, reading and editing attributes, reading the scene, placing and
-deleting entities, grouping units, adding and reading waypoints, capturing screenshots, and
-changing preview state. An attribute's value can be code, such as a trigger's condition or an
+deleting entities, grouping units, connecting entities, adding and reading waypoints, capturing
+screenshots, and changing preview state. An attribute's value can be code, such as a trigger's condition or an
 object's init: the handler hands it to the editor as text and runs none of it, and the game runs
 it when the mission does, as it runs code typed into the editor.
 The handlers make the engine calls and return what the engine said. Sequencing, polling, comparing,
@@ -938,6 +938,15 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     place and one 600 meters from any unit did not. The lap repeats this on every run. A
     repeating trigger with a 2 second countdown activated 2.6 seconds into a preview, deactivated
     when the player left, and activated again on return.
+  - The editor stores a connection under any name between any two entities, a made-up name and
+    a trigger owner joining two units included. The connect handler therefore takes one of three
+    connections and checks each end's kind against a table generated from Go. A connection is
+    listed from both ends, a second owner on a trigger replaces the first, and removing a
+    connection that is not there does nothing.
+  - In a preview a unit whose first waypoint was tied to a trigger stayed at it, with the second
+    waypoint 100 meters away, until `exec` made the trigger's condition true, then moved on. A
+    trigger owned by a unit standing outside it did not fire while another unit of the same side
+    stood in it, and fired once the owner was moved in. The suite's scenario steps repeat both.
   - Placing a soldier made one group; an empty vehicle made none. Moving a group's only unit into
     another group removed the emptied group.
   - A waypoint type was found whatever its case, and read back as the config spells it (`Move`).

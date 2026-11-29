@@ -232,8 +232,8 @@ position returns JSON null. `place` takes an object class by default. Use `--kin
 logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
 type is found whatever its case and reads back as the game spells it, such as `Move`.
 
-Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger` or `waypoint add`, and the game
-refuses the write unless Eden still has that workspace's selected mission open.
+Add `--workspace <name>` to `place`, `edit`, `delete`, `group`, `trigger`, `connect` or `waypoint add`, and
+the game refuses the write unless Eden still has that workspace's selected mission open.
 
 `trigger <id>` configures a placed trigger: its area, who activates it, its condition, the code
 it runs on activation and deactivation, whether it repeats, and its timer. Without flags it shows
@@ -246,10 +246,22 @@ aarma trigger 8
 aarma attributes 1 name init
 ```
 
+`connect` joins entities: `trigger-owner` makes one unit or group a trigger's owner,
+`waypoint-activation` makes waypoints wait for a trigger, and `sync` synchronizes objects, logic,
+triggers and waypoints. `connections <id>` lists what an entity is joined to.
+
+```sh
+aarma connect trigger-owner 8 1
+aarma connect waypoint-activation 8 9
+aarma connections 8
+```
+
 The engine checks none of this. It reports success for a value it then replaces with its own, so
 `trigger` refuses a malformed value before sending and reports what the engine holds afterward.
 A trigger's code is stored as text and first runs when the mission does. In the real game a
-trigger configured this way fired in a preview, and two that should not have fired did not
+trigger configured this way fired in a preview, and two that should not have fired did not. A
+unit stayed at a waypoint tied to a trigger until the trigger activated, and an owned trigger
+fired for its owner and not for another unit of the same side standing in it
 (`aarma game-suite`, Arma 3 2.22.154089).
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes

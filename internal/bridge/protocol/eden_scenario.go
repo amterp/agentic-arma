@@ -1,16 +1,24 @@
 package protocol
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"slices"
+)
 
 var (
 	EdenAttributes    = read[EdenAttributesRequest, EdenAttributesReply]("eden_attributes", "aarma_fnc_edenAttributes", []Mode{Eden})
 	EdenSetAttributes = operation[EdenSetAttributesRequest, EdenSetAttributesReply]("eden_set_attributes", "eden_set_attributes", "aarma_fnc_edenSetAttributes", []Mode{Eden})
+	EdenConnect       = operation[EdenConnectRequest, EdenConnectReply]("eden_connect", "eden_connect", "aarma_fnc_edenConnect", []Mode{Eden})
+	EdenConnections   = read[EdenConnectionsRequest, EdenConnectionsReply]("eden_connections", "aarma_fnc_edenConnections", []Mode{Eden})
 )
 
 const (
 	MaxEdenAttributes    = 16
 	MaxEdenAttributeName = 64
 	WrongEdenKind        = "the entity is not of the Eden kind the request names"
+	MaxEdenConnections   = 64
+	UnknownEdenEntity    = "at least one ID does not name an Eden entity"
+	WrongConnectionKinds = "the connection does not join entities of these Eden kinds"
 )
 
 // ValidEdenAttributeNames reports whether names can be sent as one
@@ -84,4 +92,97 @@ type EdenAttributeSet struct {
 func (set *EdenAttributeSet) UnmarshalJSON(body []byte) error {
 	type row EdenAttributeSet
 	return decodeEdenRecord(body, (*row)(set))
+}
+
+// EdenConnection is one way two Eden entities can be joined. The engine
+// stores a connection of any name between any two entities, so the kinds
+// each end may have are checked by the addon from this table.
+type EdenConnection struct {
+	Name, Class        string
+	FromKinds, ToKinds []string
+	MaxFrom            int
+}
+
+var joinable = []string{"object", "logic", "trigger", "waypoint"}
+
+// EdenConnectionRules lists the connections a request may name. A trigger has
+// one owner, so that connection takes one from end.
+var EdenConnectionRules = []EdenConnection{
+	{"sync", "Sync", joinable, joinable, MaxEdenGroupUnits},
+	{"trigger_owner", "TriggerOwner", []string{"object", "group"}, []string{"trigger"}, 1},
+	{"waypoint_activation", "WaypointActivation", []string{"waypoint"}, []string{"trigger"}, MaxEdenGroupUnits},
+}
+
+// EdenConnectionRule returns the rule for a connection's wire name.
+func EdenConnectionRule(name string) (EdenConnection, bool) {
+	for _, rule := range EdenConnectionRules {
+		if rule.Name == name {
+			return rule, true
+		}
+	}
+	return EdenConnection{}, false
+}
+
+// EdenConnectRequest joins each of FromIDs to ToID, or with Remove takes
+// those connections away, as one step in the editor's history.
+type EdenConnectRequest struct {
+	Action
+	Connection string `json:"connection"`
+	FromIDs    []int  `json:"from_ids"`
+	ToID       int    `json:"to_id"`
+	Remove     bool   `json:"remove"`
+}
+
+// Valid reports whether the request names a known connection and ends it
+// can take: distinct IDs, none of them the to end.
+func (request EdenConnectRequest) Valid() bool {
+	rule, known := EdenConnectionRule(request.Connection)
+	return known && ValidEdenID(request.ToID) && ValidEdenIDs(request.FromIDs) && len(request.FromIDs) <= rule.MaxFrom &&
+		!slices.Contains(request.FromIDs, request.ToID)
+}
+
+type EdenConnectReply struct {
+	Result
+	ToKind string             `json:"to_kind"`
+	Ends   []EdenConnectedEnd `json:"ends"`
+}
+
+// EdenConnectedEnd says whether one from end was joined to the to end
+// before the request acted and after.
+type EdenConnectedEnd struct {
+	EntityID        int    `json:"entity_id,string"`
+	Kind            string `json:"kind"`
+	ConnectedBefore bool   `json:"connected_before"`
+	ConnectedAfter  bool   `json:"connected_after"`
+}
+
+func (end *EdenConnectedEnd) UnmarshalJSON(body []byte) error {
+	type row EdenConnectedEnd
+	return decodeEdenRecord(body, (*row)(end))
+}
+
+type EdenConnectionsRequest struct {
+	Action
+	EntityID int `json:"entity_id"`
+}
+
+// EdenConnectionsReply lists what an entity is joined to, each connection
+// under the engine's own class name. More says the list was cut.
+type EdenConnectionsReply struct {
+	Result
+	Found       bool                `json:"found"`
+	Kind        string              `json:"kind"`
+	Connections []EdenConnectionRow `json:"connections"`
+	More        bool                `json:"more"`
+}
+
+type EdenConnectionRow struct {
+	Connection string `json:"connection"`
+	EntityID   int    `json:"entity_id,string"`
+	Kind       string `json:"kind"`
+}
+
+func (row *EdenConnectionRow) UnmarshalJSON(body []byte) error {
+	type plain EdenConnectionRow
+	return decodeEdenRecord(body, (*plain)(row))
 }
