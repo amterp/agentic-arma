@@ -14,6 +14,12 @@
       "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
       "author": "Alexander Terp",
       "created_at_millis": 1795984343183
+    },
+    {
+      "id": "c_38dUbXmvz",
+      "body": "Owner, 2026-11-29: pre-generated lines can use slower, more expressive engines; runtime lines a faster engine with trade-offs; a plug-in contract for an engine executable the user brings, without over-engineering; runtime generation out of the first version but expected soon after, so the contract should leave room for a low-latency or streaming backend.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795985816239
     }
   ],
   "created_at_millis": 1795984343135,
@@ -25,7 +31,7 @@
   "provenance": "approved",
   "title": "aarma voice: pre-baked dialogue behind a backend contract, Kokoro first",
   "type": "feature",
-  "updated_at_millis": 1795984343222,
+  "updated_at_millis": 1795985816239,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795984343135}
   ]

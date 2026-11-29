@@ -22,6 +22,12 @@
       "body": "More from the owner (2026-11-29): agents could check in during play to spot things going wrong (stuck enemies, bugs) and message the player in game, or offer help, as a preference; agents could act in universe as HQ (reply to a reinforcement request, role-play), as an ally or as an adversary issuing orders, or several agents each in charge of a side in a large combined-arms battle; the feedback to agents must be rich enough to understand and concise, high signal. On permissions: 'I don't think that we should build in rules like this ... up to the user and their agent.' On '!': he likes it as 'something I want now', suggests reorienting the box as an aarma message box (plain text a note, '!' an instruction for now), and asks how much of the convention the tool itself should understand versus the agent's instructions, while wanting conventions that work out of the box.",
       "author": "Alexander Terp",
       "created_at_millis": 1795984751177
+    },
+    {
+      "id": "c_38dUbbToU",
+      "body": "Owner's longer-term vision (2026-11-29): agents generate voices at runtime with their own tools (offline or online models, the agent's and user's choice) and aarma makes it easy to send the player an in-game message synchronized with that audio; later, freeform scenarios where the player types or speaks orders to his soldiers, a small model receives them and responds and influences the scenario. Keep the door open for low-latency runtime audio.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795985816271
     }
   ],
   "created_at_millis": 1795983727604,
@@ -33,7 +39,7 @@
   "provenance": "human-raised",
   "title": "Live play: an agent watches a running session and acts on it",
   "type": "feature",
-  "updated_at_millis": 1795984751177,
+  "updated_at_millis": 1795985816271,
   "history": [
     {"field":"column","value":"uncommitted","at":1795983727604}
   ]

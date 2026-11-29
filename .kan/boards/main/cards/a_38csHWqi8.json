@@ -10,6 +10,12 @@
       "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
       "author": "Alexander Terp",
       "created_at_millis": 1795984343166
+    },
+    {
+      "id": "c_38dUbZwtU",
+      "body": "Owner, 2026-11-29: yes to a blind test, kept concise ('I don't have a ton of time'), preferably on the Mac Mini where he listens; also wants to type lines into a box and hear how fast and how good live generation is.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795985816254
     }
   ],
   "created_at_millis": 1795984343107,
@@ -21,7 +27,7 @@
   "provenance": "approved",
   "title": "Blind listening test of combat lines across TTS engines",
   "type": "research",
-  "updated_at_millis": 1795984343166,
+  "updated_at_millis": 1795985816255,
   "history": [
     {"field":"column","value":"next","at":1795984343107}
   ]
