@@ -46,7 +46,7 @@ func registerEdenCreate(root *ra.Cmd, stdout io.Writer, waypoint bool) createEde
 	classFlag, classUsage := "class", "The class name registered in the game."
 	if waypoint {
 		classFlag = "type"
-		classUsage = "The waypoint type as its class in the classes dump, such as MOVE or TransportUnload. The engine refuses the script name `find` shows, such as TR UNLOAD."
+		classUsage = "The waypoint type as its class in the classes dump, such as MOVE or TransportUnload. It refuses the script name `find` shows, such as TR UNLOAD."
 		cmdName = "waypoint add"
 	}
 	command.className = must(ra.NewString(classFlag).SetUsage(classUsage).Register(cmd))
