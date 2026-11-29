@@ -173,7 +173,10 @@ game between the editor, a preview and the debriefing with the same typed operat
 game it started, also when the bridge never answered. `--attach` runs the cases against a game
 that is already open in Eden and neither starts nor stops it.
 
-Scenario fixtures do not exist yet, so the suite runs the conformance cases only.
+Scenario fixtures do not exist yet, so the suite runs the conformance cases only. `aarma test`
+is tested against the fake game alone (`internal/cli/scenario_test.go`): each case holds a test
+file and lines that script the fake mission, such as when a condition turns true or when the
+game pauses, and snapshots the summary, the whole verdict record and the game's final state.
 
 The verdict file (`game-suite-verdict.json` in the current directory, or `--verdict`) is written
 in every outcome and lists every case:

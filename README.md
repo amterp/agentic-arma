@@ -129,6 +129,19 @@ entities. Deleting a group can also remove its units and waypoints. Each write i
 Eden. Exit 1 means the requested result was refused or did not match, and exit 4 means the effect
 is indeterminate. Read the scene before deciding whether to retry an indeterminate write.
 
+### Test a scenario
+
+```sh
+aarma test tests/convoy.yaml --workspace demo
+aarma test tests/convoy.yaml --validate-only
+```
+
+A test file names SQF conditions and the mission time each must turn true within, or stay false
+for. `aarma test` saves the workspace's mission from Eden, previews it, evaluates the conditions,
+ends the preview and writes a verdict record. Exit code 0 means every assertion passed, 1 that
+one failed, and 3 that the run could not decide. [docs/scenario-tests.md](docs/scenario-tests.md)
+has the format and the rules. The command has run against the fake game only.
+
 ### Read the game log
 
 `aarma log` reads the newest RPT by modification time, even after the game exits. It uses the

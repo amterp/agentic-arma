@@ -778,10 +778,14 @@ First cut. Names are placeholders.
 | eden | `look` | Point the editor camera at an entity or position, capture, restore the camera |
 | eden | `sync`, `save`, `checkpoint`, `restore` | Open a new copy with edited script files; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
-
 | test | `test` | Run a scenario test and return a verdict record |
 | knowledge | `wiki`, `classes`, `terrain`, `notes` | Look up reference, game data and notes |
 | offline | `check` | Run the offline checks on a mission folder |
+
+`wait` runs its condition again and again from the CLI and is not an operation of the bridge: a
+wait inside the addon would end at every change of game state, which is what most waits are for.
+Its condition therefore must change nothing, and one that is true for less than a poll interval
+can be missed. `test` is built on the same polling and has run against the fake game only.
 
 The core and Eden commands support a first editing pass. `scene` reads entities by Eden ID and
 filters by kind, direct layer, name, or area. `place` takes absolute coordinates above terrain.
@@ -805,6 +809,13 @@ with an SQF condition and a time limit, and optional camera positions to capture
 mission, runs time acceleration where the scenario allows, and returns for each assertion whether
 it passed, when, and the log range and captures as evidence. This is the play-mode probe from
 lesson 3, and it is what "the scenario works" means in this project.
+
+[scenario-tests.md](scenario-tests.md) describes what is built: the file format, how an assertion
+is decided, and the verdict record. It differs from the paragraph above in three ways. The test
+file lives outside the mission folder, because the workspace's revision covers every file there.
+Captures are not built. And a result is conservative: an assertion passes only when its condition
+was seen true, or for a negative assertion was false at every sample through its limit, and a
+condition that could not be evaluated is reported as unjudged, never as false.
 
 ## Testing
 

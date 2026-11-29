@@ -1,0 +1,15 @@
+id = "scenario-test-format"
+question = "What is the file format of a scenario test?"
+tags = ["testing", "cli", "format"]
+paths = ["internal/scenario/file.go", "docs/scenario-tests.md"]
+
+[[revisions]]
+id = "1wggyk41"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "A scenario test is a YAML file, `version: 1`, parsed in Go. It holds a required `wall_limit_seconds`, optional `time_acceleration` and `setup`, and 1 to 50 assertions, each a `name`, a `condition` and exactly one of `true_within_sim_seconds` (the condition must be seen true within that much mission time) or `false_for_sim_seconds` (it must stay false for that long). SQF in `setup` and `condition` must be a YAML literal block. The parser walks the YAML nodes itself and refuses unknown and repeated fields, anchors, aliases, tags, a second document, and any number that is not a plain decimal. The file lives outside the workspace's mission folder. The format has no camera captures yet."
+why = "Agents write these files by hand and SQF is full of quotes, braces and `!`. In a literal block SQF needs no escaping, and every other YAML style can change its meaning silently (`!alive unit` becomes a tagged scalar, `{...}` a mapping), so those styles are refused instead of documented. Walking the nodes by hand, not decoding into structs, is what allows a line number on every problem and the refusal of things a decoder accepts quietly, such as `010` read as 8. Two assertion kinds named by their limit field make the negative assertion explicit; \"must stay true\" is the negation of a condition, so a third kind would add nothing. The wall-clock limit is required because only the scenario's author knows how long it should take. TOML and JSON were weighed: JSON needs every quote in SQF escaped, and TOML's multi-line literal strings would have worked but the YAML library is already a dependency. The file stays out of the mission folder because the workspace's revision digest covers every file there. Captures wait until the camera script has been run in the game."
+review = "A file format agents will write by hand, chosen without the owner; the owner left the format open and asked that it be recorded for review."
