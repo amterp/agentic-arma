@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "bridge",
   "column": "next",
+  "comments": [
+    {
+      "id": "c_38AdiuDuS",
+      "body": "Include one run with an edit made in Eden mid-lap (the addon should refuse the preview start), and confirm the game holds mission.sqm against writers during a test's preview: without that every run ends incomplete.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795917051647
+    }
+  ],
   "created_at_millis": 1795915168816,
   "creator": "Alexander Terp",
   "description": "Scenario tests have run against the fake game only. Run a test end to end in the game, with the three mission-clock conformance cases, and record what setAccTime changes in a preview. Add scenario fixtures to game-suite, as docs/testing.md expects.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "Run aarma test in the real game",
   "type": "feature",
-  "updated_at_millis": 1795915168816,
+  "updated_at_millis": 1795917051647,
   "history": [
     {"field":"column","value":"next","at":1795915168816}
   ]

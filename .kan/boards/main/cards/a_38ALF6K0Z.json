@@ -3,18 +3,19 @@
   "alias": "place-reports-other",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "in-progress",
   "created_at_millis": 1795916341245,
   "creator": "Alexander Terp",
   "description": "A soldier placed alone creates a group, so place reports other_entity_count_changes: true every time. Decide whether the flag should expect the group a unit brings and report only what is beyond it.",
   "effort": "xs",
   "id": "a_38ALF6K0Z",
-  "position": "aW",
+  "position": "Zg",
   "provenance": "agent-approved",
   "title": "place reports other entity changes for every soldier",
   "type": "enhancement",
-  "updated_at_millis": 1795916341245,
+  "updated_at_millis": 1795917051674,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795916341245}
+    {"field":"column","value":"backlog-hi","at":1795916341245},
+    {"field":"column","value":"in-progress","at":1795917051674}
   ]
 }

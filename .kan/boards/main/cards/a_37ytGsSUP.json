@@ -6,7 +6,7 @@
   "blocked_by": [
     "a_37ytGhO1d"
   ],
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_387haJUa4",
@@ -19,6 +19,12 @@
       "body": "Landed against the fake game (decisions scenario-test-format, scenario-test-verdict; docs/scenario-tests.md): aarma test \u003cfile\u003e saves the workspace's mission, digests it, previews it, runs setup, polls each assertion against the mission clock, ends only its own preview and writes a verdict record. YAML with SQF in literal blocks; assertions are true_within_sim_seconds or false_for_sim_seconds; outcomes passed, failed and unjudged, and only a condition observed true passes; the first record is written before the game is touched. Not in it: captures. Not yet run in the real game. Being switched now to the lap's evidence for which revision a preview ran.",
       "author": "Alexander Terp",
       "created_at_millis": 1795915168762
+    },
+    {
+      "id": "c_38AdisIpm",
+      "body": "aarma test now uses the lap's evidence: it saves through the guarded save, stops if Eden holds an unsaved change, and starts its preview with the addon expecting that exact editor state. The verdict record carries revision_ran, and anything but confirmed ends incomplete. The duplicated preview, condition, save and folder code is gone. aarma test --lint checks the setup and every condition for undefined locals. Still not run in the real game (a_389qk5osJ).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795917051621
     }
   ],
   "created_at_millis": 1795889049945,
@@ -26,13 +32,14 @@
   "description": "A test file beside the mission: setup script, named assertions each with an SQF condition and a time limit, optional camera captures. The test operation loads the mission and returns, per assertion, whether it passed, when, and the log range and captures as evidence.",
   "effort": "l",
   "id": "a_37ytGsSUP",
-  "position": "Zr",
+  "position": "Ze",
   "provenance": "approved",
   "title": "Scenario tests: named assertions with time limits and a verdict record",
   "type": "feature",
-  "updated_at_millis": 1795915168762,
+  "updated_at_millis": 1795917051634,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049945},
-    {"field":"column","value":"in-progress","at":1795910050224}
+    {"field":"column","value":"in-progress","at":1795910050224},
+    {"field":"column","value":"review","at":1795917051634}
   ]
 }
