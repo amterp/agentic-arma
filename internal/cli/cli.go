@@ -92,7 +92,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 		return wiki.run(ctx, stdout, stderr, deps)
 	}
 	if *check.used {
-		return check.run(ctx, stdout, stderr, deps.HEMTT)
+		return check.run(ctx, stdout, stderr, deps)
 	}
 	if *guide.used {
 		return guide.run(stdout, stderr)

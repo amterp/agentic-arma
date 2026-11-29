@@ -192,3 +192,160 @@ aarma place: the classes dump has "zed_dot" as kind marker, not object (game 2.2
 1
 ### GAME ###
 mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+check finds class names the dumped modset lacks and says what it covers
+### SCENE ###
+catalog
+hemtt
+### RUN dump classes ###
+### STDOUT ###
+{"dump":"classes","game_version":"2.22.154089","language":"English","modset_fingerprint":"9a320d8d5375f7c89092f0d5021014905f4d6059b2ed28f810f78b83ecfbcd3d","mods":2,"mods_without_hash":[],"counts":{"addons":2,"classes":14,"listed_logic":1,"listed_marker":1,"listed_object":3,"listed_trigger":1,"listed_waypoint":1},"size_bytes":2170,"elapsed_ms":N,"path":"<ROOT>/cache/aarma/gamedata-v1/modsets/9a320d8d5375f7c89092f0d5021014905f4d6059b2ed28f810f78b83ecfbcd3d/classes.json"}
+### RUN check --all-lints testdata/classnames/known ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: match).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+### RUN check --all-lints testdata/classnames/unknown ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: match).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+Mission data error S-CLASS-UNKNOWN "mission.sqm":12 field "Mission.Entities.Item0.Entities.Item0.type" "CfgVehicles of the dumped modset has no class /"Zed_Riflemann/""
+Mission data error S-CLASS-UNKNOWN "mission.sqm":15 field "Mission.Entities.Item1.type" "CfgVehicles of the dumped modset has no class /"zed_dot/""
+Mission data error S-CLASS-UNKNOWN "mission.sqm":16 field "Mission.Entities.Item2.type" "CfgMarkers of the dumped modset has no class /"Zed_Crate/""
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 3. Blocking diagnostics: 0. Incomplete missions: 0.
+### EXIT ###
+1
+### RUN check --all-lints testdata/classnames/other-modset ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: match).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+Incomplete Mission data error S-CLASS-MODSET "mission.sqm":2 field "addons" "the mission needs addons the dumped modset does not have: /"Yon_Vehicles/", /"Yon_Weapons/". Class names were not checked. Dump the classes of the modset the mission is built for"
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 1. Incomplete missions: 1.
+### EXIT ###
+3
+### RUN check --corpus testdata/classnames ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: match).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+"other-modset" Incomplete Mission data error S-CLASS-MODSET "mission.sqm":2 field "addons" "the mission needs addons the dumped modset does not have: /"Yon_Vehicles/", /"Yon_Weapons/". Class names were not checked. Dump the classes of the modset the mission is built for"
+"unknown" Mission data error S-CLASS-UNKNOWN "mission.sqm":12 field "Mission.Entities.Item0.Entities.Item0.type" "CfgVehicles of the dumped modset has no class /"Zed_Riflemann/""
+"unknown" Mission data error S-CLASS-UNKNOWN "mission.sqm":15 field "Mission.Entities.Item1.type" "CfgVehicles of the dumped modset has no class /"zed_dot/""
+"unknown" Mission data error S-CLASS-UNKNOWN "mission.sqm":16 field "Mission.Entities.Item2.type" "CfgMarkers of the dumped modset has no class /"Zed_Crate/""
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 3. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 3. Blocking diagnostics: 1. Incomplete missions: 1.
+S-CLASS-MODSET 1
+S-CLASS-UNKNOWN 3
+### EXIT ###
+3
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+check does not judge class names against a dump of another modset
+### SCENE ###
+catalog
+hemtt
+before-run 2 mod-added
+before-run 5 mod-without-hash
+before-run 7 game-at-menu
+before-run 8 game-closes
+### RUN dump classes ###
+### STDOUT ###
+{"dump":"classes","game_version":"2.22.154089","language":"English","modset_fingerprint":"9a320d8d5375f7c89092f0d5021014905f4d6059b2ed28f810f78b83ecfbcd3d","mods":2,"mods_without_hash":[],"counts":{"addons":2,"classes":14,"listed_logic":1,"listed_marker":1,"listed_object":3,"listed_trigger":1,"listed_waypoint":1},"size_bytes":2170,"elapsed_ms":N,"path":"<ROOT>/cache/aarma/gamedata-v1/modsets/9a320d8d5375f7c89092f0d5021014905f4d6059b2ed28f810f78b83ecfbcd3d/classes.json"}
+### RUN check --all-lints testdata/classnames/unknown ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names were not checked: the classes dump is not known to be of the running game's modset (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: differs): the running game has another build, language or set of mods; run `aarma dump classes` for it. To check against this dump anyway, pass --modset 9a320d8d5375.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+Coverage is incomplete: class names were not checked.
+### EXIT ###
+3
+### RUN check --all-lints testdata/classnames/unknown --modset 9a320d ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset 9a320d8d5375, dumped 2026-05-06T07:08:09Z, compared with a running game: differs).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+Mission data error S-CLASS-UNKNOWN "mission.sqm":12 field "Mission.Entities.Item0.Entities.Item0.type" "CfgVehicles of the dumped modset has no class /"Zed_Riflemann/""
+Mission data error S-CLASS-UNKNOWN "mission.sqm":15 field "Mission.Entities.Item1.type" "CfgVehicles of the dumped modset has no class /"zed_dot/""
+Mission data error S-CLASS-UNKNOWN "mission.sqm":16 field "Mission.Entities.Item2.type" "CfgMarkers of the dumped modset has no class /"Zed_Crate/""
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 3. Blocking diagnostics: 0. Incomplete missions: 0.
+### EXIT ###
+1
+### RUN check --all-lints testdata/classnames/unknown --modset zz ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names were not checked: no dump found for a modset fingerprint starting "zz" on this machine. Open the game in Eden and run `aarma dump classes`.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+Coverage is incomplete: class names were not checked.
+### EXIT ###
+3
+### RUN dump classes ###
+### STDOUT ###
+{"dump":"classes","game_version":"2.22.154089","language":"English","modset_fingerprint":"b3c347baf9932cf182be3aba80eb3d8d81b20f713d3ed6ea1c3124ef889357c3","mods":4,"mods_without_hash":["Local Mod"],"counts":{"addons":2,"classes":14,"listed_logic":1,"listed_marker":1,"listed_object":3,"listed_trigger":1,"listed_waypoint":1},"size_bytes":2342,"elapsed_ms":N,"path":"<ROOT>/cache/aarma/gamedata-v1/modsets/b3c347baf9932cf182be3aba80eb3d8d81b20f713d3ed6ea1c3124ef889357c3/classes.json"}
+### RUN check --all-lints testdata/classnames/known ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names were not checked: the classes dump is not known to be of the running game's modset (game 2.22.154089, modset b3c347baf993, dumped 2026-05-06T07:08:09Z, compared with a running game: unverified): the game gives no hash for Local Mod, so a change to it would not show. To check against this dump anyway, pass --modset b3c347baf993.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+Coverage is incomplete: class names were not checked.
+### EXIT ###
+3
+### RUN check --all-lints testdata/classnames/known ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset b3c347baf993, dumped 2026-05-06T07:08:09Z, compared with a running game: unavailable).
+The dump could not be compared with the running game: game bridge is unavailable.
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+### RUN check --all-lints testdata/classnames/known ###
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names are checked against the classes dump (game 2.22.154089, modset b3c347baf993, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+### GAME ###
+mode main_menu, saves 0, mission file version=1;

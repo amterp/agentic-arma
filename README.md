@@ -218,6 +218,26 @@ aarma notes probe --timeout 5s
 Search reads the notes embedded in the CLI. Probe reruns their SQF checks against a live bridge and
 prints the game build, mode and result. [Authoring guidelines](docs/knowledge-notes.md)
 
+## Game data
+
+```sh
+aarma dump classes
+aarma find rifleman --side west
+aarma find --kind waypoint
+aarma classes B_Soldier_F
+```
+
+`dump classes` needs the game open with the bridge. It reads every class of the loaded mods into
+your cache directory in about two seconds. Nothing else writes game data, and none of it leaves
+your machine. `find` searches class names and display names; `classes` shows one class with its
+kind, side, faction and what it inherits. Both work with the game closed.
+
+Every answer starts with a `source`: the game version, a fingerprint of the modset and the date of
+the dump, and how it compares with a game running now (`match`, `differs`, `unverified`,
+`no_game_running` or `unavailable`). A dump that differs still answers, about the modset it was
+made from. Run `dump classes` again after changing mods or updating the game. `--modset` picks a
+dump by the start of its fingerprint.
+
 ## Check mission scripts
 
 Install HEMTT and put `hemtt` on `PATH`. Both commands run on Windows and Linux.
@@ -234,9 +254,11 @@ HEMTT version and shows diagnostics at the mission paths or embedded fields they
 
 Without a flag, `check` only runs rules that pass the project's admission tests. No rules have
 qualified yet. `--all-lints` and `--corpus` run HEMTT's non-pedantic rules so their results can be
-examined. `check` reports an incomplete result if parsing fails, a tool fails, or preprocessing
-could change an embedded script. Exit codes are 0 for a clean run, 1 for findings, 2 for invalid
-arguments, and 3 for an incomplete check.
+examined. They also look up the class of each object, logic entity and icon marker in the classes
+dump (see "Game data"). `check` reports an incomplete result if parsing fails, a tool fails,
+preprocessing could change an embedded script, or class names could not be checked: no dump, a dump
+of other mods than the running game's, or a mission that needs addons the dump lacks. Exit codes are
+0 for a clean run, 1 for findings, 2 for invalid arguments, and 3 for an incomplete check.
 
 ## Prior art
 

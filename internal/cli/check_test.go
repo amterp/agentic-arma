@@ -9,16 +9,22 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/cli"
+	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/gamedata"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	snap "github.com/amterp/go-snap"
 )
 
 func TestCheck(t *testing.T) {
 	t.Setenv("RA_COLOR", "never")
 	suite := snap.Suite{
-		Inputs:  []snap.Input{{Name: "ARGS", List: true}, {Name: "HEMTT"}},
+		Inputs:  []snap.Input{{Name: "ARGS", List: true}, {Name: "HEMTT"}, {Name: "CLASSES"}},
 		Outputs: []snap.Output{{Name: "STDOUT"}, {Name: "STDERR"}, {Name: "EXIT", Int: true}},
 		Run:     runCheckCase,
 	}
@@ -64,7 +70,7 @@ func TestEmbeddedPreprocessing(t *testing.T) {
 				}
 			})
 			var stdout, stderr bytes.Buffer
-			status := cli.Run(t.Context(), []string{"check", "--all-lints", mission}, &stdout, &stderr, cli.Dependencies{HEMTT: runner})
+			status := cli.Run(t.Context(), []string{"check", "--all-lints", mission}, &stdout, &stderr, checkDeps(t, runner, true))
 			wantStatus, wantStderr := 0, ""
 			if tc.problem != "" {
 				location := "mission.sqm:1"
@@ -123,10 +129,36 @@ class Mission { init="hint _unbound;"; class Entities { class Item0 { id=1; }; }
 		}
 	})
 	var stdout, stderr bytes.Buffer
-	code := cli.Run(t.Context(), args, &stdout, &stderr, cli.Dependencies{HEMTT: runner})
+	code := cli.Run(t.Context(), args, &stdout, &stderr, checkDeps(t, runner, c.Text("CLASSES") != "none"))
 	c.Out("STDOUT", stdout.String())
 	c.Out("STDERR", stderr.String())
 	c.OutInt("EXIT", code)
+}
+
+// checkDeps gives `check` a cache and no running game. With a dump, the
+// cache holds a classes dump of an invented modset, so the cases about other
+// rules run with full coverage.
+func checkDeps(t *testing.T, runner check.Runner, dump bool) cli.Dependencies {
+	t.Helper()
+	cache := t.TempDir()
+	if dump {
+		store, err := gamedata.Open(filepath.Join(cache, "aarma"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		source := gamedata.NewSource(gamedata.Identity{VersionNumber: 222, Build: 1, Language: "English"}, time.Date(2026, 5, 6, 7, 8, 9, 0, time.UTC))
+		if _, _, err := store.SaveClasses(gamedata.NewClasses(source, []gamedata.Class{}, []string{})); err != nil {
+			t.Fatal(err)
+		}
+	}
+	noGame := client.NewLocal()
+	noGame.Dial = func(context.Context, uint32) (transport.Conn, uint32, error) { return nil, 0, gameproc.ErrNoGame }
+	return cli.Dependencies{
+		HEMTT:    runner,
+		CacheDir: func() (string, error) { return cache, nil },
+		Bridge:   noGame,
+		Clock: game.Clock{Now: time.Now, Sleep: func(context.Context, time.Duration) error { return nil }},
+	}
 }
 
 type runnerFunc func(context.Context, string, ...string) (check.ProcessResult, error)

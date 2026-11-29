@@ -20,7 +20,8 @@ testdata/missions/clean
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
 Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
@@ -35,7 +36,8 @@ testdata/missions
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 "defects" HEMTT data warning L-S12 "type.sqf":1:1 "Invalid argument type"
 "defects" Incomplete HEMTT data error SPE2 "mission.sqm":19 field "Mission.Entities.Item1.Attributes.condition" (script 1:14) "SQF syntax could not be parsed"
 HEMTT reference data: revision not reported by HEMTT.
@@ -57,7 +59,8 @@ binary
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Mission data error S-ID-RANGE "mission.sqm" field "Mission.Entities.Item0.id" "entity ID 1 is outside [0, 1)"
 HEMTT data help L-S13 "mission.sqm" field "Mission.init" (script 1:6) "Undefined variable"
 HEMTT reference data: revision not reported by HEMTT.
@@ -93,7 +96,8 @@ crash
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
 Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 1.
 ### STDERR ###
@@ -113,7 +117,8 @@ invalid text
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 HEMTT data warning L-S12 "init.sqf":2:1 "..."
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 1. Embedded fields staged: 4.
@@ -133,7 +138,8 @@ directive
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Incomplete Mission data error S-CONFIG-PREPROCESSING "mission.sqm":1 "uses a config directive"
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
 Lint findings: 0. Blocking diagnostics: 1. Incomplete missions: 1.
@@ -152,7 +158,8 @@ nested
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 "child" HEMTT data help L-S13 "bad.sqf":1:6 "Undefined variable"
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 2. SQF files staged: 1. Embedded fields staged: 0.
@@ -173,7 +180,8 @@ structure clean
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 1. Embedded fields staged: 0.
 Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
@@ -190,7 +198,8 @@ structure
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Mission data error S-SCRIPT-MISSING "description.ext":9 field "CfgFunctions.Fixture.Interface.notice.file" "mission script scripts\\notice.sqf is missing"
 Mission data error S-ID-DUPLICATE "mission.sqm":17 field "Mission.Entities.Item0.Entities.Item0.id" "entity ID 0 is already used by Mission.Entities.Item0.id"
 Mission data error S-ID-RANGE "mission.sqm":20 field "Mission.Entities.Item1.id" "entity ID 3 is outside [0, 3)"
@@ -213,7 +222,8 @@ structure malformed
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Incomplete Mission data error S-CONFIG-SYNTAX "description.ext":1 "expected a property value"
 Incomplete Mission data error S-CONFIG-SYNTAX "mission.sqm":2 "expected a comma or closing brace in the array"
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
@@ -233,7 +243,8 @@ structure
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 Incomplete Mission data error S-CONFIG-PREPROCESSING "description.ext":1 "uses a config directive"
 HEMTT reference data: revision not reported by HEMTT.
 Missions: 1. SQF files staged: 0. Embedded fields staged: 0.
@@ -253,7 +264,8 @@ structure corpus
 HEMTT may download its own reference data.
 HEMTT "fixture-version"
 Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
-Classname check skipped. No game classname catalog is available.
+Class names are checked against the classes dump (game 2.22.1, modset 38859e524175, dumped 2026-05-06T07:08:09Z, compared with a running game: no_game_running).
+The class name rule covers the types of objects, logic entities and icon markers. Not checked: triggers, waypoints, area markers, and class names inside scripts and attributes.
 "defects" Mission data error S-SCRIPT-MISSING "description.ext":9 field "CfgFunctions.Fixture.Interface.notice.file" "mission script scripts\\notice.sqf is missing"
 "defects" Mission data error S-ID-DUPLICATE "mission.sqm":17 field "Mission.Entities.Item0.Entities.Item0.id" "entity ID 0 is already used by Mission.Entities.Item0.id"
 "defects" Mission data error S-ID-RANGE "mission.sqm":20 field "Mission.Entities.Item1.id" "entity ID 3 is outside [0, 3)"
@@ -269,5 +281,27 @@ S-CONFIG-SYNTAX 2
 S-ID-DUPLICATE 1
 S-ID-RANGE 2
 S-SCRIPT-MISSING 1
+### EXIT ###
+3
+
+### TITLE ###
+without a classes dump the run says class names were not checked and is incomplete
+### ARGS ###
+check
+--all-lints
+testdata/structure/clean
+### HEMTT ###
+structure clean
+### CLASSES ###
+none
+### STDOUT ###
+HEMTT may download its own reference data.
+HEMTT "fixture-version"
+Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.
+Class names were not checked: no dump found on this machine. Open the game in Eden and run `aarma dump classes`.
+HEMTT reference data: revision not reported by HEMTT.
+Missions: 1. SQF files staged: 1. Embedded fields staged: 0.
+Lint findings: 0. Blocking diagnostics: 0. Incomplete missions: 0.
+Coverage is incomplete: class names were not checked.
 ### EXIT ###
 3

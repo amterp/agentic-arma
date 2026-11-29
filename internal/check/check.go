@@ -68,7 +68,9 @@ func stageProject(project string) (string, error) {
 	return source, nil
 }
 
-func Mission(ctx context.Context, runner Runner, mission string) (Report, error) {
+// Mission checks one mission folder. The class name rule runs when classes
+// is not nil.
+func Mission(ctx context.Context, runner Runner, mission string, classes ClassCatalog) (Report, error) {
 	project, err := os.MkdirTemp("", "aarma-check-*")
 	if err != nil {
 		return Report{}, err
@@ -101,6 +103,9 @@ func Mission(ctx context.Context, runner Runner, mission string) (Report, error)
 		return report, nil
 	}
 	report.Findings = append(report.Findings, checkEntityIDs(config, binary)...)
+	if classes != nil {
+		report.Findings = append(report.Findings, checkClassNames(config, binary, classes)...)
+	}
 	embedded, err := extractScripts(config)
 	if err != nil {
 		return report, err

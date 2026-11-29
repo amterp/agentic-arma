@@ -1,0 +1,19 @@
+version = 54;
+addons[] = {"Zed_Units"};
+class Mission
+{
+    class Entities
+    {
+        class Item0
+        {
+            dataType = "Group";
+            class Entities
+            {
+                class Item0 { dataType = "Object"; type = "Zed_Riflemann"; };
+            };
+        };
+        class Item1 { dataType = "Logic"; type = "zed_dot"; };
+        class Item2 { dataType = "Marker"; type = "Zed_Crate"; };
+        class Item3 { dataType = "Object"; type = "Zed_Crate"; };
+    };
+};

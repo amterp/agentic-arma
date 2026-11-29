@@ -132,6 +132,13 @@ func DumpClasses(ctx context.Context, page Pager, source Source) (*Classes, erro
 	return dump, nil
 }
 
+// NewClasses builds a dump from classes already in hand.
+func NewClasses(source Source, classes []Class, patches []string) *Classes {
+	dump := &Classes{Format: classesFormat, Source: source, Patches: patches, Names: map[string]map[string]string{}, Classes: classes}
+	dump.build()
+	return dump
+}
+
 func key(root, name string) string { return root + "\x00" + strings.ToLower(name) }
 
 func (c *Classes) build() {

@@ -69,6 +69,28 @@ func (body *config) classes() []configEntry {
 
 var entityClassName = regexp.MustCompile(`(?i)^Item[0-9]+$`)
 
+// eachEntity calls visit for every editor entity of the mission's four
+// scenarios, parents before children, with the entity's field path.
+func eachEntity(body *config, visit func(entity *config, path string)) {
+	var walk func(*config, string)
+	walk = func(entities *config, prefix string) {
+		for _, entity := range entities.classes() {
+			if !entityClassName.MatchString(entity.name.value) {
+				continue
+			}
+			path := prefix + "." + entity.name.value
+			visit(entity.class, path)
+			children := entity.class.unique("Entities")
+			walk(children.plainClass(), path+"."+children.name.value)
+		}
+	}
+	for _, name := range []string{"Intro", "Mission", "OutroLoose", "OutroWin"} {
+		scenario := body.unique(name)
+		entities := scenario.plainClass().unique("Entities")
+		walk(entities.plainClass(), scenario.name.value+"."+entities.name.value)
+	}
+}
+
 func checkEntityIDs(body *config, binary bool) []Finding {
 	editor := body.unique("EditorData").plainClass()
 	provider := editor.unique("ItemIDProvider").plainClass()
@@ -76,44 +98,31 @@ func checkEntityIDs(body *config, binary bool) []Finding {
 
 	var findings []Finding
 	seen := map[int64]string{}
-	var visit func(*config, string)
-	visit = func(entities *config, prefix string) {
-		for _, entity := range entities.classes() {
-			if !entityClassName.MatchString(entity.name.value) {
-				continue
-			}
-			body := entity.class
-			entityPath := prefix + "." + entity.name.value
-			id := body.unique("id")
-			if value, ok := id.integer(); ok {
-				line := id.name.line
-				if binary {
-					line = 0
-				}
-				field := entityPath + "." + id.name.value
-				if value < 0 || (hasCounter && value >= counter) {
-					message := fmt.Sprintf("entity ID %d must be nonnegative", value)
-					if hasCounter {
-						message = fmt.Sprintf("entity ID %d is outside [0, %d)", value, counter)
-					}
-					findings = append(findings, structuralFinding("S-ID-RANGE", missionSQM, field, message, line))
-				}
-				if first, exists := seen[value]; exists {
-					message := fmt.Sprintf("entity ID %d is already used by %s", value, first)
-					findings = append(findings, structuralFinding("S-ID-DUPLICATE", missionSQM, field, message, line))
-				} else {
-					seen[value] = field
-				}
-			}
-			children := body.unique("Entities")
-			visit(children.plainClass(), entityPath+"."+children.name.value)
+	eachEntity(body, func(entity *config, entityPath string) {
+		id := entity.unique("id")
+		value, ok := id.integer()
+		if !ok {
+			return
 		}
-	}
-	for _, name := range []string{"Intro", "Mission", "OutroLoose", "OutroWin"} {
-		scenario := body.unique(name)
-		entities := scenario.plainClass().unique("Entities")
-		visit(entities.plainClass(), scenario.name.value+"."+entities.name.value)
-	}
+		line := id.name.line
+		if binary {
+			line = 0
+		}
+		field := entityPath + "." + id.name.value
+		if value < 0 || (hasCounter && value >= counter) {
+			message := fmt.Sprintf("entity ID %d must be nonnegative", value)
+			if hasCounter {
+				message = fmt.Sprintf("entity ID %d is outside [0, %d)", value, counter)
+			}
+			findings = append(findings, structuralFinding("S-ID-RANGE", missionSQM, field, message, line))
+		}
+		if first, exists := seen[value]; exists {
+			message := fmt.Sprintf("entity ID %d is already used by %s", value, first)
+			findings = append(findings, structuralFinding("S-ID-DUPLICATE", missionSQM, field, message, line))
+		} else {
+			seen[value] = field
+		}
+	})
 	return findings
 }
 

@@ -21,6 +21,8 @@ type configEntry struct {
 type configValue struct {
 	kind configTokenKind
 	text string
+	// strings are an array's own string items, in order.
+	strings []string
 }
 
 type configError struct {
@@ -146,7 +148,8 @@ func (p *configParser) value(depth int, array bool) (configValue, *configError) 
 	token := p.take()
 	switch {
 	case token.is(symbolToken, "{") && array:
-		return configValue{kind: symbolToken}, p.array(depth + 1)
+		items, err := p.array(depth + 1)
+		return configValue{kind: symbolToken, strings: items}, err
 	case !array && token.kind == stringToken:
 		var value strings.Builder
 		value.WriteString(token.value)
@@ -236,24 +239,28 @@ func isMathWord(word string) bool {
 	}
 }
 
-func (p *configParser) array(depth int) *configError {
+func (p *configParser) array(depth int) ([]string, *configError) {
 	if depth > 128 {
-		return p.problem(p.peek(), "config exceeds 128 levels of nesting")
+		return nil, p.problem(p.peek(), "config exceeds 128 levels of nesting")
 	}
+	var items []string
 	for !p.peek().is(symbolToken, "}") {
-		_, err := p.value(depth, p.peek().is(symbolToken, "{"))
+		item, err := p.value(depth, p.peek().is(symbolToken, "{"))
 		if err != nil {
-			return err
+			return nil, err
+		}
+		if item.kind == stringToken {
+			items = append(items, item.text)
 		}
 		if p.peek().is(symbolToken, "}") {
 			break
 		}
 		if separator := p.take(); !separator.is(symbolToken, ",") {
-			return p.problem(separator, "expected a comma or closing brace in the array")
+			return nil, p.problem(separator, "expected a comma or closing brace in the array")
 		}
 	}
 	p.take()
-	return nil
+	return items, nil
 }
 
 func (p *configParser) problem(token configToken, message string) *configError {

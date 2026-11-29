@@ -148,6 +148,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		later = append(later, delayed(delay, act))
 	}
 	beforeRun := map[int][]string{}
+	hemtt := false
 	for _, line := range c.List("SCENE") {
 		words := strings.Fields(line)
 		switch words[0] {
@@ -177,6 +178,10 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 				position.Items[2] = protocol.Number(1)
 				return position
 			}
+		case "hemtt":
+			// A mission with no script: HEMTT reports its version and
+			// that it compiled nothing.
+			hemtt = true
 		case "catalog":
 			inventedCatalog(&fake.Config)
 		case "config-entries-per-page":
@@ -286,6 +291,14 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		LogProfileDir: func(bool) (string, error) { return profileDir, nil },
 		AppData:       func() (string, error) { return filepath.Join(root, "local"), nil },
 		CacheDir:      func() (string, error) { return filepath.Join(root, "cache"), nil },
+	}
+	if hemtt {
+		deps.HEMTT = runnerFunc(func(_ context.Context, _ string, args ...string) (check.ProcessResult, error) {
+			if args[0] == "--version" {
+				return check.ProcessResult{Stdout: "hemtt fixture-version\n"}, nil
+			}
+			return check.ProcessResult{Stdout: "INFO Compiled 0 sqf files\n"}, nil
+		})
 	}
 	lintRuns := 0
 	if lint {

@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -10,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/amterp/agentic-arma/internal/check"
+	"github.com/amterp/agentic-arma/internal/gamedata"
 	"github.com/amterp/ra"
 )
 
@@ -20,7 +22,7 @@ var admittedLints = map[string]bool{}
 
 type checkCommand struct {
 	used, allLints, corpus *bool
-	path                   *string
+	path, modset           *string
 }
 
 func registerCheck(root *ra.Cmd, stdout io.Writer) checkCommand {
@@ -32,10 +34,40 @@ func registerCheck(root *ra.Cmd, stdout io.Writer) checkCommand {
 			SetUsage("Run structural rules and HEMTT lints awaiting admission.").Register(cmd)),
 		corpus: must(ra.NewBool("corpus").
 			SetUsage("Run opt-in checks on every mission below the path.").Register(cmd)),
+		modset: must(ra.NewString("modset").SetFlagOnly(true).SetOptional(true).
+			SetUsage("Check class names against the classes dump whose modset fingerprint starts with this, whatever game is running. Default: the running game's, else the newest.").Register(cmd)),
 	}
 }
 
-func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, runner check.Runner) int {
+// classCatalog finds the classes dump the class name rule reads and prints
+// what the rule will cover. It returns nil, having said why, when the rule
+// cannot run: no dump, or a dump of another modset than the running game's.
+func (command checkCommand) classCatalog(ctx context.Context, stdout io.Writer, deps Dependencies) check.ClassCatalog {
+	classes, source, err := loadClasses(ctx, deps, *command.modset)
+	if err != nil {
+		reason := err.Error()
+		if errors.Is(err, gamedata.ErrNoDump) {
+			reason += " on this machine. Open the game in Eden and run `" + name + " dump classes`"
+		}
+		fmt.Fprintf(stdout, "Class names were not checked: %s.\n", reason)
+		return nil
+	}
+	stale := source.ComparedWithGame == gamedata.Differs || source.ComparedWithGame == gamedata.Unverified
+	if stale && *command.modset == "" {
+		fmt.Fprintf(stdout, "Class names were not checked: the classes dump is not known to be of the running game's modset (%s): %s. To check against this dump anyway, pass --modset %.12s.\n",
+			source, source.ComparisonDetail, source.ModsetFingerprint)
+		return nil
+	}
+	fmt.Fprintf(stdout, "Class names are checked against the classes dump (%s).\n", source)
+	if source.ComparedWithGame == gamedata.Unavailable {
+		fmt.Fprintf(stdout, "The dump could not be compared with the running game: %s.\n", source.ComparisonDetail)
+	}
+	fmt.Fprintf(stdout, "The class name rule covers %s.\n", check.ClassNameCoverage)
+	return classes
+}
+
+func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	runner := deps.HEMTT
 	if !*command.allLints && !*command.corpus && len(admittedLints) == 0 {
 		fmt.Fprintln(stderr, "No lint rules have been admitted yet. Use `aarma check --all-lints <mission>` to run opt-in checks.")
 		return exitIncomplete
@@ -59,16 +91,20 @@ func (command checkCommand) run(ctx context.Context, stdout, stderr io.Writer, r
 	all := *command.allLints || *command.corpus
 	if all {
 		fmt.Fprintln(stdout, "Running structural rules and HEMTT's non-pedantic lints. These rules are awaiting in-game and corpus verification.")
-		fmt.Fprintln(stdout, "Classname check skipped. No game classname catalog is available.")
 	}
 	summary := checkSummary{codes: make(map[string]int), datasets: make(map[string]bool)}
+	var classes check.ClassCatalog
+	if all {
+		classes = command.classCatalog(ctx, stdout, deps)
+		summary.classesUnchecked = classes == nil
+	}
 	for _, mission := range paths {
 		if ctx.Err() != nil {
 			fmt.Fprintf(stderr, "%s check: %v\n", name, ctx.Err())
 			return exitIncomplete
 		}
 		summary.missions++
-		report, err := check.Mission(ctx, runner, mission)
+		report, err := check.Mission(ctx, runner, mission, classes)
 		missionLabel := missionName(*command.path, mission, *command.corpus)
 		incomplete := summary.addFindings(stdout, report.Findings, all, missionLabel)
 		if err != nil || incomplete {
@@ -98,6 +134,8 @@ type checkSummary struct {
 	missions, incomplete, files, fields, findings, blocked, shown int
 	codes                                                         map[string]int
 	datasets                                                      map[string]bool
+	// classesUnchecked marks a run whose class name rule could not run.
+	classesUnchecked bool
 }
 
 func (s *checkSummary) addFindings(out io.Writer, findings []check.Finding, all bool, mission string) bool {
@@ -202,7 +240,10 @@ func (s checkSummary) print(out io.Writer, corpus bool) int {
 	if s.shown == maxShownFindings {
 		fmt.Fprintf(out, "Displayed up to %d diagnostics. Totals include all missions.\n", maxShownFindings)
 	}
-	if s.incomplete > 0 {
+	if s.classesUnchecked {
+		fmt.Fprintln(out, "Coverage is incomplete: class names were not checked.")
+	}
+	if s.incomplete > 0 || s.classesUnchecked {
 		return exitIncomplete
 	}
 	if s.findings > 0 {

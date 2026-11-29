@@ -1,0 +1,9 @@
+version = 54;
+addons[] = {"Zed_Units", "Yon_Vehicles", "Yon_Weapons"};
+class Mission
+{
+    class Entities
+    {
+        class Item0 { dataType = "Object"; type = "Yon_Truck"; };
+    };
+};

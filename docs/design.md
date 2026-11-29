@@ -152,8 +152,25 @@ functions declared in `description.ext`. Config directives make structural cover
 The command extracts embedded init and trigger scripts for HEMTT and reports the field and source
 line where available. For converted binary files, it reports the field without a text line.
 
-The classname check needs a lookup for placeable classes from the loaded modset and a fingerprint
-to detect a stale catalog. The command reports that the rule was skipped until that catalog exists.
+The class name rule reads the classes dump described under "Knowledge base". It looks up the
+`type` of every object and logic entity in the dumped `CfgVehicles`, and of every icon marker in
+`CfgMarkers`, at any scope: a hidden base class exists, so naming one is not this rule's finding.
+A class the dump lacks is `S-CLASS-UNKNOWN`. The output names the dump it read and says what the
+rule does not cover: triggers, waypoints, area markers (whose type is a shape, not a class), and
+class names inside scripts and attributes.
+
+The rule says nothing when the dump cannot answer for the mission, and the run is then incomplete
+(exit 3) while every other rule still reports:
+
+- No classes dump is on the machine.
+- A game is running and its modset fingerprint differs from the dump's, or one of its mods has no
+  hash. `--modset` names a dump to use whatever is running.
+- The mission's `addons[]` lists an addon the dumped modset does not define (`S-CLASS-MODSET`):
+  the mission was saved with other mods, where a missing class proves nothing.
+
+With no game running the rule runs and the output says the dump was not compared. The rule is a
+candidate like the others; admitting it needs the corpus test and a fixture that fails in the game.
+
 SQF can define variables and create markers at runtime, so an absent editor declaration provides
 insufficient evidence for a finding.
 
@@ -181,6 +198,35 @@ from the user's own install, which also makes them exact for the installed versi
 placeable class in the loaded modset with its display name, side, faction and editor category;
 and per-terrain data such as named locations and roads. Each dump is keyed by a fingerprint of the
 modset or terrain so a stale dump is detectable.
+
+The classes dump is built (`game-data-dump`); terrain data and function headers are not.
+`aarma dump classes` reads the game's identity, then pages through the vehicle, trigger, marker and
+waypoint classes, the tables their display names refer to, and the addon names. It keeps every
+class at any scope with its parent, so a lookup can tell "does not exist" from "exists and the
+editor hides it". A dump is made only by that command (`no-background-fetch`).
+
+- **Where it lives.** One file per modset under the user's cache directory, beside the wiki index:
+  `aarma/gamedata-v1/modsets/<fingerprint>/classes.json`. It is the user's own game data and never
+  enters a mission, a workspace or a repository; the store refuses a cache directory inside a git
+  checkout. A dump replaces the earlier file by a rename, so a second dump refreshes it and a
+  failed one leaves it alone.
+- **The fingerprint** is a SHA-256 of the game's version and build, its language (display names
+  are localized), and each loaded mod's directory name and hash in the order the game lists them.
+  A mod the game gives no hash for cannot be told from a changed one, so a comparison with such a
+  modset is `unverified`, never `match`. The base game has no hash and is identified by its build.
+- **Staleness is said, not guessed.** `find`, `classes` and `check` each ask a running game once,
+  for at most a second, what it has loaded, and print the dump's game version, fingerprint and
+  date with one of `match`, `differs`, `unverified`, `no_game_running` or `unavailable`. A lookup
+  still answers from a dump that differs: the answer is true of the dumped modset and says which.
+  With several dumps a lookup reads the running game's, else the newest, or the one `--modset`
+  names.
+- **Kinds.** An object is a `CfgVehicles` class outside `Logic` and the animal bases; logic is one
+  under `Logic`; a trigger is `EmptyDetector` or a descendant in `CfgNonAIVehicles`; a marker is a
+  `CfgMarkers` class; a waypoint type is a class of a `CfgWaypoints` category, with the name
+  scripts use beside it. `find` shows what the editor lists (public scope for objects and logic,
+  any scope above hidden for markers) unless asked for every scope.
+- **Game text is data.** Display names come from the game and its mods. The commands print them
+  as JSON strings under a note that says so, cut at 256 characters with the cut marked.
 
 **Authored notes**: lessons that are in neither of the above, such as "Eden's position attribute is
 height above terrain, not above sea level". A note enters only through a reviewed change that
@@ -258,6 +304,9 @@ the rules below prevent is reach from anywhere else.
   game enters multiplayer.
 - The extension can move bytes over its one pipe. It cannot start processes, open URLs, touch the
   network, or write files.
+- The reads that carry game data (`game_info`, `config_classes`) read the game's loaded config and
+  nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
+  by `aarma dump`.
 - To start the game, `launch` registers one scheduled task in Task Scheduler's root folder, asks
   Task Scheduler to run it once in the session of the user logged on at the desktop, and then
   deletes it. The task is registered under a random name and never replaces an existing task. It
@@ -723,6 +772,27 @@ Not checked: a mission started outside the editor, which is reached only from th
 main menu without a background scene at startup; and delivery by polling after a missed wakeup,
 which the production build cannot be made to miss.
 
+#### Game data in the game
+
+Measured in game version 2.22.154089 with only the bridge mod loaded, unless a line says more.
+
+- **A classes dump** of 8,939 classes and 1,500 addon names took 1.8 to 1.9 seconds and 2.2 MB.
+  A page of 128 classes with 8 properties took the engine 2 to 3 ms.
+- **Config reads.** `count` and `select` on a config class cover its own properties and classes
+  in config order and nothing inherited; an inherited property still reads through the class. A
+  path matches whatever its case and the engine answers in the config's spelling.
+- **Identity.** `getLoadedModsInfo` gave every mod a 40-character hash except the base game's
+  entry, and the same values on a second launch. Tiny mods made for the probe, loaded from a local
+  folder, had hashes too, and changing one's content changed its hash.
+- **A relaunch** with the same mods reported `match`. Rebuilding the bridge mod from unchanged
+  source changed its hash, so the dump reported `differs`: the build is not byte-reproducible.
+- **Load order.** Two probe mods set the same config value with no dependency between them. The
+  engine listed them in the reverse of the order given and the same mod's value won in both
+  orders. The fingerprint still keeps the order, which can report `differs` for a modset whose
+  config is the same; the cost is a two-second dump.
+- **What Eden lists** was taken from config scope and not compared with the asset browser's tree.
+  `mil_dot` has scope 1 and Eden offers it, which is why a marker counts as listed from scope 1.
+
 #### The lap's operations in the game
 
 The typed operations and their commands ran in game version 2.22.154089 on a copy of the fixture
@@ -809,14 +879,15 @@ First cut. Names are placeholders.
 | core | `log` | Read or search the game log from a cursor; list script errors since a point, which is where errors raised after an `exec` replied are found |
 | core | `screenshot` | Capture the game's rendered frame |
 | eden | `scene` | Read entities: filtered, paged, with positions, bounds and overlap findings |
-| eden | `find` | Search the loaded modset's placeable assets by name |
 | eden | `place`, `edit`, `delete` | Create and change entities by coordinates or relative to another entity; return measured results |
 | eden | `group`, `waypoint` | Join units into groups, give groups routes, read routes back |
 | eden | `look` | Point the editor camera at an entity or position, capture, restore the camera |
 | eden | `sync`, `save`, `checkpoint`, `restore` | Open a new copy with edited script files; persist the mission; copy it; reopen a copy |
 | eden | `preview` | Start and end a single-player preview from the editor |
 | test | `test` | Run a scenario test and return a verdict record |
-| knowledge | `wiki`, `classes`, `terrain`, `notes` | Look up reference, game data and notes |
+| knowledge | `dump` | Read game data from the running game into the user's cache |
+| knowledge | `find`, `classes` | Search the dumped classes by name, kind, side or faction; show one class |
+| knowledge | `wiki`, `terrain`, `notes` | Look up reference, game data and notes |
 | offline | `check` | Run the offline checks on a mission folder |
 
 `wait` runs its condition again and again from the CLI and is not an operation of the bridge: a
@@ -829,7 +900,18 @@ filters by kind, direct layer, name, or area. `place` takes absolute coordinates
 `edit` changes one named attribute, `delete` verifies absence, and `group` and `waypoint` return
 the changed memberships and routes. Each write acts on Eden's in-memory mission and reads it back.
 The wire cases exercise the expected engine behavior. Bounds, overlap findings, relative
-placement, `find`, and `look` remain future work.
+placement, `look` and `terrain` remain future work. When the game refuses a class, `place` adds
+what the classes dump knows: no such class, or a class of another kind. It suggests no class in
+its place.
+
+Two reads carry game data. `game_info` returns the game's version, build, language, open world
+and loaded mods, as the engine reports them. `config_classes` returns one page of the classes
+directly inside a config class named by a path of class names, with the properties asked for;
+the request carries names and numbers, never script. The handler bounds each page by rows,
+entries examined, bytes and milliseconds, and cuts long text and arrays with the cut marked. Go
+checks that every page continues the one before, so a dump cannot skip or repeat a class, and
+sends every page to the game process that gave the identity. Which class is placeable, which
+kind it is and how its names resolve are in Go.
 
 Scene pages advance by Eden ID, so a deletion behind a page cannot move a later entity earlier.
 Area and name matching and the CLI page limit are in Go. The addon projects only a bounded batch
@@ -889,9 +971,9 @@ out of SQF wherever it can live in Go, because SQF can only be tested in the gam
 2. **Eden**: the full read, place, edit, group and waypoint operations.
 3. **Scenario tests.**
 4. **Knowledge**: class and terrain dumps, notes with probes. The command-reference fetcher and
-   its index are built.
-5. **Offline checks**, each admitted by the corpus test. The SQF lint is built with no rule
-   admitted yet; the structural check of the mission files is not.
+   its index, the notes and the classes dump are built; terrain data and function headers are not.
+5. **Offline checks**, each admitted by the corpus test. The SQF lint and the structural rules,
+   the class name rule among them, are built with no rule admitted yet.
 
 Steps 4 and 5 do not depend on 2 and 3 and can be built alongside them.
 
