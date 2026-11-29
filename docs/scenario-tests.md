@@ -244,15 +244,26 @@ It does not end a preview with another serial, and sends nothing if another game
 `preview_end` in the record and a line on stderr say when the preview could not be confirmed
 ended; check `aarma status` before the next command.
 
-The command knows its preview by the serial the game gives it. Two cases follow from that. When
-the reply to the start request is lost, the command cannot name its preview, so it leaves any
-preview running and says so. And when the game accepts the start and no preview appears, a
-preview that someone else starts in the next 90 seconds carries the expected serial: the command
-would judge and end it. The second case is not guarded.
+The command treats a preview as its own only when the addon names the command's start request as
+the one that started it (`preview_origin`, see [the design](design.md)), and the record then
+carries `"preview_origin": "confirmed"`. Setup, time acceleration and judging run only in such a
+preview, and only such a preview is ended. Three cases follow:
+
+- The game accepts the start and no preview appears, and someone else then starts one. It has
+  the serial the command expected and names no request, so the run stops as `could_not_run` and
+  leaves that preview running.
+- The reply to the start request is lost. The command cannot name its preview, so it leaves any
+  preview running and says so.
+- The addon in the game is too old to report a preview's origin. The run stops as
+  `could_not_run` before it saves or starts anything.
 
 ## What has not been checked
 
 - The whole command has run against the fake game only.
+- A preview's origin rests on Eden announcing a preview while the request's own start call is
+  still running. Only the fake game has confirmed that. If the game announces it later, no
+  preview names its request and every run stops as `could_not_run`; three conformance cases
+  settle it when `aarma game-suite` next runs.
 - The fake game's answers for `time toFixed 3`, `accTime` and `setAccTime` follow the engine's documented
   behavior. Three conformance cases hold the fake to the game for them, and `aarma game-suite`
   has not run them yet.

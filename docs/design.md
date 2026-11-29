@@ -526,6 +526,15 @@ command chose, and sends nothing when they differ. The steps that end a preview 
 serial the addon counts from Eden's own preview event, and are rejected for any other preview
 and for a mission that was not started from the editor.
 
+A serial says which preview, not who started it: when a start request is acknowledged and no
+preview appears, the next preview anyone starts has the serial that request expected. So the
+addon also records which `preview_start` request a preview came from, and `preview_origin`
+reports it. A preview names a request only when Eden announced the preview while that request's
+own start call was running; one started by hand or by a script names none. `aarma test` and
+`preview end --request-id` act on a preview only when it names their request. An addon without
+`preview_origin` is told apart by its capabilities: `preview start` then reports the origin as
+`unknown`, and `aarma test` and `preview end --request-id` send nothing.
+
 ## How the mod is built
 
 The addon follows the conventions Arma modders already use, so the repository reads as a normal

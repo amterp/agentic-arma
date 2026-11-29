@@ -13,3 +13,20 @@ reversibility = "two-way"
 answer = "`preview start --workspace` prints the workspace's revision and revision_ran. It is confirmed only when all of these hold: Eden has the workspace's selected mission open, compared as files; the addon admitted the preview with the change count equal to the count at the last load or save, so Eden held nothing unsaved at that moment; the game holds the mission file against writers; and the workspace's digest was the same before the request and after the preview started. Otherwise it is editor_unsaved or unknown with the reason, the command exits 1, and the output says the preview is running. Without --workspace no claim is made."
 why = "On Arma 3 2.22.154089 a preview ran an attribute change that was never saved: it runs Eden's memory, not the file. So a digest of files says what a preview ran only if Eden's memory equals the file, and the addon is the only place that can know, by counting Eden's change, undo, redo and save events. A preview raises one history change as it starts and re-adds every entity as it ends, so the first is subtracted and entity events are not counted. The game's refusal of writers on files it has read is what keeps the file from changing behind Eden; where that cannot be seen, the answer is unknown, never confirmed. A separate record of what Eden loaded was planned and dropped: the write lock gives the same guarantee without a file that can go stale."
 review = "Defines what 'the preview ran this revision' means and when the CLI may say it; rests on event counts measured in one game version."
+
+[[revisions]]
+id = "9e6advbu"
+base = "kl9gpug7"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+`preview start --workspace` prints the workspace's revision and revision_ran. It is confirmed only when all of these hold: Eden has the workspace's selected mission open, compared as files; the addon admitted the preview with the change count equal to the count at the last load or save, so Eden held nothing unsaved at that moment; the addon names this command's request as the one that started the preview (decision preview-origin); the game holds the mission file against writers; and the workspace's digest was the same before the request and after the preview started. Otherwise it is editor_unsaved or unknown with the reason, the command exits 1, and the output says the preview is running. Without --workspace no claim is made.
+'''
+why = '''
+On Arma 3 2.22.154089 a preview ran an attribute change that was never saved: it runs Eden's memory, not the file. So a digest of files says what a preview ran only if Eden's memory equals the file, and the addon is the only place that can know, by counting Eden's change, undo, redo and save events. A preview raises one history change as it starts and re-adds every entity as it ends, so the first is subtracted and entity events are not counted. The game's refusal of writers on files it has read is what keeps the file from changing behind Eden; where that cannot be seen, the answer is unknown, never confirmed. A separate record of what Eden loaded was planned and dropped: the write lock gives the same guarantee without a file that can go stale. The digest is a claim about the preview this command started, so it is confirmed only when the addon attributes the running preview to this command's request; on an addon that cannot say, the preview may be one someone else started and the answer is unknown.
+'''
+change = "confirmed now also needs the addon to name this command's start request as the preview's origin; an addon that cannot report an origin gives unknown."
+review = "Narrows when revision_ran may be confirmed; the addon's origin report is confirmed by the fake game only."

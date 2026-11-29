@@ -1,0 +1,19 @@
+id = "preview-origin"
+question = "How does a command know that the preview in the game is the one its own request started?"
+tags = ["bridge", "cli", "security"]
+paths = ["addons/main/functions/fn_previewStart.sqf", "addons/main/functions/fn_previewOrigin.sqf", "addons/main/functions/fn_editorEvent.sqf", "internal/bridge/drive/drive.go", "internal/bridge/protocol/operations.go"]
+
+[[revisions]]
+id = "1cr64f53"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The addon records which `preview_start` request a preview came from, and a read operation, `preview_origin`, reports it with the preview's serial. A preview names a request only when Eden announced the preview (its before-preview event) while that request's own start call was running: the addon sets the request's ID just before the call and clears it when the call returns. Every announcement replaces the last candidate and loading a mission clears it, so a preview started by hand or by a script names no request. Elapsed time is never evidence. The driver applies one rule when starting and when ending: a preview is a request's when `preview_origin`, read under the same status the next request is pinned to, reports the expected serial and that request's ID. A running preview that fails the rule is left alone. An addon without the operation is told apart by its capabilities: `preview start` reports `preview_origin: unknown`, and `aarma test` and `preview end --request-id` send nothing. `preview end` without a request ID still ends whatever preview runs, or the one with a given serial.
+'''
+why = '''
+A preview serial counts previews in one game process, so when the game acknowledges a start and no preview appears, the next preview anyone starts carries the serial the command expected, and a scenario test would set up, judge and end a preview it did not start. Only the addon can see which call an announcement came from. A rule that let a request claim a preview announced within some time of it was rejected in review: a request that started nothing would stay pending, and an unrelated start soon after would carry its ID. A new operation was chosen over new fields on `preview_state` because replies are decoded strictly, so new fields would break that operation against an addon without them, while a missing capability is how a client already tells an older addon. The addon gains nothing it can do: it stores a value and answers one more read, within the project's trust rules. `aarma test` refusing an older addon outright is right only because nothing has been released, so no installed addon stops working; after a release this needs a protocol or compatibility answer. All of this has run against the fake game only. If the game raises the before-preview event after the start call returns, no preview names its request and every start fails loudly; conformance cases for a request-started, a script-started and a cancelled start settle it in the game.
+'''
+review = "Adds a wire operation and makes aarma test refuse an addon without it; the addon's behavior is confirmed by the fake game only, and the choice was made without the owner beyond the trust rules."

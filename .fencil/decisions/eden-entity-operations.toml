@@ -52,3 +52,30 @@ showing those effects. Typed requests contain data and reuse the bridge's state 
  On Arma 3 2.22.154089, on terrain 5 m above sea level, a marker created at height 0 read back 5 and was reported as a mismatch until the handler converted it. Objects, triggers, logic and waypoints read back the height asked for. A waypoint asked for as MOVE read back as Move.'''
 change = "Records what the game showed: marker heights are converted, class names compare without case, and the four writes take the workspace guard."
 review = "Run against the game for the first time; changes what a marker's position reports and adds a flag to four commands."
+
+[[revisions]]
+id = "sdex7ojc"
+base = "8btgvd30"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use Eden IDs and the current editor state to address entities. The place and waypoint commands
+get a new ID from the engine's creation result, then resolve it and read its held attributes.
+Delete checks whether the prior ID still resolves. Group reads the resulting group ID for each
+named unit. Each request collects one Eden history step. Write replies include the per-kind
+counts before and after, and delete and group report whether the affected source groups still
+exist. Placement names the coordinate frame as meters above terrain and reports the measured
+difference per axis.
+ A row's position is always meters above terrain: Eden holds a marker's and a comment's height above sea level, and the read handler converts both. A class name is compared without regard to case, since the game reports a waypoint's type as its config spells it. `place`, `delete`, `group` and `waypoint add` take `--workspace`, which adds the expected-editor-state guard to the write. `place` reports `other_entity_count_changes` only for changes beyond what the placed entity brings: the entity itself, and one new group when the entity reads back as a member of a group and the group count rose by exactly one. The counts are printed unchanged.
+'''
+why = '''
+Looking up a new entity by position or by its place in a list could identify a different
+entity. Checking only the requested ID also misses changes such as removal of an empty group
+or addition of a unit's group. A report of related counts and group IDs stays bounded while
+showing those effects. Typed requests contain data and reuse the bridge's state admission.
+ On Arma 3 2.22.154089, on terrain 5 m above sea level, a marker created at height 0 read back 5 and was reported as a mismatch until the handler converted it. Objects, triggers, logic and waypoints read back the height asked for. A waypoint asked for as MOVE read back as Move. On the same version a soldier placed alone made one group and an empty vehicle none, so a flag that counted the soldier's own group was true for every soldier and told the reader nothing.
+'''
+change = "The place flag for other entity changes now expects the one group a lone placed unit brings and reports only what is beyond it."

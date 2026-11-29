@@ -35,6 +35,10 @@ Each step is one `aarma` command. `<ws>` is a workspace made with `aarma workspa
 | Screenshot | `screenshot` | A whole PNG of the frame |
 | End | `preview end` | The editor is back, in the same game process |
 
+`preview start` also prints `preview_request_id` and `preview_origin`. Given
+`preview end --request-id <id>`, the game ends the preview only if that request started it; the
+suite's lap ends its preview this way.
+
 `restore <ws> <checkpoint>` returns the editor to a checkpoint in about 2.1 to 2.7 seconds.
 
 ## Timings
