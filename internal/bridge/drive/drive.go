@@ -221,6 +221,14 @@ func (d Driver) PreviewStartFrom(ctx context.Context, status client.Status) (cli
 	}
 }
 
+// OtherPreview means the game is in a preview other than the one the
+// caller asked to end. Nothing was sent to it.
+type OtherPreview struct{ Running, Asked int }
+
+func (e *OtherPreview) Error() string {
+	return fmt.Sprintf("the game is in preview %d, and this command was asked to end preview %d. Nothing was sent", e.Running, e.Asked)
+}
+
 // PreviewEnd ends the preview the game is in, or closes its debriefing, and
 // returns once the editor has settled. It acts only on a preview started
 // from the editor, and only on the one it first saw.
@@ -242,7 +250,7 @@ func (d Driver) PreviewEndOf(ctx context.Context, serial int) (client.Status, er
 		return status, err
 	}
 	if serial != 0 && state.PreviewSerial != serial {
-		return status, fmt.Errorf("the game is in preview %d, and this command was asked to end preview %d. Nothing was sent", state.PreviewSerial, serial)
+		return status, &OtherPreview{Running: state.PreviewSerial, Asked: serial}
 	}
 	if !state.FromEditor {
 		return status, errors.New("the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent")

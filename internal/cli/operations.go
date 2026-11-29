@@ -526,29 +526,15 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
-	before, state := mission.Mission, mission.state
-	// The game refuses writers on every mission file it has read, which is
-	// what keeps the file Eden loaded from changing behind it.
-	locked, lockErr := deps.Files.orDefault().WriteLocked(before.MissionPath)
-	mission.Close()
-	status, serial, err := guarded.PreviewStartFrom(ctx, status)
+	defer mission.Close()
+	status, serial, ran, err := previewOf(ctx, deps, mission, guarded, status)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
-	after, afterErr := c.revision(ctx, deps)
-	output["preview_serial"], output["workspace"], output["revision_sha256"] = serial, before.Workspace, before.RevisionSHA256
-	ran, why := "confirmed", ""
-	switch {
-	case state.ChangeSerial != state.CleanSerial:
-		ran, why = "editor_unsaved", "Eden held changes it had not saved, and a preview runs what Eden holds. No file has what this preview is running. Run `save`, then start the preview again."
-	case lockErr != nil || !locked:
-		ran, why = "unknown", "The game does not hold the mission file against writers, so the file could have changed since Eden read it."
-	case afterErr != nil || after != before:
-		ran, why = "unknown", "The workspace's files or its selected mission changed while the preview was starting."
-	}
-	output["revision_ran"] = ran
-	if ran != "confirmed" {
-		output["message"] = why + " The preview is running."
+	output["preview_serial"], output["workspace"], output["revision_sha256"] = serial, mission.Workspace, ran.RevisionSHA256
+	output["revision_ran"] = ran.Ran
+	if ran.Ran != revisionConfirmed {
+		output["message"] = ran.Why + " The preview is running."
 		return finish(status, exitFailed)
 	}
 	return finish(status, 0)

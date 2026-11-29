@@ -120,6 +120,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 	runCtx, cancelRun := context.WithCancel(t.Context())
 	defer cancelRun()
 
+	writeLocked := true
+	syncDuringRun := ""
 	answers := map[string]answer{}
 	type timed struct {
 		atSeconds float64
@@ -134,8 +136,6 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			return func() { fake.Enter(protocol.Debrief) }
 		case "frames-stop":
 			return func() { fake.FramesStopped = true }
-		case "sync":
-			return func() { write(filepath.Join(missionDir, "init.sqf"), "hint 'changed';\n") }
 		case "accelerate":
 			factor, err := strconv.ParseFloat(words[1], 64)
 			if err != nil {
@@ -144,10 +144,24 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			return func() { fake.Mission.Acceleration = factor }
 		case "new-preview":
 			return func() { fake.Enter(protocol.Eden); fake.Enter(protocol.Preview) }
+		case "edit":
+			return fake.EditInEditor
 		case "eden-reopens":
 			return func() { fake.Enter(protocol.Eden) }
 		case "cancel":
 			return cancelRun
+		case "sync":
+			// Another command trying to stage a copy while the test runs.
+			return func() {
+				_, err := store.Sync(t.Context(), "lap", filepath.Join(root, "source", "lap.vr"), nil,
+					func(context.Context, workspace.Candidate) error { return nil })
+				syncDuringRun = "sync during the run: accepted"
+				if err != nil {
+					syncDuringRun = "sync during the run: " + err.Error()
+				}
+			}
+		case "write-into-mission":
+			return func() { write(filepath.Join(missionDir, "init.sqf"), "hint 'changed';\n") }
 		case "replace-verdict":
 			return func() { write(verdictFile, "notes someone put here during the run\n") }
 		case "block-verdict":
@@ -225,6 +239,8 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			fake.Eden.PreviewFails = true
 		case "lose":
 			fake.Eden.LoseReplyTo = words[1]
+		case "not-write-locked":
+			writeLocked = false
 		case "hold-acceleration":
 			fake.Mission.HoldAcceleration = true
 		case "no-report":
@@ -350,6 +366,7 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			Now: time.Now,
 		},
 		NewID: func() string { return "run1" },
+		Files: cli.FileSystem{WriteLocked: func(string) (bool, error) { return writeLocked, nil }},
 	}
 	args := []string{"test", testFile, "--workspace", "lap", "--workspace-root", workspaces, "--profile-dir", filepath.Join(root, "profile")}
 	if c.Has("ARGS") {
@@ -402,7 +419,11 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 		c.Out("VERDICT", clean(string(body)))
 	}
 	mode, saves := fake.State()
-	c.Out("GAME", "mode "+string(mode)+", saves "+saves)
+	game := "mode " + string(mode) + ", saves " + saves
+	if syncDuringRun != "" {
+		game += "\n" + clean(syncDuringRun)
+	}
+	c.Out("GAME", game)
 }
 
 // A script is checked at the size it has inside a request, where JSON

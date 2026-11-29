@@ -63,7 +63,12 @@ type MissionRecord struct {
 	MissionPath string `json:"mission_path"`
 	// RevisionSHA256 is the digest of the mission's files after the save
 	// and before the preview started.
-	RevisionSHA256      string `json:"revision_sha256,omitempty"`
+	RevisionSHA256 string `json:"revision_sha256,omitempty"`
+	// RevisionRan is "confirmed" when the preview is known to have run
+	// exactly that revision; otherwise RevisionRanDetail says why not, and
+	// the run is not a pass.
+	RevisionRan         string `json:"revision_ran,omitempty"`
+	RevisionRanDetail   string `json:"revision_ran_detail,omitempty"`
 	RevisionSHA256AtEnd string `json:"revision_sha256_at_end,omitempty"`
 	SaveChangedContents *bool  `json:"save_changed_contents,omitempty"`
 }

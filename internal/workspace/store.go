@@ -87,14 +87,6 @@ func (m ActiveMission) Revision(ctx context.Context) (string, error) {
 	return visitContents(ctx, dir, nil)
 }
 
-// IsFolder reports whether dir is the active mission's folder. It compares
-// the two as files, so two spellings of one path agree.
-func (m ActiveMission) IsFolder(dir string) bool {
-	own, errOwn := os.Stat(filepath.Dir(m.MissionPath))
-	other, errOther := os.Stat(dir)
-	return errOwn == nil && errOther == nil && os.SameFile(own, other)
-}
-
 // Contains reports whether path, or the place it would be created, lies
 // inside the workspace root once links are resolved.
 func (s Store) Contains(path string) (bool, error) {

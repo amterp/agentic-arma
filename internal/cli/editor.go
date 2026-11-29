@@ -159,18 +159,44 @@ func (flags workspaceFlags) hold(ctx context.Context, deps Dependencies, d drive
 	return held{active, state}, d, nil
 }
 
-// revision reads the workspace's selected mission and digest afresh.
-func (flags workspaceFlags) revision(ctx context.Context, deps Dependencies) (workspace.Mission, error) {
-	store, err := workspaceStore(deps, *flags.root)
+const revisionConfirmed = "confirmed"
+
+// revisionRan says which revision of a workspace a preview ran, and how
+// far that is known. Only "confirmed" ties the preview to the digest.
+type revisionRan struct {
+	RevisionSHA256 string
+	// Ran is "confirmed", "editor_unsaved" or "unknown"; Why says why it
+	// is not confirmed.
+	Ran, Why string
+}
+
+// previewOf starts a preview of the held mission with the guarded driver
+// and says which revision it ran. The mission's digest is returned also
+// when the start fails. The caller keeps the workspace held, so no other
+// command can stage or select a copy while the preview starts.
+func previewOf(ctx context.Context, deps Dependencies, mission held, guarded drive.Driver, status client.Status) (client.Status, int, revisionRan, error) {
+	before, err := mission.Revision(ctx)
 	if err != nil {
-		return workspace.Mission{}, err
+		return status, 0, revisionRan{}, fmt.Errorf("the workspace's mission could not be digested: %w. Nothing was sent", err)
 	}
-	active, err := store.Active(ctx, *flags.workspace)
+	ran := revisionRan{RevisionSHA256: before, Ran: revisionConfirmed}
+	// The game refuses writers on every mission file it has read, which is
+	// what keeps the file Eden loaded from changing behind it.
+	locked, lockErr := deps.Files.orDefault().WriteLocked(mission.MissionPath)
+	status, serial, err := guarded.PreviewStartFrom(ctx, status)
 	if err != nil {
-		return workspace.Mission{}, err
+		return status, serial, ran, err
 	}
-	defer active.Close()
-	return active.Mission, nil
+	after, afterErr := mission.Revision(ctx)
+	switch {
+	case mission.state.ChangeSerial != mission.state.CleanSerial:
+		ran.Ran, ran.Why = "editor_unsaved", "Eden held changes it had not saved, and a preview runs what Eden holds. No file has what this preview is running. Run `save`, then start the preview again."
+	case lockErr != nil || !locked:
+		ran.Ran, ran.Why = "unknown", "The game does not hold the mission file against writers, so the file could have changed since Eden read it."
+	case afterErr != nil || after != before:
+		ran.Ran, ran.Why = "unknown", "The workspace's files or its selected mission changed while the preview was starting."
+	}
+	return status, serial, ran, nil
 }
 
 // copyOpener asks the running game to open a staged mission copy.

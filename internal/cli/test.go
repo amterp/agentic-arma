@@ -109,7 +109,7 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	} else if storeErr != nil {
 		reason = storeErr.Error()
 	} else {
-		reason, revisionProblem = c.lap(ctx, stderr, deps, store, test, &record)
+		reason, revisionProblem = c.lap(ctx, stderr, deps, test, &record)
 	}
 	record.Finish(deps.Clock.Now(), reason, revisionProblem)
 
@@ -149,7 +149,7 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 // lap saves the workspace's mission, previews it, judges the test and ends
 // the preview. It returns why the run stopped early, if it did, and why the
 // record cannot name the bytes that ran, if it cannot.
-func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencies, store workspace.Store, test scenario.Test, record *scenario.Record) (reason, revisionProblem string) {
+func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencies, test scenario.Test, record *scenario.Record) (reason, revisionProblem string) {
 	workspaceName := *c.workspace
 	if workspaceName == "" {
 		if local, err := deps.appData(); err == nil {
@@ -161,19 +161,6 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	if workspaceName == "" {
 		return "no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first", ""
 	}
-	// Held to the end, so sync and checkpoint cannot change the files
-	// under a running test.
-	active, err := store.Active(ctx, workspaceName)
-	if errors.Is(err, fs.ErrNotExist) {
-		return fmt.Sprintf("there is no workspace named %s under the workspace root. `%s workspace list` names the ones there are", workspaceName, name), ""
-	}
-	if err != nil {
-		return fmt.Sprintf("workspace %s could not be opened: %v", workspaceName, err), ""
-	}
-	defer active.Close()
-	record.Mission = &scenario.MissionRecord{Workspace: active.Workspace, MissionPath: active.MissionPath}
-	record.SecondsTaken = &scenario.SecondsTaken{}
-
 	bridge := deps.Bridge
 	if bridge.Dial == nil {
 		bridge = client.NewLocal()
@@ -195,16 +182,24 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	if editor.Mode != protocol.Eden {
 		return fmt.Sprintf("the game is in %q; a test starts from the editor. Nothing was saved or started", editor.Mode), ""
 	}
-	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, editor, protocol.EdenMission,
-		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} },
+	// The workspace stays locked to the end of the run, so no other
+	// command can stage or select a copy under a running test. The driver
+	// this returns has the addon refuse a write once Eden has loaded
+	// anything else.
+	flags := workspaceFlags{workspace: &workspaceName, root: c.workspaceRoot}
+	mission, guarded, err := flags.hold(ctx, deps, d, editor, false,
 		protocol.EdenSave, protocol.PreviewStart, protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose)
+	if errors.Is(err, fs.ErrNotExist) {
+		return fmt.Sprintf("there is no workspace named %s under the workspace root. `%s workspace list` names the ones there are", workspaceName, name), ""
+	}
 	if err != nil {
-		return "the mission Eden has open could not be read: " + err.Error() + ". Nothing was saved or started", ""
+		return fmt.Sprintf("workspace %s's mission is not confirmed open in Eden, so nothing was saved or started: %v", workspaceName, err), ""
 	}
-	if !active.IsFolder(mission.MissionDir) {
-		return fmt.Sprintf("Eden has another mission folder open (%s), not the mission of workspace %s. Nothing was saved or started. Open the workspace with `%s launch --workspace %s`", mission.MissionDir, active.Workspace, name, active.Workspace), ""
-	}
-	saved, err := saveMission(ctx, d, editor)
+	defer mission.Close()
+	record.Mission = &scenario.MissionRecord{Workspace: mission.Workspace, MissionPath: mission.MissionPath}
+	record.SecondsTaken = &scenario.SecondsTaken{}
+
+	saved, err := saveMission(ctx, guarded, editor)
 	record.SecondsTaken.Save = took(began)
 	notSaved := "the mission was not confirmed saved, so there is no revision to test, and no preview was started. "
 	if err != nil {
@@ -214,15 +209,27 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		return notSaved + saved.Message, ""
 	}
 	record.Mission.SaveChangedContents = &saved.Changed
-	revision, err := active.Revision(ctx)
-	if err != nil {
-		return "the saved mission's files could not be digested: " + err.Error() + ". No preview was started", ""
-	}
-	record.Mission.RevisionSHA256 = revision
 
+	// What Eden holds now is what the preview will run. It must be what the
+	// save wrote, and the start is refused by the addon if that changes.
 	began = deps.Clock.Now()
-	preview, owned, err := driver(testPreviewLimit).PreviewStartOwned(ctx, editor)
+	previewDriver := driver(testPreviewLimit)
+	state, err := previewDriver.EditorState(ctx, editor)
+	switch {
+	case err != nil:
+		return "the editor's state could not be read after the save: " + err.Error() + ". No preview was started", ""
+	case !sameMission(state.MissionDir, mission.MissionPath) || state.LoadSerial != mission.state.LoadSerial:
+		return "Eden loaded a mission after this run's save. No preview was started. Run the test again", ""
+	case state.ChangeSerial != state.CleanSerial:
+		return "the mission was changed in Eden after this run's save, and no file holds that change. No preview was started. Run the test again", ""
+	}
+	preview, serial, ran, err := previewOf(ctx, deps, held{mission.ActiveMission, state}, previewDriver.Expecting(state), editor)
 	record.SecondsTaken.PreviewStart = took(began)
+	if err != nil {
+		// No preview is known to have run anything.
+		ran.Ran, ran.Why = "", ""
+	}
+	record.Mission.RevisionSHA256, record.Mission.RevisionRan, record.Mission.RevisionRanDetail = ran.RevisionSHA256, ran.Ran, ran.Why
 	var lostStart *client.Indeterminate
 	switch {
 	case errors.As(err, &lostStart):
@@ -236,15 +243,22 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		reason = c.judge(ctx, deps, bridge, preview, test, record)
 	}
 
-	if owned.Acknowledged {
-		// An interrupted run still ends its preview.
+	if serial != 0 {
+		// An interrupted run still ends its preview. Only the process the
+		// preview was started in is asked, and only for that preview.
 		began = deps.Clock.Now()
-		_, err := driver(testPreviewLimit).PreviewEndOwned(context.WithoutCancel(ctx), owned)
+		ending := driver(testPreviewLimit)
+		ending.PID = editor.PID
+		_, err := ending.PreviewEndOf(context.WithoutCancel(ctx), serial)
 		record.SecondsTaken.PreviewEnd = took(began)
+		var wrongState *drive.WrongState
+		var other *drive.OtherPreview
 		switch {
 		case err == nil:
 			record.PreviewEnd = "ended; the game is back in the editor"
-		case errors.Is(err, drive.ErrNotOwnPreview):
+		case errors.As(err, &wrongState) && wrongState.Mode == protocol.Eden:
+			record.PreviewEnd, err = "nothing to end; the game is in the editor", nil
+		case errors.As(err, &other):
 			record.PreviewEnd = "not ended: " + err.Error()
 		default:
 			record.PreviewEnd = "not confirmed ended: " + err.Error()
@@ -254,11 +268,17 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		}
 	}
 
-	after, err := active.Revision(context.WithoutCancel(ctx))
+	after, err := mission.Revision(context.WithoutCancel(ctx))
 	switch {
+	case ran.RevisionSHA256 == "":
+		// The start failed before the mission was digested; its error is
+		// the run's reason.
+	case ran.Ran != "" && ran.Ran != revisionConfirmed:
+		record.Mission.RevisionSHA256AtEnd = after
+		revisionProblem = "which revision the preview ran is not confirmed (" + ran.Ran + "), so no result can be tied to the mission's files. " + ran.Why
 	case err != nil:
 		revisionProblem = "the mission's files could not be digested when the run ended (" + err.Error() + "), so the record cannot say they stayed as tested"
-	case after != revision:
+	case after != ran.RevisionSHA256:
 		record.Mission.RevisionSHA256AtEnd = after
 		revisionProblem = "the mission's files changed during the run, so no result can be tied to one revision"
 	default:

@@ -43,6 +43,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -53,7 +54,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 3.132,
     "preview_end": 0.509
   },
@@ -155,6 +156,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -165,7 +167,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 2.086,
     "preview_end": 0.509
   },
@@ -260,6 +262,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -270,7 +273,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.012,
     "preview_end": 0.509
   },
@@ -363,6 +366,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -373,7 +377,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.012,
     "preview_end": 0.509
   },
@@ -466,6 +470,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -476,7 +481,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.013,
     "preview_end": 0.509
   },
@@ -568,6 +573,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -578,7 +584,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.012,
     "preview_end": 0.509
   },
@@ -663,6 +669,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -673,7 +680,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.012,
     "preview_end": 0.509
   },
@@ -759,6 +766,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -769,7 +777,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.012,
     "preview_end": 0.509
   },
@@ -856,6 +864,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -866,7 +875,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 2.07,
     "preview_end": 0.509
   },
@@ -947,6 +956,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -957,7 +967,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 1.299,
     "preview_end": 0.509
   },
@@ -1038,6 +1048,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1048,7 +1059,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 1.299,
     "preview_end": 0.509
   },
@@ -1128,6 +1139,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1138,7 +1150,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 11.038,
     "preview_end": 0.509
   },
@@ -1217,6 +1229,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1227,7 +1240,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 1.042,
     "preview_end": 0.509
   },
@@ -1308,6 +1321,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1318,7 +1332,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 11.036,
     "preview_end": 0.509
   },
@@ -1398,6 +1412,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1408,7 +1423,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 2.07,
     "preview_end": 0.509
   },
@@ -1487,6 +1502,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1497,7 +1513,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 10.267,
     "preview_end": 0.509
   },
@@ -1581,6 +1597,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1591,7 +1608,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 3,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 3.089,
     "preview_end": 0.509
   },
@@ -1674,6 +1691,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1684,7 +1702,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 2,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 2.061,
     "preview_end": 0.509
   },
@@ -1773,6 +1791,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1783,7 +1802,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 1.814,
     "preview_end": 0.256
   },
@@ -1883,6 +1902,7 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1893,7 +1913,7 @@ aarma test: the preview this run started was not confirmed ended: read bridge he
   "wall_limit_seconds": 600,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 41.522,
     "preview_end": 10
   },
@@ -1978,6 +1998,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -1988,7 +2009,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.002,
     "preview_end": 0.509
   },
@@ -2075,6 +2096,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2085,7 +2107,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 10,
     "preview_end": 0.509
   },
@@ -2154,6 +2176,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2164,7 +2187,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.787,
     "preview_end": 0.509
   },
@@ -2247,6 +2270,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2257,7 +2281,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.004,
     "preview_end": 0.509
   },
@@ -2325,6 +2349,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2335,7 +2360,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.002,
     "preview_end": 0.509
   },
@@ -2409,6 +2434,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2419,7 +2445,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 1.815,
     "preview_end": 0.509
   },
@@ -2518,6 +2544,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2528,7 +2555,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.745,
     "preview_end": 0.509
   },
@@ -2609,6 +2636,7 @@ verdict file: convoy.verdict.json
     "workspace": "lap",
     "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
     "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
     "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
     "save_changed_contents": true
   },
@@ -2619,7 +2647,7 @@ verdict file: convoy.verdict.json
   "wall_limit_seconds": 60,
   "seconds_taken": {
     "save": 0.008,
-    "preview_start": 0.255,
+    "preview_start": 0.257,
     "judging": 0.014,
     "preview_end": 0.509
   },
