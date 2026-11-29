@@ -30,7 +30,7 @@ Commands:
   wait         Run an SQF condition again and again until it returns true or the time runs out.
   waypoint     Add or read a group's waypoints in Eden.
   wiki         Read the local SQF command and event reference.
-  workspace    Create and list copies of missions for Eden.
+  workspace    Manage copies of missions for Eden.
 
 Arguments:
       --version   Print the build version.
@@ -53,3 +53,24 @@ invented-command
 aarma: Too many positional arguments. Unused: [invented-command]
 ### EXIT ###
 2
+
+### TITLE ###
+workspace prune explains preview and apply
+### ARGS ###
+workspace
+prune
+--help
+### STDOUT ###
+Show which old mission copies could be removed. Pass --apply to remove them.
+
+Usage:
+  prune <workspace> [OPTIONS]
+
+Arguments:
+      --workspace str        The workspace name.
+      --workspace-root str   (optional) Directory holding mission workspaces. Default: aarma/workspaces under Local AppData.
+      --apply                Remove the eligible copies.
+      --copy strs            (optional) Consider only this copy ID, including for explicit discard with --apply. Repeat to select multiple IDs.
+
+Global options:
+  -h, --help   Print usage string.

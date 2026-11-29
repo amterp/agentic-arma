@@ -17,6 +17,7 @@ type workspaceCommand struct {
 	createRoot, listRoot *string
 	name, source         *string
 	group                *ra.Cmd
+	prune                pruneCommand
 }
 
 type syncCommand struct {
@@ -41,7 +42,7 @@ func workspaceRootFlag(cmd *ra.Cmd) *string {
 }
 
 func registerWorkspace(root *ra.Cmd, stdout io.Writer) workspaceCommand {
-	group := newCommand("workspace", "Create and list copies of missions for Eden.", stdout)
+	group := newCommand("workspace", "Manage copies of missions for Eden.", stdout)
 	create := newCommand("create", "Copy a mission folder into a new workspace.", stdout)
 	list := newCommand("list", "List the active missions in the workspace root.", stdout)
 	return workspaceCommand{
@@ -50,6 +51,7 @@ func registerWorkspace(root *ra.Cmd, stdout io.Writer) workspaceCommand {
 		createRoot: workspaceRootFlag(create), listRoot: workspaceRootFlag(list),
 		name:   must(ra.NewString("name").SetUsage("Name of the new workspace.").Register(create)),
 		source: must(ra.NewString("source-dir").SetUsage("Source folder containing mission.sqm.").Register(create)),
+		prune:  registerPrune(group, stdout),
 	}
 }
 
@@ -110,6 +112,8 @@ func (c workspaceCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 		return workspaceResult(stdout, stderr, "workspace list", deps, *c.listRoot, func(store workspace.Store) (any, error) {
 			return store.List(ctx)
 		})
+	case *c.prune.used:
+		return c.prune.run(ctx, stdout, stderr, deps)
 	}
 	_ = parse(c.group, []string{"--help"})
 	return 0

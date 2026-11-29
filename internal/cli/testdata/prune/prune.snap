@@ -1,0 +1,6 @@
+### TITLE ###
+preview and apply a sync predecessor
+### PREVIEW ###
+{"workspace":"lap","dry_run":true,"copies":[{"copy_id":"test1","path":"<ROOT>/local/aarma/workspaces/ws-lap/copies/copy-test1","size_bytes":35,"revision_sha256":"d012ff23184c72a7b03cb70d595668308f725a564344ed718432dc1befe57699","matches_selected":false,"outcome":"would_remove","reason":"sync carried this revision forward"}],"eligible_bytes":35,"reclaimed_bytes":0}
+### APPLY ###
+{"workspace":"lap","dry_run":false,"copies":[{"copy_id":"test1","path":"<ROOT>/local/aarma/workspaces/ws-lap/copies/copy-test1","size_bytes":35,"revision_sha256":"d012ff23184c72a7b03cb70d595668308f725a564344ed718432dc1befe57699","matches_selected":false,"outcome":"removed","reason":"sync carried this revision forward"}],"eligible_bytes":0,"reclaimed_bytes":35}
