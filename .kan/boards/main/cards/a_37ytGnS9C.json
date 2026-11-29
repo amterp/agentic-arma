@@ -13,6 +13,12 @@
       "body": "Started before the lap card closes: the typed-operation pattern the lap needed is on main, so the first slice (scene, place, delete, group, waypoint) is being built against the fake game, with its run in the real game to follow.",
       "author": "Alexander Terp",
       "created_at_millis": 1795911110847
+    },
+    {
+      "id": "c_3892kscaw",
+      "body": "First slice landed against the fake game (decisions eden-entity-operations, eden-scene-pagination): aarma scene (filters, paging by Eden ID, 16 KiB output cap), place, delete, group, waypoint add and list, each write one Eden history step with a read-back, coordinate differences and per-kind count changes. 27 wire cases added. Not yet run in the real game: entity classification, held positions and Z frame, same-frame ID resolution, undo restoring a deleted entity, grouping across groups, waypoint classes. Remaining for the card: that game run, the editor guard on these writes, find, look, overlap findings and relative placement.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795913247306
     }
   ],
   "created_at_millis": 1795889049891,
@@ -24,7 +30,7 @@
   "provenance": "approved",
   "title": "Eden operations: scene, find, place, edit, group, waypoint, look",
   "type": "feature",
-  "updated_at_millis": 1795911110847,
+  "updated_at_millis": 1795913247306,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889049891},
     {"field":"column","value":"in-progress","at":1795911110835}
