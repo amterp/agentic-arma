@@ -1,0 +1,67 @@
+package bridgetest
+
+import (
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+)
+
+// Mission is the running mission's clock. In a preview whose clock has
+// started, mission time advances with the game's clock times the
+// acceleration, and stands still while the game is paused or draws no frames.
+type Mission struct {
+	Seconds      float64
+	Acceleration float64
+	// HoldAcceleration makes the mission ignore setAccTime.
+	HoldAcceleration bool
+
+	tickedAt time.Time
+}
+
+func (g *Game) startMission() {
+	g.Mission.Seconds, g.Mission.Acceleration, g.Mission.tickedAt = 0, 1, g.Clock.Now()
+}
+
+func (g *Game) tickMission() {
+	now := g.Clock.Now()
+	running := (g.mode == protocol.Preview || g.mode == protocol.SinglePlay) && g.Eden.clockStarted
+	if running && !g.Paused && !g.FramesStopped {
+		g.Mission.Seconds += now.Sub(g.Mission.tickedAt).Seconds() * g.Mission.Acceleration
+	}
+	g.Mission.tickedAt = now
+}
+
+// missionAnswer answers the scripts that read and set the mission clock.
+func (g *Game) missionAnswer(script string) (Result, bool) {
+	if g.mode != protocol.Preview && g.mode != protocol.SinglePlay {
+		return Result{}, false
+	}
+	scalar := func(value float64) (Result, bool) {
+		// The engine prints a number with six significant digits.
+		text := strconv.FormatFloat(value, 'g', 6, 64)
+		return Result{Type: "SCALAR", Value: &text}, true
+	}
+	switch {
+	case script == "time":
+		return scalar(g.Mission.Seconds)
+	case script == "accTime":
+		return scalar(g.Mission.Acceleration)
+	case script == "typeName time":
+		text := `"SCALAR"`
+		return Result{Type: "STRING", Value: &text}, true
+	case script == "setAccTime 2; private _held = accTime; setAccTime 1; _held":
+		return scalar(2)
+	case strings.HasPrefix(script, "setAccTime "):
+		asked, err := strconv.ParseFloat(strings.TrimPrefix(script, "setAccTime "), 64)
+		if err != nil {
+			return Result{}, false
+		}
+		if !g.Mission.HoldAcceleration {
+			g.Mission.Acceleration = asked
+		}
+		return Result{Type: "nil"}, true
+	}
+	return Result{}, false
+}

@@ -36,6 +36,7 @@ type Game struct {
 	// older addon would send.
 	Capabilities []string
 	Eden         Editor
+	Mission      Mission
 
 	mu        sync.Mutex
 	freed     chan struct{} // open while a client holds the pipe
@@ -155,6 +156,7 @@ func (g *Game) Enter(mode protocol.Mode) {
 		g.Eden.previewSerial++
 		g.Eden.fromEditor = g.mode == protocol.Eden
 		g.Eden.clockStarted = !g.Eden.HoldClock
+		g.startMission()
 	case protocol.Debrief:
 	default:
 		g.Eden.fromEditor = false
@@ -199,6 +201,7 @@ func (g *Game) DropCallbacks() {
 }
 
 func (g *Game) Frame() {
+	g.tickMission()
 	if g.FramesStopped {
 		return
 	}
@@ -291,11 +294,12 @@ func (g *Game) dispatch(ticket, connection string, body []byte) {
 	if _, ok := g.Extension.Call("claim", []string{ticket}, g.OutputBytes); !ok {
 		return
 	}
-	var result Result
+	result, answered := g.missionAnswer(request.Script)
 	if request.Script == `do3DENAction "Undo"; nil` && g.mode == protocol.Eden && g.Eden.undoDelete != nil {
 		g.Eden.undoDelete()
-		result = Result{Type: "nil"}
-	} else {
+		result, answered = Result{Type: "nil"}, true
+	}
+	if !answered {
 		if g.Evaluate == nil {
 			panic("fake game evaluated an unexpected script")
 		}

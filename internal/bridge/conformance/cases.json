@@ -80,6 +80,33 @@
     }
   },
   {
+    "name": "mission time in a preview is a number",
+    "wire": {
+      "mode": "preview",
+      "script": "typeName time",
+      "want_outcome": "completed",
+      "want_value": "\"SCALAR\""
+    }
+  },
+  {
+    "name": "a preview starts without time acceleration",
+    "wire": {
+      "mode": "preview",
+      "script": "accTime",
+      "want_outcome": "completed",
+      "want_value": "1"
+    }
+  },
+  {
+    "name": "a preview holds the time acceleration it is given",
+    "wire": {
+      "mode": "preview",
+      "script": "setAccTime 2; private _held = accTime; setAccTime 1; _held",
+      "want_outcome": "completed",
+      "want_value": "2"
+    }
+  },
+  {
     "name": "debrief keeps the single player bridge reachable",
     "wire": {
       "mode": "debriefing",
