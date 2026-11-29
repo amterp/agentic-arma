@@ -38,7 +38,10 @@ type Recipe struct {
 	Check          string   `json:"check"`
 	NotObserved    []string `json:"not_observed,omitempty"`
 	LookUp         []string `json:"look_up,omitempty"`
-	Proof          Proof    `json:"proof"`
+	// EndsMission marks a recipe whose code ends the mission, which its
+	// test proves by being cut short: see scripts/check-recipes.
+	EndsMission bool  `json:"ends_mission,omitempty"`
+	Proof       Proof `json:"proof"`
 	// Mission holds the files under mission/, by path inside a mission
 	// folder, and Test the scenario test, both as authored.
 	Mission []MissionFile `json:"-"`

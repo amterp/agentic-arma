@@ -231,6 +231,33 @@ The script stops only the game its own `launch` reported starting, by process ID
 was already running is left alone. It is not part of `game-suite` because it needs one launch per
 terrain, and the suite's cases expect the fixture's contents.
 
+### Recipes
+
+A [recipe](knowledge-notes.md#write-a-recipe) is proven by its own scenario test in the game,
+which no component test can stand in for: the fake game runs no game function. One command
+checks them, run from WSL beside a build from `scripts/build-windows`:
+
+```
+scripts/check-recipes --offline
+scripts/check-recipes <output-directory>/aarma.exe [id ...]
+```
+
+`--offline` validates and lints every recipe's test and checks its files inside the mission
+`workspace new` writes, without the game. The second form does that first and stops there on a
+finding. It then makes one workspace on VR, launches it once, and for each recipe restores the
+empty mission, syncs the recipe's files, runs its test, and reads the verdict's log range for
+script errors. A recipe passes on a `pass` verdict with no logged error. The restore means no
+recipe sees another's files.
+
+A recipe that ends its own mission is marked `ends_mission` and runs last. A test cannot watch a
+mission end from inside it, so such a test ends with one assertion that can never be decided.
+The recipe passes when every other assertion passed and that one was cut short because the game
+went to the debriefing.
+
+The script prints each passing recipe's file digest and the game version, which are what a
+recipe's `proof` records. It stops only the game its own launch started, also when it fails
+midway, and keeps every verdict and log excerpt in a folder beside the build.
+
 ## Rules
 
 1. **Keep SQF thin.** SQF cannot be tested without the game, so anything that can be decided

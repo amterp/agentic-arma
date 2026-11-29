@@ -1,0 +1,181 @@
+#!/bin/bash
+# Proves the script recipes in the real game: for each recipe, put its files
+# into a fresh one-soldier mission, run its scenario test in a preview, and
+# read the game's log for script errors the test cannot see.
+#
+#   scripts/check-recipes --offline [id ...]
+#   scripts/check-recipes <aarma.exe> [id ...]
+#
+# --offline validates and lints every test and mission without the game. The
+# other form also does that first, then needs what scripts/check-new-mission
+# needs: WSL on the machine with the game, someone logged on at the desktop,
+# Steam running, no game running, and an aarma.exe from scripts/build-windows.
+# It needs Go and HEMTT on this side.
+#
+# A recipe passes when its verdict is `pass` and the log holds no script
+# error for the preview. A recipe marked "ends_mission" ends its own
+# mission, which a test cannot watch from inside: its last assertion is one
+# that can never be decided, and the recipe passes when every other
+# assertion passed and that one was cut short by the game going to the
+# debriefing.
+set -euo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd)
+recipes=$repo/internal/notes/recipes
+aarma=
+if [ "${1:-}" != "--offline" ]; then
+    aarma=$(realpath "${1:?usage: scripts/check-recipes --offline|<aarma.exe> [id ...]}")
+fi
+shift
+for tool in jq go hemtt; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "check-recipes needs $tool on the PATH." >&2; exit 1; }
+done
+
+# Recipes that end their mission run last: if one leaves the game outside
+# the editor, the others have already run.
+ids=("$@")
+if [ ${#ids[@]} -eq 0 ]; then
+    for dir in "$recipes"/*/; do ids+=("$(basename "$dir")"); done
+fi
+ordered=()
+for wanted in false true; do
+    for id in "${ids[@]}"; do
+        [ -f "$recipes/$id/recipe.json" ] || { echo "No recipe named $id." >&2; exit 1; }
+        if [ "$(jq -r '.ends_mission // false' "$recipes/$id/recipe.json")" = "$wanted" ]; then ordered+=("$id"); fi
+    done
+done
+
+if [ -n "$aarma" ]; then
+    command -v wslpath >/dev/null 2>&1 || { echo "check-recipes needs wslpath to run the game." >&2; exit 1; }
+    work=$(dirname "$aarma")/check-recipes-$(date +%Y%m%d-%H%M%S)
+else
+    work=$(mktemp -d)
+fi
+mkdir -p "$work"
+echo "Working in $work"
+(cd "$repo" && scripts/go-build -o "$work/aarma-linux" ./cmd/aarma)
+linux=$work/aarma-linux
+
+failures=0
+step() { printf '%-8s %-24s %s\n' "$1" "$id" "$2"; }
+fail() { step FAIL "$1"; failures=$((failures + 1)); }
+
+# The mission every recipe is added to, as `workspace new` writes it.
+"$linux" workspace new seed VR --workspace-root "$work/offline" >"$work/offline-new.json"
+seed=$(dirname "$(jq -r .mission_path "$work/offline-new.json")")
+for id in "${ordered[@]}"; do
+    if "$linux" test "$recipes/$id/test.yaml" --validate-only --lint >"$work/$id.validate.out" 2>&1; then
+        step ok "test file is valid and lints clean"
+    else
+        fail "test file: see $work/$id.validate.out"
+    fi
+    mission=$work/offline-missions/$id/recipe.VR
+    mkdir -p "$mission"
+    cp -r "$seed/." "$mission/"
+    cp -r "$recipes/$id/mission/." "$mission/"
+    # check exits nonzero when it could not check class names, which needs a
+    # dump from the game. The recipes are judged on their script findings.
+    "$linux" check --all-lints "$mission" >"$work/$id.check.out" 2>&1 || true
+    if grep -q '^Lint findings: 0\. Blocking diagnostics: 0\. Incomplete missions: 0\.' "$work/$id.check.out"; then
+        step ok "mission files check clean"
+    else
+        fail "mission files: see $work/$id.check.out"
+    fi
+done
+if [ "$failures" -ne 0 ]; then
+    echo "$failures offline step(s) failed, so the game was not started. Files are in $work"
+    exit 1
+fi
+if [ -z "$aarma" ]; then
+    echo "Every offline step passed. Nothing ran in the game."
+    exit 0
+fi
+
+root=$(wslpath -w "$work/workspaces")
+name=recipes
+ws=(--workspace-root "$root")
+id=launch
+"$aarma" workspace new "$name" VR "${ws[@]}" >/dev/null
+"$aarma" checkpoint create "$name" baseline "${ws[@]}" >/dev/null
+
+# Only the game this launch started is ever stopped, also when the script
+# fails midway: a refused launch can mean someone else's game is running.
+pid=
+stop_game() {
+    if [ -n "$pid" ]; then "$aarma" stop --pid "$pid" >/dev/null || echo "Could not stop game pid $pid; stop it by hand." >&2; fi
+}
+trap stop_game EXIT
+launched=0
+"$aarma" launch --workspace "$name" "${ws[@]}" >"$work/launch.out" 2>&1 && launched=1
+pid=$(sed -n 's/^pid: \([0-9][0-9]*\)\r*$/\1/p' "$work/launch.out" | head -n 1)
+if [ "$launched" -ne 1 ] || [ -z "$pid" ]; then
+    echo "The game did not start with a known pid: see $work/launch.out" >&2
+    exit 1
+fi
+step ok "bridge ready, pid $pid"
+
+game_versions=
+for id in "${ordered[@]}"; do
+    mode=$("$aarma" status --pid "$pid" | jq -r .mode) || mode=unreachable
+    if [ "$mode" != "eden" ]; then
+        fail "the game is in \"$mode\", not the editor, so this and every later recipe did not run"
+        break
+    fi
+    "$aarma" restore "$name" baseline "${ws[@]}" --pid "$pid" >"$work/$id.restore.out" 2>&1 ||
+        { fail "restore: see $work/$id.restore.out"; continue; }
+    "$aarma" sync "$name" "$(wslpath -w "$recipes/$id/mission")" "${ws[@]}" --pid "$pid" >"$work/$id.sync.out" 2>&1 ||
+        { fail "sync: see $work/$id.sync.out"; continue; }
+
+    cp "$recipes/$id/test.yaml" "$work/$id.test.yaml"
+    verdict=$work/$id.verdict.json
+    code=0
+    (cd "$work" && "$aarma" test "$(wslpath -w "$work/$id.test.yaml")" --workspace "$name" "${ws[@]}" --pid "$pid" \
+        --verdict "$(wslpath -w "$verdict")" >"$work/$id.test.out" 2>&1) || code=$?
+    if [ ! -s "$verdict" ]; then
+        fail "test wrote no verdict (exit $code): see $work/$id.test.out"
+        continue
+    fi
+    game_versions="$game_versions$(jq -r '.game_version // "unknown"' "$verdict")"$'\n'
+
+    if [ "$(jq -r '.ends_mission // false' "$recipes/$id/recipe.json")" = true ]; then
+        # Everything but the last assertion passed, and the last was cut
+        # short by the mission ending.
+        if jq -e '.mission.revision_ran == "confirmed" and .counts.fail == 0 and .counts.not_run == 0 and .counts.unjudged == 1
+                and (.assertions[-1].result == "unjudged") and (.assertions[-1].detail | test("is now in \"debriefing\""))' "$verdict" >/dev/null; then
+            step ok "test: every assertion before the ending passed, and the mission went to its debriefing"
+        else
+            fail "test: want all but the last assertion passed and the game in the debriefing: see $verdict"
+            continue
+        fi
+    elif [ "$code" -eq 0 ] && jq -e '.verdict == "pass"' "$verdict" >/dev/null; then
+        step ok "test: pass"
+    else
+        fail "test: exit $code, verdict $(jq -r .verdict "$verdict"): see $verdict"
+        continue
+    fi
+
+    # Errors in init.sqf, spawned code and event handlers reach only the log.
+    if ! jq -e '.log.file and .log.start_byte != null and .log.end_byte != null and (.log.end_file | not)' "$verdict" >/dev/null; then
+        fail "the verdict names no single log range, so script errors could not be ruled out"
+        continue
+    fi
+    errors=$("$aarma" log --errors --limit 100 --profile-dir "$(jq -r .log.profile_dir "$verdict")" \
+        --file "$(jq -r .log.file "$verdict")" --from-byte "$(jq -r .log.start_byte "$verdict")") ||
+        { fail "could not read the log for script errors"; continue; }
+    echo "$errors" >"$work/$id.errors.json"
+    logged=$(jq --argjson end "$(jq -r .log.end_byte "$verdict")" '[.entries[] | select(.start_byte < $end)] | length' <<<"$errors")
+    if [ "$logged" -ne 0 ]; then
+        fail "$logged script error(s) logged during the preview: see $work/$id.errors.json"
+        continue
+    fi
+    step ok "log: no script error during the preview"
+    step PROVEN "files sha256 $("$linux" notes show "$id" | sed -n 's/^Files sha256: //p')"
+done
+
+id=finish
+echo "Game version(s) in the verdicts: $(sort -u <<<"$game_versions" | tr '\n' ' ')"
+if [ "$failures" -ne 0 ]; then
+    echo "$failures step(s) failed. Files are in $work"
+    exit 1
+fi
+echo "Every recipe passed. Files are in $work"

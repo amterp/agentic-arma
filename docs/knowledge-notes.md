@@ -84,6 +84,7 @@ Add one directory per recipe to `internal/notes/recipes/`, named by the recipe's
 | `check` | How a reader confirms it worked in their own mission. |
 | `not_observed` | What the test could not see, such as text on screen. Leave it out if nothing. |
 | `look_up` | Commands that print the exact arguments of what the code calls. |
+| `ends_mission` | `true` when the code ends the mission. Its test then ends with an assertion that can never be decided, as [the procedure](testing.md#recipes) explains. |
 | `proof` | `status` is `proven` or `unproven`. A proven recipe gives `game_version`, `checked_on` and `files_sha256`. An unproven one gives a `reason`. |
 
 Three rules make a passing test mean something:
