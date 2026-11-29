@@ -182,3 +182,18 @@ func TestBuildNamesAMissingBackendOrVoice(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+// The cases are sherpa-onnx 2.0.3's own split, measured by passing each text
+// to sherpa-onnx-offline-tts and reading which words it reported skipping.
+func TestWordsSplitsWhereSherpaOnnxDoes(t *testing.T) {
+	cases := map[string][]string{
+		"Squad's anti-tank team, e.g. now!":   {"squad's", "anti", "tank", "team", "e", "g", "now"},
+		"alpha/bravo alpha—bravo alpha_bravo": {"alpha/bravo", "alpha—bravo", "alpha_bravo"},
+		"'go' (left) don't…stop; x:y?":        {"'go'", "(left)", "don't", "stop", "x", "y"},
+	}
+	for text, want := range cases {
+		if got := Words(text); !slices.Equal(got, want) {
+			t.Errorf("Words(%q) = %q, want %q", text, got, want)
+		}
+	}
+}

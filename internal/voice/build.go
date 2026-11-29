@@ -202,11 +202,13 @@ func pronunciationsIn(text string, all map[string]string) map[string]string {
 	return kept
 }
 
-// Words splits text into lowercase words: runs of letters and apostrophes,
-// with hyphens splitting words, as a lexicon lists them.
+// Words splits text into the lowercase words a pronunciation is keyed by. It
+// splits where sherpa-onnx does, on whitespace and , . ; : ! ? … and the
+// hyphen, and nowhere else, so "squad's", "alpha/bravo" and "'go'" are each
+// one word (measured against sherpa-onnx 2.0.3).
 func Words(text string) []string {
 	return strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
-		return !unicode.IsLetter(r) && r != '\''
+		return unicode.IsSpace(r) || strings.ContainsRune(",.;:!?…-", r)
 	})
 }
 
