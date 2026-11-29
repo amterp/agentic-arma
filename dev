@@ -7,6 +7,22 @@ case "$#:${1:-}" in
 esac
 
 cd "$(dirname "$0")"
+
+export GOTOOLCHAIN=local
+required_go_version=$(awk '$1 == "go" { sub(/\r$/, "", $2); print $2; exit }' go.mod)
+if [ -z "$required_go_version" ]; then
+    printf '%s\n' 'dev: go.mod has no Go version.' >&2
+    exit 1
+fi
+if ! installed_go_version=$(go env GOVERSION 2>/dev/null); then
+    installed_go_version=unavailable
+fi
+if [ "$installed_go_version" != "go$required_go_version" ]; then
+    printf 'dev: go.mod requires Go %s (detected: %s).\n' "$required_go_version" "$installed_go_version" >&2
+    printf '%s\n' 'Install it from https://go.dev/dl/ and put its bin directory first on PATH.' >&2
+    exit 1
+fi
+
 scripts/go-build ./...
 go vet ./...
 go test ./...

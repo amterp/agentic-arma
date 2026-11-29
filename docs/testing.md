@@ -9,9 +9,11 @@ and the rules that keep it worth trusting.
 Run `./dev` from the repository root before committing. It builds all Go packages, runs `go vet`,
 and runs the test suite. It checks the generated SQF protocol header, lints the addon with
 `hemtt check -e` when HEMTT is installed, and builds the Windows DLL when mingw-w64 is installed.
-The gate prints a skip for a missing tool. HEMTT may download its own reference data. On a fresh
-checkout, run `go mod download` to prime the Go module cache. The Go component tests use local
-fixtures and need no game or network.
+The gate requires the exact Go version in `go.mod` on `PATH` and disables automatic toolchain
+downloads. Install that version from [Go downloads](https://go.dev/dl/) and put its `bin` directory
+first on `PATH`. On a fresh checkout, run `go mod download` to prime the Go module cache. The Go
+component tests use local fixtures and need no game or network. The gate prints a skip for missing
+HEMTT or mingw-w64. HEMTT may download its own reference data.
 
 GitHub Actions runs the full gate on Linux with pinned HEMTT and MinGW-w64. Windows runs
 `./dev --go-only` with native Go, which also exercises the real Windows named pipe. The
