@@ -75,8 +75,9 @@ func registerNewMission(group *ra.Cmd, stdout io.Writer) newMissionCommand {
 		playerASL: must(ra.NewString("player-position-asl-m").SetFlagOnly(true).SetOptional(true).
 			SetDefault(positionText(mission.DefaultPlayerASL)).
 			SetUsage("JSON triple [east,north,height above sea level], in meters, for the player unit. " +
-				"The default is a spot on VR's ground. On another terrain give a spot on land, then put the unit on the ground " +
-				"with edit <id> position '[east,north,0]' --workspace <name> once Eden has the mission open.").Register(cmd)),
+				"The default is a spot on VR's ground. On another terrain without a known spot, keep the default, launch, " +
+				"look a place up with dump terrain and terrain, then put the unit on the ground " +
+				"with edit <id> position '[east,north,0]' --workspace <name>.").Register(cmd)),
 	}
 }
 

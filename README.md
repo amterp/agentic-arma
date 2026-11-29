@@ -113,10 +113,12 @@ examples quote arguments the Bash way; `cmd.exe` keeps single quotes.
    ```
 
 To hand the work to an agent, copy `skills/aarma` from the archive into a skills directory your
-harness reads, put the extracted directory on its `PATH` so `@aarma` stays beside `aarma.exe`,
-and give it the scenario in one line. The agent
-reads `aarma guide`. [docs/releases.md](docs/releases.md) covers the Linux archive, which runs the
-guide, offline checks and lookups.
+harness reads, and put the extracted directory on its `PATH` so `@aarma` stays beside `aarma.exe`.
+Run `aarma wiki fetch` once so the agent can look up the game's script commands offline; it
+downloads the command index and nothing else, and the guide tells the agent not to fetch it itself.
+Then give the agent the scenario in one line. The agent reads `aarma guide`.
+[docs/releases.md](docs/releases.md) covers the Linux archive, which runs the guide, offline checks
+and lookups.
 
 ## Live bridge
 

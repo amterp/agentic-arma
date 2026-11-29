@@ -26,7 +26,7 @@ type checkCommand struct {
 }
 
 func registerCheck(root *ra.Cmd, stdout io.Writer) checkCommand {
-	cmd := newCommand("check", "Check mission structure and SQF scripts in an Arma 3 mission folder.", stdout)
+	cmd := newCommand("check", "Check mission structure and SQF scripts in an Arma 3 mission folder. No rules are admitted yet, so plain check runs nothing and exits 3; --all-lints runs the opt-in checks and needs HEMTT on PATH.", stdout)
 	return checkCommand{
 		used: must(root.RegisterCmd(cmd)),
 		path: must(ra.NewString("path").SetUsage("Mission folder or corpus root.").Register(cmd)),

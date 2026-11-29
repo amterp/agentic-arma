@@ -8,7 +8,7 @@ Usage:
 
 Commands:
   attributes    Read attributes of an entity in Eden: the ones named, or every one the game defines for it.
-  check         Check mission structure and SQF scripts in an Arma 3 mission folder.
+  check         Check mission structure and SQF scripts in an Arma 3 mission folder. No rules are admitted yet, so plain check runs nothing and exits 3; --all-lints runs the opt-in checks and needs HEMTT on PATH.
   checkpoint    Copy or list saved workspace mission files.
   classes       Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
   connect       Join Eden entities, or take a connection away, and report whether each is joined afterward.
@@ -34,7 +34,7 @@ Commands:
   save          Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
   scene         Read a filtered page of Eden entities.
   screenshot    Capture the game's rendered frame to a PNG and confirm the file was written.
-  status        Check whether the live Arma 3 bridge is ready.
+  status        Check whether the live Arma 3 bridge is ready. With no game running for this Windows user it says so and exits 3, so it also confirms that no game is running before a launch.
   stop          Ask the game to close, and end its process if it does not.
   sync          Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.
   terrain       List a terrain's dumped named locations, by name, type or distance from a point. Works with the game closed.
