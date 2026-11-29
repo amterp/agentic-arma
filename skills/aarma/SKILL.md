@@ -5,7 +5,8 @@ description: Use when building, editing, testing, or debugging a single-player A
 
 Run `aarma guide` before editing a mission. Load the topic for your current step with
 `aarma guide <topic>`. Start with `workspace` to copy a mission or start a new one, use `lookup`
-to find classes and places before placing them, `recover` if a live edit or preview has an
+to find classes and places before placing them, `script` before writing tasks, endings or a
+briefing, `recover` if a live edit or preview has an
 uncertain result, and `test` when you need a scenario verdict.
 
 Use the `aarma` binary from the same release as this skill. If it is unavailable, ask for the

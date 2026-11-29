@@ -30,8 +30,9 @@ otherwise. The linked page has the measurement.
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
+| Copy reviewed script for tasks, endings, a briefing, reactions and spawned groups, each with the test that proved it | `notes show`, `notes search` | Seven of eight proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
 <!-- Rows for commands landing before version one (triggers, connections, attributes, mission
-settings, the player role, crew, script recipes) go above this line. -->
+settings, the player role, crew) go above this line. -->
 
 ## What version one leaves out
 
