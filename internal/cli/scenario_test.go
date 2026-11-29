@@ -285,6 +285,7 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			// The addon's recorder is loaded: the game records every
 			// mission into the playthrough directory.
 			fake.Record(filepath.Join(root, "local", "aarma", "playthroughs"), time.Now)
+			defer fake.StopRecording()
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
 		case "addon-without-origin", "addon-without-ending":

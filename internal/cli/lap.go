@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/gamesuite"
+	"github.com/amterp/agentic-arma/internal/playthrough"
 )
 
 // lap is the edit, save, sync, preview, observe loop, run through the
@@ -816,6 +818,7 @@ assertions:
 // scenarioTest runs suiteScenario through aarma test, with its file and
 // verdict in testDir, which must be outside the workspace root.
 func (l *lap) scenarioTest(testDir string) {
+	var recordingID string
 	l.step("after", "scenario_test", func() (string, error) {
 		testFile, verdictFile := filepath.Join(testDir, "scenario.yaml"), filepath.Join(testDir, "scenario.verdict.json")
 		if err := os.MkdirAll(testDir, 0o700); err != nil {
@@ -830,7 +833,10 @@ func (l *lap) scenarioTest(testDir string) {
 			Mission struct {
 				RevisionRan string `json:"revision_ran"`
 			} `json:"mission"`
-			Counts map[string]int `json:"counts"`
+			Counts      map[string]int `json:"counts"`
+			Playthrough struct {
+				ID string `json:"id"`
+			} `json:"playthrough"`
 		}
 		body, err := os.ReadFile(verdictFile)
 		if err == nil {
@@ -847,8 +853,48 @@ func (l *lap) scenarioTest(testDir string) {
 		if ran != nil {
 			return "", fmt.Errorf("%w (%s)", ran, detail)
 		}
+		recordingID = verdict.Playthrough.ID
 		return detail, nil
 	})
+	l.step("after", "scenario_recording", func() (string, error) {
+		return l.testRecording(recordingID)
+	})
+}
+
+// testRecording checks the recording the game made of the scenario test's
+// preview: the verdict names it, every line of it parses, and it runs from
+// the preview's start to the bridge ending the mission.
+func (l *lap) testRecording(id string) (string, error) {
+	if id == "" {
+		return "", errors.New("the scenario verdict names no playthrough, so the game recorded no preview that names the test's start request. Check that the addon's recorder started (the game's report holds an `aarma playthrough marker` line per mission) and that `aarma playthrough list` shows room in the directory")
+	}
+	local, err := l.deps.appData()
+	if err != nil {
+		return "", err
+	}
+	store, err := playthrough.OpenStore(local)
+	if err != nil {
+		return "", err
+	}
+	recording, err := store.Read(id)
+	if err != nil {
+		return "", err
+	}
+	timeline := playthrough.Build(recording)
+	bridgeEnded := slices.ContainsFunc(timeline.Events, func(event playthrough.TimelineEvent) bool {
+		return event.Kind == string(playthrough.KindBridgeEnd)
+	})
+	detail := fmt.Sprintf("%s: %d lines, %d player samples, closed %t", id, len(recording.Records)+1, len(timeline.Player), timeline.Closed)
+	switch {
+	case !recording.Problems.None():
+		problems, _ := json.Marshal(recording.Problems)
+		return "", fmt.Errorf("the recording does not parse cleanly (%s): %s", detail, problems)
+	case playthrough.Origin(recording.Open) != playthrough.OriginBridgePreview:
+		return "", fmt.Errorf("the recording's origin is %s, want %s (%s)", playthrough.Origin(recording.Open), playthrough.OriginBridgePreview, detail)
+	case len(timeline.Player) == 0 || !bridgeEnded || !timeline.Closed:
+		return "", fmt.Errorf("the recording does not run from a player sample through the bridge ending the mission to its close (%s, bridge_end %t)", detail, bridgeEnded)
+	}
+	return detail, nil
 }
 
 // runLap runs the lap twice in one game, then the restore, then the

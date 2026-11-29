@@ -66,6 +66,15 @@ class CfgFunctions {
             class edenMissionGet {};
             class edenMissionSet {};
             class edenMissionNames {};
+            class recordStart {};
+            class recordTick {};
+            class recordEvent {};
+            class recordEntity {};
+            class recordRows {};
+            class recordSample {};
+            class recordCut {};
+            class recordFeedback {};
+            class recordClose {};
         };
     };
 };
@@ -97,7 +106,38 @@ class Cfg3DEN {
 };
 
 class RscText;
+class RscEdit;
 class RscStandardDisplay;
+
+// The box the player types feedback into. One line near the bottom of the
+// screen; Enter submits and Escape closes it.
+class aarma_feedback {
+    idd = -1;
+    movingEnable = 0;
+    onLoad = "['load', _this select 0] call (uiNamespace getVariable 'aarma_fnc_recordFeedback')";
+    onKeyDown = "if ((_this select 1) in [28, 156]) then {['submit', _this select 0] call (uiNamespace getVariable 'aarma_fnc_recordFeedback'); true} else {false}";
+    class controlsBackground {
+        class Label: RscText {
+            idc = -1;
+            text = "Feedback for the agent (Enter sends, Esc cancels)";
+            x = "safeZoneX + safeZoneW * 0.25";
+            y = "safeZoneY + safeZoneH * 0.80";
+            w = "safeZoneW * 0.5";
+            h = "safeZoneH * 0.03";
+            colorBackground[] = {0, 0, 0, 0.7};
+        };
+    };
+    class controls {
+        class Input: RscEdit {
+            idc = 101;
+            x = "safeZoneX + safeZoneW * 0.25";
+            y = "safeZoneY + safeZoneH * 0.83";
+            w = "safeZoneW * 0.5";
+            h = "safeZoneH * 0.04";
+            colorBackground[] = {0, 0, 0, 0.7};
+        };
+    };
+};
 class RscDisplayMain: RscStandardDisplay {
     class controls {
         class aarma_hook: RscText {

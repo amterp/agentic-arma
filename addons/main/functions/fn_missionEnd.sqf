@@ -1,4 +1,5 @@
 #include "..\protocol.hpp"
+#include "..\recording.hpp"
 
 params ["_ticket", "", "", "", "_response"];
 if !(_this call (uiNamespace getVariable "aarma_fnc_admitPreview")) exitWith {};
@@ -15,6 +16,9 @@ _response set [AARMA_FIELD_CLOCK_STARTED, _started];
 _response set [AARMA_FIELD_DEATH_SCREEN_CLOSED, _started && {!isNull _deathScreen}];
 [_ticket, _response] call (uiNamespace getVariable "aarma_fnc_complete");
 if (_started) then {
+    // The recording must tell this ending from one the mission reached:
+    // endMission raises the same Ended event a completed mission does.
+    [AARMA_REC_KIND_BRIDGE_END, []] call (uiNamespace getVariable "aarma_fnc_recordEvent");
     if (isNull _deathScreen) then {
         endMission "END1";
     } else {

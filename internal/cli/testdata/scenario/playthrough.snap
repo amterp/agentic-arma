@@ -106,7 +106,7 @@ verdict file: convoy.verdict.json
 ### GAME ###
 mode eden, saves 1
 ### PLAYTHROUGHS ###
-20000101T000000Z-aaaaaaab: bridge_preview by request-7, ending none, feedback the convoy is slow to start chat a line the mission's script wrote
+20000101T000000Z-aaaaaaab: bridge_preview by request-7, ending none, feedback the convoy is slow to start chat a line the mission's script wrote bridge_end
 
 ### TITLE ###
 a preview someone else started while the run's preview was up gets its own recording, and the verdict names only the run's

@@ -76,6 +76,8 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	}
 
 	bridge := bridgetest.NewGame()
+	bridge.Record(filepath.Join(root, "local", "aarma", "playthroughs"), time.Now)
+	defer bridge.StopRecording()
 	host := &fakeHost{bridge: bridge, root: root, now: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
 	for _, line := range c.List("HOST") {
 		host.script(t, strings.Fields(line))

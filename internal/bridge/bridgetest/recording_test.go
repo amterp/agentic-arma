@@ -23,6 +23,7 @@ func newRecordedGame(t *testing.T) *recordedGame {
 	g := &recordedGame{Game: bridgetest.NewGame(), t: t, dir: filepath.Join(t.TempDir(), "playthroughs"),
 		now: time.Date(2026, 11, 29, 16, 15, 13, 0, time.UTC)}
 	g.Record(g.dir, func() time.Time { return g.now })
+	t.Cleanup(g.StopRecording)
 	return g
 }
 

@@ -92,8 +92,12 @@ const (
 	KindScriptErrorLimit Kind = "script_error_limit"
 	KindEnded            Kind = "ended"
 	KindMissionEnd       Kind = "mission_end"
-	KindPlayerChanged    Kind = "player_changed"
-	KindClose            Kind = "close"
+	// KindBridgeEnd is written when the bridge is asked to end the mission,
+	// as `aarma test` and `aarma preview end` do. The engine then raises the
+	// same Ended event a completed mission raises, with the name END1.
+	KindBridgeEnd     Kind = "bridge_end"
+	KindPlayerChanged Kind = "player_changed"
+	KindClose         Kind = "close"
 )
 
 // Event is the addon's part of a line. Every value is text: the engine's
@@ -194,6 +198,7 @@ var Kinds = map[Kind]KindSpec{
 	KindScriptErrorLimit: {Required: []string{"sim_s"}},
 	KindEnded:            {Required: []string{"sim_s"}},
 	KindMissionEnd:       {Required: []string{"sim_s"}},
+	KindBridgeEnd:        {Required: []string{"sim_s"}},
 	KindPlayerChanged:    {Required: []string{"sim_s", "player_id"}},
 	KindClose:            {Required: []string{"sim_s"}},
 }

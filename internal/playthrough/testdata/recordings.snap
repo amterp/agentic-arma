@@ -1,4 +1,17 @@
 ### TITLE ###
+a mission the bridge ended is not a win, though the engine raised the event a completed mission raises
+### EVENTS ###
+{"k":"open","mission_name":"convoy","world":"Stratis","mission_dir":"c:\\missions\\convoy.stratis\\","in_preview":"true","preview_request_id":"REQUEST","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
+{"k":"player","sim_s":"6.000","pos_asl":["1.0","2.0","3.0"],"dir":"0","damage":"0.00","acc_time":"2","fps":"60"}
+{"k":"bridge_end","sim_s":"6.751"}
+{"k":"ended","sim_s":"6.751","ending":"END1"}
+{"k":"close","sim_s":"6.751"}
+### TIMELINE ###
+{"index":1,"at_sim_s":6.751,"kind":"bridge_end"}
+### ENDING ###
+{"state":"none","detail":"the mission had not ended when the bridge ended it at 0:06, as aarma test and aarma preview end do"}
+
+### TITLE ###
 a helicopter leaves without the player, and the timeline says who was aboard and how far he was
 ### EVENTS ###
 {"k":"open","mission_name":"extraction","world":"Stratis","mission_dir":"c:\\missions\\extraction.stratis\\","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
@@ -36,8 +49,8 @@ a helicopter leaves without the player, and the timeline says who was aboard and
 {"index":3,"at_sim_s":174,"between_sim_s":[172,174],"kind":"task_state","derived":true,"task":"Reach the landing zone","state":"Succeeded"}
 {"index":4,"at_sim_s":176.2,"kind":"get_in","unit":"Cpl. Adams, Alpha 1-1 (B_Soldier_F)","vehicle":"extract_heli (B_Heli_Light_01_F)","role":"cargo"}
 {"index":5,"at_sim_s":178,"kind":"engine","vehicle":"extract_heli (B_Heli_Light_01_F)","on":true}
-{"index":6,"at_sim_s":184.6,"kind":"waypoint","group":"Alpha 2-6","waypoint_index":2}
-{"index":7,"at_sim_s":185,"between_sim_s":[180,185],"kind":"behaviour","derived":true,"group":"Alpha 1-1","behaviour":"COMBAT"}
+{"index":6,"at_sim_s":184.6,"kind":"waypoint","group":"Alpha 2-6 (WEST)","waypoint_index":2}
+{"index":7,"at_sim_s":185,"between_sim_s":[180,185],"kind":"behaviour","derived":true,"group":"Alpha 1-1 (WEST)","behaviour":"COMBAT"}
 {"index":8,"at_sim_s":187,"between_sim_s":[186,187],"kind":"player_damaged","derived":true,"damage_from":0,"damage_to":0.12}
 {"index":9,"at_sim_s":188,"between_sim_s":[186,188],"kind":"airborne","derived":true,"vehicle":"extract_heli (B_Heli_Light_01_F)","crew_count":2,"player_aboard":false,"player_distance_m":139}
 {"index":10,"at_sim_s":214.7,"kind":"script_error","message":"Undefined variable in expression: _lz","file":"scripts\\extract.sqf","line":"31"}

@@ -264,6 +264,9 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 			deathScreen := eden.clockStarted && g.deathScreenOpen()
 			reply(protocol.MissionEndReply{Result: result, Ended: eden.clockStarted, ClockStarted: eden.clockStarted,
 				DeathScreenClosed: deathScreen})
+			if eden.clockStarted {
+				g.recordBridgeEnd(!deathScreen)
+			}
 			switch {
 			case deathScreen:
 				g.Enter(protocol.Eden)

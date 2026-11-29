@@ -20,6 +20,7 @@
 #define AARMA_REC_ENTITY_VEHICLE "vehicle"
 #define AARMA_REC_ENTITY_GROUP "group"
 #define AARMA_REC_ENTITY_TRIGGER "trigger"
+#define AARMA_REC_KIND_BRIDGE_END "bridge_end"
 #define AARMA_REC_KIND_CHAT "chat"
 #define AARMA_REC_KIND_CLOSE "close"
 #define AARMA_REC_KIND_COMBAT_MODE "combat_mode"

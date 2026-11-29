@@ -95,6 +95,11 @@ func (g *Game) openRecording() {
 		Class: "B_Soldier_F", Name: g.Eden.ProfileName, Side: "WEST"})
 }
 
+// StopRecording closes the recording a running mission holds open, as the
+// game exiting does. Windows does not let a test remove a file that is
+// still open.
+func (g *Game) StopRecording() { g.closeRecording() }
+
 func (g *Game) closeRecording() {
 	if !g.playthrough.open {
 		return
@@ -135,6 +140,17 @@ func (g *Game) recordPlayerSample() {
 		PosASL: []string{"4000.00", "3999.95", "5.00"}, Dir: "0", Damage: damage,
 		AccTime: strconv.FormatFloat(g.Mission.Acceleration, 'g', -1, 64), FPS: "60"})
 	g.playthrough.playerDueS = math.Floor(g.Mission.Seconds) + format.PlayerPeriodS
+}
+
+// recordBridgeEnd writes what the game records when the bridge ends the
+// mission: the addon's own line, then the Ended event the engine raises for
+// endMission. With the death screen open the bridge closes that screen
+// instead, and no Ended event follows.
+func (g *Game) recordBridgeEnd(raisesEnded bool) {
+	g.RecordEvent(format.Event{K: format.KindBridgeEnd, SimS: simS(g.Mission.Seconds)})
+	if raisesEnded {
+		g.RecordEvent(format.Event{K: format.KindEnded, SimS: simS(g.Mission.Seconds), Ending: "END1"})
+	}
 }
 
 func (g *Game) recordMissionEnd() {

@@ -54,6 +54,7 @@ const (
 	KindScriptErrorLimit = format.KindScriptErrorLimit
 	KindEnded            = format.KindEnded
 	KindMissionEnd       = format.KindMissionEnd
+	KindBridgeEnd        = format.KindBridgeEnd
 	KindPlayerChanged    = format.KindPlayerChanged
 	KindClose            = format.KindClose
 )

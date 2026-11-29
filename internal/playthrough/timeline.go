@@ -131,9 +131,11 @@ type builder struct {
 	triggers  lastLine
 	// boarded holds the last mission time a handler recorded a unit getting
 	// in or out, so the same change is not derived again from samples.
-	boarded     map[string]float64
-	missionEnd  float64
-	hasEnded    bool
+	boarded    map[string]float64
+	missionEnd float64
+	hasEnded   bool
+	// bridgeEndS is the mission time the bridge was asked to end the mission.
+	bridgeEndS  *float64
 	lossBetween *[2]float64
 }
 
@@ -258,7 +260,17 @@ func (b *builder) add(record Record) {
 	case KindScriptErrorLimit:
 		b.t.ScriptErrorsCut = true
 		b.emit(out)
+	case KindBridgeEnd:
+		if b.bridgeEndS == nil {
+			b.bridgeEndS = &simS
+		}
+		b.emit(out)
 	case KindEnded:
+		// The Ended event the bridge's own ending raises says nothing about
+		// how the mission went.
+		if b.bridgeEndS != nil {
+			return
+		}
 		out.Ending = event.Ending
 		if !b.hasEnded {
 			b.hasEnded = true
@@ -269,7 +281,7 @@ func (b *builder) add(record Record) {
 	case KindMissionEnd:
 		failed := event.Failed == "true"
 		out.Ending, out.Failed = event.Ending, &failed
-		between := [2]float64{math.Max(b.missionEnd, simS-PlayerPeriodS), simS}
+		between := [2]float64{math.Max(b.missionEnd, millis(simS-PlayerPeriodS)), simS}
 		b.missionEnd = simS
 		switch {
 		case failed && !b.hasEnded && b.t.Ending.State != "loss":
@@ -380,13 +392,13 @@ func (b *builder) changes(last *lastLine, event Event, simS float64, periodS flo
 	if last.seen && last.simS == simS {
 		// A snapshot too long for one line continues on the next.
 		for _, row := range event.Rows {
-			b.changed(last, row[keyColumn], row[valueColumn], [2]float64{math.Max(0, simS-periodS), simS}, report)
+			b.changed(last, row[keyColumn], row[valueColumn], [2]float64{math.Max(0, millis(simS-periodS)), simS}, report)
 		}
 		return
 	}
-	between := [2]float64{math.Max(last.simS, simS-periodS), simS}
+	between := [2]float64{math.Max(last.simS, millis(simS-periodS)), simS}
 	if !last.seen {
-		between[0] = math.Max(0, simS-periodS)
+		between[0] = math.Max(0, millis(simS-periodS))
 		last.values = map[string]string{}
 	}
 	last.seen, last.simS = true, simS
@@ -405,12 +417,18 @@ func (b *builder) changed(last *lastLine, id, now string, between [2]float64, re
 	}
 }
 
+// millis rounds a mission time worked out by subtraction back to the
+// thousandths the recording holds.
+func millis(simS float64) float64 { return math.Round(simS*1000) / 1000 }
+
 func (b *builder) finishEnding() {
 	ending := &b.t.Ending
 	if ending.State != "none" {
 		return
 	}
 	switch {
+	case b.bridgeEndS != nil:
+		ending.Detail = fmt.Sprintf("the mission had not ended when the bridge ended it at %s, as aarma test and aarma preview end do", Clock(*b.bridgeEndS))
 	case b.t.Closed:
 		ending.Detail = fmt.Sprintf("the mission was left at %s with no ending", Clock(b.t.LastSimS))
 	default:
@@ -435,7 +453,13 @@ func Label(entities map[string]Entity, id string) string {
 	}
 	switch entity.Kind {
 	case EntityGroup:
-		return firstNonEmpty(entity.Name, "group "+id)
+		// Each side numbers its groups from Alpha 1-1, so the name alone
+		// does not tell two groups apart.
+		name := firstNonEmpty(entity.Name, "group "+id)
+		if entity.Side != "" {
+			name += " (" + entity.Side + ")"
+		}
+		return name
 	case EntityTrigger:
 		return firstNonEmpty(entity.VarName, entity.Name, "trigger "+id)
 	}

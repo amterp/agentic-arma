@@ -24,6 +24,7 @@ switch (_kind) do {
         // The editor was seen setting the camera 0.8 seconds after this
         // event and never later; the window leaves room for a slow frame.
         uiNamespace setVariable ["aarma_camera_restore_until_s", diag_tickTime + 3];
+        [] call (uiNamespace getVariable "aarma_fnc_recordClose");
     };
     case "load": {
         "aarma_loads" call _count;
@@ -59,6 +60,11 @@ switch (_kind) do {
         private _total = uiNamespace getVariable ["aarma_changes", 0];
         private _during = _total - (uiNamespace getVariable ["aarma_before_preview", _total]);
         uiNamespace setVariable ["aarma_preview_changes", (uiNamespace getVariable ["aarma_preview_changes", 0]) + _during];
+        // Whether the editor holds a change no file holds, for the
+        // recording of this preview. Compared after the preview's own
+        // history change is set aside, as the editor's state is.
+        uiNamespace setVariable ["aarma_preview_unsaved",
+            (_total - (uiNamespace getVariable "aarma_preview_changes")) isNotEqualTo (uiNamespace getVariable ["aarma_clean", 0])];
         uiNamespace setVariable ["aarma_before_preview", nil];
         uiNamespace setVariable ["aarma_in_preview", true];
         // The frame counter stands still while a preview loads, so the

@@ -6914,6 +6914,38 @@
     }
   },
   {
+    "name": "the bridge's mission_end raises the Ended event a completed mission raises",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview with the playthrough recorder on, run a scenario test that passes while the mission is still running, so the bridge ends the preview with mission_end. Read the recording.",
+      "observed": "The recording held an ended event named END1 at the mission time of the request, then close. The Ended mission event cannot tell the bridge's endMission from a mission that completed. With the death screen open, where the bridge closes that screen instead, a preview ended the same way recorded no ended event."
+    }
+  },
+  {
+    "name": "a recorded preview holds its lines from open to close",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, spawn a helicopter with a pilot, an enemy soldier, a trigger and a task by exec; say a line with sideChat and systemChat; then activate the trigger, succeed the task, kill the soldier, raise an undefined variable in a spawned script, and end the mission with BIS_fnc_endMission. In a second preview kill the player, call failMission 4 seconds later and end the preview.",
+      "observed": "The first recording held open, entity lines for every unit, group, vehicle and trigger, chat on channels 1 and 16, task_current, engine, combat_mode, kill, script_error with the message and line, tasks and triggers snapshots showing the change within 2 mission seconds, ended and close on the frame the mission ended. The second held kill, mission_end KILLED with failed false within 1 mission second, mission_end with failed true after failMission, and close when the preview ended. A unit killed with setDamage names itself as its killer."
+    }
+  },
+  {
+    "name": "the feedback display leaves the mission running",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, create the addon's feedback display on the mission display by exec, set its text, and 4 seconds later read time and isGamePaused and call the submit function.",
+      "observed": "The mission clock advanced from 25.878 to 30.097 while the display was open and isGamePaused was false. Submitting recorded a feedback event with the text. Whether a key press reaches the display's handler was not checked: nothing in this setup can press a key."
+    }
+  },
+  {
+    "name": "opening a recording costs about a millisecond on the game's thread",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Call the extension's rec_open once from exec with diag_tickTime read before and after, with 3 recordings in the directory. Then call rec with text that is not JSON, with format version 2, and after rec_close. Measure each sample function with diag_codePerformance over 200 calls in a mission of 3 units and one helicopter.",
+      "observed": "rec_open returned the recording's ID with code 0 after 1.0 ms. Each of the three rec calls returned an empty string with code 1. A player sample cost 0.047 ms, the 2-second samples 0.165 ms and the 5-second samples 0.133 ms, each including its extension calls."
+    }
+  },
+  {
     "name": "a win overtaken by a failure is a failure",
     "probe": {
       "game_version": "2.22.154089",
