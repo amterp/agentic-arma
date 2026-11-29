@@ -36,6 +36,46 @@ type CaseResult struct {
 	Detail string `json:"detail,omitempty"`
 }
 
+// LapStep is one step of the edit, save, sync, preview, observe loop.
+type LapStep struct {
+	Lap       string `json:"lap"`
+	Name      string `json:"name"`
+	Result    string `json:"result"`
+	ElapsedMS int64  `json:"elapsed_ms"`
+	Detail    string `json:"detail,omitempty"`
+}
+
+// Lap is the loop run twice in one game. Its timings are recorded and
+// never judged: a slow machine must not fail the suite.
+type Lap struct {
+	Result string `json:"result"`
+	Detail string `json:"detail,omitempty"`
+	// LaunchToBridgeMS is the cold cost the first lap pays and the second
+	// does not: from asking for the game to its bridge answering.
+	LaunchToBridgeMS int64     `json:"launch_to_bridge_ms,omitempty"`
+	Steps            []LapStep `json:"steps"`
+}
+
+func NewLap(launchToBridgeMS int64, steps []LapStep) Lap {
+	lap := Lap{Result: Pass, LaunchToBridgeMS: launchToBridgeMS, Steps: steps}
+	for _, step := range steps {
+		if step.Result == Fail {
+			lap.Result, lap.Detail = Fail, fmt.Sprintf("%s lap, step %s: %s", step.Lap, step.Name, step.Detail)
+			break
+		}
+		if step.Result == NotRun && lap.Result == Pass {
+			lap.Result, lap.Detail = NotRun, step.Detail
+		}
+	}
+	return lap
+}
+
+// LapNotApplicable is the lap of a run that did not start a game on a
+// workspace of its own.
+func LapNotApplicable(why string) Lap {
+	return Lap{Result: NotApplicable, Detail: why, Steps: []LapStep{}}
+}
+
 type Report struct {
 	Verdict         string         `json:"verdict"`
 	Reason          string         `json:"reason,omitempty"`
@@ -45,6 +85,13 @@ type Report struct {
 	EndedAt         string         `json:"ended_at"`
 	Counts          map[string]int `json:"counts"`
 	Cases           []CaseResult   `json:"cases"`
+	Lap             *Lap           `json:"lap,omitempty"`
+}
+
+// WithLap adds the lap to a finished report and judges the two together.
+func (report Report) WithLap(lap Lap) Report {
+	report.Lap = &lap
+	return report.judge()
 }
 
 type Options struct {
@@ -130,12 +177,20 @@ func (report Report) finish(ended time.Time) Report {
 	for _, result := range report.Cases {
 		report.Counts[result.Result]++
 	}
+	return report.judge()
+}
+
+func (report Report) judge() Report {
+	lap := Lap{}
+	if report.Lap != nil {
+		lap = *report.Lap
+	}
 	switch {
 	case report.Reason != "":
 		report.Verdict = VerdictCouldNotRun
-	case report.Counts[Fail] > 0:
+	case report.Counts[Fail] > 0 || lap.Result == Fail:
 		report.Verdict = VerdictFail
-	case report.Counts[NotRun] > 0 || report.Counts[Pass] == 0:
+	case report.Counts[NotRun] > 0 || report.Counts[Pass] == 0 || lap.Result == NotRun:
 		report.Verdict = VerdictIncomplete
 	default:
 		report.Verdict = VerdictPass

@@ -19,12 +19,13 @@ Commands:
   notes        Search reviewed knowledge notes and rerun their SQF probes.
   place        Place an entity in Eden and report its measured position.
   preview      Start a single-player preview from Eden, or end one and return to Eden.
+  restore      Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.
   save         Save the mission Eden has open, and confirm the game reported the save and rewrote the file.
   scene        Read a filtered page of Eden entities.
   screenshot   Capture the game's rendered frame to a PNG and confirm the file was written.
   status       Check whether the live Arma 3 bridge is ready.
   stop         Ask the game to close, and end its process if it does not.
-  sync         Install a batch of script files into the active workspace mission.
+  sync         Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.
   wait         Run an SQF condition again and again until it returns true or the time runs out.
   waypoint     Add or read a group's waypoints in Eden.
   wiki         Read the local SQF command and event reference.

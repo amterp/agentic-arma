@@ -107,7 +107,21 @@ type Action struct {
 	Header
 	Generation
 	RemainingMs int `json:"remaining_ms"`
+	Expect
 }
+
+// Expect is the editor state a request was written for. The addon compares
+// each field that is present with its own value just before it acts, and
+// does nothing when one differs. An addon that does not serve eden_state
+// ignores these fields, so a client sends them only to one that does.
+type Expect struct {
+	MissionDir   *string `json:"expect_mission_dir,omitempty"`
+	LoadSerial   *int    `json:"expect_load_serial,omitempty"`
+	ChangeSerial *int    `json:"expect_change_serial,omitempty"`
+}
+
+// StateChanged is the rejection for a request whose Expect did not hold.
+const StateChanged = "the editor is not in the state this request expected"
 
 type ExecRequest struct {
 	Action

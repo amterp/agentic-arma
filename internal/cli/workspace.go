@@ -20,6 +20,8 @@ type workspaceCommand struct {
 }
 
 type syncCommand struct {
+	bridgeFlags
+	discardUnsaved          *bool
 	used                    *bool
 	workspace, source, root *string
 	files                   *[]string
@@ -52,8 +54,9 @@ func registerWorkspace(root *ra.Cmd, stdout io.Writer) workspaceCommand {
 }
 
 func registerSync(root *ra.Cmd, stdout io.Writer) syncCommand {
-	cmd := newCommand("sync", "Install a batch of script files into the active workspace mission.", stdout)
+	cmd := newCommand("sync", "Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.", stdout)
 	return syncCommand{
+		bridgeFlags: registerBridgeFlags(cmd, "sync", "60s"), discardUnsaved: discardFlag(cmd),
 		used: must(root.RegisterCmd(cmd)), root: workspaceRootFlag(cmd),
 		workspace: must(ra.NewString("workspace").SetUsage("The workspace name.").Register(cmd)),
 		source:    must(ra.NewString("source-dir").SetUsage("Directory containing the edited scripts.").Register(cmd)),
@@ -88,6 +91,9 @@ func workspaceStore(deps Dependencies, dir string) (workspace.Store, error) {
 }
 
 func (deps Dependencies) appData() (string, error) {
+	if deps.AppData != nil {
+		return deps.AppData()
+	}
 	if deps.Game != nil {
 		return deps.Game.LocalAppData()
 	}
@@ -110,9 +116,20 @@ func (c workspaceCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 }
 
 func (c syncCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
-	return workspaceResult(stdout, stderr, "sync", deps, *c.root, func(store workspace.Store) (any, error) {
-		return store.Sync(ctx, *c.workspace, *c.source, *c.files)
-	})
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	store, err := workspaceStore(deps, *c.root)
+	if err != nil {
+		return liveError(stderr, "sync", err)
+	}
+	opener := &copyOpener{deps: deps, driver: d, discardUnsaved: *c.discardUnsaved, began: d.Now()}
+	mission, err := store.Sync(ctx, *c.workspace, *c.source, *c.files, opener.open)
+	if err == nil && opener.scenario == "" && opener.note == "" {
+		opener.note = "The scripts change nothing in the selected mission, so no copy was made."
+	}
+	return opener.result(stdout, stderr, "sync", mission, err)
 }
 
 func (c checkpointCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {

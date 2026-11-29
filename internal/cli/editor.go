@@ -1,0 +1,336 @@
+package cli
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/client"
+	"github.com/amterp/agentic-arma/internal/bridge/drive"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/winfs"
+	"github.com/amterp/agentic-arma/internal/workspace"
+	"github.com/amterp/ra"
+)
+
+// FileSystem is what the workspace commands need beyond ordinary file
+// calls. The zero value uses the operating system's.
+type FileSystem struct {
+	// Link makes a directory junction; Unlink removes one and nothing else.
+	Link   func(link, target string) error
+	Unlink func(link string) error
+	// WriteLocked reports whether another process holds a file against
+	// writers.
+	WriteLocked func(path string) (bool, error)
+}
+
+func (files FileSystem) orDefault() FileSystem {
+	if files.Link == nil {
+		files.Link, files.Unlink = winfs.Link, winfs.Unlink
+	}
+	if files.WriteLocked == nil {
+		files.WriteLocked = winfs.WriteLocked
+	}
+	return files
+}
+
+// refused is a command declining to act because of what it found. Nothing
+// was sent to the game.
+type refused struct{ reason string }
+
+func (e *refused) Error() string { return e.reason + ". Nothing was sent" }
+
+// workspaceFlags tie a command to a workspace: it then acts only while
+// Eden has that workspace's selected mission open.
+type workspaceFlags struct {
+	workspace, root *string
+}
+
+func registerWorkspaceFlags(cmd *ra.Cmd) workspaceFlags {
+	return workspaceFlags{
+		workspace: must(ra.NewString("workspace").SetOptional(true).SetFlagOnly(true).
+			SetUsage("Act only while Eden has this workspace's selected mission open; the game itself refuses otherwise.").Register(cmd)),
+		root: workspaceRootFlag(cmd),
+	}
+}
+
+// sameMission reports whether the folder the game names holds the given
+// mission file. The game lower-cases paths and may name the folder through
+// a junction, so the files are compared, never the spellings.
+func sameMission(reportedDir, missionPath string) bool {
+	if reportedDir == "" {
+		return false
+	}
+	reported, err := os.Stat(filepath.Join(reportedDir, filepath.Base(missionPath)))
+	if err != nil {
+		return false
+	}
+	mission, err := os.Stat(missionPath)
+	return err == nil && os.SameFile(reported, mission)
+}
+
+// held is a workspace's selected mission while Eden has it open. The
+// workspace stays locked until Close.
+type held struct {
+	workspace.ActiveMission
+	state protocol.EdenStateReply
+}
+
+// hold confirms Eden has the workspace's selected mission open. The
+// returned driver's writes carry that mission and load, so the addon
+// refuses them if Eden has opened anything else by the time they arrive.
+// With clean, they also carry the change serial, so an edit refuses them.
+func (flags workspaceFlags) hold(ctx context.Context, deps Dependencies, d drive.Driver, status client.Status, exact bool,
+	needs ...protocol.Operation) (held, drive.Driver, error) {
+	store, err := workspaceStore(deps, *flags.root)
+	if err != nil {
+		return held{}, d, err
+	}
+	active, err := store.Active(ctx, *flags.workspace)
+	if err != nil {
+		return held{}, d, err
+	}
+	state, err := d.EditorState(ctx, status, needs...)
+	if err != nil {
+		active.Close()
+		return held{}, d, err
+	}
+	if !sameMission(state.MissionDir, active.MissionPath) {
+		active.Close()
+		return held{}, d, &refused{fmt.Sprintf("Eden has %q open, which is not workspace %q's selected mission %s. Open it with `restore` or `launch --workspace`",
+			state.MissionDir, *flags.workspace, active.MissionPath)}
+	}
+	d = d.Expecting(state)
+	if !exact {
+		d.Expect.ChangeSerial = nil
+	}
+	return held{active, state}, d, nil
+}
+
+// revision reads the workspace's selected mission and digest afresh.
+func (flags workspaceFlags) revision(ctx context.Context, deps Dependencies) (workspace.Mission, error) {
+	store, err := workspaceStore(deps, *flags.root)
+	if err != nil {
+		return workspace.Mission{}, err
+	}
+	active, err := store.Active(ctx, *flags.workspace)
+	if err != nil {
+		return workspace.Mission{}, err
+	}
+	defer active.Close()
+	return active.Mission, nil
+}
+
+// copyOpener asks the running game to open a staged mission copy.
+type copyOpener struct {
+	deps           Dependencies
+	driver         drive.Driver
+	discardUnsaved bool
+	// scenario is the name Eden opened the copy under; note says why it
+	// was not asked to.
+	scenario, note string
+	// What the new copy cost: its size, and when the store began, finished
+	// copying, and Eden finished loading.
+	copiedBytes                 int64
+	began, copied, loadedByEden time.Time
+}
+
+func treeBytes(dir string) (total int64) {
+	_ = filepath.WalkDir(dir, func(_ string, entry fs.DirEntry, err error) error {
+		if info, infoErr := entry.Info(); err == nil && infoErr == nil && info.Mode().IsRegular() {
+			total += info.Size()
+		}
+		return nil
+	})
+	return total
+}
+
+const linkPrefix = "aarma-"
+
+// open is a workspace.Open. The engine opens a mission only by name from
+// the profile's missions folder, so the copy gets a junction there. Each
+// copy needs a name of its own: the game keeps reading the folder a name
+// first led to.
+func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) error {
+	untouched := func(format string, args ...any) error {
+		return &workspace.NotOpened{Err: &refused{fmt.Sprintf(format, args...)}}
+	}
+	d := o.driver
+	o.copied, o.copiedBytes = d.Now(), treeBytes(filepath.Dir(candidate.MissionPath))
+	status, err := d.Status(ctx)
+	if errors.Is(err, client.ErrUnavailable) {
+		// No bridge is not no game: a game that is still loading, or whose
+		// addon failed, may hold the selected copy open.
+		if running, checkErr := gameRunning(ctx, o.deps); checkErr != nil || running {
+			return untouched("a game is running and its bridge did not answer, so it could not be asked to open the new copy (%v). Wait for `status` to answer, or stop the game", checkErr)
+		}
+		o.note = "No game answered, so none was asked to open the new copy. The next `launch --workspace` opens it."
+		return nil
+	}
+	if err != nil {
+		return &workspace.NotOpened{Err: fmt.Errorf("a game may be running and did not answer: %w. Nothing was sent", err)}
+	}
+	if status.Mode != protocol.Eden {
+		return untouched("the game is in %q, and a mission is opened from the editor. End the preview first", status.Mode)
+	}
+	state, err := d.EditorState(ctx, status, protocol.EdenOpenMission)
+	if err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	holdsWorkspace := false
+	for _, mission := range candidate.Copies {
+		holdsWorkspace = holdsWorkspace || sameMission(state.MissionDir, mission)
+	}
+	if !holdsWorkspace {
+		return untouched("the game has %q open, which is no copy of workspace %q. Stop the game, or open the workspace with `launch --workspace`", state.MissionDir, candidate.Workspace)
+	}
+	if state.ChangeSerial != state.CleanSerial && !o.discardUnsaved {
+		return untouched("Eden holds changes it has not saved, and opening the new copy would drop them. Run `save` first, or pass --discard-unsaved")
+	}
+	local, err := o.deps.appData()
+	if err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	record, err := readLaunchRecord(local)
+	profile := ""
+	if err == nil && record != nil && record.State == launchStarted && record.PID == status.PID && !record.OwnProfile {
+		profile = filepath.Join(record.ReportDir, "Users", state.ProfileName)
+	}
+	if info, statErr := os.Stat(profile); profile == "" || statErr != nil || !info.IsDir() {
+		return untouched("this game was not started by `launch` with a profile directory of aarma's own, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`")
+	}
+	missions := filepath.Join(profile, "missions")
+	if err := os.MkdirAll(missions, 0700); err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	copyDir := filepath.Dir(candidate.MissionPath)
+	linkName := linkPrefix + candidate.Workspace + "-" + strings.TrimPrefix(filepath.Base(filepath.Dir(copyDir)), "copy-") + filepath.Ext(copyDir)
+	link := filepath.Join(missions, linkName)
+	files := o.deps.Files.orDefault()
+	if err := files.Link(link, copyDir); err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	scenario := `missions\` + linkName
+	opened, _, err := d.Expecting(state).OpenMission(ctx, status, scenario)
+	var lost *client.Indeterminate
+	var unconfirmed *drive.Unconfirmed
+	if err != nil && !errors.As(err, &lost) && !errors.As(err, &unconfirmed) {
+		_ = files.Unlink(link)
+		return &workspace.NotOpened{Err: err}
+	}
+	if err != nil {
+		return err
+	}
+	if !sameMission(opened.MissionDir, candidate.MissionPath) {
+		return fmt.Errorf("the game accepted %s and now has %q open, which is not the new copy", scenario, opened.MissionDir)
+	}
+	o.scenario, o.loadedByEden = scenario, d.Now()
+	// Links to copies Eden no longer has open only clutter its mission list.
+	if stale, err := filepath.Glob(filepath.Join(missions, linkPrefix+candidate.Workspace+"-*")); err == nil {
+		for _, other := range stale {
+			if other != link {
+				_ = files.Unlink(other)
+			}
+		}
+	}
+	return nil
+}
+
+// copyResult prints what a sync or restore did and returns its exit code.
+func (o *copyOpener) result(stdout, stderr io.Writer, command string, mission workspace.Mission, err error) int {
+	output := struct {
+		workspace.Mission
+		Outcome      string `json:"outcome"`
+		OpenedInGame bool   `json:"opened_in_game"`
+		Scenario     string `json:"scenario,omitempty"`
+		// A new copy costs one full copy of the mission, which stays on disk,
+		// and one mission load in Eden.
+		CopiedBytes   *int64 `json:"copied_bytes,omitempty"`
+		CopyElapsedMS *int64 `json:"copy_elapsed_ms,omitempty"`
+		LoadElapsedMS *int64 `json:"eden_load_elapsed_ms,omitempty"`
+		Message       string `json:"message,omitempty"`
+	}{Mission: mission, Outcome: "selected", OpenedInGame: o.scenario != "", Scenario: o.scenario, Message: o.note}
+	if !o.copied.IsZero() {
+		copyMS := o.copied.Sub(o.began).Milliseconds()
+		output.CopiedBytes, output.CopyElapsedMS = &o.copiedBytes, &copyMS
+	}
+	if !o.loadedByEden.IsZero() {
+		loadMS := o.loadedByEden.Sub(o.copied).Milliseconds()
+		output.LoadElapsedMS = &loadMS
+	}
+	var untouched *workspace.NotOpened
+	var unselected *workspace.NotSelected
+	code := 0
+	switch {
+	case err == nil:
+	case errors.As(err, &untouched):
+		fmt.Fprintf(stderr, "%s %s: %v. The workspace is unchanged\n", name, command, err)
+		return exitFailed
+	case errors.As(err, &unselected):
+		output.Outcome, output.OpenedInGame, code = "opened_not_selected", true, exitIndeterminate
+		output.Message = fmt.Sprintf("Eden opened the new copy, and the workspace still selects %s: %v. Both copies are kept. Run the command again.", unselected.Selected, unselected.Err)
+	case mission.MissionPath != "":
+		output.Outcome, code = "indeterminate", exitIndeterminate
+		output.Message = fmt.Sprintf("The game was asked to open the new copy and was not seen to hold it: %v. The workspace still selects the copy it had; the new copy is kept at the path above in case Eden has it open. Check with `status`, then run the command again.", err)
+	default:
+		return liveError(stderr, command, err)
+	}
+	if !printJSON(stdout, stderr, command, output) {
+		return exitIncomplete
+	}
+	return code
+}
+
+type restoreCommand struct {
+	bridgeFlags
+	used                  *bool
+	workspace, checkpoint *string
+	root                  *string
+	discardUnsaved        *bool
+}
+
+func discardFlag(cmd *ra.Cmd) *bool {
+	return must(ra.NewBool("discard-unsaved").SetFlagOnly(true).
+		SetUsage("Open the new copy even if Eden holds changes it has not saved. They are lost.").Register(cmd))
+}
+
+func registerRestore(root *ra.Cmd, stdout io.Writer) restoreCommand {
+	cmd := newCommand("restore", "Make a checkpoint the workspace's mission again: copy it, have Eden open the copy, then select it. Costs one full copy of the mission and one mission load; refused while Eden holds unsaved changes.", stdout)
+	return restoreCommand{
+		used:           must(root.RegisterCmd(cmd)),
+		workspace:      must(ra.NewString("workspace").SetUsage("The workspace name.").Register(cmd)),
+		checkpoint:     must(ra.NewString("checkpoint").SetUsage("The checkpoint to restore.").Register(cmd)),
+		root:           workspaceRootFlag(cmd),
+		discardUnsaved: discardFlag(cmd),
+		bridgeFlags:    registerBridgeFlags(cmd, "restore", "60s"),
+	}
+}
+
+func (c restoreCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	d, ok := c.driver(stderr, deps)
+	if !ok {
+		return exitUsage
+	}
+	store, err := workspaceStore(deps, *c.root)
+	if err != nil {
+		return liveError(stderr, "restore", err)
+	}
+	opener := &copyOpener{deps: deps, driver: d, discardUnsaved: *c.discardUnsaved, began: d.Now()}
+	mission, err := store.Restore(ctx, *c.workspace, *c.checkpoint, opener.open)
+	return opener.result(stdout, stderr, "restore", mission, err)
+}
+
+// gameRunning reports whether any Arma 3 process of this user is running.
+func gameRunning(ctx context.Context, deps Dependencies) (bool, error) {
+	if deps.Game == nil {
+		return false, errors.New("this machine's processes cannot be listed")
+	}
+	processes, err := deps.Game.Processes(ctx)
+	return len(processes) > 0, err
+}

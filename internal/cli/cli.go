@@ -34,6 +34,10 @@ type Dependencies struct {
 	// NewID returns a short random string for tasks and workspace copies.
 	NewID         func() string
 	LogProfileDir func(ownProfile bool) (string, error)
+	Files         FileSystem
+	// AppData overrides where the launch record and workspaces are kept.
+	// Default: the host's Local AppData.
+	AppData func() (string, error)
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
@@ -63,6 +67,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	screenshot := registerScreenshot(root, stdout)
 	preview := registerPreview(root, stdout)
 	wait := registerWait(root, stdout)
+	restore := registerRestore(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -146,6 +151,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *wait.used {
 		return wait.run(ctx, stdout, stderr, deps)
+	}
+	if *restore.used {
+		return restore.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

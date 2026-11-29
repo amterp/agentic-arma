@@ -78,7 +78,7 @@ func render() []byte {
 	for name, value := range map[string]string{"WRONG_MODE": protocol.WrongMode, "INVALID_ARGUMENTS": protocol.InvalidArguments,
 		"WRONG_PREVIEW": protocol.WrongPreview, "NOT_EDITOR_PREVIEW": protocol.NotEditorPreview, "UNKNOWN_EDEN_GROUP": protocol.UnknownEdenGroup,
 		"UNKNOWN_EDEN_UNIT": protocol.UnknownEdenUnit, "UNKNOWN_EDEN_CLASS": protocol.UnknownEdenClass,
-		"UNKNOWN_WAYPOINT": protocol.UnknownWaypoint} {
+		"UNKNOWN_WAYPOINT": protocol.UnknownWaypoint, "STATE_CHANGED": protocol.StateChanged} {
 		messages = append(messages, fmt.Sprintf("#define AARMA_%s %q\n", name, value))
 	}
 	slices.Sort(messages)

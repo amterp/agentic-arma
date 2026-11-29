@@ -50,6 +50,10 @@ type Target struct {
 	// Needs are further operations the command will send later; it stops
 	// before its first write if the addon lacks one.
 	Needs []protocol.Operation
+	// Expect, when set, is the editor state the request is written for.
+	// The addon checks it just before acting and does nothing if it no
+	// longer holds.
+	Expect *protocol.Expect
 }
 
 type Pin struct {
@@ -193,6 +197,10 @@ func (c Client) act(ctx context.Context, target Target, op protocol.Operation, b
 			return sent{}, &MissingCapability{needed.Capability}
 		}
 	}
+	if target.Expect != nil && !slices.Contains(hello.Capabilities, protocol.EdenState.Capability) {
+		// An older addon would ignore the expected state and act anyway.
+		return sent{}, &MissingCapability{protocol.EdenState.Capability}
+	}
 	status := Status{pid, hello}
 	if target.Pin != nil && *target.Pin != PinOf(status) {
 		return sent{}, ErrStateChanged
@@ -200,6 +208,9 @@ func (c Client) act(ctx context.Context, target Target, op protocol.Operation, b
 
 	action := protocol.Action{Header: protocol.NewHeader(op, hello.ID), Generation: hello.Generation,
 		RemainingMs: int(deadline.Sub(c.Clock.Now()).Milliseconds())}
+	if target.Expect != nil {
+		action.Expect = *target.Expect
+	}
 	if action.RemainingMs < 1 {
 		return sent{}, context.DeadlineExceeded
 	}

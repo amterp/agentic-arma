@@ -140,10 +140,6 @@ func (s Store) lock(name string) (*lockedWorkspace, error) {
 		w.Close()
 		return nil, fmt.Errorf("invalid or unsupported workspace %q", name)
 	}
-	if err := w.recoverSync(); err != nil {
-		w.Close()
-		return nil, fmt.Errorf("recover interrupted sync for %q: %w", name, err)
-	}
 	return w, nil
 }
 

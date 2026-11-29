@@ -109,12 +109,9 @@ func (w *lockedWorkspace) checkpoint(name string) (Checkpoint, error) {
 	return Checkpoint{name, filepath.Join(root.Name(), w.manifest.Folder, missionFile), record.RevisionSHA256, "disk"}, nil
 }
 
-// Restore keeps both mission copies if the editor may have opened the candidate.
-func (s Store) Restore(ctx context.Context, name, checkpoint string,
-	openAndConfirm func(context.Context, Mission) (string, error)) (Mission, error) {
-	if openAndConfirm == nil {
-		return Mission{}, errors.New("restore needs an Eden open-and-confirm operation")
-	}
+// Restore makes a new mission copy from a checkpoint, has the editor open
+// it, and selects it. The copy it replaces is kept.
+func (s Store) Restore(ctx context.Context, name, checkpoint string, open Open) (Mission, error) {
 	if !identifier.MatchString(checkpoint) {
 		return Mission{}, fmt.Errorf("invalid checkpoint name %q", checkpoint)
 	}
@@ -127,48 +124,7 @@ func (s Store) Restore(ctx context.Context, name, checkpoint string,
 	if err != nil {
 		return Mission{}, err
 	}
-	source, err := checkedDir(w.root, filepath.Join(checkpointsDir, "cp-"+checkpoint, w.manifest.Folder))
-	if err != nil {
-		return Mission{}, err
-	}
-	defer source.Close()
-	id, err := s.nextID()
-	if err != nil {
-		return Mission{}, err
-	}
-	if err := w.root.Mkdir(copyPath(id), 0700); err != nil {
-		return Mission{}, err
-	}
-	rel := filepath.Join(copyPath(id), w.manifest.Folder)
-	digest, err := copyTo(ctx, source, w.root, rel)
-	if err != nil || digest != saved.RevisionSHA256 {
-		_ = w.root.RemoveAll(copyPath(id))
-		if err != nil {
-			return Mission{}, err
-		}
-		return Mission{}, fmt.Errorf("checkpoint %q has changed since it was created", checkpoint)
-	}
-	candidate := Mission{name, filepath.Join(w.root.Name(), rel, missionFile), digest}
-	confirmed, err := openAndConfirm(ctx, candidate)
-	if err != nil {
-		return candidate, fmt.Errorf("restore confirmation for %q failed: %w", candidate.MissionPath, err)
-	}
-	if !confirmedMission(confirmed, candidate.MissionPath) {
-		return candidate, fmt.Errorf("Eden confirmed %q, expected %q", confirmed, candidate.MissionPath)
-	}
-	if err := w.activate(ctx, id, rel, digest); err != nil {
-		previous := filepath.Join(w.root.Name(), w.missionDir(), missionFile)
-		return candidate, fmt.Errorf("Eden confirmed %q, workspace still selects %q: %w", candidate.MissionPath, previous, err)
-	}
-	return candidate, nil
-}
-
-func confirmedMission(reported, mission string) bool {
-	if !filepath.IsAbs(reported) {
-		return false
-	}
-	reported = filepath.Clean(reported)
-	return samePath(reported, mission) || samePath(reported, filepath.Dir(mission))
+	return w.replace(ctx, s, filepath.Join(checkpointsDir, "cp-"+checkpoint, w.manifest.Folder), saved.RevisionSHA256, nil, open)
 }
 
 func (w *lockedWorkspace) activate(ctx context.Context, id, rel, expectedSHA256 string) error {

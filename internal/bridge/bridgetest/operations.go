@@ -3,8 +3,11 @@ package bridgetest
 import (
 	"encoding/json"
 	"math"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 )
@@ -35,8 +38,21 @@ type Editor struct {
 	// After runs once the named operation has acted and built its reply,
 	// where another actor could change the game between a command's steps.
 	After func(operation string)
+	// MissionsDir is the profile's missions folder. The engine's loader
+	// takes only `missions\<folder>` and opens that folder from here.
+	MissionsDir string
+	// OnPreview stands for the engine running the mission's scripts as a
+	// preview starts.
+	OnPreview func()
+	// OnOpen stands for the engine reading the mission it loads.
+	OnOpen func(missionDir string)
+	// OpenStalls makes the editor accept an open and never load it.
+	OpenStalls bool
 
 	saves         int
+	loadSerial    int
+	changeSerial  int
+	cleanSerial   int
 	previewSerial int
 	clockStarted  bool
 	fromEditor    bool
@@ -123,10 +139,29 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 			reply(protocol.EdenMissionReply{Result: result, MissionName: eden.MissionName, World: eden.World,
 				MissionDir: eden.MissionDir, SaveCount: eden.saves})
 		}
+	case protocol.EdenState.Name:
+		if valid() {
+			reply(protocol.EdenStateReply{Result: result, MissionDir: eden.MissionDir, ProfileName: eden.ProfileName,
+				SaveCount: eden.saves, LoadSerial: eden.loadSerial, ChangeSerial: eden.changeSerial, CleanSerial: eden.cleanSerial})
+		}
+	case protocol.EdenOpenMission.Name:
+		var request protocol.EdenOpenMissionRequest
+		if valid(json.Unmarshal(body, &request) == nil, request.Scenario != "") {
+			folder, inMissions := strings.CutPrefix(request.Scenario, `missions\`)
+			dir := filepath.Join(eden.MissionsDir, folder)
+			_, err := os.Stat(filepath.Join(dir, "mission.sqm"))
+			known := inMissions && eden.MissionsDir != "" && folder == filepath.Base(folder) && err == nil
+			reply(protocol.EdenOpenMissionReply{Result: result, Accepted: known})
+			// The engine loads after the script that asked has returned.
+			if known && !eden.OpenStalls {
+				g.Open(dir)
+			}
+		}
 	case protocol.EdenSave.Name:
 		if valid() {
 			before := eden.saves
 			eden.saves++
+			eden.cleanSerial = eden.changeSerial
 			if eden.OnSave != nil {
 				eden.OnSave()
 			}
@@ -144,6 +179,8 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 			if attributes, found := eden.Entities[request.EntityID]; found {
 				// The engine reports success for every write, kept or not.
 				answer.Found, answer.Accepted = true, true
+				// An attribute change and the history step it makes.
+				eden.changeSerial += 2
 				if _, known := attributes[request.Attribute]; known {
 					attributes[request.Attribute] = stored(request.Attribute, value)
 					answer.Held = attributes[request.Attribute]
@@ -161,6 +198,9 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 		if valid() {
 			reply(protocol.PreviewStartReply{Result: result, PreviewSerial: eden.previewSerial})
 			if !eden.PreviewFails {
+				if eden.OnPreview != nil {
+					eden.OnPreview()
+				}
 				g.Enter(protocol.Preview)
 			}
 		}
@@ -230,10 +270,27 @@ func number(value protocol.Value) float64 {
 // SaveFromEditor is a save someone makes in the editor's own menu.
 func (g *Game) SaveFromEditor() {
 	g.Eden.saves++
+	g.Eden.cleanSerial = g.Eden.changeSerial
 	if g.Eden.OnSave != nil {
 		g.Eden.OnSave()
 	}
 }
+
+// Open is the editor loading the mission in a folder, dropping whatever it
+// held: a new-mission event and a load event, as the game raised.
+func (g *Game) Open(missionDir string) {
+	g.Eden.MissionDir = missionDir
+	g.Eden.loadSerial += 2
+	g.Eden.cleanSerial = g.Eden.changeSerial
+	if g.Eden.OnOpen != nil {
+		g.Eden.OnOpen(missionDir)
+	}
+	g.Enter(protocol.Eden)
+	g.Enter(protocol.Eden)
+}
+
+// EditInEditor is a change someone makes by hand in the editor.
+func (g *Game) EditInEditor() { g.Eden.changeSerial++ }
 
 // State is the mode the game is in and how many saves it has completed.
 func (g *Game) State() (protocol.Mode, string) {

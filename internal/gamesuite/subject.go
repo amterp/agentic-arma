@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
@@ -179,8 +180,10 @@ func (s *gameSubject) ownsMission(ctx context.Context) (bool, string) {
 	if err != nil {
 		return false, err.Error()
 	}
-	own, errOwn := os.Stat(s.OwnMissionDir)
-	open, errOpen := os.Stat(mission.MissionDir)
+	// The mission files are compared, never the folders: Eden may name the
+	// folder through a junction.
+	own, errOwn := os.Stat(filepath.Join(s.OwnMissionDir, "mission.sqm"))
+	open, errOpen := os.Stat(filepath.Join(mission.MissionDir, "mission.sqm"))
 	if errOwn != nil || errOpen != nil || !os.SameFile(own, open) {
 		return false, fmt.Sprintf("Eden reports the mission folder %q, which is not the copy at %q", mission.MissionDir, s.OwnMissionDir)
 	}

@@ -113,8 +113,8 @@ func TestLaunchRejectsNonActiveWorkspacePaths(t *testing.T) {
 	}
 
 	store := workspace.Store{RootDir: workspaceRoot, NewID: func() string { return "restored" }}
-	staged, err := store.Restore(t.Context(), "lap", "before", func(context.Context, workspace.Mission) (string, error) {
-		return "", errors.New("no confirmation")
+	staged, err := store.Restore(t.Context(), "lap", "before", func(context.Context, workspace.Candidate) error {
+		return errors.New("no confirmation")
 	})
 	if err == nil || staged.MissionPath == "" {
 		t.Fatalf("expected an unconfirmed candidate: %+v, %v", staged, err)

@@ -61,7 +61,7 @@ func runGameCase(t *testing.T, c *snap.Case) {
 	}
 
 	bridge := bridgetest.NewGame()
-	host := &fakeHost{bridge: bridge, root: root, session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
+	host := &fakeHost{bridge: bridge, root: root, now: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), session: game.Session{ID: 1, LoggedOn: true, UserSID: "S-1-5-21-1000", SteamRunning: true}, closeCode: game.ClosePosted, exitsWhenAsked: true}
 	for _, line := range c.List("HOST") {
 		host.script(t, strings.Fields(line))
 	}
@@ -73,6 +73,7 @@ func runGameCase(t *testing.T, c *snap.Case) {
 		host.appears.Image = filepath.Join(root, gameDir, game.ExecutableName)
 	}
 	bridge.Evaluate = host.evaluate
+	host.modelMission()
 	framesCtx, stopFrames := context.WithCancel(t.Context())
 	framesDone := make(chan struct{})
 	go func() {
@@ -101,7 +102,9 @@ func runGameCase(t *testing.T, c *snap.Case) {
 			Now: func() time.Time { return host.now },
 		},
 		Env:   func(string) string { return "" },
-		NewID: func() string { return "id1" },
+		NewID: func() string { host.ids++; return "id" + strconv.Itoa(host.ids) },
+		// The game holds every mission file it has read.
+		Files: cli.FileSystem{WriteLocked: func(string) (bool, error) { return true, nil }},
 	}
 	var stdout, stderr bytes.Buffer
 	code := cli.Run(t.Context(), c.List("ARGS"), &stdout, &stderr, deps)
@@ -160,6 +163,12 @@ func verdictSummary(t *testing.T, path string) string {
 			fmt.Fprintf(&out, "%s: %s: %s\n", result.Result, result.Name, result.Detail)
 		}
 	}
+	if report.Lap != nil {
+		fmt.Fprintf(&out, "lap: %s %s\n", report.Lap.Result, report.Lap.Detail)
+		for _, step := range report.Lap.Steps {
+			fmt.Fprintf(&out, "  %s %s: %s\n", step.Lap, step.Name, step.Result)
+		}
+	}
 	return out.String()
 }
 
@@ -174,6 +183,8 @@ type fakeHost struct {
 	taskPID        *uint32
 	reentersEditor bool
 	root           string
+	ids            int
+	initMarker     string
 	now            time.Time
 	calls          strings.Builder
 	session        game.Session
@@ -258,10 +269,64 @@ func (h *fakeHost) script(t *testing.T, words []string) {
 	}
 }
 
+// modelMission makes the fake game treat a mission folder as the game was
+// measured to: Eden reads the unit's name from the mission file when it
+// opens one and writes it on save, and a preview runs the init script of
+// the folder Eden has open with the entities Eden holds.
+func (h *fakeHost) modelMission() {
+	eden := &h.bridge.Eden
+	profile := filepath.Join(h.root, "local", "aarma", "profile")
+	eden.MissionsDir = filepath.Join(profile, "Users", eden.ProfileName, "missions")
+	report := filepath.Join(profile, "arma3_fake.rpt")
+	if err := os.MkdirAll(filepath.Dir(eden.MissionsDir), 0o700); err != nil {
+		panic(err)
+	}
+	if err := os.WriteFile(report, nil, 0o600); err != nil {
+		panic(err)
+	}
+	eden.OnSave = func() {
+		name := eden.Entities[bridgetest.FixtureEntityID]["name"]
+		_ = os.WriteFile(filepath.Join(eden.MissionDir, "mission.sqm"), []byte("name="+name.Text), 0o600)
+	}
+	eden.OnOpen = func(missionDir string) {
+		if body, err := os.ReadFile(filepath.Join(missionDir, "mission.sqm")); err == nil {
+			if name, saved := strings.CutPrefix(string(body), "name="); saved {
+				eden.Entities[bridgetest.FixtureEntityID]["name"] = protocol.Value{Kind: "s", Text: name}
+			}
+		}
+	}
+	eden.OnPreview = func() {
+		h.initMarker = ""
+		body, _ := os.ReadFile(filepath.Join(eden.MissionDir, "init.sqf"))
+		if found := initMarker.FindSubmatch(body); found != nil {
+			h.initMarker = string(found[1])
+			log, err := os.OpenFile(report, os.O_APPEND|os.O_WRONLY, 0o600)
+			if err == nil {
+				fmt.Fprintf(log, "12:00:00 \"aarma fixture init: %s\"\n", h.initMarker)
+				_ = log.Close()
+			}
+		}
+	}
+	eden.OnScreenshot = func(fileName string) bool {
+		path := filepath.Join(profile, "Users", eden.ProfileName, "Screenshots", filepath.FromSlash(strings.ReplaceAll(fileName, `\`, "/")))
+		return os.MkdirAll(filepath.Dir(path), 0o700) == nil && os.WriteFile(path, []byte(fixedPNG), 0o600) == nil
+	}
+}
+
+var initMarker = regexp.MustCompile(`"aarma_fixture_init", "(\w+)"`)
+var lapCondition = regexp.MustCompile(`isEqualTo "(\w+)"`)
+
 // evaluate answers as the engine does.
 func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	value := func(sqfType, text string) bridgetest.Result { return bridgetest.Result{Type: sqfType, Value: &text} }
+	unitName := h.bridge.Eden.Entities[bridgetest.FixtureEntityID]["name"].Text
 	switch {
+	case strings.Contains(script, "aarma_fixture_init"):
+		wanted := lapCondition.FindStringSubmatch(script)
+		mode, _ := h.bridge.State()
+		return value("BOOL", strconv.FormatBool(wanted != nil && mode == protocol.Preview && h.initMarker == wanted[1] && unitName == wanted[1]))
+	case strings.Contains(script, `get3DENAttribute "name"`):
+		return value("ARRAY", "["+strconv.Quote(unitName)+"]")
 	case strings.Contains(script, "productVersion"):
 		h.suiteRunning = true
 		return value("STRING", `"Arma 3 fake"`)

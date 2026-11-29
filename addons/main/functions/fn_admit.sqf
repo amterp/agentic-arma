@@ -29,6 +29,8 @@ private _reject = call {
         "request deadline elapsed or invalid"
     };
     if !(_mode in _modes) exitWith {AARMA_WRONG_MODE};
+    private _state = call (uiNamespace getVariable "aarma_fnc_editorState");
+    if ({ _x in _request && {(_request get _x) isNotEqualTo (_state get _x)} } count keys _state > 0) exitWith {AARMA_STATE_CHANGED};
     ""
 };
 

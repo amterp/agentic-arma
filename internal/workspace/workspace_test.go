@@ -6,15 +6,16 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
+	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/amterp/agentic-arma/internal/workspace"
 )
 
-func TestRestoreActivatesOnlyConfirmedCheckpoint(t *testing.T) {
+func opened(context.Context, workspace.Candidate) error { return nil }
+
+func TestRestoreSelectsOnlyAnOpenedCheckpoint(t *testing.T) {
 	store, source, scripts := fixture(t)
 	original, err := store.Create(t.Context(), "mission", source)
 	if err != nil {
@@ -27,30 +28,41 @@ func TestRestoreActivatesOnlyConfirmedCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	edited, err := store.Sync(t.Context(), "mission", scripts, nil)
+	edited, err := store.Sync(t.Context(), "mission", scripts, nil, opened)
 	if err != nil {
 		t.Fatal(err)
 	}
-	unconfirmed, err := store.Restore(t.Context(), "mission", "save", func(context.Context, workspace.Mission) (string, error) {
-		return "", errors.New("no confirmation")
+	unconfirmed, err := store.Restore(t.Context(), "mission", "save", func(context.Context, workspace.Candidate) error {
+		return errors.New("no confirmation")
 	})
 	if err == nil {
-		t.Fatal("unexpected activation without confirmation")
+		t.Fatal("unexpected selection without confirmation")
 	}
 	if _, err := os.Stat(unconfirmed.MissionPath); err != nil {
-		t.Fatalf("unconfirmed copy could be in use: %v", err)
+		t.Fatalf("a copy the editor may hold was removed: %v", err)
 	}
 	assertActive(t, store, edited)
 
-	restored, err := store.Restore(t.Context(), "mission", "save", func(_ context.Context, candidate workspace.Mission) (string, error) {
+	refused := ""
+	_, err = store.Restore(t.Context(), "mission", "save", func(_ context.Context, candidate workspace.Candidate) error {
+		refused = candidate.MissionPath
+		return &workspace.NotOpened{Err: errors.New("the game refused")}
+	})
+	if _, statErr := os.Stat(refused); err == nil || !errors.Is(statErr, os.ErrNotExist) {
+		t.Fatalf("a copy no editor opened was kept: %v, %v", err, statErr)
+	}
+	assertActive(t, store, edited)
+
+	restored, err := store.Restore(t.Context(), "mission", "save", func(_ context.Context, candidate workspace.Candidate) error {
 		if candidate.RevisionSHA256 != saved.RevisionSHA256 || candidate.MissionPath == saved.MissionPath {
-			return "", fmt.Errorf("wrong candidate: %+v", candidate)
+			return fmt.Errorf("wrong candidate: %+v", candidate)
 		}
-		reported := filepath.Dir(candidate.MissionPath)
-		if runtime.GOOS == "windows" {
-			reported = strings.ToLower(reported)
+		for _, held := range []string{candidate.MissionPath, edited.MissionPath, original.MissionPath, unconfirmed.MissionPath} {
+			if !slices.Contains(candidate.Copies, held) {
+				return fmt.Errorf("copies %v lack %s", candidate.Copies, held)
+			}
 		}
-		return reported, nil
+		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -62,9 +74,9 @@ func TestRestoreActivatesOnlyConfirmedCheckpoint(t *testing.T) {
 	if err := os.WriteFile(saved.MissionPath, []byte("changed checkpoint"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, err = store.Restore(t.Context(), "mission", "save", func(context.Context, workspace.Mission) (string, error) {
+	_, err = store.Restore(t.Context(), "mission", "save", func(context.Context, workspace.Candidate) error {
 		t.Fatal("opened a tampered checkpoint")
-		return "", nil
+		return nil
 	})
 	if err == nil {
 		t.Fatal("tampered checkpoint accepted")
@@ -72,27 +84,50 @@ func TestRestoreActivatesOnlyConfirmedCheckpoint(t *testing.T) {
 	assertActive(t, store, restored)
 }
 
-func TestInterruptedSyncRecoversThePreviousPath(t *testing.T) {
-	store, source, _ := fixture(t)
+func TestSyncMakesANewCopyAndLeavesTheOpenOneAlone(t *testing.T) {
+	store, source, scripts := fixture(t)
 	original, err := store.Create(t.Context(), "mission", source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	parent := filepath.Join(store.RootDir, "ws-mission")
-	stage := filepath.Join(parent, ".sync-new")
-	if err := os.Mkdir(stage, 0700); err != nil {
+	synced, err := store.Sync(t.Context(), "mission", scripts, nil, opened)
+	if err != nil {
 		t.Fatal(err)
 	}
-	previous := filepath.Join(parent, ".sync-old")
-	if err := os.Rename(filepath.Dir(original.MissionPath), previous); err != nil {
+	if synced.MissionPath == original.MissionPath || synced.RevisionSHA256 == original.RevisionSHA256 {
+		t.Fatalf("sync did not make a new copy: %+v", synced)
+	}
+	assertActive(t, store, synced)
+	if body, err := os.ReadFile(filepath.Join(filepath.Dir(original.MissionPath), "init.sqf")); err != nil || string(body) != "old script" {
+		t.Fatalf("the copy the editor held was changed: %q, %v", body, err)
+	}
+	if body, err := os.ReadFile(filepath.Join(filepath.Dir(synced.MissionPath), "init.sqf")); err != nil || string(body) != "new script" {
+		t.Fatalf("new copy: %q, %v", body, err)
+	}
+	again, err := store.Sync(t.Context(), "mission", scripts, nil, func(context.Context, workspace.Candidate) error {
+		t.Fatal("asked the editor to open a copy that changes nothing")
+		return nil
+	})
+	if err != nil || again != synced {
+		t.Fatalf("a sync that changes nothing: %+v, %v", again, err)
+	}
+
+	if err := os.WriteFile(filepath.Join(scripts, "init.sqf"), []byte("third script"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	assertActive(t, store, original)
-	for _, scratch := range []string{stage, previous} {
-		if _, err := os.Stat(scratch); !errors.Is(err, os.ErrNotExist) {
-			t.Fatalf("transaction directory remains: %q: %v", scratch, err)
-		}
+	canceled, cancel := context.WithCancel(t.Context())
+	held, err := store.Sync(canceled, "mission", scripts, nil, func(context.Context, workspace.Candidate) error {
+		cancel()
+		return nil
+	})
+	var unselected *workspace.NotSelected
+	if !errors.As(err, &unselected) || unselected.Candidate != held.MissionPath || unselected.Selected != synced.MissionPath {
+		t.Fatalf("selection failing after the editor opened the copy: %+v, %v", held, err)
 	}
+	if _, err := os.Stat(held.MissionPath); err != nil {
+		t.Fatalf("the copy the editor holds was removed: %v", err)
+	}
+	assertActive(t, store, synced)
 }
 
 func TestWorkspaceRejectsLinksAndCancellation(t *testing.T) {

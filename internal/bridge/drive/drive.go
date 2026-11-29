@@ -25,6 +25,16 @@ type Driver struct {
 	Now    func() time.Time
 	// Deadline covers every request and wait the driver makes.
 	Deadline time.Time
+	// Expect guards every write the driver sends from the editor: the
+	// addon does nothing unless the editor is still in this state.
+	Expect *protocol.Expect
+}
+
+// Expecting returns a driver whose editor writes are guarded by the state
+// the reply describes, so a load or an edit made since stops the write.
+func (d Driver) Expecting(state protocol.EdenStateReply) Driver {
+	d.Expect = &protocol.Expect{MissionDir: &state.MissionDir, LoadSerial: &state.LoadSerial, ChangeSerial: &state.ChangeSerial}
+	return d
 }
 
 // Unconfirmed means the game acknowledged a request and was not then seen
@@ -92,6 +102,9 @@ func Send[Request, Reply any](ctx context.Context, d Driver, status client.Statu
 	target, err := d.target(&pin, needs...)
 	if err != nil {
 		return none, err
+	}
+	if status.Mode == protocol.Eden && !op.Read {
+		target.Expect = d.Expect
 	}
 	done, err := client.Do[Request, Reply](ctx, d.Bridge, target, op, build)
 	if err != nil {
@@ -166,14 +179,22 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 	if err != nil {
 		return client.Status{}, err
 	}
+	status, _, err = d.PreviewStartFrom(ctx, status)
+	return status, err
+}
+
+// PreviewStartFrom starts a preview from the editor state the status
+// describes, and also returns the new preview's serial.
+func (d Driver) PreviewStartFrom(ctx context.Context, status client.Status) (client.Status, int, error) {
 	if status.Mode != protocol.Eden {
-		return status, &WrongState{status.Mode, "a preview starts from the editor"}
+		return status, 0, &WrongState{status.Mode, "a preview starts from the editor"}
 	}
 	started, err := Send[protocol.ActionRequest, protocol.PreviewStartReply](ctx, d, status, protocol.PreviewStart, plain,
 		protocol.PreviewState, protocol.MissionEnd, protocol.DebriefingClose)
 	if err != nil {
-		return status, err
+		return status, 0, err
 	}
+	serial := started.PreviewSerial + 1
 	sent := "the request to start a preview"
 	var last *client.Status
 	for {
@@ -182,20 +203,20 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 			last = seen
 		}
 		if err != nil {
-			return status, &Unconfirmed{sent, "the preview to start", last, err}
+			return status, serial, &Unconfirmed{sent, "the preview to start", last, err}
 		}
 		state, err := Send[protocol.ActionRequest, protocol.PreviewStateReply](ctx, d, settled, protocol.PreviewState, plain)
-		if err == nil && state.PreviewSerial != started.PreviewSerial+1 {
-			return status, &Unconfirmed{sent, "the preview it started", last, errors.New("the game is in a later preview than the one this request started")}
+		if err == nil && state.PreviewSerial != serial {
+			return status, serial, &Unconfirmed{sent, "the preview it started", last, errors.New("the game is in a later preview than the one this request started")}
 		}
 		if err == nil && state.FromEditor && state.ClockStarted {
-			return settled, nil
+			return settled, serial, nil
 		}
 		if d.Deadline.Sub(d.Now()) <= pollInterval {
-			return status, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+			return status, serial, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
 		}
 		if err := d.Sleep(ctx, pollInterval); err != nil {
-			return status, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
+			return status, serial, &Unconfirmed{sent, "the preview's mission clock to start", last, err}
 		}
 	}
 }
@@ -203,7 +224,11 @@ func (d Driver) PreviewStart(ctx context.Context) (client.Status, error) {
 // PreviewEnd ends the preview the game is in, or closes its debriefing, and
 // returns once the editor has settled. It acts only on a preview started
 // from the editor, and only on the one it first saw.
-func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) {
+func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) { return d.PreviewEndOf(ctx, 0) }
+
+// PreviewEndOf is PreviewEnd for one preview: with a serial other than
+// zero, it leaves any other preview alone.
+func (d Driver) PreviewEndOf(ctx context.Context, serial int) (client.Status, error) {
 	status, err := d.Status(ctx)
 	if err != nil {
 		return client.Status{}, err
@@ -215,6 +240,9 @@ func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) {
 		protocol.MissionEnd, protocol.DebriefingClose)
 	if err != nil {
 		return status, err
+	}
+	if serial != 0 && state.PreviewSerial != serial {
+		return status, fmt.Errorf("the game is in preview %d, and this command was asked to end preview %d. Nothing was sent", state.PreviewSerial, serial)
 	}
 	if !state.FromEditor {
 		return status, errors.New("the game is playing a mission that was not started from the editor, which this command leaves alone. Nothing was sent")
@@ -282,4 +310,59 @@ func (d Driver) DebriefingClose(ctx context.Context, status client.Status, seria
 		return status, &Unconfirmed{"the request to close the debriefing", "the editor", last, err}
 	}
 	return settled, nil
+}
+
+// EditorState reads what the addon knows about the mission Eden holds.
+func (d Driver) EditorState(ctx context.Context, status client.Status, needs ...protocol.Operation) (protocol.EdenStateReply, error) {
+	return Send[protocol.ActionRequest, protocol.EdenStateReply](ctx, d, status, protocol.EdenState, plain, needs...)
+}
+
+// NotOpened means the engine's loader refused the scenario name and the
+// editor still holds what it held.
+type NotOpened struct{ Scenario string }
+
+func (e *NotOpened) Error() string {
+	return fmt.Sprintf("the game's loader refused %q and the editor still holds the mission it had", e.Scenario)
+}
+
+// OpenMission has Eden load a mission from the profile's missions folder
+// and returns the editor state once the load has settled. The driver must
+// be guarded: opening a mission drops whatever the editor held.
+func (d Driver) OpenMission(ctx context.Context, status client.Status, scenario string) (protocol.EdenStateReply, client.Status, error) {
+	if d.Expect == nil || d.Expect.LoadSerial == nil {
+		return protocol.EdenStateReply{}, status, errors.New("opening a mission needs the editor state it replaces")
+	}
+	before := *d.Expect.LoadSerial
+	build := func(action protocol.Action) protocol.EdenOpenMissionRequest {
+		return protocol.EdenOpenMissionRequest{Action: action, Scenario: scenario}
+	}
+	reply, err := Send[protocol.EdenOpenMissionRequest, protocol.EdenOpenMissionReply](ctx, d, status, protocol.EdenOpenMission, build)
+	if err != nil {
+		return protocol.EdenStateReply{}, status, err
+	}
+	if !reply.Accepted {
+		return protocol.EdenStateReply{}, status, &NotOpened{scenario}
+	}
+	sent, waiting := "the request to open "+scenario, "the editor to load it"
+	d.Expect = nil
+	var last *client.Status
+	for {
+		settled, seen, err := d.Settled(ctx, status, protocol.Eden)
+		if seen != nil {
+			last = seen
+		}
+		if err != nil {
+			return protocol.EdenStateReply{}, status, &Unconfirmed{sent, waiting, last, err}
+		}
+		state, err := d.EditorState(ctx, settled)
+		if err == nil && state.LoadSerial > before {
+			return state, settled, nil
+		}
+		if d.Deadline.Sub(d.Now()) <= pollInterval {
+			return protocol.EdenStateReply{}, status, &Unconfirmed{sent, waiting, last, err}
+		}
+		if err := d.Sleep(ctx, pollInterval); err != nil {
+			return protocol.EdenStateReply{}, status, &Unconfirmed{sent, waiting, last, err}
+		}
+	}
 }

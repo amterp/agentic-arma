@@ -280,8 +280,8 @@ func logDependencies(dir, cache string) cli.Dependencies {
 	return cli.Dependencies{
 		LogProfileDir: func(bool) (string, error) { return dir, nil },
 		CacheDir:      func() (string, error) { return cache, nil },
-		// Keeps the command from reading this machine's own last launch record.
-		Game: &fakeHost{root: cache},
+		// Keeps the test off the launch record of the machine it runs on.
+		AppData: func() (string, error) { return filepath.Join(cache, "local"), nil },
 	}
 }
 

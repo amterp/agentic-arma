@@ -1774,5 +1774,171 @@
       "own_mission": true,
       "want_message": "the continuation waypoint is not in this Eden group"
     }
+  },
+  {
+    "name": "eden_state reports the editor's serials",
+    "wire": {
+      "operation": "eden_state",
+      "want_outcome": "completed",
+      "want_fields": {}
+    }
+  },
+  {
+    "name": "eden_state is rejected in a preview",
+    "wire": {
+      "operation": "eden_state",
+      "mode": "preview",
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state"
+    }
+  },
+  {
+    "name": "a write expecting another mission folder is rejected",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": "aarma_guarded",
+        "expect_mission_dir": "c:\\\\aarma-no-such-mission.vr\\\\"
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a write expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": "aarma_guarded",
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "a write expecting an unchanged editor is rejected after a change",
+    "wire": {
+      "operation": "eden_set_attribute",
+      "fields": {
+        "entity_id": 1,
+        "attribute": "name",
+        "value": "aarma_guarded",
+        "expect_change_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_save expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_save",
+      "fields": {
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "preview_start expecting an unchanged editor is rejected after a change",
+    "wire": {
+      "operation": "preview_start",
+      "fields": {
+        "expect_change_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_open_mission expecting an earlier load is rejected",
+    "wire": {
+      "operation": "eden_open_mission",
+      "fields": {
+        "scenario": "missions\\aarma-no-such-mission.VR",
+        "expect_load_serial": -1
+      },
+      "want_outcome": "rejected",
+      "want_message": "the editor is not in the state this request expected",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_open_mission reports a mission the engine does not find",
+    "wire": {
+      "operation": "eden_open_mission",
+      "fields": {
+        "scenario": "missions\\aarma-no-such-mission.VR"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "accepted": false
+      },
+      "own_mission": true
+    }
+  },
+  {
+    "name": "eden_open_mission is rejected in a preview",
+    "wire": {
+      "operation": "eden_open_mission",
+      "mode": "preview",
+      "fields": {
+        "scenario": "missions\\aarma-no-such-mission.VR"
+      },
+      "want_outcome": "rejected",
+      "want_message": "operation is not available in this game state",
+      "own_mission": true
+    }
+  },
+  {
+    "name": "the game holds every mission file it has read until it exits",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Six runs: a mission opened in Eden from a folder, then previewed; from another process, open each file for writing, rename it, and rename the folder. Repeated after Eden opened a different mission, with -filePatching, and for a mission in the profile's missions folder.",
+      "observed": "mission.sqm and description.ext refused writers, renames and deletion with a sharing violation from the moment Eden opened the mission, and init.sqf from the first preview. Opening another mission released nothing; only the process exiting did. New files could be created in the folder; the folder could not be renamed. File patching and the missions folder made no difference."
+    }
+  },
+  {
+    "name": "load3DENScenario opens only a mission named from the profile's missions folder",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Nine tries: load3DENScenario with an absolute path, a path with .., a folder name alone, missions\\<folder>.<terrain> for a folder that exists and one that does not, and a bare terrain name; with unsaved changes in the editor.",
+      "observed": "Only missions\\<folder>.<terrain> (or MPMissions\\...) opened a mission. Other forms raised an 'Invalid scenario name format' script error or returned false; .. returned false; a missing folder returned false with no error; a bare terrain name opened an empty scenario. For a mission it opened, the command returned true at once and the load happened after the calling script ended: a state read in the same script was the old one. No dialog appeared and unsaved changes were dropped without a prompt. The mission-new event fired, then mission-load, and the reply to the request that ran the command still arrived."
+    }
+  },
+  {
+    "name": "Eden opens a mission through a directory junction and keeps a name's first target",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "A directory junction in the profile's missions folder pointing at a mission folder elsewhere, opened with load3DENScenario, edited and saved. Then the junction removed and made again under the same name pointing at another folder, and opened again in the same game.",
+      "observed": "Eden opened the mission. getMissionPath reported the junction's path, lower-cased, and missionName was the junction's name without its terrain suffix. The save rewrote mission.sqm in the folder the junction pointed at. Opening the same name after it was pointed elsewhere loaded the folder it first pointed at; a junction under a new name loaded its own target."
+    }
+  },
+  {
+    "name": "a preview runs what Eden holds, with the scripts of the folder Eden opened",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "An attribute set with set3DENAttribute and not saved, then a preview; a preview after a save; a preview after Eden opened a new copy of the mission whose init.sqf differs.",
+      "observed": "The preview had the unsaved attribute: it runs the editor's memory, not mission.sqm. After Eden opened the new copy, the preview ran that copy's init.sqf. The script files of a mission the game has read cannot be replaced while it runs, so a changed script reaches a preview only through a mission folder Eden has not read yet."
+    }
+  },
+  {
+    "name": "editor events that mark a change to the scenario",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Cfg3DEN event handlers counting each event while: set3DENAttribute, create3DENEntity, delete3DENEntities, undo, redo, set3DENMissionAttributes, a save, a preview started and ended.",
+      "observed": "An attribute change raised entity-attribute-changed and history-change; undo raised undo and redo raised redo, with no history-change; a mission attribute raised mission-attribute-changed; a save raised only mission-save. Starting a preview raised before-mission-preview, one history-change, then mission-preview. Ending it raised editable-entity-removed and editable-entity-added for the entities though nothing had changed, so those two events cannot count as changes."
+    }
   }
 ]

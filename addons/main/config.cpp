@@ -48,19 +48,36 @@ class CfgFunctions {
             class previewState {};
             class missionEnd {};
             class debriefingClose {};
+            class editorEvent {};
+            class editorState {};
+            class edenState {};
+            class edenOpenMission {};
         };
     };
 };
 
+// The preprocessor does not expand a macro inside a string, so each
+// handler is written out.
 class Cfg3DEN {
     class EventHandlers {
         class aarma {
             onTerrainNew = "['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
-            onMissionNew = "['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
-            onMissionLoad = "['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
-            onMissionPreview = "uiNamespace setVariable ['aarma_previews', (uiNamespace getVariable ['aarma_previews', 0]) + 1]; ['preview'] call (uiNamespace getVariable 'aarma_fnc_register')";
-            onMissionSave = "uiNamespace setVariable ['aarma_saves', (uiNamespace getVariable ['aarma_saves', 0]) + 1]";
+            onMissionNew = "['load'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); ['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
+            onMissionLoad = "['load'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); ['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
+            // Returning true from this event cancels the preview.
+            onBeforeMissionPreview = "['before_preview'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); false";
+            onMissionPreview = "['preview'] call (uiNamespace getVariable 'aarma_fnc_editorEvent'); ['preview'] call (uiNamespace getVariable 'aarma_fnc_register')";
+            onMissionSave = "['save'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
             onMissionPreviewEnd = "['eden'] call (uiNamespace getVariable 'aarma_fnc_register')";
+            // History changes alone miss undo and redo. Entities being added
+            // and removed are left out: each such edit also raises one of
+            // these, and the editor re-adds every entity after a preview.
+            onHistoryChange = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onUndo = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onRedo = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onMissionAttributeChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onEntityAttributeChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
+            onEntityParentChanged = "['change'] call (uiNamespace getVariable 'aarma_fnc_editorEvent')";
         };
     };
 };

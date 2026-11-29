@@ -72,7 +72,7 @@ func (flags bridgeFlags) fail(stdout, stderr io.Writer, err error) int {
 	case errors.As(err, &unconfirmed):
 		printJSON(stdout, stderr, flags.name, map[string]any{"outcome": "indeterminate", "message": unconfirmed.Error()})
 		return exitIndeterminate
-	case errors.As(err, &rejected), errors.As(err, &wrongState):
+	case errors.As(err, &rejected), errors.As(err, &wrongState), errors.As(err, new(*refused)):
 		fmt.Fprintf(stderr, "%s %s: %s\n", name, flags.name, err.Error())
 		return exitFailed
 	}
@@ -90,6 +90,7 @@ func printJSON(stdout, stderr io.Writer, command string, value any) bool {
 
 type editCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used      *bool
 	entity    *int
 	attribute *string
@@ -105,7 +106,7 @@ func registerEdit(root *ra.Cmd, stdout io.Writer) editCommand {
 		attribute: must(ra.NewString("attribute").SetUsage("The attribute's name, such as name or position.").Register(cmd)),
 		value: must(ra.NewString("value").
 			SetUsage(`The new value as JSON: a string, a boolean, a number, or an array of those. A string needs its quotes: '"alpha"'.`).Register(cmd)),
-		bridgeFlags: registerBridgeFlags(cmd, "edit", "10s"),
+		bridgeFlags: registerBridgeFlags(cmd, "edit", "10s"), workspaceFlags: registerWorkspaceFlags(cmd),
 	}
 }
 
@@ -126,6 +127,14 @@ func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	status, err := d.Status(ctx)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
+	}
+	if *c.workspace != "" {
+		mission, guarded, err := c.hold(ctx, deps, d, status, false, protocol.EdenSetAttribute)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		defer mission.Close()
+		d = guarded
 	}
 	reply, err := drive.Send[protocol.EdenSetAttributeRequest, protocol.EdenSetAttributeReply](ctx, d, status, protocol.EdenSetAttribute,
 		func(action protocol.Action) protocol.EdenSetAttributeRequest {
@@ -195,12 +204,14 @@ func rounded(raw json.RawMessage) bool {
 
 type saveCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used *bool
 }
 
 func registerSave(root *ra.Cmd, stdout io.Writer) saveCommand {
 	cmd := newCommand("save", "Save the mission Eden has open, and confirm the game reported the save and rewrote the file.", stdout)
-	return saveCommand{used: must(root.RegisterCmd(cmd)), bridgeFlags: registerBridgeFlags(cmd, "save", "20s")}
+	return saveCommand{used: must(root.RegisterCmd(cmd)), bridgeFlags: registerBridgeFlags(cmd, "save", "20s"),
+		workspaceFlags: registerWorkspaceFlags(cmd)}
 }
 
 type fileState struct {
@@ -230,6 +241,15 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	status, err := d.Status(ctx)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
+	}
+	if *c.workspace != "" {
+		selected, guarded, err := c.hold(ctx, deps, d, status, false, protocol.EdenSave)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		// Released before the digest below is taken again.
+		selected.Close()
+		d = guarded
 	}
 	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
 		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }, protocol.EdenSave)
@@ -263,6 +283,9 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		Before       fileState  `json:"before"`
 		After        *fileState `json:"after"`
 		Message      string     `json:"message,omitempty"`
+		// Workspace and its revision are set only with --workspace.
+		Workspace      string `json:"workspace,omitempty"`
+		RevisionSHA256 string `json:"revision_sha256,omitempty"`
 	}{MissionName: mission.MissionName, File: file, Before: before,
 		GameReported: saved.SaveCountAfter == saved.SaveCountBefore+1}
 	// A save by anyone else since the file was read would make the file
@@ -302,6 +325,14 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	default:
 		output.Outcome, code = "not_saved", exitFailed
 		output.Message = fmt.Sprintf("The game ran the save action and did not report a completed save: its count of completed saves was %d before the action and %d after it.", saved.SaveCountBefore, saved.SaveCountAfter)
+	}
+	if *c.workspace != "" && output.Outcome == "saved" {
+		revision, err := c.revision(ctx, deps)
+		if err != nil {
+			output.Message = "The mission was saved, and the workspace's revision could not be read afterward: " + err.Error()
+			code = exitIncomplete
+		}
+		output.Workspace, output.RevisionSHA256 = revision.Workspace, revision.RevisionSHA256
 	}
 	if !printJSON(stdout, stderr, "save", output) {
 		return exitIncomplete
@@ -404,8 +435,10 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 
 type previewCommand struct {
 	bridgeFlags
+	workspaceFlags
 	used   *bool
 	action *string
+	serial *int
 }
 
 func registerPreview(root *ra.Cmd, stdout io.Writer) previewCommand {
@@ -414,7 +447,9 @@ func registerPreview(root *ra.Cmd, stdout io.Writer) previewCommand {
 		used: must(root.RegisterCmd(cmd)),
 		action: must(ra.NewString("action").SetEnumConstraint([]string{"start", "end"}).
 			SetUsage("start: from Eden, returns once the preview's mission clock runs. end: from a preview or its debriefing, returns once Eden is back.").Register(cmd)),
-		bridgeFlags: registerBridgeFlags(cmd, "preview", "90s"),
+		serial: must(ra.NewInt("preview-serial").SetOptional(true).SetFlagOnly(true).SetDefault(0).SetMin(0, true).
+			SetUsage("With end: end only the preview with this serial, as `preview start` printed it.").Register(cmd)),
+		bridgeFlags: registerBridgeFlags(cmd, "preview", "90s"), workspaceFlags: registerWorkspaceFlags(cmd),
 	}
 }
 
@@ -424,17 +459,65 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return exitUsage
 	}
 	started := d.Now()
-	step := d.PreviewStart
-	if *c.action == "end" {
-		step = d.PreviewEnd
+	output := map[string]any{"outcome": "completed"}
+	finish := func(status client.Status, code int) int {
+		output["mode"], output["pid"], output["editor_generation"] = status.Mode, status.PID, status.Generation.Session
+		output["elapsed_ms"] = d.Now().Sub(started).Milliseconds()
+		if !printJSON(stdout, stderr, "preview", output) {
+			return exitIncomplete
+		}
+		return code
 	}
-	status, err := step(ctx)
+	if *c.action == "end" {
+		status, err := d.PreviewEndOf(ctx, *c.serial)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		return finish(status, 0)
+	}
+	status, err := d.Status(ctx)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
-	printJSON(stdout, stderr, "preview", map[string]any{"outcome": "completed", "mode": status.Mode, "pid": status.PID,
-		"editor_generation": status.Generation.Session, "elapsed_ms": d.Now().Sub(started).Milliseconds()})
-	return 0
+	if *c.workspace == "" {
+		status, serial, err := d.PreviewStartFrom(ctx, status)
+		if err != nil {
+			return c.fail(stdout, stderr, err)
+		}
+		output["preview_serial"] = serial
+		return finish(status, 0)
+	}
+
+	mission, guarded, err := c.hold(ctx, deps, d, status, true, protocol.PreviewStart)
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	before, state := mission.Mission, mission.state
+	// The game refuses writers on every mission file it has read, which is
+	// what keeps the file Eden loaded from changing behind it.
+	locked, lockErr := deps.Files.orDefault().WriteLocked(before.MissionPath)
+	mission.Close()
+	status, serial, err := guarded.PreviewStartFrom(ctx, status)
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
+	after, afterErr := c.revision(ctx, deps)
+	output["preview_serial"], output["workspace"], output["revision_sha256"] = serial, before.Workspace, before.RevisionSHA256
+	ran, why := "confirmed", ""
+	switch {
+	case state.ChangeSerial != state.CleanSerial:
+		ran, why = "editor_unsaved", "Eden held changes it had not saved, and a preview runs what Eden holds. No file has what this preview is running. Run `save`, then start the preview again."
+	case lockErr != nil || !locked:
+		ran, why = "unknown", "The game does not hold the mission file against writers, so the file could have changed since Eden read it."
+	case afterErr != nil || after != before:
+		ran, why = "unknown", "The workspace's files or its selected mission changed while the preview was starting."
+	}
+	output["revision_ran"] = ran
+	if ran != "confirmed" {
+		output["message"] = why + " The preview is running."
+		return finish(status, exitFailed)
+	}
+	return finish(status, 0)
 }
 
 type waitCommand struct {

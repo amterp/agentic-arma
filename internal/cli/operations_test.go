@@ -84,11 +84,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		}
 		return bridgetest.EngineAnswer(script)
 	}
-	// A fixed 2x2 gray PNG. An encoder's output size differs between Go
-	// versions, and the snapshots record the file's size.
-	const png = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02\b\x00\x00\x00\x00W\xddR\xf8" +
-		"\x00\x00\x00\x13IDATx\x9c\x00\x06\x00\xf9\xff\x02\x00\x00\x02\x00\x00\x03\x00\x00\x18\x00\x05\xe8\xca\xf11" +
-		"\x00\x00\x00\x00IEND\xaeB`\x82"
+	const png = fixedPNG
 	// Things that happen beside the command stop with the test.
 	besideCtx, stopBeside := context.WithCancel(t.Context())
 	var beside sync.WaitGroup
@@ -233,8 +229,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		},
 		NewID:         func() string { return "ID1" },
 		LogProfileDir: func(bool) (string, error) { return profileDir, nil },
-		// Keeps the command from reading this machine's own last launch record.
-		Game: &fakeHost{root: root},
+		AppData:       func() (string, error) { return filepath.Join(root, "local"), nil },
 	}
 	clean := func(s string) string {
 		s = strings.ReplaceAll(s, strings.ReplaceAll(root, `\`, `\\`), "<ROOT>")
@@ -263,3 +258,9 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 	}
 	c.Out("GAME", "mode "+string(state)+", saves "+saves+", mission file "+strings.TrimSpace(string(body)))
 }
+
+// fixedPNG is a 2x2 gray PNG. An encoder's output size differs between Go
+// versions, and the snapshots record the file's size.
+const fixedPNG = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x02\x00\x00\x00\x02\b\x00\x00\x00\x00W\xddR\xf8" +
+	"\x00\x00\x00\x13IDATx\x9c\x00\x06\x00\xf9\xff\x02\x00\x00\x02\x00\x00\x03\x00\x00\x18\x00\x05\xe8\xca\xf11" +
+	"\x00\x00\x00\x00IEND\xaeB`\x82"

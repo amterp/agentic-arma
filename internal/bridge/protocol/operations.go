@@ -14,7 +14,8 @@ import (
 // Operations is every operation the addon serves, in the order its
 // capabilities are listed.
 var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribute, Screenshot,
-	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint}
+	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
+	EdenState, EdenOpenMission}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
@@ -25,6 +26,8 @@ var (
 	PreviewState     = read[ActionRequest, PreviewStateReply]("preview_state", "aarma_fnc_previewState", []Mode{Preview, Debrief})
 	MissionEnd       = operation[PreviewRequest, MissionEndReply]("mission_end", "mission_end", "aarma_fnc_missionEnd", []Mode{Preview})
 	DebriefingClose  = operation[PreviewRequest, Result]("debriefing_close", "debriefing_close", "aarma_fnc_debriefingClose", []Mode{Debrief})
+	EdenState        = read[ActionRequest, EdenStateReply]("eden_state", "aarma_fnc_edenState", []Mode{Eden})
+	EdenOpenMission  = operation[EdenOpenMissionRequest, EdenOpenMissionReply]("eden_open_mission", "eden_open_mission", "aarma_fnc_edenOpenMission", []Mode{Eden})
 )
 
 // ActionRequest is the request of an operation that takes no arguments.
@@ -48,6 +51,37 @@ type EdenMissionReply struct {
 	// It is empty for a mission that has never been saved.
 	MissionDir string `json:"mission_dir"`
 	SaveCount  int    `json:"save_count"`
+}
+
+// EdenStateReply is what the addon knows about the mission Eden holds, from
+// counting Eden's own events.
+type EdenStateReply struct {
+	Result
+	MissionDir  string `json:"mission_dir"`
+	ProfileName string `json:"profile_name"`
+	SaveCount   int    `json:"save_count"`
+	// LoadSerial rises each time Eden loads or starts a mission.
+	LoadSerial int `json:"load_serial"`
+	// ChangeSerial rises with every change to the mission in the editor.
+	// CleanSerial is its value at the last load or save, so the two are
+	// equal exactly when Eden holds what the mission file holds.
+	ChangeSerial int `json:"change_serial"`
+	CleanSerial  int `json:"clean_serial"`
+}
+
+// EdenOpenMissionRequest names a mission the way the engine's own loader
+// takes it: a folder inside the profile's missions folder, written
+// "missions\Name.Terrain". The engine refuses any other form.
+type EdenOpenMissionRequest struct {
+	Action
+	Scenario string `json:"scenario"`
+}
+
+// EdenOpenMissionReply carries what the engine's loader returned. True
+// means it took the request; the load itself happens after the reply.
+type EdenOpenMissionReply struct {
+	Result
+	Accepted bool `json:"accepted"`
 }
 
 // EdenSaveReply carries the addon's count of Eden's own mission-saved

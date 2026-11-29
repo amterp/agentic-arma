@@ -947,7 +947,9 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 41 passed, 0 failed, 0 not run, 86 not applicable
+cases: 43 passed, 0 failed, 0 not run, 99 not applicable
+lap: not_applicable
+lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -956,15 +958,15 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
   arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
-register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+register and run task aarma-close-id2 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
   arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
   directory: <ROOT>/tools
-delete task aarma-close-id1
+delete task aarma-close-id2
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 127, pass 41, fail 0, not_run 0, not_applicable 86
+cases: 142, pass 43, fail 0, not_run 0, not_applicable 99
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1010,6 +1012,15 @@ not_applicable: one Eden undo restores a typed deletion: runs only on a mission 
 not_applicable: waypoint creation rejects an unknown class before it acts: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: waypoint creation immediately reads back the explicit waypoint: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a waypoint continuation must belong to the route: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting another mission folder is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: preview_start expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission reports a mission the engine does not find: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
 game-suite runs the cases that change the mission on a copy it made
@@ -1020,29 +1031,55 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 81 passed, 0 failed, 0 not run, 46 not applicable
+cases: 91 passed, 0 failed, 0 not run, 51 not applicable
+lap: pass
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/game/arma3_x64.exe
-  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/tmp/aarma-suite-N/conformance.VR/mission.sqm"
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/tmp/aarma-suite-N/workspaces/ws-suite/copies/copy-id2/conformance.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
-register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+register and run task aarma-close-id8 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
   arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
   directory: <ROOT>/tools
-delete task aarma-close-id1
+delete task aarma-close-id8
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 127, pass 81, fail 0, not_run 0, not_applicable 46
+cases: 142, pass 91, fail 0, not_run 0, not_applicable 51
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
 not_applicable: multiplayer does not serve exec: the subject cannot be brought to this state (multiplayer): the suite has no way to bring the game to this state
 not_applicable: mission_end outside an editor preview is rejected: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
+\"lap: pass "
+  first log_cursor: pass
+  first edit: pass
+  first save: pass
+  first revision: pass
+  first sync: pass
+  first checkpoint: pass
+  first preview_start: pass
+  first wait: pass
+  first log_range: pass
+  first screenshot: pass
+  first preview_end: pass
+  second log_cursor: pass
+  second edit: pass
+  second save: pass
+  second revision: pass
+  second sync: pass
+  second checkpoint: pass
+  second preview_start: pass
+  second wait: pass
+  second log_range: pass
+  second screenshot: pass
+  second preview_end: pass
+  after restore: pass
+  after restored_name: pass
 
 ### TITLE ###
 game-suite reports a case the game fails
@@ -1056,8 +1093,10 @@ bridge wrong-number
 ### STDOUT ###
 Started the game (pid 42).
 verdict: fail
-cases: 40 passed, 1 failed, 0 not run, 86 not applicable
+cases: 42 passed, 1 failed, 0 not run, 99 not applicable
 failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
+lap: not_applicable
+lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -1066,15 +1105,15 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
   arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
-register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+register and run task aarma-close-id2 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
   arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
   directory: <ROOT>/tools
-delete task aarma-close-id1
+delete task aarma-close-id2
 ### VERDICT ###
 verdict: fail
 game: "Arma 3 fake"
-cases: 127, pass 40, fail 1, not_run 0, not_applicable 86
+cases: 142, pass 42, fail 1, not_run 0, not_applicable 99
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1121,6 +1160,15 @@ not_applicable: one Eden undo restores a typed deletion: runs only on a mission 
 not_applicable: waypoint creation rejects an unknown class before it acts: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: waypoint creation immediately reads back the explicit waypoint: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a waypoint continuation must belong to the route: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting another mission folder is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: preview_start expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission reports a mission the engine does not find: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 ### EXIT ###
 1
 
@@ -1135,12 +1183,16 @@ desktop nobody
 ### STDOUT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 
@@ -1155,12 +1207,16 @@ desktop no-steam
 ### STDOUT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 
@@ -1179,7 +1235,9 @@ bridge silent
 Started the game (pid 42).
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
 ### CALLS ###
@@ -1188,15 +1246,17 @@ register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, Interac
   arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/missions/fixture.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
-register and run task aarma-close-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
+register and run task aarma-close-id2 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/tools/aarma.exe
   arguments: close-window --pid 42 --created 900 --image "<ROOT>/game/arma3_x64.exe"
   directory: <ROOT>/tools
-delete task aarma-close-id1
+delete task aarma-close-id2
 ### VERDICT ###
 verdict: could_not_run
 reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 
@@ -1212,7 +1272,9 @@ game pid-reused
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 41 passed, 0 failed, 0 not run, 86 not applicable
+cases: 43 passed, 0 failed, 0 not run, 99 not applicable
+lap: not_applicable
+lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 The game (pid 42) had already exited.
 ### CALLS ###
@@ -1224,7 +1286,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 127, pass 41, fail 0, not_run 0, not_applicable 86
+cases: 142, pass 43, fail 0, not_run 0, not_applicable 99
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1270,6 +1332,15 @@ not_applicable: one Eden undo restores a typed deletion: runs only on a mission 
 not_applicable: waypoint creation rejects an unknown class before it acts: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: waypoint creation immediately reads back the explicit waypoint: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a waypoint continuation must belong to the route: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting another mission folder is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: preview_start expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission reports a mission the engine does not find: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
 game-suite warns about a game that may still appear
@@ -1282,7 +1353,9 @@ missions/fixture.VR
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
@@ -1293,7 +1366,9 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 
@@ -1308,12 +1383,16 @@ game running 77 1
 ### STDOUT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 
@@ -1326,12 +1405,14 @@ game-suite
 game running 42 1
 ### STDOUT ###
 verdict: pass
-cases: 41 passed, 0 failed, 0 not run, 86 not applicable
+cases: 43 passed, 0 failed, 0 not run, 99 not applicable
+lap: not_applicable
+lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 127, pass 41, fail 0, not_run 0, not_applicable 86
+cases: 142, pass 43, fail 0, not_run 0, not_applicable 99
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1377,6 +1458,15 @@ not_applicable: one Eden undo restores a typed deletion: runs only on a mission 
 not_applicable: waypoint creation rejects an unknown class before it acts: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: waypoint creation immediately reads back the explicit waypoint: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
 not_applicable: a waypoint continuation must belong to the route: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting another mission folder is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: a write expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_save expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: preview_start expecting an unchanged editor is rejected after a change: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission expecting an earlier load is rejected: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission reports a mission the engine does not find: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+not_applicable: eden_open_mission is rejected in a preview: runs only on a mission the run made for itself, and this run did not open a copy of its own (it ran with --attach or --mission)
+lap: not_applicable runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 
 ### TITLE ###
 game-suite looks for its fixture beside the program
@@ -1385,18 +1475,22 @@ game-suite
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 127 not run, 0 not applicable
+cases: 0 passed, 0 failed, 142 not run, 0 not applicable
+lap: not_run
+lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/game/arma3_x64.exe
-  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/tmp/aarma-suite-N/conformance.VR/mission.sqm"
+  arguments: -noPause -window -noSplash -skipIntro -mod="<ROOT>/tools/@aarma" -profiles="<ROOT>/local/aarma/profile" "<ROOT>/tmp/aarma-suite-N/workspaces/ws-suite/copies/copy-id2/conformance.VR/mission.sqm"
   directory: <ROOT>/game
 delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 127, pass 0, fail 0, not_run 127, not_applicable 0
+cases: 142, pass 0, fail 0, not_run 142, not_applicable 0
+lap: not_run the game's bridge was never reached
+  first log_cursor: not_run
 ### EXIT ###
 3
 

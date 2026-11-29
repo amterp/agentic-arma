@@ -1,11 +1,13 @@
 package workspace_test
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/amterp/agentic-arma/internal/workspace"
 	"golang.org/x/sys/windows"
 )
 
@@ -27,7 +29,7 @@ func TestSyncPreservesAssetsWithWindowsFilenameAliases(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(scripts, alternate), []byte("script"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.Sync(t.Context(), "mission", scripts, []string{alternate}); err == nil {
+	if _, err := store.Sync(t.Context(), "mission", scripts, []string{alternate}, func(context.Context, workspace.Candidate) error { return nil }); err == nil {
 		t.Fatal("sync accepted an input that resolves to an unrelated destination entry")
 	}
 	assertActive(t, store, created)

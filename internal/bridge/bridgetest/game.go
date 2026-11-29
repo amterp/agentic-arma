@@ -331,6 +331,10 @@ func (g *Game) admit(hello negotiation, connection string, request protocol.Acti
 		return errors.New("request deadline elapsed or invalid")
 	case !slices.Contains(op.Modes, g.mode):
 		return errors.New(protocol.WrongMode)
+	case request.Expect.MissionDir != nil && *request.Expect.MissionDir != g.Eden.MissionDir,
+		request.Expect.LoadSerial != nil && *request.Expect.LoadSerial != g.Eden.loadSerial,
+		request.Expect.ChangeSerial != nil && *request.Expect.ChangeSerial != g.Eden.changeSerial:
+		return errors.New(protocol.StateChanged)
 	}
 	return nil
 }

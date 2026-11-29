@@ -1,14 +1,18 @@
 package cli_test
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/amterp/agentic-arma/internal/cli"
+	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/workspace"
 )
 
@@ -24,18 +28,17 @@ func TestWorkspaceBatchAndCheckpoint(t *testing.T) {
 	writeWorkspaceFile(t, scripts, "nested/extra.SQF", "second script")
 	writeWorkspaceFile(t, scripts, "mission.sqm", "not the active mission")
 
+	host, deps := launchFixture(t, root)
+	host.bridge.Enter(bridgetest.MainMenu)
+	copies := 0
+	deps.NewID = func() string { copies++; return "copy" + strconv.Itoa(copies) }
 	run := func(wantCode int, args ...string) string {
 		t.Helper()
-		var stdout, stderr bytes.Buffer
-		args = append(args, "--workspace-root", workspaces)
-		code := cli.Run(t.Context(), args, &stdout, &stderr, cli.Dependencies{NewID: func() string { return "copy1" }})
-		if code != wantCode {
-			t.Fatalf("%v exited %d, want %d. stdout=%s stderr=%s", args, code, wantCode, &stdout, &stderr)
+		output, diagnostic := runLaunchCommand(t, deps, wantCode, append(args, "--workspace-root", workspaces)...)
+		if wantCode != 0 && output == "" {
+			return diagnostic
 		}
-		if code != 0 {
-			return stderr.String()
-		}
-		return stdout.String()
+		return output
 	}
 	if got := strings.TrimSpace(run(0, "workspace", "list")); got != "[]" {
 		t.Fatalf("empty workspace list: %s", got)
@@ -45,8 +48,8 @@ func TestWorkspaceBatchAndCheckpoint(t *testing.T) {
 	if len(commands) != 1 || commands[0] != created {
 		t.Fatalf("workspace list: %+v", commands)
 	}
-	active := filepath.Dir(created.MissionPath)
-	assertWorkspaceFile(t, active, "audio/intro.ogg", "mission asset")
+	first := filepath.Dir(created.MissionPath)
+	assertWorkspaceFile(t, first, "audio/intro.ogg", "mission asset")
 
 	saved := workspaceJSON[workspace.Checkpoint](t, run(0, "checkpoint", "create", "lap", "before"))
 	if saved.Source != "disk" || saved.RevisionSHA256 != created.RevisionSHA256 {
@@ -62,29 +65,195 @@ func TestWorkspaceBatchAndCheckpoint(t *testing.T) {
 	run(3, "sync", "lap", scripts, "../escape.sqf")
 	run(3, "sync", "lap", scripts, "AUX.sqf")
 	run(3, "sync", "lap", scripts, "mission.sqm")
-	assertWorkspaceFile(t, active, "init.sqf", "old script")
+	assertWorkspaceFile(t, first, "init.sqf", "old script")
 
-	changed := workspaceJSON[workspace.Mission](t, run(0, "sync", "lap", scripts, "init.sqf", "nested/extra.SQF"))
-	if changed.MissionPath != created.MissionPath || changed.RevisionSHA256 == created.RevisionSHA256 {
+	// With no game running, a sync selects its new copy unasked.
+	changed := workspaceJSON[copyResult](t, run(0, "sync", "lap", scripts, "init.sqf", "nested/extra.SQF"))
+	if changed.MissionPath == created.MissionPath || changed.RevisionSHA256 == created.RevisionSHA256 ||
+		changed.Outcome != "selected" || changed.OpenedInGame {
 		t.Fatalf("sync, before=%+v, after=%+v", created, changed)
 	}
-	assertWorkspaceFile(t, active, "init.sqf", "new script")
-	assertWorkspaceFile(t, active, "nested/extra.SQF", "second script")
-	assertWorkspaceFile(t, active, "mission.sqm", "editor data")
+	second := filepath.Dir(changed.MissionPath)
+	assertWorkspaceFile(t, second, "init.sqf", "new script")
+	assertWorkspaceFile(t, second, "nested/extra.SQF", "second script")
+	assertWorkspaceFile(t, second, "mission.sqm", "editor data")
+	assertWorkspaceFile(t, second, "audio/intro.ogg", "mission asset")
+	// The game holds every file of a copy it has open, so that copy stays as it was.
+	assertWorkspaceFile(t, first, "init.sqf", "old script")
 	assertWorkspaceFile(t, source, "init.sqf", "old script")
 	assertWorkspaceFile(t, filepath.Dir(saved.MissionPath), "init.sqf", "old script")
-	repeated := workspaceJSON[workspace.Mission](t, run(0, "sync", "lap", scripts))
-	if repeated != changed {
+	repeated := workspaceJSON[copyResult](t, run(0, "sync", "lap", scripts))
+	if repeated.Mission != changed.Mission {
 		t.Fatalf("sync repeated: got %+v, want %+v", repeated, changed)
 	}
 
 	writeWorkspaceFile(t, scripts, "nested/additional.hpp", "included content")
-	all := workspaceJSON[workspace.Mission](t, run(0, "sync", "lap", scripts))
+	all := workspaceJSON[copyResult](t, run(0, "sync", "lap", scripts))
 	if all.RevisionSHA256 == repeated.RevisionSHA256 {
 		t.Fatalf("directory sync: expected a new revision, got %+v", all)
 	}
-	assertWorkspaceFile(t, active, "nested/additional.hpp", "included content")
-	assertWorkspaceFile(t, active, "mission.sqm", "editor data")
+	assertWorkspaceFile(t, filepath.Dir(all.MissionPath), "nested/additional.hpp", "included content")
+
+	// A game without an answering bridge may still hold the selected copy.
+	host.games = []game.Process{*startedProcess(root, 42)}
+	writeWorkspaceFile(t, scripts, "init.sqf", "third script")
+	if diagnostic := run(1, "sync", "lap", scripts); !strings.Contains(diagnostic, "a game is running") {
+		t.Fatalf("sync beside a game that does not answer: %s", diagnostic)
+	}
+	if list := workspaceJSON[[]workspace.Mission](t, run(0, "workspace", "list")); list[0] != all.Mission {
+		t.Fatalf("a refused sync changed the workspace: %+v", list)
+	}
+}
+
+type copyResult struct {
+	workspace.Mission
+	Outcome      string `json:"outcome"`
+	OpenedInGame bool   `json:"opened_in_game"`
+	Scenario     string `json:"scenario"`
+	Message      string `json:"message"`
+}
+
+// A sync or a restore beside a running game has Eden open the new copy
+// before the workspace selects it.
+func TestSyncAndRestoreOpenTheNewCopyInEden(t *testing.T) {
+	root := t.TempDir()
+	source := filepath.Join(root, "fixture.VR")
+	scripts := filepath.Join(root, "edited")
+	writeWorkspaceFile(t, source, "mission.sqm", "editor data")
+	writeWorkspaceFile(t, source, "init.sqf", "old script")
+	writeWorkspaceFile(t, scripts, "init.sqf", "new script")
+	host, deps := launchFixture(t, root)
+	copies := 0
+	deps.NewID = func() string { copies++; return "copy" + strconv.Itoa(copies) }
+	locked := true
+	deps.Files.WriteLocked = func(string) (bool, error) { return locked, nil }
+	framesCtx, stopFrames := context.WithCancel(t.Context())
+	framesDone := make(chan struct{})
+	go func() {
+		defer close(framesDone)
+		for framesCtx.Err() == nil {
+			host.bridge.Frame()
+			host.bridge.Clock.Advance(time.Millisecond)
+			time.Sleep(time.Millisecond)
+		}
+	}()
+	defer func() { stopFrames(); <-framesDone }()
+	instant := deps.Clock.Sleep
+	deps.Clock.Sleep = func(ctx context.Context, d time.Duration) error {
+		time.Sleep(2 * time.Millisecond)
+		return instant(ctx, d)
+	}
+	eden := &host.bridge.Eden
+	profile := filepath.Join(root, "profile")
+	eden.MissionsDir = filepath.Join(profile, "Users", eden.ProfileName, "missions")
+	if err := os.MkdirAll(filepath.Dir(eden.MissionsDir), 0700); err != nil {
+		t.Fatal(err)
+	}
+	run := func(wantCode int, args ...string) string {
+		t.Helper()
+		output, diagnostic := runLaunchCommand(t, deps, wantCode, args...)
+		if wantCode != 0 && output == "" {
+			return diagnostic
+		}
+		return output
+	}
+	selected := func() workspace.Mission {
+		t.Helper()
+		return workspaceJSON[[]workspace.Mission](t, run(0, "workspace", "list"))[0]
+	}
+	created := workspaceJSON[workspace.Mission](t, run(0, "workspace", "create", "lap", source))
+	run(0, "checkpoint", "create", "lap", "before")
+	host.appears = startedProcess(root, bridgetest.PID)
+	run(0, "launch", "--workspace", "lap", "--profile-dir", profile)
+
+	if diagnostic := run(3, "edit", "1", "name", `"x"`, "--workspace", "other"); !strings.Contains(diagnostic, "other") {
+		t.Fatalf("edit for a workspace that does not exist: %s", diagnostic)
+	}
+	run(0, "edit", "1", "name", `"alpha"`, "--workspace", "lap")
+	if diagnostic := run(1, "sync", "lap", scripts); !strings.Contains(diagnostic, "not saved") || selected() != created {
+		t.Fatalf("sync over an unsaved editor: %s", diagnostic)
+	}
+	unsaved := workspaceJSON[map[string]any](t, run(1, "preview", "start", "--workspace", "lap"))
+	if unsaved["revision_ran"] != "editor_unsaved" {
+		t.Fatalf("preview of an unsaved editor: %v", unsaved)
+	}
+	run(0, "preview", "end")
+	eden.OnSave = func() { writeWorkspaceFile(t, filepath.Dir(created.MissionPath), "mission.sqm", "saved editor data") }
+	saved := workspaceJSON[map[string]any](t, run(0, "save", "--workspace", "lap"))
+	if saved["revision_sha256"] != selected().RevisionSHA256 || saved["revision_sha256"] == created.RevisionSHA256 {
+		t.Fatalf("save: %v, workspace: %+v", saved, selected())
+	}
+
+	synced := workspaceJSON[copyResult](t, run(0, "sync", "lap", scripts))
+	if !synced.OpenedInGame || synced.Outcome != "selected" || selected() != synced.Mission ||
+		!sameFile(t, filepath.Join(eden.MissionDir, "mission.sqm"), synced.MissionPath) {
+		t.Fatalf("sync: %+v, Eden has %s", synced, eden.MissionDir)
+	}
+	assertWorkspaceFile(t, filepath.Dir(created.MissionPath), "init.sqf", "old script")
+	assertWorkspaceFile(t, eden.MissionDir, "init.sqf", "new script")
+	ran := workspaceJSON[map[string]any](t, run(0, "preview", "start", "--workspace", "lap"))
+	if ran["revision_ran"] != "confirmed" || ran["revision_sha256"] != synced.RevisionSHA256 {
+		t.Fatalf("preview: %v", ran)
+	}
+	run(0, "preview", "end")
+	locked = false
+	if unheld := workspaceJSON[map[string]any](t, run(1, "preview", "start", "--workspace", "lap")); unheld["revision_ran"] != "unknown" {
+		t.Fatalf("preview of a file the game does not hold: %v", unheld)
+	}
+	run(0, "preview", "end")
+
+	// The editor accepts the open and never loads it.
+	eden.OpenStalls = true
+	stalled := workspaceJSON[copyResult](t, run(4, "restore", "lap", "before", "--timeout", "2s"))
+	if stalled.Outcome != "indeterminate" || selected() != synced.Mission {
+		t.Fatalf("restore the editor never loaded: %+v", stalled)
+	}
+	assertWorkspaceFile(t, filepath.Dir(stalled.MissionPath), "init.sqf", "old script")
+	eden.OpenStalls = false
+
+	restored := workspaceJSON[copyResult](t, run(0, "restore", "lap", "before"))
+	if !restored.OpenedInGame || restored.RevisionSHA256 != created.RevisionSHA256 || selected() != restored.Mission ||
+		!sameFile(t, filepath.Join(eden.MissionDir, "mission.sqm"), restored.MissionPath) {
+		t.Fatalf("restore: %+v, Eden has %s", restored, eden.MissionDir)
+	}
+	links, err := os.ReadDir(eden.MissionsDir)
+	if err != nil || len(links) != 1 {
+		t.Fatalf("links left in the missions folder: %v, %v", links, err)
+	}
+
+	// An addon from before the guard would ignore it, so a guarded command
+	// refuses before sending anything; the plain command still works.
+	for _, op := range protocol.Operations {
+		if op.Name != protocol.EdenState.Name && op.Name != protocol.EdenOpenMission.Name {
+			host.bridge.Capabilities = append(host.bridge.Capabilities, op.Capability)
+		}
+	}
+	if diagnostic := run(3, "edit", "1", "name", `"beta"`, "--workspace", "lap"); !strings.Contains(diagnostic, "eden_state") {
+		t.Fatalf("guarded edit against an addon without the guard: %s", diagnostic)
+	}
+	if name := eden.Entities[bridgetest.FixtureEntityID]["name"].Text; name != "alpha" {
+		t.Fatalf("a refused edit changed the name to %q", name)
+	}
+	run(0, "edit", "1", "name", `"alpha"`)
+	host.bridge.Capabilities = nil
+
+	host.bridge.Open(filepath.Join(root, "fixture.VR"))
+	if diagnostic := run(1, "restore", "lap", "before"); !strings.Contains(diagnostic, "no copy of workspace") || selected() != restored.Mission {
+		t.Fatalf("restore while Eden has another mission open: %s", diagnostic)
+	}
+	if diagnostic := run(1, "edit", "1", "name", `"x"`, "--workspace", "lap"); !strings.Contains(diagnostic, "not workspace") {
+		t.Fatalf("edit while Eden has another mission open: %s", diagnostic)
+	}
+	if diagnostic := run(1, "save", "--workspace", "lap"); !strings.Contains(diagnostic, "not workspace") {
+		t.Fatalf("save while Eden has another mission open: %s", diagnostic)
+	}
+}
+
+func sameFile(t *testing.T, a, b string) bool {
+	t.Helper()
+	first, err := os.Stat(a)
+	second, secondErr := os.Stat(b)
+	return err == nil && secondErr == nil && os.SameFile(first, second)
 }
 
 func workspaceJSON[T any](t *testing.T, output string) T {
