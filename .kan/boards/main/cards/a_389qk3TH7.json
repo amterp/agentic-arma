@@ -16,6 +16,12 @@
       "body": "Landed against the fake, built on two real-game probes (decision recorded with what remains possible): a new read, preview_origin, names the request that started the running preview. The addon credits a preview to a request only when the request's call, the first before-preview event and the preview event share one frame number and the editor's change count did not move in between; the pump handles no further request on that frame. aarma test never sets up, judges or ends a preview that is not confirmed as its own, and needs the capability; preview start reports preview_origin; preview end takes --request-id. Still owed: the conformance cases for it run in the real game.",
       "author": "Alexander Terp",
       "created_at_millis": 1795920967131
+    },
+    {
+      "id": "c_38COn5h9P",
+      "body": "Run in the game (2.22): game-suite passes with 140 cases and the lap, and all four preview_origin cases pass there: a preview names the preview_start request through its debriefing; a script-started preview names no request; a start Eden cancels does not name the next preview; the read is refused in Eden.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795921244195
     }
   ],
   "created_at_millis": 1795915168798,
@@ -30,7 +36,7 @@
   "provenance": "agent-approved",
   "title": "Tie a preview to the request that started it",
   "type": "bug",
-  "updated_at_millis": 1795920967145,
+  "updated_at_millis": 1795921244195,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795915168798},
     {"field":"column","value":"in-progress","at":1795917051660},
