@@ -16,7 +16,8 @@ if (_fields findIf {isNil "_x" || {!(_x isEqualType "")}} >= 0) exitWith {
 _fields params ["_text", "_channel", "_speaker", "_hqSide", "_hqIdentity", "_sound"];
 private _hq = _hqSide != "";
 private _system = _channel == AARMA_SAY_CHANNEL_SYSTEM;
-private _valid = _text != "" && {count _text <= AARMA_MAX_SAY_TEXT_CHARS} &&
+// count gives a string's length in bytes; the limit is in characters.
+private _valid = _text != "" && {count toArray _text <= AARMA_MAX_SAY_TEXT_CHARS} &&
     {_channel in [AARMA_SAY_CHANNEL_SIDE, AARMA_SAY_CHANNEL_COMMAND, AARMA_SAY_CHANNEL_GROUP, AARMA_SAY_CHANNEL_VEHICLE,
         AARMA_SAY_CHANNEL_GLOBAL, AARMA_SAY_CHANNEL_DIRECT, AARMA_SAY_CHANNEL_SYSTEM]} &&
     {_speaker == "" || {_speaker regexMatch AARMA_SAY_SPEAKER_PATTERN}} &&

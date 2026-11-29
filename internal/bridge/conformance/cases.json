@@ -1182,6 +1182,53 @@
     }
   },
   {
+    "name": "say takes a sound name whose extension is in capitals",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "LINE.OGG"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say counts a text's length in characters",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say rejects a text one character too long",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "side",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
     "name": "preview_state is rejected in Eden",
     "wire": {
       "operation": "preview_state",
@@ -7226,6 +7273,30 @@
       "game_version": "2.22.154089",
       "input": "In a preview of a one-soldier mission, kill the player with setDamage 1. Six seconds of mission time later spawn a script that calls BIS_fnc_endMission with an ending name and false, and read missionEnd 8 and 18 seconds after the call. Then set BIS_fnc_endMission_checkAliveState to false in the mission namespace, spawn the same call with another ending name, and read missionEnd and isGamePaused 10 and 13 seconds after it. Read the function's code for the variable's name.",
       "observed": "After the first call missionEnd read [KILLED, false, false] at both readings and no script error was reported. After the second it still read that 10 seconds later, and at 13 seconds read the second ending's name with its failed flag set, with the game paused and the mission clock stopped. The function's code names the variable in a check that leaves early in single player when the player is not alive."
+    }
+  },
+  {
+    "name": "the chat handler runs inside the chat command and sees only what the player is shown",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a preview, add a HandleChatMessage handler that notes the frame number and a flag the calling script sets after its chat commands return. Then show lines with sideChat, commandChat, groupChat, globalChat, vehicleChat and systemChat as the player, as a unit of the player's side in another group and in a vehicle the player is not in, as a unit of an enemy side, and as a side's headquarters.",
+      "observed": "The handler ran in the frame of the command with the flag still unset, so it runs before the chat command returns. It ran for the player's sideChat (channel 1), a friendly unit's commandChat (2), an enemy's globalChat (0) and systemChat (16). It did not run for groupChat by a unit of another group, vehicleChat of a vehicle the player was not in, sideChat by a unit of the enemy side, or sideChat and commandChat by a headquarters."
+    }
+  },
+  {
+    "name": "a sound file written into the mission folder during a preview plays, and stays held",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "During a preview, write a 2-second WAV file into the mission's folder, play it with playSound3D by its getMissionPath, and read soundParams for the ID returned. Do the same for a name no file has. Then try to remove the file while the game runs.",
+      "observed": "The new file's length read 2 and the missing file's read 1; both calls returned an ID. The file could not be removed until the game had exited."
+    }
+  },
+  {
+    "name": "regexMatch matches the whole string and ignores case",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Evaluate \"x.OGG\" regexMatch \"^x[.]ogg$\", \"x.ogg\" regexMatch \"x[.]og\" and \"ax.oggb\" regexMatch \"x[.]ogg\", and count \"héllo\" beside count toArray \"héllo\".",
+      "observed": "true, false and false: capitals matched a lower-case pattern, and a pattern that matched only part of the string did not match. count gave 6, the string's bytes, and count toArray gave 5, its characters."
     }
   },
   {

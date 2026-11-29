@@ -37,7 +37,7 @@ a line the bridge spoke is one event: the chat line the engine then shows is dro
 {"state":"none","detail":"the lines stop at 0:51 with no close: the game was closed, the mission aborted, or it is still running"}
 
 ### TITLE ###
-a group whose leader stays within ten meters for the time asked is told once, counted from where it last stopped
+a group whose leader stays within ten meters for the time asked is told once, counted from where it last stopped, though its own sample is written only when it changes
 ### EVENTS ###
 {"k":"open","mission_name":"hold","world":"VR","in_preview":"true","player_id":"p1","utc":"2026-11-29T16:15:13.000Z"}
 {"k":"entity","id":"p1","entity_kind":"unit","class":"B_Soldier_F","name":"Sgt. Player","side":"WEST","group_id":"g1"}
@@ -47,24 +47,19 @@ a group whose leader stays within ten meters for the time asked is told once, co
 {"k":"units","sim_s":"0.000","rows":[["p1","100.0","100.0","0.0","0","","true","0.00"],["u9","500.0","500.0","0.0","0","","true","0.00"]]}
 {"k":"groups","sim_s":"0.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","1","1"]]}
 {"k":"units","sim_s":"5.000","rows":[["p1","130.0","100.0","0.0","0","","true","0.00"],["u9","503.0","500.0","0.0","0","","true","0.00"]]}
-{"k":"groups","sim_s":"5.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","1","1"]]}
 {"k":"units","sim_s":"10.000","rows":[["p1","160.0","100.0","0.0","0","","true","0.00"],["u9","505.0","504.0","0.0","0","","true","0.00"]]}
-{"k":"groups","sim_s":"10.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","1","1"]]}
 {"k":"units","sim_s":"15.000","rows":[["p1","190.0","100.0","0.0","0","","true","0.00"],["u9","505.0","504.0","0.0","0","","true","0.00"]]}
-{"k":"groups","sim_s":"15.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","1","1"]]}
 {"k":"units","sim_s":"20.000","rows":[["p1","190.0","100.0","0.0","0","","true","0.00"],["u9","540.0","504.0","0.0","0","","true","0.00"]]}
 {"k":"groups","sim_s":"20.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","2","1"]]}
 {"k":"units","sim_s":"25.000","rows":[["p1","190.0","100.0","0.0","0","","true","0.00"],["u9","541.0","504.0","0.0","0","","true","0.00"]]}
-{"k":"groups","sim_s":"25.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","2","1"]]}
 {"k":"units","sim_s":"30.000","rows":[["p1","190.0","100.0","0.0","0","","true","0.00"],["u9","541.0","504.0","0.0","0","","false","0.00"]]}
 {"k":"groups","sim_s":"30.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","2","0"]]}
 {"k":"units","sim_s":"35.000","rows":[["p1","190.0","100.0","0.0","0","","true","0.00"],["u9","541.0","504.0","0.0","0","","false","0.00"]]}
-{"k":"groups","sim_s":"35.000","rows":[["g1","p1","AWARE","YELLOW","0","1"],["g9","u9","SAFE","YELLOW","2","0"]]}
 ### FOLLOW ###
 {"StillS":10,"Kinds":["still"]}
 ### FOLLOWED ###
-11 {"at_sim_s":10,"between_sim_s":[0,10],"kind":"still","derived":true,"unit":"Pvt. Late, Bravo 2-1 (O_Soldier_F)","group":"Bravo 2-1 (EAST)","behaviour":"SAFE","waypoint_index":1,"pos_asl_m":[505,504,0]}
-17 {"at_sim_s":25,"between_sim_s":[15,25],"kind":"still","derived":true,"unit":"Sgt. Player, Alpha 1-1 (B_Soldier_F)","group":"Alpha 1-1 (WEST)","behaviour":"AWARE","waypoint_index":0,"pos_asl_m":[190,100,0]}
+9 {"at_sim_s":10,"between_sim_s":[0,10],"kind":"still","derived":true,"unit":"Pvt. Late, Bravo 2-1 (O_Soldier_F)","group":"Bravo 2-1 (EAST)","behaviour":"SAFE","waypoint_index":1,"pos_asl_m":[505,504,0]}
+13 {"at_sim_s":25,"between_sim_s":[15,25],"kind":"still","derived":true,"unit":"Sgt. Player, Alpha 1-1 (B_Soldier_F)","group":"Alpha 1-1 (WEST)","behaviour":"AWARE","waypoint_index":0,"pos_asl_m":[190,100,0]}
 ### ENDING ###
 {"state":"none","detail":"the lines stop at 0:35 with no close: the game was closed, the mission aborted, or it is still running"}
 

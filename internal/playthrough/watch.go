@@ -1,6 +1,7 @@
 package playthrough
 
 import (
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -66,7 +67,11 @@ type Watcher struct {
 
 	positions map[string][3]float64
 	dead      map[string]bool
-	still     map[string]*stillGroup
+	// groups holds each group's row of the last groups sample. The addon
+	// writes that sample only when a group changes, so a group that
+	// stands still is judged when the units are sampled.
+	groups [][]string
+	still  map[string]*stillGroup
 
 	lastKillS float64
 	quietTold bool
@@ -172,20 +177,36 @@ func (w *Watcher) signals(event Event, simS float64) []TimelineEvent {
 			w.positions[id] = position(cell(row, KindUnits, "x"), cell(row, KindUnits, "y"), cell(row, KindUnits, "z"))
 			w.dead[id] = cell(row, KindUnits, "alive") == "false"
 		}
+		out = w.stillGroups(simS)
 	case KindKill:
 		w.lastKillS, w.quietTold = simS, false
 	case KindGroups:
-		if w.options.StillS > 0 {
-			for _, row := range event.Rows {
-				if still, ok := w.stillGroup(row, simS); ok {
-					out = append(out, still)
-				}
-			}
+		w.groups = event.Rows
+		gone := maps.Clone(w.still)
+		for _, row := range event.Rows {
+			delete(gone, cell(row, KindGroups, "id"))
 		}
+		for id := range gone {
+			delete(w.still, id)
+		}
+		out = w.stillGroups(simS)
 	}
 	if w.options.QuietS > 0 && !w.quietTold && simS-w.lastKillS >= w.options.QuietS {
 		w.quietTold = true
 		out = append(out, TimelineEvent{AtSimS: simS, BetweenSimS: &[2]float64{w.lastKillS, simS}, Kind: KindQuiet, Derived: true})
+	}
+	return out
+}
+
+func (w *Watcher) stillGroups(simS float64) []TimelineEvent {
+	if w.options.StillS <= 0 {
+		return nil
+	}
+	var out []TimelineEvent
+	for _, row := range w.groups {
+		if still, ok := w.stillGroup(row, simS); ok {
+			out = append(out, still)
+		}
 	}
 	return out
 }

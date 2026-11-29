@@ -39,7 +39,9 @@ const (
 )
 
 // The patterns are written without a backslash, so the addon can hold them
-// in a string as they stand: SQF strings have no escapes.
+// in a string as they stand: SQF strings have no escapes. The engine
+// matches a pattern against the whole string and ignores case, and the
+// patterns are compiled here to do the same.
 const (
 	// SaySpeakerPattern admits a mission variable's name and an entity's
 	// ID in a recording.
@@ -51,9 +53,9 @@ const (
 )
 
 var (
-	saySpeaker  = regexp.MustCompile(SaySpeakerPattern)
-	sayIdentity = regexp.MustCompile(SayIdentityPattern)
-	saySound    = regexp.MustCompile(SaySoundPattern)
+	saySpeaker  = regexp.MustCompile("(?i)" + SaySpeakerPattern)
+	sayIdentity = regexp.MustCompile("(?i)" + SayIdentityPattern)
+	saySound    = regexp.MustCompile("(?i)" + SaySoundPattern)
 )
 
 // SayPlayer names the player as the speaker.
