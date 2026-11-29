@@ -10,6 +10,12 @@
       "body": "The owner's thoughts (2026-11-29): an in-game way like the feedback box, clear to the agent what is meant for it; the CLI can watch for new feedback or messages during a session; live requests should be in the log like feedback; whether a live request and feedback share one avenue is open, and the player may be expected to make intent clear in the message; 'I'm happy to think through that more'.",
       "author": "Alexander Terp",
       "created_at_millis": 1795984299410
+    },
+    {
+      "id": "c_38csHjFrz",
+      "body": "Runtime voice generation belongs here: the live agent's CLI would synthesize a line (Kokoro: 1.5-3.7 s on this CPU, before delivery) and play it with playSound3D, if the voice probe shows a file added mid-mission plays.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984343238
     }
   ],
   "created_at_millis": 1795983727604,
@@ -21,7 +27,7 @@
   "provenance": "human-raised",
   "title": "Live play: an agent watches a running session and acts on it",
   "type": "feature",
-  "updated_at_millis": 1795984299410,
+  "updated_at_millis": 1795984343239,
   "history": [
     {"field":"column","value":"uncommitted","at":1795983727604}
   ]

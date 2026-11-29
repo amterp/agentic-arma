@@ -3,18 +3,27 @@
   "alias": "spoken-mission",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "next",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38csHMU9y",
+      "body": "Answered (report kept outside the repo): no native TTS; a mission plays its own .ogg/.wav/.wss files, and kbTell with a .bikb gives subtitles, lip movement and a polled kbWasSaid. Kokoro-82M on sherpa-onnx (Apache-2.0, official checksummed builds) ran at about real time on this machine's CPU (1.5 s for 'Contact left!', 350-460 MB); only speed is controllable, so expressive engines (Qwen3-TTS, VoxCPM2, Chatterbox, Zonos) go to a blind combat-line listening test. Radio effect is ~150 lines of Go over PCM. Recommendation: pre-bake behind a backend contract, runtime generation out of v1 and kept with the live-play idea; a 40-minute in-game probe first. Owner decisions: who installs the engine; whether to run the listening test first; runtime generation later.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984343008
+    }
+  ],
   "created_at_millis": 1795982700581,
   "creator": "Alexander Terp",
   "description": "The owner, playing an agent-built mission (2026-11-29): 'I like the dialogue. I'm wondering if there's any way to ... do text-to-speech. Otherwise, I wonder if we could think about potentially making agentic arma facilitate fetching a local text-to-speech model and ... the CLI can leverage that behind the scenes as an implementation detail to generate dialogue audio files that can then be served as part of the mission. And then, again, in typical project alignment, what that means is some validation, some confidence that this will work, and ... I don't know what ARMA does natively in terms of like making it clear when the audio starts and stops.' Research first: native options, a local TTS engine and voice licenses, the audio formats the game plays and how to produce them, how a script learns a line started and finished (for tests and the recording), subtitles and lip sync; then a go/no-go and a design sketch. Any download is a command the user runs (no-background-fetch).",
   "effort": "m",
   "id": "a_38cBYHFWF",
-  "position": "aC",
+  "position": "Z0",
   "provenance": "approved",
   "title": "Spoken mission dialogue from local text-to-speech",
   "type": "research",
-  "updated_at_millis": 1795982700581,
+  "updated_at_millis": 1795984343027,
   "history": [
-    {"field":"column","value":"next","at":1795982700581}
+    {"field":"column","value":"next","at":1795982700581},
+    {"field":"column","value":"review","at":1795984343027}
   ]
 }

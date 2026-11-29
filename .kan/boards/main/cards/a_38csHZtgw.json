@@ -1,0 +1,32 @@
+{
+  "_v": 4,
+  "alias": "aarma-voice-pre",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "blocked_by": [
+    "a_38csHRMFi",
+    "a_38csHTGYk"
+  ],
+  "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_38csHeQrA",
+      "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984343183
+    }
+  ],
+  "created_at_millis": 1795984343135,
+  "creator": "Alexander Terp",
+  "description": "Build aarma voice fetch/list/say/build: a Backend interface (text, voice, speed, style, pronunciations in; PCM out), Kokoro on sherpa-onnx first with a fake backend for tests, numbers spelled out and unknown words refused, a cache keyed on backend and request, a Go radio effect, a lip flap, a .bikb and a manifest, and sync extended to install generated audio. A script-dialogue recipe proven in the game. Needs a tier-2 design review from the other family.",
+  "effort": "l",
+  "id": "a_38csHZtgw",
+  "position": "ax",
+  "provenance": "approved",
+  "title": "aarma voice: pre-baked dialogue behind a backend contract, Kokoro first",
+  "type": "feature",
+  "updated_at_millis": 1795984343222,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795984343135}
+  ]
+}

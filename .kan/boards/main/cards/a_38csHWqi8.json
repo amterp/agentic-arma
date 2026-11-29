@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "blind-listening-test",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "next",
+  "comments": [
+    {
+      "id": "c_38csHctug",
+      "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984343166
+    }
+  ],
+  "created_at_millis": 1795984343107,
+  "creator": "Alexander Terp",
+  "description": "Eight combat lines (shouted contact call, man down, calm sitrep, radio order, female pilot callout, whisper, argument, panic) across about twelve engine and voice variants (Kokoro, Qwen3-TTS, VoxCPM2, Chatterbox original, Zonos, Pocket TTS, one cloud reference), radio lines dry and filtered, ranked per line in two rounds; shortlist on the Mac, confirm finalists on Windows.",
+  "effort": "m",
+  "id": "a_38csHWqi8",
+  "position": "aB",
+  "provenance": "approved",
+  "title": "Blind listening test of combat lines across TTS engines",
+  "type": "research",
+  "updated_at_millis": 1795984343166,
+  "history": [
+    {"field":"column","value":"next","at":1795984343107}
+  ]
+}

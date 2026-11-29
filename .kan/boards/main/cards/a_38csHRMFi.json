@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "voice-probe-in-the",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "next",
+  "comments": [
+    {
+      "id": "c_38csHbx5s",
+      "body": "Follows the owner's request to research and plan spoken dialogue (card a_38cBYHFWF).",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795984343150
+    }
+  ],
+  "created_at_millis": 1795984343053,
+  "creator": "Alexander Terp",
+  "description": "Seven checks (about 40 minutes, the owner at the desktop for listening): which WAV rates and Vorbis play through say3D, playSound3D and a .bikb; what a kbTell line puts on screen and in the recording; whether kbWasSaid marks the audible start or end and turns true for a missing file; a generated lip flap against WaveToLip and none; line length under setAccTime and pause; whether playSound3D plays a file written after load, in the mission folder or under Local AppData; a radio-filtered line beside the vanilla radio.",
+  "effort": "m",
+  "id": "a_38csHRMFi",
+  "position": "aA",
+  "provenance": "approved",
+  "title": "Voice probe in the game: formats, kbTell timing, lip flap, files added mid-mission",
+  "type": "research",
+  "updated_at_millis": 1795984343151,
+  "history": [
+    {"field":"column","value":"next","at":1795984343053}
+  ]
+}
