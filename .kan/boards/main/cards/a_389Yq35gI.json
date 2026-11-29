@@ -3,18 +3,19 @@
   "alias": "run-the-eden-entity",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "next",
+  "column": "in-progress",
   "created_at_millis": 1795914480593,
   "creator": "Alexander Terp",
   "description": "scene, place, delete, group and waypoint were built against the fake game; their 27 wire cases have not run in the real one. Run game-suite, and where the game disagrees, record the observation and fix the handler or the fake. Then give place, delete, group and waypoint add the editor guard and a --workspace form, as edit and save have.",
   "effort": "m",
   "id": "a_389Yq35gI",
-  "position": "a0",
+  "position": "Zm",
   "provenance": "agent-approved",
   "title": "Run the Eden entity operations in the real game and guard their writes",
   "type": "feature",
-  "updated_at_millis": 1795914480593,
+  "updated_at_millis": 1795914507064,
   "history": [
-    {"field":"column","value":"next","at":1795914480593}
+    {"field":"column","value":"next","at":1795914480593},
+    {"field":"column","value":"in-progress","at":1795914507064}
   ]
 }
