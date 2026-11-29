@@ -3,13 +3,19 @@
   "alias": "place-reports-match",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38F2pDlL4",
       "body": "Agent-approved: a defect; no interface changes.",
       "author": "Alexander Terp",
       "created_at_millis": 1795927549670
+    },
+    {
+      "id": "c_38Fw2rXzN",
+      "body": "Fixed: the difference was 32-bit float rounding of the height, not Eden settling the unit; east and north always read back exactly. A position now matches when east and north are equal and the height is within 2^-10 m, with a note when it differs; place, waypoint add and edit position use it.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795929672336
     }
   ],
   "created_at_millis": 1795927511875,
@@ -17,12 +23,13 @@
   "description": "The held position is compared exactly, so Eden settling a unit onto the ground by 0.03 mm reads as a mismatch. position_delta_m already reports the difference.",
   "effort": "xs",
   "id": "a_38F1qFrwy",
-  "position": "Zr",
+  "position": "ZL",
   "provenance": "agent-approved",
   "title": "place reports match false for a sub-millimeter height difference",
   "type": "bug",
-  "updated_at_millis": 1795927549671,
+  "updated_at_millis": 1795929672353,
   "history": [
-    {"field":"column","value":"in-progress","at":1795927511875}
+    {"field":"column","value":"in-progress","at":1795927511875},
+    {"field":"column","value":"review","at":1795929672353}
   ]
 }

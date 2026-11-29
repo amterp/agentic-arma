@@ -3,13 +3,19 @@
   "alias": "a-save-after-a",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38F2pBMs7",
       "body": "Agent-approved: a defect in what the owner asked for (report which revision ran).",
       "author": "Alexander Terp",
       "created_at_millis": 1795927549658
+    },
+    {
+      "id": "c_38Fw2orXK",
+      "body": "Fixed: across a preview the only bytes that changed were the editor camera's orientation, float noise of about 1e-7. The addon keeps the editor camera before a preview and gives it back before a save through the bridge, unless the user moved it; a save retires the kept camera. A revision is still the digest of the files. In game 2.22.154089 the suite's new steps (save, preview, save: same revision) pass, and by hand on Stratis one revision held across three previews in a row. Not covered: a save from Eden's own menu after a preview.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795929672306
     }
   ],
   "created_at_millis": 1795927511853,
@@ -17,12 +23,13 @@
   "description": "Seen in the scenario trial and measured afterward: after a preview, the next save writes different mission bytes with nothing edited, so a verdict's revision stops matching the files at the next save; three plain saves in a row with no preview between them give the same revision. Find which bytes change (diff mission.sqm across a preview), then make saves stable or say exactly which revision a verdict proves.",
   "effort": "m",
   "id": "a_38F1qDysw",
-  "position": "Zq",
+  "position": "ZM",
   "provenance": "agent-approved",
   "title": "A save after a preview changes the revision without an edit",
   "type": "bug",
-  "updated_at_millis": 1795927549658,
+  "updated_at_millis": 1795929672323,
   "history": [
-    {"field":"column","value":"in-progress","at":1795927511853}
+    {"field":"column","value":"in-progress","at":1795927511853},
+    {"field":"column","value":"review","at":1795929672323}
   ]
 }
