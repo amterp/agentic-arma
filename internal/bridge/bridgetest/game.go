@@ -60,6 +60,7 @@ type Game struct {
 	hello        negotiation
 	partial      assembly
 	aborted      func()
+	playthrough  playthroughRecording
 }
 
 type Result struct {
@@ -178,6 +179,9 @@ func (g *Game) enterPreview(requestID string) {
 }
 
 func (g *Game) enter(mode protocol.Mode) {
+	// Every change of mode unloads the mission's display, which is where
+	// the addon's recorder closes.
+	g.closeRecording()
 	switch mode {
 	case protocol.Preview:
 		g.Eden.previewSerial++
@@ -204,6 +208,9 @@ func (g *Game) enter(mode protocol.Mode) {
 	}
 	g.hello = negotiation{}
 	g.partial = assembly{}
+	if mode == protocol.Preview || mode == protocol.SinglePlay {
+		g.openRecording()
+	}
 }
 
 // Scripts the conformance cases send that the fake acts on as the editor

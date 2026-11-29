@@ -1,0 +1,151 @@
+package bridgetest
+
+import (
+	"encoding/json"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"strconv"
+	"time"
+
+	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/playthrough/format"
+	"github.com/amterp/agentic-arma/internal/playthrough/recorder"
+)
+
+// PlayerEntityID is the player's ID in the fake's recordings.
+const PlayerEntityID = "fakePlayer1"
+
+type playthroughRecording struct {
+	recorder *recorder.Recorder
+	now      func() time.Time
+	names    int
+	open     bool
+	// playerDueS is the mission time of the next player sample.
+	playerDueS float64
+}
+
+type recordingDir string
+
+func (d recordingDir) MakeDir() error { return os.MkdirAll(string(d), 0o700) }
+
+func (d recordingDir) List() ([]recorder.File, error) {
+	entries, err := os.ReadDir(string(d))
+	if err != nil {
+		return nil, err
+	}
+	var files []recorder.File
+	for _, entry := range entries {
+		if info, err := entry.Info(); err == nil {
+			files = append(files, recorder.File{Name: entry.Name(), SizeBytes: info.Size()})
+		}
+	}
+	return files, nil
+}
+
+func (d recordingDir) CreateNew(name string) (io.WriteCloser, error) {
+	return os.OpenFile(filepath.Join(string(d), name), os.O_WRONLY|os.O_CREATE|os.O_EXCL|os.O_APPEND, 0o600)
+}
+
+// Record makes the fake record every mission it runs into dir, with the
+// extension's real writer, as the addon does in the game. now is the
+// extension's wall clock. The writer runs without its goroutine, so a test
+// that uses a fake clock stays in control of every step.
+func (g *Game) Record(dir string, now func() time.Time) {
+	g.playthrough.now = now
+	g.playthrough.recorder = recorder.New(recorder.Config{
+		FS:  recordingDir(dir),
+		Now: now,
+		RandomName: func() string {
+			const alphabet = "abcdefghijklmnopqrstuvwxyz234567"
+			g.playthrough.names++
+			name, rest := make([]byte, 8), g.playthrough.names
+			for i := len(name) - 1; i >= 0; i-- {
+				name[i] = alphabet[rest%32]
+				rest /= 32
+			}
+			return string(name)
+		},
+	})
+}
+
+func simS(seconds float64) string { return strconv.FormatFloat(seconds, 'f', 3, 64) }
+
+// openRecording is the addon's recorder seeing the first frame of a mission.
+func (g *Game) openRecording() {
+	if g.playthrough.recorder == nil {
+		return
+	}
+	open := format.Event{K: format.KindOpen, MissionName: g.Eden.MissionName, BriefingName: g.Eden.MissionName,
+		World: g.Eden.World, MissionDir: g.Eden.MissionDir, InPreview: "false", PlayerID: PlayerEntityID,
+		GameVersion: "2.22", UTC: g.playthrough.now().UTC().Format("2006-01-02T15:04:05.000Z")}
+	if g.mode == protocol.Preview {
+		open.InPreview = "true"
+		open.PreviewSerial = strconv.Itoa(g.Eden.previewSerial)
+		open.PreviewRequestID = g.Eden.previewOrigin
+		open.EditorUnsaved = strconv.FormatBool(g.Eden.changeSerial != g.Eden.cleanSerial)
+	}
+	header := recorder.Header{PID: PID, Extension: "aarma fake", Generation: g.generation.Process}
+	if _, err := g.playthrough.recorder.Open(header, strconv.Itoa(format.FormatVersion), eventText(open)); err != nil {
+		return
+	}
+	g.playthrough.open, g.playthrough.playerDueS = true, 0
+	g.RecordEvent(format.Event{K: format.KindEntity, ID: PlayerEntityID, EntityKind: format.EntityUnit,
+		Class: "B_Soldier_F", Name: g.Eden.ProfileName, Side: "WEST"})
+}
+
+func (g *Game) closeRecording() {
+	if !g.playthrough.open {
+		return
+	}
+	g.RecordEvent(format.Event{K: format.KindClose, SimS: simS(g.Mission.Seconds)})
+	g.playthrough.recorder.Close()
+	g.playthrough.open = false
+}
+
+// RecordEvent appends an event to the open recording, as a handler of the
+// addon's recorder would. It does nothing while no mission is recorded.
+func (g *Game) RecordEvent(event format.Event) {
+	g.RecordText(eventText(event))
+}
+
+// RecordText appends text as the event, checked only as the extension checks
+// it, for what a mission's own script could send.
+func (g *Game) RecordText(event string) {
+	if g.playthrough.open {
+		g.playthrough.recorder.Append(strconv.Itoa(format.FormatVersion), event)
+	}
+}
+
+// RecordFeedback is the player submitting the addon's feedback box.
+func (g *Game) RecordFeedback(text string) {
+	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text})
+}
+
+func (g *Game) recordPlayerSample() {
+	if !g.playthrough.open || g.Mission.Seconds < g.playthrough.playerDueS {
+		return
+	}
+	damage := "0.00"
+	if g.Mission.playerDiedAtSeconds != nil {
+		damage = "1.00"
+	}
+	g.RecordEvent(format.Event{K: format.KindPlayer, SimS: simS(g.Mission.Seconds),
+		PosASL: []string{"4000.00", "3999.95", "5.00"}, Dir: "0", Damage: damage,
+		AccTime: strconv.FormatFloat(g.Mission.Acceleration, 'g', -1, 64), FPS: "60"})
+	g.playthrough.playerDueS = math.Floor(g.Mission.Seconds) + format.PlayerPeriodS
+}
+
+func (g *Game) recordMissionEnd() {
+	g.RecordEvent(format.Event{K: format.KindMissionEnd, SimS: simS(g.Mission.Seconds),
+		Ending: g.Mission.endType, Failed: strconv.FormatBool(g.Mission.failed)})
+}
+
+func eventText(event format.Event) string {
+	text, err := json.Marshal(event)
+	if err != nil {
+		panic(err)
+	}
+	return string(text)
+}

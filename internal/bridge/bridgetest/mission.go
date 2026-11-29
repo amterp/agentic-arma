@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/playthrough/format"
 )
 
 // Mission is the running mission's clock. In a preview whose clock has
@@ -62,9 +63,12 @@ func (g *Game) EndMission(name string, failed bool) {
 	g.Mission.pendingEnd = nil
 	g.Mission.endType, g.Mission.failed = name, failed
 	if failed {
+		g.recordMissionEnd()
 		return
 	}
 	g.Eden.ended = ended{g.Eden.previewSerial, g.Eden.previewOrigin, name, strconv.FormatFloat(g.Mission.Seconds, 'f', 3, 64)}
+	g.RecordEvent(format.Event{K: format.KindEnded, SimS: simS(g.Mission.Seconds), Ending: name})
+	g.recordMissionEnd()
 	if g.Mission.NoDebriefing {
 		g.enter(protocol.Eden)
 		return
@@ -79,8 +83,10 @@ func (g *Game) KillPlayer() {
 	}
 	died := g.Mission.Seconds
 	g.Mission.playerDiedAtSeconds = &died
+	g.RecordEvent(format.Event{K: format.KindKill, SimS: simS(died), KilledID: PlayerEntityID})
 	if g.Mission.endType == "" {
-		g.Mission.endType = "KILLED"
+		g.Mission.endType = format.KilledEndType
+		g.recordMissionEnd()
 	}
 }
 
@@ -116,6 +122,7 @@ func (g *Game) tickMission() {
 		g.Mission.Seconds += now.Sub(g.Mission.tickedAt).Seconds() * g.Mission.Acceleration
 	}
 	g.Mission.tickedAt = now
+	g.recordPlayerSample()
 	if pending := g.Mission.pendingEnd; pending != nil && running && g.Mission.Seconds >= pending.atSeconds {
 		// The mission ends at the moment the function chose, not at the
 		// frame that noticed.
