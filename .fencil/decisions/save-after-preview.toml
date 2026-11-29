@@ -13,3 +13,16 @@ reversibility = "two-way"
 answer = "The addon keeps the editor camera's position, direction and up vector before a preview. Before a save through the bridge, a camera that stands where the kept one stood and looks the same way to within 0.0001 gets the kept vectors back; any other camera is set to its own vectors. A revision stays the digest of the workspace's files, with no part of mission.sqm left out."
 why = "On Arma 3 2.22.154089 a preview changed nothing in the saved mission except the editor camera's direction entries, by float noise of about 1e-7, so the next save moved the revision with nothing edited and an agent given a verdict's revision could not match it to its files. Entities, IDs and mission attributes were byte-identical. Giving the camera back made the save byte-identical across one preview and across three in a row; doing it in the preview-end event did not hold, because the editor sets the camera again afterward. The alternative, a revision computed over a mission.sqm with the camera left out, needs a parser for a file the game owns and makes a revision something other than the files' digest, which is harder to check by hand. Setting a camera to its own vectors brings them to unit length, which a camera loaded from a hand-written file may lack. A save made in Eden's own menu is not covered. The game suite saves, previews, saves again and requires the same revision."
 review = "Changes editor state (the camera's direction, by about 1e-7) before a bridge save so that revisions hold still; chosen over changing what a revision digests."
+
+[[revisions]]
+id = "cyx74oyf"
+base = "jcutyz27"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "The addon keeps the editor camera's position, direction and up vector before a preview. Before a save through the bridge, a camera that stands where the kept one stood and looks the same way to within 0.0001 gets the kept vectors back; any other camera is set to its own vectors. A save retires the kept camera. A revision stays the digest of the workspace's files, with no part of mission.sqm left out."
+why = "On Arma 3 2.22.154089 a preview changed nothing in the saved mission except the editor camera's direction entries, by float noise of about 1e-7, so the next save moved the revision with nothing edited and an agent given a verdict's revision could not match it to its files. Entities, IDs and mission attributes were byte-identical. Giving the camera back made the save byte-identical across one preview and across three in a row; doing it in the preview-end event did not hold, because the editor sets the camera again afterward. The alternative, a revision computed over a mission.sqm with the camera left out, needs a parser for a file the game owns and makes a revision something other than the files' digest, which is harder to check by hand. Setting a camera to its own vectors brings them to unit length, which a camera loaded from a hand-written file may lack. A save made in Eden's own menu is not covered. The game suite saves, previews, saves again and requires the same revision."
+change = "A save now retires the kept camera, so a small turn the user makes after a save is not undone; found in review."
+review = "Narrows when the kept camera is applied."

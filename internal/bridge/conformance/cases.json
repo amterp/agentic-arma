@@ -6355,11 +6355,11 @@
     }
   },
   {
-    "name": "a placed entity's height comes back off by one float step of its height above sea level",
+    "name": "a placed entity's height comes back off by a float rounding step",
     "probe": {
       "game_version": "2.22.154089",
       "input": "Place a soldier, a car, a helipad and a container through the place operation at heights 0, 2 and 25 above terrain: on flat VR ground and on Stratis at spots 5.6, 37, 64, 108, 232 and 257 meters above sea level. Edit a position and add a waypoint at the same spots. Place a soldier and a car at a building's position and a soldier at sea.",
-      "observed": "On VR every position read back as asked. On Stratis the east and north always read back as asked, and the height differed at some spots by exactly one 32-bit float step of the height above sea level: 4.8e-7 at 5.6 m, 3.8e-6 at 37 m, 1.5e-5 at 257 m; elsewhere it was exact. The class made no difference. An attribute write of a position and an added waypoint showed the same steps. The entities at a building's position and at sea read back exactly as asked: the editor moved neither."
+      "observed": "On VR every position read back as asked. On Stratis the east and north always read back as asked, and the height differed at some spots by a power of two the size of a 32-bit float step near the heights above sea level involved: 4.8e-7 at 5.6 m, 3.8e-6 at 37 m, 1.5e-5 at 25 m above terrain that stands at 232 m; elsewhere it was exact. The class made no difference. An attribute write of a position and an added waypoint showed the same steps. The entities at a building's position and at sea read back exactly as asked: the editor moved neither."
     }
   },
   {

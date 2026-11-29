@@ -29,7 +29,11 @@ switch (_kind) do {
         uiNamespace setVariable ["aarma_preview_pending", []];
         uiNamespace setVariable ["aarma_preview_candidate", []];
     };
-    case "save": { "aarma_saves" call _count; uiNamespace setVariable ["aarma_clean", _changes] };
+    case "save": {
+        "aarma_saves" call _count;
+        uiNamespace setVariable ["aarma_clean", _changes];
+        uiNamespace setVariable ["aarma_camera", nil];
+    };
     // Starting a preview raises a history change of its own. Whatever was
     // counted between these two events is the preview's, not an edit.
     case "before_preview": {

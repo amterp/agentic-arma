@@ -114,7 +114,7 @@ func registerEdit(root *ra.Cmd, stdout io.Writer) editCommand {
 
 // heightStepNote explains a held height that differs from the asked one
 // by no more than eden.HeightStepM.
-const heightStepNote = "The height held differs from the one asked by a rounding step of the engine's 32-bit floats, under a millimeter. That is the same position."
+const heightStepNote = "The height held differs from the one asked by less than a millimeter, which is within the rounding of the engine's 32-bit floats. match treats that as the same position."
 
 func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
 	asked := json.RawMessage(*c.value)

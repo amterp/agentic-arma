@@ -3,7 +3,8 @@
 // 1e-7, and the mission file stores the camera, so the next save would
 // differ with nothing edited. Called with "keep" before a preview and
 // "settle" before a save. Setting the camera back as the preview ends does
-// not hold: the editor sets it again after that event.
+// not hold: the editor sets it again after that event. A save retires the
+// kept camera, so a later small turn by the user is never undone.
 params ["_action"];
 private _camera = get3DENCamera;
 if (isNull _camera) exitWith {};

@@ -31,6 +31,7 @@ func TestSamePositionAllowsAFloatStepOfHeightAndNothingElse(t *testing.T) {
 		"the smallest step north":         {position(4310, 3900.0005, 25), false},
 		"two numbers":                     {protocol.Value{Kind: "a", Items: position(4310, 3900, 25).Items[:2]}, false},
 		"text where the height should be": {protocol.Value{Kind: "a", Items: append(position(4310, 3900, 25).Items[:2:2], protocol.Value{Kind: "s", Text: "25"})}, false},
+		"text east on both sides":         {protocol.Value{Kind: "a", Items: append([]protocol.Value{{Kind: "s", Text: "east"}}, position(4310, 3900, 25).Items[1:]...)}, false},
 		"not an array":                    {protocol.Value{Kind: "s", Text: "[4310,3900,25]"}, false},
 	} {
 		if got := SamePosition(asked, c.held); got != c.want {
