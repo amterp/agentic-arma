@@ -232,7 +232,10 @@ aarma trigger 8
   `--timer-kind countdown` keeps counting once started; `timeout` starts over when the condition
   stops holding.
 - `--type` adds what activation does by itself: `end1` to `end6` and `lose` finish the mission,
-  `switch` moves a group past its current waypoint.
+  `switch` moves a group past its current waypoint. Writing the type also makes the engine set the
+  trigger's `effectCondition` to the type's text, which raises a script error when the trigger
+  activates, so `trigger` writes back the value it held before. `edit <id> TriggerType` does not,
+  and says what `effectCondition` holds afterward.
 - `--lint` checks the condition and both statements for undefined local variables and sends
   nothing when it finds one. It needs HEMTT, as `exec --lint` does.
 

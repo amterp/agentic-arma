@@ -321,11 +321,18 @@ func (c triggerCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		defer mission.Close()
 		d = guarded
 	}
+	writes, restored, err := keepEffectCondition(ctx, d, status, *c.entity, writes)
+	if err != nil {
+		return c.fail(stdout, stderr, err)
+	}
 	reply, written, matched, err := setAttributes(ctx, d, status, *c.entity, "trigger", writes)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
 	result := output{EntityID: *c.entity, Found: reply.Found, Kind: reply.Kind, Writes: written, Match: &matched, Notes: []string{}}
+	if restored && reply.Found {
+		result.Notes = append(result.Notes, effectConditionRestoredNote)
+	}
 	if !reply.Found {
 		result.Notes = append(result.Notes, "No entity has this ID. Nothing was changed.")
 	} else if !matched {
@@ -341,6 +348,30 @@ func (c triggerCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return exitFailed
 	}
 	return 0
+}
+
+const effectConditionRestoredNote = "The engine sets effectCondition to the type's text whenever the type is written, " +
+	"which raises a script error when the trigger activates. The command wrote back the effectCondition the trigger held before."
+
+// keepEffectCondition appends a write that puts the trigger's effect
+// condition back after its type is written, because the engine overwrites
+// it with the type. restored is whether it added one.
+func keepEffectCondition(ctx context.Context, d drive.Driver, status client.Status, entityID int,
+	writes []attributeWrite) (_ []attributeWrite, restored bool, _ error) {
+	if !slices.ContainsFunc(writes, func(write attributeWrite) bool { return write.Attribute == eden.TriggerType }) {
+		return writes, false, nil
+	}
+	reply, err := drive.Send[protocol.EdenAttributesRequest, protocol.EdenAttributesReply](ctx, d, status, protocol.EdenAttributes,
+		func(action protocol.Action) protocol.EdenAttributesRequest {
+			return protocol.EdenAttributesRequest{Action: action, EntityID: entityID, Attributes: []string{eden.TriggerEffectCondition}}
+		})
+	if err != nil {
+		return writes, false, err
+	}
+	if !reply.Found || reply.Kind != "trigger" || len(reply.Held) != 1 || reply.Held[0].Held.Kind != "s" {
+		return writes, false, nil
+	}
+	return append(writes, attributeWrite{"type", eden.TriggerEffectCondition, reply.Held[0].Held.Text}), true, nil
 }
 
 // lintCode checks the code the flags carry and returns 0 when it may be sent.

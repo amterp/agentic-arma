@@ -33,6 +33,9 @@ const (
 	TriggerText          = "text"
 	TriggerInterval      = "triggerInterval"
 	TriggerServerOnly    = "isServerOnly"
+	// The condition for the trigger's sounds and effects. The engine
+	// overwrites it with the type's text whenever the type is written.
+	TriggerEffectCondition = "effectCondition"
 )
 
 // TriggerAttributes is every trigger attribute the trigger command reads,
@@ -112,7 +115,7 @@ func TriggerDefaults() map[string]protocol.Value {
 		TriggerType: text("NONE"), TriggerRepeatable: flag(false), TriggerServerOnly: flag(false),
 		TriggerCondition: text("this"), TriggerOnActivation: text(""), TriggerOnDeactivation: text(""),
 		TriggerTimer: triple(0, 0, 0), TriggerInterruptable: flag(false), TriggerText: text(""),
-		TriggerInterval: protocol.Number(0.5),
+		TriggerInterval: protocol.Number(0.5), TriggerEffectCondition: text("true"),
 	}
 }
 
@@ -182,7 +185,7 @@ func HeldTrigger(attribute string, value protocol.Value, hasOwner bool) (protoco
 			return protocol.Number(0), true
 		}
 		return protocol.Number(float32(math.Min(float64(len(Presences)-1), math.Max(0, math.Trunc(n))))), true
-	case TriggerCondition, TriggerOnActivation, TriggerOnDeactivation, TriggerText:
+	case TriggerCondition, TriggerOnActivation, TriggerOnDeactivation, TriggerText, TriggerEffectCondition:
 		if value.Kind != "s" {
 			return text(""), true
 		}

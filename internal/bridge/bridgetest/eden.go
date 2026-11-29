@@ -160,6 +160,9 @@ func (e *Editor) write(id int, attribute string, value protocol.Value) protocol.
 	}
 	if held, known := eden.HeldTrigger(attribute, value, e.hasOwner(id)); known && e.edges[id].kind == "trigger" {
 		attributes[attribute] = held
+		if attribute == eden.TriggerType {
+			attributes[eden.TriggerEffectCondition] = held
+		}
 	} else if _, known := attributes[attribute]; known {
 		attributes[attribute] = stored(attribute, value)
 	}

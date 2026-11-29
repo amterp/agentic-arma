@@ -179,6 +179,11 @@ func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if rounded(asked) {
 		output.Notes = append(output.Notes, "The engine keeps numbers as 32-bit floats, so it received a rounded number. match compares what it received with what it holds.")
 	}
+	if reply.Found && *c.attribute == eden.TriggerType {
+		if note := effectConditionNote(ctx, d, status, *c.entity); note != "" {
+			output.Notes = append(output.Notes, note)
+		}
+	}
 	if !printJSON(stdout, stderr, "edit", output) {
 		return exitIncomplete
 	}
@@ -186,6 +191,27 @@ func (c editCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		return exitFailed
 	}
 	return 0
+}
+
+// effectConditionNote reads a trigger's effect condition after its type was
+// written, since the engine overwrites it with the type, and warns unless it
+// still holds true.
+func effectConditionNote(ctx context.Context, d drive.Driver, status client.Status, entityID int) string {
+	reply, err := drive.Send[protocol.EdenAttributesRequest, protocol.EdenAttributesReply](ctx, d, status, protocol.EdenAttributes,
+		func(action protocol.Action) protocol.EdenAttributesRequest {
+			return protocol.EdenAttributesRequest{Action: action, EntityID: entityID, Attributes: []string{eden.TriggerEffectCondition}}
+		})
+	if err != nil || !reply.Found || len(reply.Held) != 1 {
+		return fmt.Sprintf("Writing the type also sets effectCondition to the type's text in the engine, and it could not be read back. "+
+			"Read it with `attributes %d effectCondition`.", entityID)
+	}
+	held := reply.Held[0].Held
+	if held.Kind == "s" && held.Text == "true" {
+		return ""
+	}
+	return fmt.Sprintf("The engine also set effectCondition to %v, because writing the type sets it to the type's text. "+
+		"It raises a script error when the trigger activates. `trigger --type` writes it back, or set it with "+
+		"`edit %d effectCondition '\"true\"'`.", held.Display(), entityID)
 }
 
 // rounded reports whether any number in a JSON value is not exactly a

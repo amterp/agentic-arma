@@ -6952,5 +6952,221 @@
       "input": "After endMission in a preview, in the debriefing, read alive player, a missionNamespace variable init.sqf set, time, and a CfgDebriefing class of the mission config.",
       "observed": "alive player was false although the player had not died. The variable and the config class still read, and time stood at the value the Ended event's handler had read, to the millisecond. The debriefing display was open 3 frames and 0.3 seconds after the event."
     }
+  },
+  {
+    "name": "writing a trigger's type also sets its effect condition to the type's text",
+    "wire": {
+      "operation": "eden_place",
+      "fields": {
+        "kind": "trigger",
+        "class_name": "EmptyDetector",
+        "position_atl_m": [
+          4310,
+          4300,
+          0
+        ]
+      },
+      "want_outcome": "completed",
+      "own_mission": true,
+      "remember": {
+        "trigger": "created_id"
+      },
+      "then": [
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "effectCondition"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "held_attributes": [
+              {
+                "attribute": "effectCondition",
+                "held": [
+                  "s",
+                  "true"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "TriggerType"
+            ],
+            "values": [
+              "SWITCH"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "writes": [
+              {
+                "attribute": "TriggerType",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "SWITCH"
+                ],
+                "held": [
+                  "s",
+                  "SWITCH"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "effectCondition"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "held_attributes": [
+              {
+                "attribute": "effectCondition",
+                "held": [
+                  "s",
+                  "SWITCH"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "TriggerType"
+            ],
+            "values": [
+              "NONE"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "writes": [
+              {
+                "attribute": "TriggerType",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "NONE"
+                ],
+                "held": [
+                  "s",
+                  "NONE"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_attributes",
+          "fields": {
+            "attributes": [
+              "effectCondition"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "held_attributes": [
+              {
+                "attribute": "effectCondition",
+                "held": [
+                  "s",
+                  "NONE"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        },
+        {
+          "operation": "eden_set_attributes",
+          "fields": {
+            "kind": "trigger",
+            "attributes": [
+              "TriggerType",
+              "effectCondition"
+            ],
+            "values": [
+              "SWITCH",
+              "true"
+            ]
+          },
+          "want_outcome": "completed",
+          "want_fields": {
+            "found": true,
+            "kind": "trigger",
+            "writes": [
+              {
+                "attribute": "TriggerType",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "SWITCH"
+                ],
+                "held": [
+                  "s",
+                  "SWITCH"
+                ]
+              },
+              {
+                "attribute": "effectCondition",
+                "accepted": true,
+                "received": [
+                  "s",
+                  "true"
+                ],
+                "held": [
+                  "s",
+                  "true"
+                ]
+              }
+            ]
+          },
+          "own_mission": true,
+          "fields_remembered": {
+            "entity_id": "trigger"
+          }
+        }
+      ]
+    }
   }
 ]
