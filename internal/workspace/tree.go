@@ -232,7 +232,7 @@ func matchingCopy(ctx context.Context, source, destination *os.Root) (string, er
 	return copied, nil
 }
 
-// AllowedScript reports whether sync installs a file with this path.
+// AllowedScript reports whether a path names a mission script or config file.
 func AllowedScript(name string) bool {
 	if strings.EqualFold(path.Base(name), "description.ext") {
 		return true
@@ -240,11 +240,29 @@ func AllowedScript(name string) bool {
 	return slices.Contains([]string{".sqf", ".sqs", ".fsm", ".hpp", ".inc"}, strings.ToLower(path.Ext(name)))
 }
 
-func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]string, error) {
+// MaxAssetBytes bounds one audio or conversation file sync installs.
+const MaxAssetBytes = 32 << 20
+
+// AllowedAsset reports whether a path names a sound the game plays from a
+// mission (.ogg, .wss, .wav) or a conversation file (.bikb).
+func AllowedAsset(name string) bool {
+	return IsBinaryAsset(name) || strings.EqualFold(path.Ext(name), ".bikb")
+}
+
+// IsBinaryAsset reports whether a path names a sound file, whose bytes are
+// copied as they are rather than read as text.
+func IsBinaryAsset(name string) bool {
+	return slices.Contains([]string{".ogg", ".wss", ".wav"}, strings.ToLower(path.Ext(name)))
+}
+
+// Syncable reports whether sync installs a file with this path.
+func Syncable(name string) bool { return AllowedScript(name) || AllowedAsset(name) }
+
+func stagedPaths(ctx context.Context, source *os.Root, requested []string) ([]string, error) {
 	var paths []string
 	if len(requested) == 0 {
 		err := readTree(ctx, source, func(name string, entry fs.DirEntry) error {
-			if !entry.IsDir() && AllowedScript(name) {
+			if !entry.IsDir() && Syncable(name) {
 				paths = append(paths, name)
 			}
 			return nil
@@ -256,15 +274,15 @@ func scriptPaths(ctx context.Context, source *os.Root, requested []string) ([]st
 		name := strings.ReplaceAll(requested, `\`, "/")
 		for _, segment := range strings.Split(name, "/") {
 			if !WindowsName(segment) {
-				return nil, fmt.Errorf("invalid relative script path %q", requested)
+				return nil, fmt.Errorf("invalid relative path %q", requested)
 			}
 		}
-		if !AllowedScript(name) {
-			return nil, fmt.Errorf("unsupported script path %q", requested)
+		if !Syncable(name) {
+			return nil, fmt.Errorf("unsupported file %q: sync installs scripts (.sqf, .sqs, .fsm, .hpp, .inc, description.ext), sounds (.ogg, .wss, .wav) and conversation files (.bikb)", requested)
 		}
 		key := foldName(name)
 		if seen[key] {
-			return nil, fmt.Errorf("duplicate script path %q", requested)
+			return nil, fmt.Errorf("duplicate path %q", requested)
 		}
 		seen[key] = true
 		paths = append(paths, name)
@@ -325,10 +343,13 @@ func copyScript(ctx context.Context, source, stage *os.Root, name string) error 
 		return err
 	}
 	if !exists {
-		return fmt.Errorf("script %q: %w", name, fs.ErrNotExist)
+		return fmt.Errorf("%q: %w", name, fs.ErrNotExist)
 	}
 	native := filepath.FromSlash(name)
 	return readContents(source, native, func(input *os.File, sizeBytes int64) error {
+		if AllowedAsset(name) && sizeBytes > MaxAssetBytes {
+			return fmt.Errorf("%q is %d bytes; sync installs audio and conversation files of at most %d bytes", name, sizeBytes, MaxAssetBytes)
+		}
 		exists, err := scriptFile(stage, name, true)
 		if err != nil {
 			return err

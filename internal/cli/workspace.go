@@ -130,14 +130,14 @@ func positionText(position [3]float64) string {
 }
 
 func registerSync(root *ra.Cmd, stdout io.Writer) syncCommand {
-	cmd := newCommand("sync", "Make a new copy of the workspace's mission with a batch of script files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.", stdout)
+	cmd := newCommand("sync", "Make a new copy of the workspace's mission with a batch of script, sound and conversation files installed, have Eden open it, and select it. Costs one full copy of the mission and one mission load, so save first: it is refused while Eden holds unsaved changes.", stdout)
 	return syncCommand{
 		bridgeFlags: registerBridgeFlags(cmd, "sync", "60s"), discardUnsaved: discardFlag(cmd),
 		used: must(root.RegisterCmd(cmd)), root: workspaceRootFlag(cmd),
 		workspace: must(ra.NewString("workspace").SetUsage("The workspace name.").Register(cmd)),
-		source:    must(ra.NewString("source-dir").SetUsage("Directory containing the edited scripts.").Register(cmd)),
+		source:    must(ra.NewString("source-dir").SetUsage("Directory containing the edited scripts, or the staging directory aarma voice build wrote.").Register(cmd)),
 		files: must(ra.NewStringSlice("relative-file").SetOptional(true).
-			SetUsage("Relative paths to install. Omit to install all supported script files.").Register(cmd)),
+			SetUsage("Relative paths to install. Omit to install every script (.sqf, .sqs, .fsm, .hpp, .inc, description.ext), sound (.ogg, .wss, .wav) and conversation file (.bikb).").Register(cmd)),
 	}
 }
 
@@ -207,7 +207,7 @@ func (c syncCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	opener := &copyOpener{deps: deps, driver: d, discardUnsaved: *c.discardUnsaved, began: d.Now()}
 	mission, err := store.Sync(ctx, *c.workspace, *c.source, *c.files, opener.open)
 	if err == nil && opener.scenario == "" && opener.note == "" {
-		opener.note = "The scripts change nothing in the selected mission, so no copy was made."
+		opener.note = "The files change nothing in the selected mission, so no copy was made."
 	}
 	if err == nil {
 		mission = opener.settle(ctx, store, mission)

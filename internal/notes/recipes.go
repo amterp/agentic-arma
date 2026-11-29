@@ -49,7 +49,23 @@ type Recipe struct {
 	MoreTests []MissionFile `json:"-"`
 }
 
-type MissionFile struct{ Path, Text string }
+// MissionFile is one file of a recipe. A sound file's bytes are in Data and
+// its Text is empty; every other file is text.
+type MissionFile struct {
+	Path, Text string
+	Data       []byte
+}
+
+// maxRecipeSoundBytes keeps a recipe's sounds to short tones: a recipe shows
+// how a mission uses sound files, and its sounds stand in for real ones.
+const maxRecipeSoundBytes = 1 << 20
+
+func (f MissionFile) content() []byte {
+	if f.Data != nil {
+		return f.Data
+	}
+	return []byte(f.Text)
+}
 
 // Proof says whether the recipe's test has passed in the game. A proven
 // recipe names the files that passed, so a later edit cannot stay proven.
@@ -121,7 +137,7 @@ func loadRecipe(root fs.FS, entry fs.DirEntry) (Recipe, error) {
 			if err != nil {
 				return Recipe{}, err
 			}
-			recipe.MoreTests = append(recipe.MoreTests, MissionFile{file.Name(), unixLines(text)})
+			recipe.MoreTests = append(recipe.MoreTests, MissionFile{Path: file.Name(), Text: unixLines(text)})
 			continue
 		}
 		if !slices.Contains([]string{"recipe.json", "test.yaml", "mission"}, file.Name()) {
@@ -136,11 +152,17 @@ func loadRecipe(root fs.FS, entry fs.DirEntry) (Recipe, error) {
 		if err != nil || entry.IsDir() {
 			return err
 		}
-		text, err := fs.ReadFile(root, name)
+		data, err := fs.ReadFile(root, name)
 		if err != nil {
 			return err
 		}
-		recipe.Mission = append(recipe.Mission, MissionFile{strings.TrimPrefix(name, mission+"/"), unixLines(text)})
+		file := MissionFile{Path: strings.TrimPrefix(name, mission+"/")}
+		if workspace.IsBinaryAsset(file.Path) {
+			file.Data = data
+		} else {
+			file.Text = unixLines(data)
+		}
+		recipe.Mission = append(recipe.Mission, file)
 		return nil
 	})
 	if err != nil {
@@ -171,11 +193,14 @@ func (r Recipe) validate(dir string) error {
 		return errors.New("need one or more files under mission/")
 	}
 	for _, file := range r.Mission {
-		if !workspace.AllowedScript(file.Path) || strings.TrimSpace(file.Text) == "" {
+		if !workspace.Syncable(file.Path) || strings.TrimSpace(string(file.content())) == "" {
 			return fmt.Errorf("mission file %q is empty or not one sync installs", file.Path)
 		}
+		if len(file.Data) > maxRecipeSoundBytes {
+			return fmt.Errorf("mission file %q is %d bytes; a recipe's sound files are short tones of at most %d bytes", file.Path, len(file.Data), maxRecipeSoundBytes)
+		}
 	}
-	for _, test := range append([]MissionFile{{"test.yaml", r.Test}}, r.MoreTests...) {
+	for _, test := range append([]MissionFile{{Path: "test.yaml", Text: r.Test}}, r.MoreTests...) {
 		if _, problems := scenario.Parse([]byte(test.Text)); len(problems) > 0 {
 			return fmt.Errorf("%s: %s", test.Path, problems[0])
 		}
@@ -204,14 +229,16 @@ func (r Recipe) validate(dir string) error {
 
 // FilesSHA256 is a digest of the mission files and every test.
 func (r Recipe) FilesSHA256() string {
-	files := append([]MissionFile{{"test.yaml", r.Test}}, r.MoreTests...)
+	files := append([]MissionFile{{Path: "test.yaml", Text: r.Test}}, r.MoreTests...)
 	for _, file := range r.Mission {
-		files = append(files, MissionFile{"mission/" + file.Path, file.Text})
+		file.Path = "mission/" + file.Path
+		files = append(files, file)
 	}
 	slices.SortFunc(files, func(a, b MissionFile) int { return strings.Compare(a.Path, b.Path) })
 	hash := sha256.New()
 	for _, file := range files {
-		fmt.Fprintf(hash, "%s\x00%d\x00%s", file.Path, len(file.Text), file.Text)
+		content := file.content()
+		fmt.Fprintf(hash, "%s\x00%d\x00%s", file.Path, len(content), content)
 	}
 	return hex.EncodeToString(hash.Sum(nil))
 }

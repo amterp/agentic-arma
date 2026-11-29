@@ -2,6 +2,8 @@ package cli
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -165,6 +167,11 @@ func showNote(all []notes.Note, recipes []notes.Recipe, id string) (string, bool
 		list("Not observed by the test", recipe.NotObserved)
 		list("What it needs", recipe.Needs)
 		for _, file := range recipe.Mission {
+			if file.Data != nil {
+				sum := sha256.Sum256(file.Data)
+				fmt.Fprintf(&b, "\n## Mission file %s\n\nA sound file of %d bytes (sha256 %s), not shown. It stands in for a real recording; in your own mission, make the sound with `%s voice build`.\n", file.Path, len(file.Data), hex.EncodeToString(sum[:]), name)
+				continue
+			}
 			language := "sqf"
 			if !strings.HasSuffix(strings.ToLower(file.Path), ".sqf") {
 				language = "cpp"

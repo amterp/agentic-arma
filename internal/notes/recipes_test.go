@@ -72,10 +72,17 @@ func TestRecipeIsRefusedWithTheReason(t *testing.T) {
 		"an ID that is not the directory's": {func(f map[string]string) {
 			f["script-demo/recipe.json"] = strings.Replace(f["script-demo/recipe.json"], `"id":"script-demo"`, `"id":"script-other"`, 1)
 		}, "an ID matching the directory name"},
-		"a test file aarma test would refuse": {func(f map[string]string) { f["script-demo/test.yaml"] = "version: 2\n" }, "test.yaml:"},
+		"a test file aarma test would refuse":   {func(f map[string]string) { f["script-demo/test.yaml"] = "version: 2\n" }, "test.yaml:"},
 		"a mission file sync would not install": {func(f map[string]string) { f["script-demo/mission/notes.txt"] = "x" }, "not one sync installs"},
 		"no mission file":                       {func(f map[string]string) { delete(f, "script-demo/mission/init.sqf") }, "under mission/"},
-		"a stray file":                          {func(f map[string]string) { f["script-demo/verdict.json"] = "{}" }, `unexpected "verdict.json"`},
+		"a sound file added after the proof": {func(f map[string]string) {
+			f["script-demo/recipe.json"] = proven(digest)
+			f["script-demo/mission/sound/line.wav"] = "RIFF"
+		}, "the files changed since the test passed"},
+		"a sound file over the recipe limit": {func(f map[string]string) {
+			f["script-demo/mission/sound/line.wav"] = strings.Repeat("x", 1<<20+1)
+		}, "short tones"},
+		"a stray file": {func(f map[string]string) { f["script-demo/verdict.json"] = "{}" }, `unexpected "verdict.json"`},
 		"an unknown field": {func(f map[string]string) {
 			f["script-demo/recipe.json"] = strings.Replace(f["script-demo/recipe.json"], `"version":1`, `"version":1,"extra":1`, 1)
 		}, "unknown field"},
@@ -102,5 +109,28 @@ func TestSearchRecipesReadsTheFiles(t *testing.T) {
 	}
 	if found := notes.SearchRecipes(loaded, "no such text"); len(found) != 0 {
 		t.Fatalf("unrelated text found %d recipes", len(found))
+	}
+}
+
+func TestRecipeSoundFilesAreKeptByteForByte(t *testing.T) {
+	wav := "RIFF\r\n\x00binary\r\n"
+	recipes, err := notes.LoadRecipes(recipeFiles(func(f map[string]string) {
+		f["script-demo/mission/sound/line.wav"] = wav
+		f["script-demo/mission/dialogue/m01.bikb"] = "class Sentences {};\r\n"
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range recipes[0].Mission {
+		switch file.Path {
+		case "sound/line.wav":
+			if string(file.Data) != wav || file.Text != "" {
+				t.Errorf("the sound was changed: %q", file.Data)
+			}
+		case "dialogue/m01.bikb":
+			if file.Text != "class Sentences {};\n" || file.Data != nil {
+				t.Errorf("the conversation file is not read as text: %+v", file)
+			}
+		}
 	}
 }

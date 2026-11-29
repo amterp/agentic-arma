@@ -46,7 +46,7 @@ func (e *NotSelected) Error() string {
 func (e *NotSelected) Unwrap() error { return e.Err }
 
 // Sync makes a new mission copy holding the active copy's files with a
-// batch of script files installed over them, has the editor open it, and
+// batch of script, sound and conversation files installed over them, has the editor open it, and
 // selects it. The game keeps every mission file it has read locked until it
 // exits, so the copy the editor holds can never be changed in place.
 func (s Store) Sync(ctx context.Context, name, sourcePath string, requested []string, open Open) (Mission, error) {
@@ -64,14 +64,14 @@ func (s Store) Sync(ctx context.Context, name, sourcePath string, requested []st
 		return Mission{}, err
 	}
 	if isWithin(sourcePath, workspacePath) || isWithin(workspacePath, sourcePath) {
-		return Mission{}, errors.New("script source and workspace overlap")
+		return Mission{}, errors.New("source directory and workspace overlap")
 	}
 	source, err := os.OpenRoot(sourcePath)
 	if err != nil {
 		return Mission{}, err
 	}
 	defer source.Close()
-	scripts, err := scriptPaths(ctx, source, requested)
+	scripts, err := stagedPaths(ctx, source, requested)
 	if err != nil {
 		return Mission{}, err
 	}

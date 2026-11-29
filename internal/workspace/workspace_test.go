@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/amterp/agentic-arma/internal/workspace"
@@ -213,5 +214,51 @@ func assertActive(t *testing.T, store workspace.Store, expected workspace.Missio
 	defer mission.Close()
 	if mission.Mission != expected {
 		t.Fatalf("active mission: got %+v, want %+v", mission.Mission, expected)
+	}
+}
+
+func TestSyncInstallsSoundAndConversationFiles(t *testing.T) {
+	store, source, staging := fixture(t)
+	if _, err := store.Create(t.Context(), "mission", source); err != nil {
+		t.Fatal(err)
+	}
+	wav := []byte("RIFF\r\n\x00\x01binary")
+	files := map[string][]byte{
+		"sound/dialogue/m01/order.wav": wav,
+		"dialogue/m01.bikb":            []byte("class Sentences {};\n"),
+		"dialogue/m01.json":            []byte("{}"),
+	}
+	for name, data := range files {
+		path := filepath.Join(staging, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	synced, err := store.Sync(t.Context(), "mission", staging, nil, opened)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mission := filepath.Dir(synced.MissionPath)
+	if got, err := os.ReadFile(filepath.Join(mission, "sound", "dialogue", "m01", "order.wav")); err != nil || string(got) != string(wav) {
+		t.Errorf("the sound was not installed byte for byte: %q, %v", got, err)
+	}
+	if _, err := os.Stat(filepath.Join(mission, "dialogue", "m01.bikb")); err != nil {
+		t.Errorf("the conversation file was not installed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(mission, "dialogue", "m01.json")); !os.IsNotExist(err) {
+		t.Errorf("the manifest, which the game never reads, was installed: %v", err)
+	}
+	if _, err := store.Sync(t.Context(), "mission", staging, []string{"dialogue/m01.json"}, opened); err == nil || !strings.Contains(err.Error(), "sounds (.ogg, .wss, .wav)") {
+		t.Errorf("a file sync does not install gave %v", err)
+	}
+	big := filepath.Join(staging, "sound", "big.ogg")
+	if err := os.WriteFile(big, make([]byte, workspace.MaxAssetBytes+1), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Sync(t.Context(), "mission", staging, []string{"sound/big.ogg"}, opened); err == nil || !strings.Contains(err.Error(), "at most") {
+		t.Errorf("an oversized sound gave %v", err)
 	}
 }
