@@ -36,7 +36,7 @@ type voiceCommand struct {
 
 func registerVoice(root *ra.Cmd, stdout io.Writer) voiceCommand {
 	group := newCommand("voice", "Make spoken mission dialogue with a local text-to-speech engine.", stdout)
-	fetchCmd := newCommand("fetch", "Download and install the pinned Kokoro speech engine and model, about 165 MB. Only the user runs this.", stdout)
+	fetchCmd := newCommand("fetch", "Download and install the pinned Kokoro speech engine and model, about 165 MB on Linux and 390 MB on Windows. Only the user runs this.", stdout)
 	list := newCommand("list", "List the voices of every installed or configured backend, and whether each backend is ready.", stdout)
 	say := newCommand("say", "Speak one line to a WAV file, to hear a voice.", stdout)
 	build := newCommand("build", "Turn a dialogue file into WAVs, a conversation file and a manifest in a staging directory, ready to sync into the mission.", stdout)

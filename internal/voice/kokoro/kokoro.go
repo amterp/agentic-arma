@@ -56,7 +56,7 @@ func New(store fetch.Store, runner voice.Runner) (*Backend, error) {
 		return nil, fmt.Errorf("no sherpa-onnx build is pinned for %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	if !store.Installed(engine) || !store.Installed(fetch.Model) {
-		return nil, errors.New("the Kokoro engine and model are not installed. Ask the user to run `aarma voice fetch`, which downloads about 165 MB")
+		return nil, errors.New("the Kokoro engine and model are not installed. Ask the user to run `aarma voice fetch`, which downloads about 165 MB on Linux and 390 MB on Windows")
 	}
 	return &Backend{Engine: store.Path(engine), Model: store.Path(fetch.Model), Work: store.Dir, Runner: runner}, nil
 }

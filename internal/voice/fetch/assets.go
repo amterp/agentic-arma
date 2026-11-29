@@ -10,13 +10,20 @@ const (
 )
 
 var engines = map[string]Asset{
+	// The Windows build is the static one, with onnxruntime linked into each
+	// program. On Windows 11 with Windows ML, the shared build's program loaded
+	// the older onnxruntime.dll Windows ML puts in System32 instead of the one
+	// beside it, and crashed on the API version it asked for. The
+	// archive's 1.5 GB is mostly libraries and other tools, so only the one
+	// program the kokoro backend runs is installed.
 	"windows/amd64": {
 		Name:      "sherpa-onnx",
 		Version:   EngineVersion,
-		URL:       "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-win-x64-shared-MT-Release.tar.bz2",
-		SizeBytes: 32180449,
-		SHA256:    "1d2414ac8921f718ba3188782f80475f525a3d82eeb59cef75ceb9360fbf8182",
+		URL:       "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-win-x64-static-MT-Release.tar.bz2",
+		SizeBytes: 259793931,
+		SHA256:    "90b1a4b58ef764dcbdc628e89371da49069a964da9fa66857d4a6b3a86c12f2f",
 		License:   "Apache-2.0 (sherpa-onnx), MIT (onnxruntime)",
+		Keep:      []string{"bin/sherpa-onnx-offline-tts.exe"},
 		Probe:     "bin/sherpa-onnx-offline-tts.exe",
 	},
 	"linux/amd64": {

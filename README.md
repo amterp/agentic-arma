@@ -454,12 +454,14 @@ aarma sync demo staging
 ```
 
 `voice fetch` downloads the speech engine, sherpa-onnx 2.0.3 for your OS, and the Kokoro voice
-model from sherpa-onnx's GitHub releases, about 165 MB. It checks each download against the size
-and SHA-256 pinned in this aarma build before unpacking it, and installs both under your user
-cache, in `aarma/voice`. It is the only command that downloads a program, and it runs only when
-you run it. Both are Apache-2.0, with onnxruntime under MIT; the model's espeak-ng data is not
-installed. `voice list` prints the 28 English voices, American (`af_`, `am_`) and British (`bf_`,
-`bm_`).
+model from sherpa-onnx's GitHub releases, about 165 MB on Linux and 390 MB on Windows. It checks
+each download against the size and SHA-256 pinned in this aarma build before unpacking it, and
+installs both under your user cache, in `aarma/voice`. On Windows it uses sherpa-onnx's static
+build, which carries its own onnxruntime and so never loads the older one Windows ML installs,
+and it installs only that build's text-to-speech program. It is the only command that downloads a
+program, and it runs only when you run it. Both are Apache-2.0, with onnxruntime under MIT; the
+model's espeak-ng data is not installed. `voice list` prints the 28 English voices, American
+(`af_`, `am_`) and British (`bf_`, `bm_`).
 
 A dialogue file holds one conversation:
 

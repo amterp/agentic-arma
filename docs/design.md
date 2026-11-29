@@ -1463,7 +1463,9 @@ a manifest of durations (`dialogue-file`); `sync` installs the first two (`sync-
 mission plays lines with `kbTell`. How the game resolves and times them was probed in a preview
 and is recorded as probe cases in the conformance file. The speech engine's output is cached by a
 digest of the backend's ID and the request, and the radio effect runs after the cache, so
-changing the effect never speaks a line again.
+changing the effect never speaks a line again. On Windows the pinned engine is sherpa-onnx's
+static build: the shared build's program loaded the older `onnxruntime.dll` that Windows ML puts
+in System32 instead of the one beside it, and crashed.
 
 ## Testing
 

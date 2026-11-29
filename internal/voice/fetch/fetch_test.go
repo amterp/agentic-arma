@@ -79,6 +79,34 @@ func TestFetchInstallsOnceAndSkipsWhatItShouldNot(t *testing.T) {
 	}
 }
 
+func TestFetchInstallsOnlyWhatAKeepListNames(t *testing.T) {
+	data, asset := fixture(t, "good.tar.bz2")
+	asset.Keep, asset.Probe = []string{"bin/tts"}, "bin/tts"
+	result, err := store(t).Fetch(context.Background(), &server{body: data}, asset, DefaultLimits)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(result.Path, "bin", "tts")); err != nil {
+		t.Errorf("the kept file was not installed: %v", err)
+	}
+	if entries, _ := os.ReadDir(result.Path); len(entries) != 1 || entries[0].Name() != "bin" {
+		t.Errorf("the install holds %v; only bin/tts was kept", entries)
+	}
+}
+
+func TestSizeLimitsCountOnlyWhatIsInstalled(t *testing.T) {
+	data, asset := fixture(t, "good.tar.bz2")
+	tight := Limits{TotalBytes: 6, FileBytes: 6, Entries: 100} // model.onnx is 6 bytes, bin/tts 9
+	asset.Keep, asset.Probe = []string{"model.onnx"}, "model.onnx"
+	if _, err := store(t).Fetch(context.Background(), &server{body: data}, asset, tight); err != nil {
+		t.Errorf("a file that is not installed counted against the limits: %v", err)
+	}
+	asset.Keep, asset.Probe = []string{"bin/tts"}, "bin/tts"
+	if _, err := store(t).Fetch(context.Background(), &server{body: data}, asset, tight); err == nil || !strings.Contains(err.Error(), "over the 6-byte limit") {
+		t.Errorf("an installed file over the limit gave %v", err)
+	}
+}
+
 func TestFetchRefusesWhatIsNotThePinnedRelease(t *testing.T) {
 	data, asset := fixture(t, "good.tar.bz2")
 	cases := map[string]struct {
@@ -175,5 +203,16 @@ func TestEveryPinIsComplete(t *testing.T) {
 		if len(asset.SHA256) != 64 || asset.SizeBytes <= 0 || !strings.HasPrefix(asset.URL, "https://github.com/k2-fsa/sherpa-onnx/releases/download/") || asset.Probe == "" || asset.License == "" {
 			t.Errorf("incomplete pin: %+v", asset)
 		}
+		if !asset.installs(asset.Probe) {
+			t.Errorf("%s does not install its own probe %s", asset.URL, asset.Probe)
+		}
+	}
+}
+
+// A shared Windows build loads onnxruntime.dll, and Windows ML's older copy
+// in System32 wins over the one in the archive.
+func TestTheWindowsEngineIsTheStaticBuild(t *testing.T) {
+	if url := engines["windows/amd64"].URL; !strings.Contains(url, "-win-x64-static-") {
+		t.Errorf("the Windows engine is %s, not a static build", url)
 	}
 }

@@ -35,9 +35,12 @@ type Asset struct {
 	SizeBytes int64  `json:"size_bytes"`
 	SHA256    string `json:"sha256"`
 	License   string `json:"license"`
-	// Skip names top-level directories inside the archive that are not
-	// installed, such as data under a license the install should not carry.
+	// Skip names paths inside the archive that are not installed, such as
+	// data under a license the install should not carry.
 	Skip []string `json:"-"`
+	// Keep, when set, names the only paths inside the archive that are
+	// installed, for an archive that ships much more than aarma runs.
+	Keep []string `json:"-"`
 	// Probe is a file the installed directory must hold, to tell a complete
 	// install from anything else under the same name.
 	Probe string `json:"-"`
@@ -148,7 +151,7 @@ func (s Store) Fetch(ctx context.Context, client Downloader, a Asset, limits Lim
 	}
 	defer os.Remove(archive)
 	staging := filepath.Join(s.Dir, ".tmp-"+randomSuffix())
-	if err := unpack(archive, staging, a.Skip, limits); err != nil {
+	if err := unpack(archive, staging, a.installs, limits); err != nil {
 		os.RemoveAll(staging)
 		return result, fmt.Errorf("unpack %s: %w", a.Name, err)
 	}
@@ -244,11 +247,21 @@ func (r *stallReader) Read(buffer []byte) (int, error) {
 	return n, err
 }
 
-// unpack writes a .tar.bz2's regular files and directories below dir,
-// dropping the archive's single top-level directory. Every other entry type
-// (links, devices, FIFOs) is refused, as is any name that is absolute, climbs
-// out, uses a backslash, or that Windows cannot hold.
-func unpack(archive, dir string, skip []string, limits Limits) error {
+// installs reports whether a path inside the archive, below its top-level
+// directory, is installed.
+func (a Asset) installs(name string) bool {
+	if within(name, a.Skip) {
+		return false
+	}
+	return len(a.Keep) == 0 || within(name, a.Keep)
+}
+
+// unpack writes the regular files and directories of a .tar.bz2 that
+// installs accepts below dir, dropping the archive's single top-level
+// directory. The size limits count only what is written. An installed entry of
+// any other type (link, device, FIFO) is refused, as is any name in the archive
+// that is absolute, climbs out, uses a backslash, or that Windows cannot hold.
+func unpack(archive, dir string, installs func(string) bool, limits Limits) error {
 	file, err := os.Open(archive)
 	if err != nil {
 		return err
@@ -286,7 +299,7 @@ func unpack(archive, dir string, skip []string, limits Limits) error {
 		} else if first != top {
 			return fmt.Errorf("the archive has more than one top-level directory (%s and %s)", top, first)
 		}
-		if rest == "" || skipped(rest, skip) {
+		if rest == "" || !installs(rest) {
 			continue
 		}
 		switch header.Typeflag {
@@ -326,8 +339,8 @@ func entryName(raw string) (string, error) {
 	return name, nil
 }
 
-func skipped(name string, skip []string) bool {
-	for _, prefix := range skip {
+func within(name string, prefixes []string) bool {
+	for _, prefix := range prefixes {
 		if name == prefix || strings.HasPrefix(name, prefix+"/") {
 			return true
 		}

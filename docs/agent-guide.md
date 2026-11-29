@@ -591,8 +591,8 @@ Spoken lines are sound files made before the mission runs, from a dialogue file 
 the mission. The README's "Spoken dialogue" section has the file's format.
 
 1. Run `aarma voice list`. If the `kokoro` backend is not ready and the user has configured no
-   other, ask the user to run `aarma voice fetch`. It downloads a speech engine of about 165 MB,
-   and only the user runs it.
+   other, ask the user to run `aarma voice fetch`. It downloads a speech engine and model of about
+   165 MB on Linux and 390 MB on Windows, and only the user runs it.
 2. Pick a voice per speaker, and try one with `aarma voice say <voice> "<line>" --out try.wav`
    when the user wants to hear it.
 3. Write the dialogue file and run `aarma voice build <file> <staging-dir>`. It refuses every line
