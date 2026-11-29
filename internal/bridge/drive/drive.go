@@ -62,7 +62,11 @@ func (e *Unconfirmed) Error() string {
 func (e *Unconfirmed) Unwrap() error { return e.Err }
 
 // Rejected means the addon refused a request and did nothing.
-type Rejected struct{ Operation, Message string }
+type Rejected struct {
+	Operation, Message string
+	// TooLarge marks a read whose reply did not fit one message.
+	TooLarge bool
+}
 
 func (e *Rejected) Error() string {
 	return fmt.Sprintf("the game rejected %s and did nothing: %s", e.Operation, e.Message)
@@ -115,7 +119,7 @@ func Send[Request, Reply any](ctx context.Context, d Driver, status client.Statu
 		return none, &client.Indeterminate{ID: done.Result.ID, Err: fmt.Errorf("the game ran %s and its reply was too large to send: %s", op.Name, done.Result.Message)}
 	}
 	if done.Result.Outcome != protocol.Completed {
-		return none, &Rejected{op.Name, done.Result.Message}
+		return none, &Rejected{Operation: op.Name, Message: done.Result.Message, TooLarge: done.Result.Outcome == protocol.ResultTooLarge}
 	}
 	return done.Reply, nil
 }

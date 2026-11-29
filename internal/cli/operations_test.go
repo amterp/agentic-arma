@@ -16,9 +16,11 @@ import (
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/check"
 	"github.com/amterp/agentic-arma/internal/cli"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	snap "github.com/amterp/go-snap"
 )
 
@@ -42,6 +44,40 @@ func TestOperations(t *testing.T) {
 }
 
 var elapsed = regexp.MustCompile(`"elapsed_ms":\d+`)
+
+// inventedCatalog gives the fake game a small modset of invented classes:
+// enough of each kind to tell the kinds, scopes and name tables apart.
+func inventedCatalog(root *bridgetest.ConfigClass) {
+	vehicles := root.Class("CfgVehicles", "")
+	vehicles.Class("All", "").Number("scope", 0)
+	vehicles.Class("Logic", "All").Number("scope", 1).Number("side", 7)
+	vehicles.Class("Animal", "All").Number("scope", 1)
+	vehicles.Class("Zed_Rifleman", "All").Number("scope", 2).Number("side", 1).Text("displayName", "Rifleman").
+		Text("faction", "ZED_Blue").Text("editorSubcategory", "ZedSub_Men")
+	vehicles.Class("Zed_Rifleman_Base", "All").Number("scope", 1).Number("side", 1).Text("displayName", "Rifleman (base)").Text("faction", "ZED_Blue")
+	vehicles.Class("Zed_Gunner", "Zed_Rifleman").Number("scope", 2).Number("side", 0).Text("displayName", "Gunner").
+		Text("faction", "ZED_Red").Text("vehicleClass", "ZedMen")
+	vehicles.Class("Zed_Crate", "All").Number("scope", 2).Number("side", 3).Text("displayName", "Rifle crate").Text("editorCategory", "ZedCat_Supplies")
+	vehicles.Class("Zed_Module", "Logic").Number("scope", 2).Number("side", 7).Text("displayName", "Rifle range module")
+	vehicles.Class("Zed_Goat", "Animal").Number("scope", 2).Text("displayName", "Goat")
+	triggers := root.Class("CfgNonAIVehicles", "")
+	triggers.Class("EmptyDetector", "").Number("scope", 2).Text("displayName", "Trigger")
+	triggers.Class("Zed_Bird", "").Number("scope", 2)
+	markers := root.Class("CfgMarkers", "")
+	markers.Class("zed_dot", "").Number("scope", 1).Text("name", "Dot").Text("markerClass", "ZedDraw")
+	markers.Class("zed_hidden", "").Number("scope", 0).Text("name", "Hidden")
+	root.Class("CfgWaypoints", "").Class("Default", "").Class("ZedSweep", "").Text("displayName", "Sweep").Text("type", "ZSWEEP")
+	root.Class("CfgFactionClasses", "").Class("ZED_Blue", "").Text("displayName", "Blue Company")
+	root.Class("CfgEditorCategories", "").Class("ZedCat_Supplies", "").Text("displayName", "Supplies")
+	root.Class("CfgEditorSubcategories", "").Class("ZedSub_Men", "").Text("displayName", "Infantry")
+	root.Class("CfgVehicleClasses", "").Class("ZedMen", "").Text("displayName", "Men")
+	root.Class("CfgMarkerClasses", "").Class("ZedDraw", "").Text("displayName", "Drawing")
+	for _, entry := range root.Entries {
+		if entry.Name == "CfgPatches" {
+			entry.Class.Class("Zed_Units", "")
+		}
+	}
+}
 
 func runOperationsCase(t *testing.T, c *snap.Case) {
 	root := t.TempDir()
@@ -111,6 +147,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		}
 		later = append(later, delayed(delay, act))
 	}
+	beforeRun := map[int][]string{}
 	for _, line := range c.List("SCENE") {
 		words := strings.Fields(line)
 		switch words[0] {
@@ -140,6 +177,18 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 				position.Items[2] = protocol.Number(1)
 				return position
 			}
+		case "catalog":
+			inventedCatalog(&fake.Config)
+		case "config-entries-per-page":
+			fake.ConfigEntriesPerPage, _ = strconv.Atoi(words[1])
+		case "before-run":
+			// "before-run <n> <event>": the event happens just before the
+			// n-th command, counting from 1.
+			step, err := strconv.Atoi(words[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			beforeRun[step] = append(beforeRun[step], words[2])
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
 		case "lose":
@@ -236,6 +285,7 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		NewID:         func() string { return "ID1" },
 		LogProfileDir: func(bool) (string, error) { return profileDir, nil },
 		AppData:       func() (string, error) { return filepath.Join(root, "local"), nil },
+		CacheDir:      func() (string, error) { return filepath.Join(root, "cache"), nil },
 	}
 	lintRuns := 0
 	if lint {
@@ -253,7 +303,31 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 		s = strings.ReplaceAll(s, `\\`, "/")
 		return elapsed.ReplaceAllString(strings.ReplaceAll(s, `\`, "/"), `"elapsed_ms":N`)
 	}
-	for _, step := range c.Steps() {
+	for i, step := range c.Steps() {
+		for _, event := range beforeRun[i+1] {
+			switch event {
+			case "mod-added":
+				fake.Info.Mods = append(fake.Info.Mods, protocol.GameMod{Name: "Invented Mod", Dir: "@invented", Hash: "00000000000000000000000000000000000000aa"})
+			case "mod-without-hash":
+				fake.Info.Mods = append(fake.Info.Mods, protocol.GameMod{Name: "Local Mod", Dir: "@local"})
+			case "class-removed":
+				fake.Config = bridgetest.ConfigClass{}
+			case "game-closes":
+				noGame := fake.Client()
+				noGame.Dial = func(context.Context, uint32) (transport.Conn, uint32, error) { return nil, 0, gameproc.ErrNoGame }
+				deps.Bridge = noGame
+			case "game-at-menu":
+				fake.Enter(bridgetest.MainMenu)
+			case "dump-changes":
+				// What a newer or damaged dump looks like to this version.
+				files, _ := filepath.Glob(filepath.Join(root, "cache", "aarma", "gamedata-v1", "modsets", "*", "classes.json"))
+				for _, file := range files {
+					write(file, `{"format":"some-later-format"}`, now)
+				}
+			default:
+				t.Fatalf("unknown event %q", event)
+			}
+		}
 		var stdout, stderr bytes.Buffer
 		args := slices.Clone(step.Args)
 		for i, arg := range args {

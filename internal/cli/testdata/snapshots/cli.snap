@@ -9,9 +9,12 @@ Usage:
 Commands:
   check        Check mission structure and SQF scripts in an Arma 3 mission folder.
   checkpoint   Copy or list saved workspace mission files.
+  classes      Show one dumped class by its exact name: kind, display name, side, faction and what it inherits. Works with the game closed.
   delete       Delete an Eden entity and check whether its ID still resolves.
+  dump         Read game data from the running game into this machine's cache.
   edit         Change one attribute of an entity in Eden and report what the engine holds afterward.
   exec         Run SQF in Eden or single-player Arma 3.
+  find         Search the dumped classes of a modset by class name or display name. Works with the game closed.
   game-suite   Start the game, run the bridge's conformance cases against it, write a verdict file and stop the game.
   group        Join units to an Eden group and read back their membership.
   guide        Read the workflow for building and verifying a scenario.

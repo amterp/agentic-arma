@@ -70,6 +70,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	wait := registerWait(root, stdout)
 	restore := registerRestore(root, stdout)
 	test := registerTest(root, stdout)
+	dump := registerDump(root, stdout)
+	find := registerFind(root, stdout)
+	classes := registerClasses(root, stdout)
 	if len(args) == 0 {
 		args = []string{"--help"}
 	}
@@ -162,6 +165,15 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *test.used {
 		return test.run(ctx, stdout, stderr, deps)
+	}
+	if *dump.used {
+		return dump.run(ctx, stdout, stderr, deps)
+	}
+	if *find.used {
+		return find.run(ctx, stdout, stderr, deps)
+	}
+	if *classes.used {
+		return classes.run(ctx, stdout, stderr, deps)
 	}
 	return 0
 }

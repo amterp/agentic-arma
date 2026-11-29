@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -150,7 +151,14 @@ func (c createEdenCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 			})
 	}
 	if err != nil {
-		return c.fail(stdout, stderr, err)
+		code := c.fail(stdout, stderr, err)
+		var rejected *drive.Rejected
+		if errors.As(err, &rejected) && rejected.Message == protocol.UnknownEdenClass {
+			if hint := unknownClassHint(ctx, deps, asked.Kind, asked.ClassName); hint != "" {
+				fmt.Fprintf(stderr, "%s %s: %s\n", name, c.name, hint)
+			}
+		}
+		return code
 	}
 	output := struct {
 		edenWriteEvidence
