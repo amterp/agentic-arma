@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/amterp/agentic-arma/internal/localstate"
+	"github.com/amterp/agentic-arma/internal/mission"
 	"github.com/amterp/agentic-arma/internal/workspace"
 	"github.com/amterp/ra"
 )
@@ -18,6 +19,12 @@ type workspaceCommand struct {
 	name, source         *string
 	group                *ra.Cmd
 	prune                pruneCommand
+	seed                 newMissionCommand
+}
+
+type newMissionCommand struct {
+	used                         *bool
+	root, name, world, playerASL *string
 }
 
 type syncCommand struct {
@@ -52,7 +59,71 @@ func registerWorkspace(root *ra.Cmd, stdout io.Writer) workspaceCommand {
 		name:   must(ra.NewString("name").SetUsage("Name of the new workspace.").Register(create)),
 		source: must(ra.NewString("source-dir").SetUsage("Source folder containing mission.sqm.").Register(create)),
 		prune:  registerPrune(group, stdout),
+		seed:   registerNewMission(group, stdout),
 	}
+}
+
+func registerNewMission(group *ra.Cmd, stdout io.Writer) newMissionCommand {
+	cmd := newCommand("new", "Start a new workspace from a generated mission: one playable "+mission.PlayerClass+
+		" on the named terrain and nothing else. Place everything else through Eden.", stdout)
+	return newMissionCommand{
+		used: must(group.RegisterCmd(cmd)), root: workspaceRootFlag(cmd),
+		name: must(ra.NewString("name").SetUsage("Name of the new workspace.").Register(cmd)),
+		world: must(ra.NewString("world").
+			SetUsage("The terrain's world name, such as VR or Stratis. Not checked here: a wrong name shows when launch opens the mission.").Register(cmd)),
+		playerASL: must(ra.NewString("player-position-asl-m").SetFlagOnly(true).SetOptional(true).
+			SetDefault(positionText(mission.DefaultPlayerASL)).
+			SetUsage("JSON triple [east,north,height above sea level], in meters, for the player unit. " +
+				"The default is a spot on VR's ground. On another terrain give a spot on land, then put the unit on the ground " +
+				"with edit <id> position '[east,north,0]' --workspace <name> once Eden has the mission open.").Register(cmd)),
+	}
+}
+
+// newMissionResult is a workspace.Mission and what the generated mission
+// holds, with what was not checked.
+type newMissionResult struct {
+	workspace.Mission
+	World              string     `json:"world"`
+	PlayerClass        string     `json:"player_class"`
+	PlayerPositionASLM [3]float64 `json:"player_position_asl_m"`
+	Notes              []string   `json:"notes"`
+}
+
+func (c newMissionCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	position, err := parseTriple(*c.playerASL)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s workspace new: --player-position-asl-m: %v\n", name, err)
+		return exitUsage
+	}
+	sqm, err := mission.Seed(*c.name, *c.world, position)
+	if err != nil {
+		fmt.Fprintf(stderr, "%s workspace new: %v\n", name, err)
+		return exitUsage
+	}
+	return workspaceResult(stdout, stderr, "workspace new", deps, *c.root, func(store workspace.Store) (any, error) {
+		created, err := store.CreateFromSQM(ctx, *c.name, mission.Folder(*c.name, *c.world), sqm)
+		if err != nil {
+			return nil, err
+		}
+		return newMissionResult{created, *c.world, mission.PlayerClass, position, []string{
+			"The world name was not checked against the game's terrains. If launch cannot open the mission, check the name.",
+			"The player's height is above sea level and was not fitted to the terrain. Read the unit's position in Eden and edit it onto the ground if it is not there.",
+			"The game has loaded a mission of this form on VR. Other terrains are unverified.",
+		}}, nil
+	})
+}
+
+func parseTriple(text string) ([3]float64, error) {
+	var values []float64
+	if err := json.Unmarshal([]byte(text), &values); err != nil || len(values) != 3 {
+		return [3]float64{}, fmt.Errorf("want a JSON array of three numbers such as [4000,4000,5], got %q", text)
+	}
+	return [3]float64(values), nil
+}
+
+func positionText(position [3]float64) string {
+	text, _ := json.Marshal(position)
+	return string(text)
 }
 
 func registerSync(root *ra.Cmd, stdout io.Writer) syncCommand {
@@ -112,6 +183,8 @@ func (c workspaceCommand) run(ctx context.Context, stdout, stderr io.Writer, dep
 		return workspaceResult(stdout, stderr, "workspace list", deps, *c.listRoot, func(store workspace.Store) (any, error) {
 			return store.List(ctx)
 		})
+	case *c.seed.used:
+		return c.seed.run(ctx, stdout, stderr, deps)
 	case *c.prune.used:
 		return c.prune.run(ctx, stdout, stderr, deps)
 	}

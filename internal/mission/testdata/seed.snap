@@ -1,0 +1,230 @@
+### TITLE ###
+the default position is the fixture player's spot on VR
+### NAME ###
+demo
+### WORLD ###
+VR
+### SQM ###
+version=54;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.2617994;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=1;
+	class ItemIDProvider
+	{
+		nextID=2;
+	};
+	class Camera
+	{
+		pos[]={4000,15,3990};
+		dir[]={0,-0.5,0.86};
+		up[]={0,0.86,0.5};
+		aside[]={1,0,0};
+	};
+};
+binarizationWanted=0;
+sourceName="demo";
+addons[]=
+{
+	"A3_Characters_F"
+};
+class AddonsMetaData
+{
+	class List
+	{
+		items=1;
+		class Item0
+		{
+			className="A3_Characters_F";
+			name="Arma 3 Alpha - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+	};
+};
+randomSeed=1;
+class ScenarioData
+{
+	author="agentic-arma";
+};
+class Mission
+{
+	class Intel
+	{
+		timeOfChanges=1800;
+		startWeather=0;
+		startWind=0.1;
+		startWaves=0.1;
+		forecastWeather=0;
+		forecastWind=0.1;
+		forecastWaves=0.1;
+		forecastLightnings=0.1;
+		year=2035;
+		day=28;
+		hour=12;
+		minute=0;
+		startFogDecay=0.014;
+		forecastFogDecay=0.014;
+	};
+	class Entities
+	{
+		items=1;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={4000,5,4000};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=1;
+					};
+					id=1;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=0;
+		};
+	};
+};
+
+### TITLE ###
+a large or fractional position prints without an exponent
+### NAME ###
+convoy
+### WORLD ###
+Stratis
+### PLAYER_ASL_M ###
+[1234567.25,0.5,-0]
+### SQM ###
+version=54;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.2617994;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=1;
+	class ItemIDProvider
+	{
+		nextID=2;
+	};
+	class Camera
+	{
+		pos[]={1234567.25,10,-9.5};
+		dir[]={0,-0.5,0.86};
+		up[]={0,0.86,0.5};
+		aside[]={1,0,0};
+	};
+};
+binarizationWanted=0;
+sourceName="convoy";
+addons[]=
+{
+	"A3_Characters_F"
+};
+class AddonsMetaData
+{
+	class List
+	{
+		items=1;
+		class Item0
+		{
+			className="A3_Characters_F";
+			name="Arma 3 Alpha - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+	};
+};
+randomSeed=1;
+class ScenarioData
+{
+	author="agentic-arma";
+};
+class Mission
+{
+	class Intel
+	{
+		timeOfChanges=1800;
+		startWeather=0;
+		startWind=0.1;
+		startWaves=0.1;
+		forecastWeather=0;
+		forecastWind=0.1;
+		forecastWaves=0.1;
+		forecastLightnings=0.1;
+		year=2035;
+		day=28;
+		hour=12;
+		minute=0;
+		startFogDecay=0.014;
+		forecastFogDecay=0.014;
+	};
+	class Entities
+	{
+		items=1;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=1;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1234567.25,0,0.5};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						isPlayer=1;
+					};
+					id=1;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=0;
+		};
+	};
+};
+
+### TITLE ###
+a world name with a dot is refused, since the dot ends the folder name
+### NAME ###
+demo
+### WORLD ###
+VR.Stratis
+### ERROR ###
+invalid world name "VR.Stratis": use the terrain's world name, such as VR or Stratis, in letters, digits and underscores
+
+### TITLE ###
+an empty world name is refused
+### NAME ###
+demo
+### WORLD ###
+### ERROR ###
+invalid world name "": use the terrain's world name, such as VR or Stratis, in letters, digits and underscores

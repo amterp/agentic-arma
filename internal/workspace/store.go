@@ -183,10 +183,6 @@ func (s Store) Create(ctx context.Context, name, sourcePath string) (Mission, er
 	if isWithin(sourcePath, rootPath) || isWithin(rootPath, sourcePath) {
 		return Mission{}, errors.New("the source mission and workspace root overlap")
 	}
-	folder := filepath.Base(sourcePath)
-	if !windowsName(folder) {
-		return Mission{}, fmt.Errorf("invalid mission folder name %q", folder)
-	}
 	source, err := os.OpenRoot(sourcePath)
 	if err != nil {
 		return Mission{}, err
@@ -195,7 +191,43 @@ func (s Store) Create(ctx context.Context, name, sourcePath string) (Mission, er
 	if err := requireMission(source); err != nil {
 		return Mission{}, err
 	}
+	return s.create(ctx, name, filepath.Base(sourcePath), func(root *os.Root, dir string) (string, error) {
+		return copyTo(ctx, source, root, dir)
+	})
+}
 
+// CreateFromSQM makes a workspace whose first copy is a folder holding only
+// the given mission.sqm.
+func (s Store) CreateFromSQM(ctx context.Context, name, folder string, sqm []byte) (Mission, error) {
+	if !identifier.MatchString(name) {
+		return Mission{}, fmt.Errorf("invalid workspace name %q", name)
+	}
+	return s.create(ctx, name, folder, func(root *os.Root, dir string) (string, error) {
+		if err := root.MkdirAll(dir, 0700); err != nil {
+			return "", err
+		}
+		if err := root.WriteFile(filepath.Join(dir, missionFile), sqm, 0600); err != nil {
+			return "", err
+		}
+		written, err := checkedDir(root, dir)
+		if err != nil {
+			return "", err
+		}
+		defer written.Close()
+		return visitContents(ctx, written, nil)
+	})
+}
+
+// create stages a new workspace whose first copy fill writes into the
+// directory it is given, and moves it into place only once it is whole.
+func (s Store) create(ctx context.Context, name, folder string, fill func(root *os.Root, dir string) (string, error)) (Mission, error) {
+	if !windowsName(folder) {
+		return Mission{}, fmt.Errorf("invalid mission folder name %q", folder)
+	}
+	rootPath, err := canonicalPath(s.RootDir)
+	if err != nil {
+		return Mission{}, err
+	}
 	root, err := s.appRoot(true)
 	if err != nil {
 		return Mission{}, err
@@ -221,7 +253,7 @@ func (s Store) Create(ctx context.Context, name, sourcePath string) (Mission, er
 	defer root.RemoveAll(stage)
 	record := manifest{Version: formatVersion, Folder: folder, ActiveID: id}
 	dir := filepath.Join(copyPath(id), folder)
-	revision, err := copyTo(ctx, source, root, filepath.Join(stage, dir))
+	revision, err := fill(root, filepath.Join(stage, dir))
 	if err != nil {
 		return Mission{}, err
 	}

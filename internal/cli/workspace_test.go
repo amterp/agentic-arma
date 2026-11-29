@@ -302,3 +302,77 @@ func assertWorkspaceFile(t *testing.T, root, name, want string) {
 		t.Fatalf("read %q: got %q, want %q, err %v", name, got, want, err)
 	}
 }
+
+func TestWorkspaceNewStartsFromAGeneratedMission(t *testing.T) {
+	root := t.TempDir()
+	host, deps := launchFixture(t, root)
+	workspaces := filepath.Join(root, "workspaces")
+	run := func(wantCode int, args ...string) (string, string) {
+		t.Helper()
+		return runLaunchCommand(t, deps, wantCode, append(args, "--workspace-root", workspaces)...)
+	}
+	type newResult struct {
+		workspace.Mission
+		World              string     `json:"world"`
+		PlayerClass        string     `json:"player_class"`
+		PlayerPositionASLM [3]float64 `json:"player_position_asl_m"`
+		Notes              []string   `json:"notes"`
+	}
+
+	output, _ := run(0, "workspace", "new", "demo", "VR")
+	created := workspaceJSON[newResult](t, output)
+	if created.World != "VR" || created.PlayerClass != "B_Soldier_F" ||
+		created.PlayerPositionASLM != [3]float64{4000, 4000, 5} || len(created.Notes) == 0 {
+		t.Fatalf("workspace new: %+v", created)
+	}
+	if folder := filepath.Base(filepath.Dir(created.MissionPath)); folder != "demo.VR" {
+		t.Fatalf("mission folder %q, want demo.VR as Eden names it", folder)
+	}
+	entries, err := os.ReadDir(filepath.Dir(created.MissionPath))
+	if err != nil || len(entries) != 1 || entries[0].Name() != "mission.sqm" {
+		t.Fatalf("the new mission folder should hold only mission.sqm: %v, %v", entries, err)
+	}
+	sqm, err := os.ReadFile(created.MissionPath)
+	if err != nil || !strings.Contains(string(sqm), "position[]={4000,5,4000};") || !strings.Contains(string(sqm), `sourceName="demo";`) {
+		t.Fatalf("generated mission.sqm: %s, %v", sqm, err)
+	}
+	output, _ = run(0, "workspace", "list")
+	if list := workspaceJSON[[]workspace.Mission](t, output); len(list) != 1 || list[0] != created.Mission {
+		t.Fatalf("workspace list: %+v, want %+v", list, created.Mission)
+	}
+	output, _ = run(0, "checkpoint", "create", "demo", "generated")
+	if saved := workspaceJSON[workspace.Checkpoint](t, output); saved.RevisionSHA256 != created.RevisionSHA256 {
+		t.Fatalf("checkpoint of the generated mission: %+v", saved)
+	}
+
+	output, _ = run(0, "workspace", "new", "hill", "Stratis", "--player-position-asl-m", "[1800.5,5600,12]")
+	placed := workspaceJSON[newResult](t, output)
+	sqm, err = os.ReadFile(placed.MissionPath)
+	if err != nil || !strings.Contains(string(sqm), "position[]={1800.5,12,5600};") {
+		t.Fatalf("mission.sqm orders a position as east, height, north: %s, %v", sqm, err)
+	}
+
+	_, diagnostic := run(3, "workspace", "new", "demo", "VR")
+	if !strings.Contains(diagnostic, "already exists") {
+		t.Fatalf("a second workspace under one name: %s", diagnostic)
+	}
+	for _, args := range [][]string{
+		{"workspace", "new", "bad", "VR.Stratis"},
+		{"workspace", "new", "bad", "VR", "--player-position-asl-m", "[1,2]"},
+		{"workspace", "new", "bad", "VR", "--player-position-asl-m", `["a",2,3]`},
+	} {
+		run(2, args...)
+	}
+	run(3, "workspace", "new", "Bad Name", "VR")
+	output, _ = run(0, "workspace", "list")
+	if list := workspaceJSON[[]workspace.Mission](t, output); len(list) != 2 {
+		t.Fatalf("refused commands left workspaces behind: %+v", list)
+	}
+
+	// Launch admits the generated mission as it does any workspace's: an
+	// already-running game is the first check after admission.
+	host.games = []game.Process{*startedProcess(root, 42)}
+	if _, diagnostic := run(1, "launch", "--workspace", "demo"); !strings.Contains(diagnostic, "a game is already running") {
+		t.Fatalf("launch refused the generated mission before reaching the host: %s", diagnostic)
+	}
+}
