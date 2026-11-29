@@ -3,19 +3,28 @@
   "alias": "place-reports-other",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38BjBaPCS",
+      "body": "Landed: place expects the one group a lone placed unit brings, so other_entity_count_changes reports only what is beyond it.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795919644900
+    }
+  ],
   "created_at_millis": 1795916341245,
   "creator": "Alexander Terp",
   "description": "A soldier placed alone creates a group, so place reports other_entity_count_changes: true every time. Decide whether the flag should expect the group a unit brings and report only what is beyond it.",
   "effort": "xs",
   "id": "a_38ALF6K0Z",
-  "position": "Zg",
+  "position": "Za",
   "provenance": "agent-approved",
   "title": "place reports other entity changes for every soldier",
   "type": "enhancement",
-  "updated_at_millis": 1795917051674,
+  "updated_at_millis": 1795919644914,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795916341245},
-    {"field":"column","value":"in-progress","at":1795917051674}
+    {"field":"column","value":"in-progress","at":1795917051674},
+    {"field":"column","value":"review","at":1795919644914}
   ]
 }
