@@ -5,6 +5,7 @@
 package format
 
 import (
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -257,4 +258,9 @@ func ParseID(id string) (time.Time, bool) {
 	}
 	start, err := time.Parse(idTimeLayout, id[:len(idTimeLayout)])
 	return start, err == nil
+}
+
+// StoreDir is where recordings live below the user's Local AppData.
+func StoreDir(localAppData string) string {
+	return filepath.Join(localAppData, "aarma", "playthroughs")
 }

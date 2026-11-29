@@ -20,16 +20,11 @@ import (
 // it and is the only thing that removes from it.
 type Store struct{ Dir string }
 
-// StoreDir is where recordings live below the user's Local AppData.
-func StoreDir(localAppData string) string {
-	return filepath.Join(localAppData, "aarma", "playthroughs")
-}
-
 // OpenStore returns the store below Local AppData. It refuses a directory
 // inside a git checkout: a recording is the user's own play and must not be
 // where a commit could pick it up.
 func OpenStore(localAppData string) (Store, error) {
-	dir, err := filepath.Abs(StoreDir(localAppData))
+	dir, err := filepath.Abs(format.StoreDir(localAppData))
 	if err != nil {
 		return Store{}, err
 	}
