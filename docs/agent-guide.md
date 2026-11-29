@@ -9,9 +9,11 @@ must do. Report which revision ran and what you observed.
 2. Run `aarma guide lookup` to dump the game's classes, places and functions, and look one up
    before you use it.
 3. Run `aarma guide build` to inspect the scene, edit entities, save, and install scripts.
-4. Run `aarma guide preview` to check a revision manually, read its log, and capture a frame.
-5. Run `aarma guide test` to write assertions, run the test, and report the result.
-6. Run `aarma guide recover` if the game opens another mission, a write is indeterminate, or an
+4. Run `aarma guide script` before writing what the mission does in script: tasks, a briefing,
+   endings, reactions, spawned groups.
+5. Run `aarma guide preview` to check a revision manually, read its log, and capture a frame.
+6. Run `aarma guide test` to write assertions, run the test, and report the result.
+7. Run `aarma guide recover` if the game opens another mission, a write is indeterminate, or an
    edit sequence fails. Read the current state before retrying a write.
 
 `aarma guide all` prints the whole guide. Use `aarma <command> --help` for arguments. The examples
@@ -248,6 +250,47 @@ an offline working copy that combines the saved mission and staged scripts. HEMT
 own reference data. Read the findings, blocking diagnostics, and incomplete mission count.
 A skipped classname check supplies no class evidence. An offline result supplies no runtime
 verdict. Run `check` again on the final files if they changed.
+
+## Script
+
+A mission's tasks, briefing, endings and reactions are SQF in `init.sqf` and classes in
+`description.ext`. Do not write them from memory: a wrong argument order to a task or ending
+function fails without an error. Start from a recipe. Each one is reviewed code with the files
+as they sit in a mission folder, what the code needs, what fails silently, and the scenario
+test that proves it.
+
+| Recipe | Use it to |
+|---|---|
+| `script-init` | Start the mission's script from `init.sqf`, and know what may wait there |
+| `script-task` | Create tasks, assign one, and mark a task succeeded or failed |
+| `script-ending` | End the mission as a win or a loss, with its debriefing text |
+| `script-react` | Run code when a set of units is dead or the player reaches a place |
+| `script-spawn-group` | Create a group while the mission runs and send it somewhere |
+| `script-briefing` | Add briefing entries to the map screen |
+| `script-player-death` | End with a loss of your own when the player dies |
+| `script-description-ext` | Name the mission and its author, and set the loading-screen text |
+| `script-message` | Show the player a hint, system text or radio text |
+
+```sh
+aarma notes show script-task
+aarma notes search BIS_fnc_endMission
+aarma functions BIS_fnc_taskCreate
+```
+
+`notes show` prints the proof status first. `PROVEN` names the game build the recipe's test
+passed in. `UNPROVEN` gives the reason: treat that code as a draft and prove it with your own
+test. "Not observed by the test" lists what even a proven recipe did not show, such as text on
+screen. `notes search` matches text in a recipe's files, so a function name finds the recipe
+that calls it. For an argument a recipe does not use, read the function's own header with
+`functions`, or `wiki search` for a command.
+
+Read `script-init` first. Put the recipe's code in your staging directory, change the names and
+text, install it with `sync`, and write a test for what it must do in your mission. A script
+error in `init.sqf`, in spawned code or in an event handler stops that code and shows only in the
+log, so read `aarma log --errors` after every preview.
+
+No recipe covers a function library (`CfgFunctions`), saving, sound and music, AI behavior or
+cutscenes. For those, look up each function and command, and test what you write.
 
 ## Preview
 

@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"bytes"
+	"github.com/amterp/agentic-arma/internal/notes"
 	"os"
 	"regexp"
 	"strings"
@@ -39,6 +40,27 @@ func TestGuidePrintsSource(t *testing.T) {
 	topics = append(topics, "all")
 	if help := guideCommandOutput(t, "guide", "--help"); !strings.Contains(help, "Valid values: ["+strings.Join(topics, ", ")+"]") {
 		t.Fatalf("guide help does not list the Markdown topics: %s", help)
+	}
+}
+
+func TestGuideNamesEveryRecipe(t *testing.T) {
+	t.Setenv("RA_COLOR", "never")
+	section := guideCommandOutput(t, "guide", "script")
+	recipes, err := notes.Recipes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := make(map[string]bool)
+	for _, recipe := range recipes {
+		known[recipe.ID] = true
+		if !strings.Contains(section, "| `"+recipe.ID+"` |") {
+			t.Errorf("the guide's Script section does not list the recipe %q", recipe.ID)
+		}
+	}
+	for _, named := range regexp.MustCompile("`(script-[a-z0-9-]+)`").FindAllStringSubmatch(section, -1) {
+		if !known[named[1]] {
+			t.Errorf("the guide names %q, which is not a recipe", named[1])
+		}
 	}
 }
 

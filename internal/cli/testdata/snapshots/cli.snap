@@ -93,7 +93,7 @@ Usage:
   guide [topic] [OPTIONS]
 
 Arguments:
-      --topic str   (optional) Which section to print. Omit to see the workflow and topic list. Valid values: [workspace, lookup, build, preview, test, recover, all]
+      --topic str   (optional) Which section to print. Omit to see the workflow and topic list. Valid values: [workspace, lookup, build, script, preview, test, recover, all]
 
 Global options:
   -h, --help   Print usage string.
@@ -104,6 +104,6 @@ guide refuses an unknown topic
 guide
 invented-topic
 ### STDERR ###
-aarma: Invalid 'topic' value: invented-topic (valid values: workspace, lookup, build, preview, test, recover, all)
+aarma: Invalid 'topic' value: invented-topic (valid values: workspace, lookup, build, script, preview, test, recover, all)
 ### EXIT ###
 2
