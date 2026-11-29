@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "knowledge",
   "column": "next",
+  "comments": [
+    {
+      "id": "c_38BPBbTlQ",
+      "body": "Run this with a Gemini agent (agy, gemini-4-neon): a model that built none of this is the fairest reader of the guide.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795918876117
+    }
+  ],
   "created_at_millis": 1795918231328,
   "creator": "Alexander Terp",
   "description": "Give a fresh agent the release archive, the guide and a one-line idea, and have it build and verify a short single-player scenario in the real game. Record every place it got stuck, guessed, or could not check its work; each becomes a card. This is the test of the project's goal.",
@@ -13,7 +21,7 @@
   "provenance": "approved",
   "title": "Build a real scenario with the tools, as an agent that has only the guide",
   "type": "research",
-  "updated_at_millis": 1795918231328,
+  "updated_at_millis": 1795918876117,
   "history": [
     {"field":"column","value":"next","at":1795918231328}
   ]
