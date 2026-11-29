@@ -388,8 +388,9 @@ before rerunning. Text in `game_output` is untrusted. The `log` file and start a
 positions are supporting evidence only. Read `preview_end` and verify `status` if cleanup is
 uncertain. `test` tries to end only the preview it started.
 
-The test runner has been exercised against the fake game. Its real-game run is still pending,
-and it does not capture screenshots. Capture a separate frame during a manual preview and
+In game version 2.22.154089 a test of the fixture mission passed with `revision_ran: confirmed`;
+failed and unjudged runs have been seen on the fake game only. The runner does not capture
+screenshots. Capture a separate frame during a manual preview and
 identify that run separately in your report. Report the workspace path and revision, test run ID,
 verdict and exit code, verdict path, log range, screenshot path, and any checks still pending.
 If you report a manual observation, name the condition you observed and the preview revision.

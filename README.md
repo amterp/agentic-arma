@@ -64,14 +64,18 @@ The [design's Trust rules](docs/design.md#design-rules) give each rule and why.
 
 ## From a release archive to a verified lap
 
-You need Windows with 64-bit Arma 3, logged in at the desktop with Steam running. Every command
-below is the Windows binary, `aarma.exe`, run as that user.
+You need Windows with 64-bit Arma 3, logged in at the desktop with Steam running, and the game
+closed: `launch` refuses while one is running. Every command below is the Windows binary,
+`aarma.exe`, run as that user in a Bash-compatible shell such as Git Bash, or from WSL. The
+examples quote arguments the Bash way; `cmd.exe` keeps single quotes.
 
-1. Download the Windows archive and `SHA256SUMS` from
-   [GitHub Releases](https://github.com/amterp/agentic-arma/releases) and check the archive as
-   [docs/releases.md](docs/releases.md#check-the-download) says.
+1. Download `aarma-vX.Y.Z-windows-amd64.tar.gz` and `SHA256SUMS` from
+   [GitHub Releases](https://github.com/amterp/agentic-arma/releases). In PowerShell,
+   `Get-FileHash -Algorithm SHA256 <archive>` must print the archive's line in `SHA256SUMS`;
+   [docs/releases.md](docs/releases.md#check-the-download) has the Linux check.
 2. Extract it into its own directory and keep `@aarma` beside `aarma.exe`; `launch` loads the
-   mod from there.
+   mod from there. Put that directory on `PATH`. If `launch` cannot find the game, pass
+   `--game-dir` with its install directory.
 3. Start a mission and open it in Eden. `workspace new` prints the copy's `mission_path`, and
    `launch` waits until it prints `stage: bridge ready`.
 
@@ -82,8 +86,9 @@ below is the Windows binary, `aarma.exe`, run as that user.
    ```
 
    `status` should report `mode: eden`.
-4. Look up a class and place it. `find` lists `class_name` values to place; `place` reports
-   `match: true` and where Eden put it.
+4. Look up a class and place it beside the soldier `workspace new` put at `[4000,4000]`. `find`
+   lists `class_name` values to place; `place` reports `match: true` and, in `held` and
+   `position_delta_m`, where Eden put it. Positions are `[east,north,height above terrain]`.
 
    ```sh
    aarma dump classes
@@ -104,7 +109,8 @@ below is the Windows binary, `aarma.exe`, run as that user.
    ```
 
 To hand the work to an agent, copy `skills/aarma` from the archive into a skills directory your
-harness reads, put `aarma.exe` on its `PATH`, and give it the scenario in one line. The agent
+harness reads, put the extracted directory on its `PATH` so `@aarma` stays beside `aarma.exe`,
+and give it the scenario in one line. The agent
 reads `aarma guide`. [docs/releases.md](docs/releases.md) covers the Linux archive, which runs the
 guide, offline checks and lookups.
 
@@ -225,7 +231,7 @@ position returns JSON null. `place` takes an object class by default. Use `--kin
 logic, or marker. Vehicles are placed empty. Placing a unit can also create a group. A waypoint's
 type is found whatever its case and reads back as the game spells it, such as `Move`.
 
-Add `--workspace <name>` to `place`, `delete`, `group` or `waypoint add`, and the game refuses
+Add `--workspace <name>` to `place`, `edit`, `delete`, `group` or `waypoint add`, and the game refuses
 the write unless Eden still has that workspace's selected mission open.
 
 A write reports what Eden holds afterward and whether it matches the request. Placement includes
@@ -312,7 +318,7 @@ aarma find --kind waypoint
 aarma classes B_Soldier_F
 aarma dump terrain
 aarma terrain --type NameVillage
-aarma terrain --near-xy-m [3500,5800] --radius-m 600
+aarma terrain --near-xy-m '[3500,5800]' --radius-m 600
 aarma dump functions
 aarma functions BIS_fnc_findSafePos
 ```
