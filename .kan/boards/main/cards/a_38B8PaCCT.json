@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "offline",
   "column": "in-progress",
+  "comments": [
+    {
+      "id": "c_38BGQyHiV",
+      "body": "This touches the owner's decision eden-before-text (mission content goes through Eden; writing mission.sqm directly comes later). Read as compatible: the CLI writes only a seed, the hand-written fixture the game already loads with one player unit, and every piece of content is still placed through Eden. Recorded as its own decision marked for the owner's review, and the owner has been told. If he reads it the other way, the command comes out and the seed is made through Eden instead.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795918539681
+    }
+  ],
   "created_at_millis": 1795918231309,
   "creator": "Alexander Terp",
   "description": "An agent given only an idea has no mission to copy: workspace create needs a folder holding a mission.sqm, so the guide tells the agent to ask the user to save one in Eden with a player unit. Let aarma create a minimal valid mission for a terrain (a player unit at a position, nothing else) so a scenario can start without a person at the editor. The game must load what is generated: prove it in Eden before relying on it.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "Start a workspace from nothing: a new mission on a named terrain",
   "type": "feature",
-  "updated_at_millis": 1795918267295,
+  "updated_at_millis": 1795918539681,
   "history": [
     {"field":"column","value":"next","at":1795918231309},
     {"field":"column","value":"in-progress","at":1795918267295}
