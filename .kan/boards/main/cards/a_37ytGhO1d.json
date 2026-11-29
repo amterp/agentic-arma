@@ -7,7 +7,7 @@
     "a_37ytGMHFu",
     "a_3810HLoJK"
   ],
-  "column": "backlog-hi",
+  "column": "review",
   "comments": [
     {
       "id": "c_383yyx6jq",
@@ -50,6 +50,12 @@
       "body": "Operations slice landed: aarma edit, save, screenshot, preview start|end and wait, on eight typed wire operations (decisions typed-operations, command-state-pinning, bridge-wire r2, suite-own-mission). In the game (2.22.154089): game-suite passes, 54 cases run. Without the workspace steps, edit-save-preview-wait-screenshot-end took 6.9 s the first time after an 18.2 s launch and 6.4 s the second. set3DENAttribute returns true for every write, including to an attribute that does not exist, so the read-back is the only evidence and is what edit reports. Remaining: the full lap with the workspace steps and its recorded timings, and the restore command in the game.",
       "author": "Alexander Terp",
       "created_at_millis": 1795910394665
+    },
+    {
+      "id": "c_389Ypr6hH",
+      "body": "Milestone 1 reached (game 2.22.154089, over a real ssh login): workspace create, launch --workspace, edit, read back, save with the workspace revision confirmed, sync, preview start --workspace reporting revision_ran confirmed, wait, log range, screenshot, preview end, and again without restarting. A lap in a running game takes 7.3 to 8.3 s, against about 24 s more for a restart per lap; docs/lap.md has every step, cold and warm. aarma game-suite now runs the lap twice plus a restore on a workspace of its own and judges each step. aarma restore works (2.1 to 2.7 s). The game write-locks every mission file it has read until it exits, so sync and restore stage a new copy, link it into the missions folder of the profile launch chose with a directory junction, and have Eden open it (decisions workspace-recovery, preview-revision, typed-operations, command-state-pinning revised). Security: the CLI now creates that junction inside aarma's own profile directory and refuses with --own-profile; the extension is unchanged.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795914480472
     }
   ],
   "created_at_millis": 1795889049835,
@@ -60,12 +66,13 @@
   "labels": [
     "security"
   ],
-  "position": "a1",
+  "position": "Zk",
   "provenance": "approved",
   "title": "One warm lap: edit, save, preview, assert and return, over ssh",
   "type": "feature",
-  "updated_at_millis": 1795910394665,
+  "updated_at_millis": 1795914480484,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1795889049835}
+    {"field":"column","value":"backlog-hi","at":1795889049835},
+    {"field":"column","value":"review","at":1795914480484}
   ]
 }

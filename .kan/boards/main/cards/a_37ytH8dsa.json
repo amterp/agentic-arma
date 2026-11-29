@@ -16,6 +16,12 @@
       "body": "Built: docs/knowledge-notes.md (acceptance criteria, schema, review checklist), notes as versioned JSON embedded in the binary (decision knowledge-note-format), 'aarma notes search' and 'aarma notes probe', and four seed notes from this project's own measurements, two with SQF probes. Probes pass against the fake game; a run against the real game is still to come and will be reported here.",
       "author": "Alexander Terp",
       "created_at_millis": 1795909334297
+    },
+    {
+      "id": "c_389YpwRua",
+      "body": "Probed in the real game (2.22.154089): both notes with probes pass in the editor; the two source-only notes are skipped as designed. No probe covers preview mode.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795914480522
     }
   ],
   "created_at_millis": 1795889050107,
@@ -27,7 +33,7 @@
   "provenance": "agent-approved",
   "title": "Authoring guidelines for knowledge notes, and notes with probes",
   "type": "feature",
-  "updated_at_millis": 1795909334309,
+  "updated_at_millis": 1795914480522,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795889050107},
     {"field":"column","value":"in-progress","at":1795907067966},
