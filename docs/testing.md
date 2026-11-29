@@ -90,6 +90,13 @@ can also stop delivering frames, to exercise a bridge that stops answering.
 The design document's "What the engine does" lists what was measured. A test advances frames
 explicitly; nothing sleeps.
 
+The fake records a playthrough only when a test asks, with `Record`: it then writes through the
+same writer the extension uses, without the writer's goroutine, so the suites that run under
+`synctest` are unaffected. A test that records closes the recording before it ends
+(`StopRecording`), because Windows does not let an open file's directory be removed. The reader
+and the timeline are tested on hand-written recordings in `internal/playthrough/testdata`. A
+recording made by the game is the user's data and never becomes a fixture.
+
 These tests cover the wire protocol, chunking, deadlines and stale-request rejection, the
 indeterminate-outcome rule, log cursors and error extraction, workspace copy, save verification
 and restore, and every command's output.
@@ -178,11 +185,14 @@ game between the editor, a preview and the debriefing with the same typed operat
 game it started, also when the bridge never answered. `--attach` runs the cases against a game
 that is already open in Eden and neither starts nor stops it.
 
-After the laps and the restore, the lap's last step runs one scenario test through `aarma test`
+After the laps and the restore, a step runs one scenario test through `aarma test`
 on the suite's workspace: the fixture's player is alive in a preview at four times speed and
 stays alive. The step passes only on a `pass` verdict with `revision_ran: confirmed`, and its
 detail gives the verdict and the counts. The test file and its verdict go in the run's scratch
-directory, outside the workspace root. Beyond that one test, `aarma test` is tested against the
+directory, outside the workspace root. The step after it, `scenario_recording`, reads the
+playthrough recording the verdict names: every line parses, its origin is a bridge preview, and
+it runs from a player sample through the bridge ending the mission to its close. Beyond that
+one test, `aarma test` is tested against the
 fake game (`internal/cli/scenario_test.go`): each case holds a test file and lines that script
 the fake mission, such as when a condition turns true or when the game pauses, and snapshots the
 summary, the whole verdict record and the game's final state.

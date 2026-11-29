@@ -28,6 +28,7 @@ otherwise. The linked page has the measurement.
 | Assert that the mission ends as a named ending, as a win or a loss | `test` | A win, a loss and a wrong-ending control ([scenario tests](docs/scenario-tests.md#assert-how-the-mission-ends)) |
 | Look up the modset's classes, a terrain's named places and the game's functions | `dump`, `find`, `classes`, `terrain`, `functions` | [Design: game data](docs/design.md#game-data-in-the-game) |
 | Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
+| Record every preview and single-player mission, with what the player typed as feedback, and read it back later | `playthrough` | Recorded and read back in previews; the feedback box opened by script, not yet by a key press ([design](docs/design.md#playthrough-recording-in-the-game)) |
 | Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
@@ -366,6 +367,32 @@ and any unread bytes still available. Use `--file` with `--from-byte` to read th
 
 Exit code 0 means the log page was read, including pages with script errors, 2 means invalid
 arguments, and 3 means the read or cursor update could not complete.
+
+### Read a playthrough
+
+While the addon is loaded, the game records every preview and single-player mission to
+`%LOCALAPPDATA%\aarma\playthroughs`, with nothing to switch on. In a mission, press the key bound
+to Chat, type a line and press Enter to leave feedback for the agent; it is kept with the
+mission time and the wall-clock time. Recordings stay on your machine and nothing sends them
+anywhere.
+
+```sh
+aarma playthrough list --since 72h
+aarma playthrough show --last
+aarma playthrough feedback <id> --before 5m
+aarma playthrough events <id> --kind kill --kind airborne
+aarma playthrough errors <id>
+aarma playthrough prune --older-than 720h --apply
+```
+
+`list` shows each playthrough's mission, workspace, ending and counts of feedback, script errors
+and deaths. `feedback` shows each message with what happened in the two minutes before it and
+15 seconds after. `events` pages through the timeline, including events worked out from samples,
+such as a helicopter leaving the ground without the player. The commands read files only and
+work with the game closed. Recordings of previews that `aarma test` and `aarma preview start`
+made are removed automatically once they are both beyond the newest 200 and older than 14 days;
+a mission you played or a recording with feedback is removed only by `prune`.
+[The design document](docs/design.md#playthrough-recording) has the format and the rules.
 
 ## Command index from the wiki
 

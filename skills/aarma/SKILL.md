@@ -7,7 +7,8 @@ Run `aarma guide` before editing a mission. Load the topic for your current step
 `aarma guide <topic>`. Start with `workspace` to copy a mission or start a new one, use `lookup`
 to find classes and places before placing them, `script` before writing tasks, endings or a
 briefing, `recover` if a live edit or preview has an
-uncertain result, and `test` when you need a scenario verdict.
+uncertain result, `test` when you need a scenario verdict, and `playthrough` when a person has
+played the scenario and you need what happened or what they typed as feedback.
 
 Use the `aarma` binary from the same release as this skill. If it is unavailable, ask for the
 binary or read `docs/agent-guide.md` from the matching source checkout.

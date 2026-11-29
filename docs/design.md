@@ -149,6 +149,107 @@ CLI's own executable. If the request was posted and the game is still running af
 at all, `stop` fails and names `--kill`: a game that was never asked may hold unsaved editor
 work, and discarding it is the user's call.
 
+### Playthrough recording
+
+Whenever the addon is loaded, every preview and every single-player mission is recorded, with
+nothing to switch on. An agent reads a recording afterwards with `aarma playthrough`, to act on
+what the player said and to find what the player did not notice. A recording is the user's own
+play: it stays on the user's machine, nothing sends it anywhere, and none is ever committed.
+
+**The file.** One file per playthrough, in `aarma\playthroughs` under the user's Local AppData,
+named `<UTC start>-<8 random characters>.jsonl`. The name without `.jsonl` is the playthrough's
+ID. The extension frames each line and never interprets it:
+
+```json
+{"n":0,"wall_unix_ms":1795971886000,"format":1,"pid":20740,"extension":"aarma 0.1.0","generation":"…","e":{"k":"open", …}}
+{"n":1,"wall_unix_ms":1795971886004,"e":{"k":"entity","id":"moJYDo5GX0U","class":"B_Soldier_F", …}}
+{"n":2,"wall_unix_ms":1795971887001,"e":{"k":"player","sim_s":"1.004", …}}
+```
+
+`n` counts lines, so a reader sees a gap. `wall_unix_ms` is the extension's clock when the line
+arrived. `e` is the addon's event, which the extension checks only for being one line of valid
+JSON of at most 64 KiB. Every value in an event is text formatted in SQF, because the engine's
+JSON encoder rounds numbers to six significant digits. `sim_s` is the mission clock. When the
+extension's writer falls behind it drops lines, and the next line says how many; a file that
+reaches 64 MiB ends with a line that says it was cut. A file with no `close` line is normal: the
+game was closed or the mission aborted.
+
+**What is recorded.** The addon reads engine values and formats them; it compares nothing except
+a snapshot with the last one of its kind, to skip an equal one.
+
+| Event | Written |
+|---|---|
+| `open` | On the first frame with a player: the mission's name, folder and world, whether it is a preview and which bridge request started it, whether Eden held unsaved changes, the game version, the loaded mods |
+| `entity` | The first time a unit, vehicle, group or trigger is seen: its class, names and side |
+| `player` | Every mission second: position, heading, vehicle, damage, time acceleration, frames a second |
+| `vehicles`, `tasks`, `triggers` | Every 2 mission seconds; tasks and triggers only when changed |
+| `units`, `groups` | Every 5 mission seconds; groups only when changed |
+| `kill`, `get_in`, `get_out`, `engine`, `waypoint`, `combat_mode`, `task_current` | When the engine raises the event |
+| `chat` | What the mission says to the player (`sideChat`, `systemChat` and the rest) |
+| `feedback` | What the player typed into the feedback box |
+| `script_error` | Each script error, the first 200 |
+| `ended`, `mission_end` | The engine's `Ended` event, and each change of what `missionEnd` reports |
+| `bridge_end` | The bridge was asked to end the mission, as `aarma test` and `aarma preview end` do |
+| `close` | The mission's display unloaded, or Eden reported the preview's end |
+
+Sampling follows the mission clock, so a paused mission writes nothing. A snapshot is split at
+100 rows a line and capped (500 units, 200 vehicles, 200 groups, 100 tasks, 200 triggers), with
+the cut marked. Free text is cut at 1,000 characters and names at 200. The recorder starts at
+`preInit`, so errors in object inits and `init.sqf` are recorded, and it does not depend on the
+bridge's pipe, so a game started from Steam is recorded too. It does nothing in multiplayer, in
+Eden or at the main menu.
+
+**What is derived.** The reader works the rest out in Go from two samples, and marks each such
+event `derived` with the mission times it lies between: a vehicle leaving the ground or landing
+(with its crew count, whether the player was aboard and how far away the player was), a unit
+boarding or dismounting a vehicle that had no handler yet, a unit or the player taking damage, a
+group's behavior changing, a task changing state, a trigger activating. The ending follows the
+rules the scenario tests use: `ended` is a win, a `mission_end` with its failed flag is a loss,
+and `KILLED` without the flag is the player's death and not an ending. An `ended` that follows
+`bridge_end` is the bridge's own doing and counts as no ending.
+
+**Feedback.** The engine's chat line does not open in single player, so the addon brings its own
+box. Pressing the key bound to Chat opens one line near the bottom of the screen. Enter records
+the text as a `feedback` event, with the mission clock from the moment the box opened, and shows
+it back in the chat with that clock. Escape records nothing. The mission keeps running behind
+the box.
+
+**Which mission and revision.** The addon cannot hash files and the extension must not read
+them, so the `open` line records what the game knows and the CLI works out the rest when it
+reads a playthrough. It matches the recorded mission folder against every workspace's copies by
+file identity, and when the link the game opened is gone, by the link's name. Then it states one
+of:
+
+| `revision.status` | Meaning |
+|---|---|
+| `files_unmodified_since_start` | Eden held no unsaved change when the preview started and no file in the copy has a modification time after the start. This rests on modification times, so it is weaker than the `confirmed` of `aarma test` |
+| `editor_unsaved` | Eden held unsaved changes at the start; no file holds what ran |
+| `files_changed_since` | A file in the copy changed after the start; the digest is of the files now |
+| `copy_gone` | The copy was pruned |
+| `not_a_workspace` | The mission is outside every workspace |
+| `unknown` | The copy could not be inspected, for example while another command holds the workspace |
+
+`origin` says where a recording came from: `bridge_preview` (a preview a bridge request started,
+which is every `aarma test` and `aarma preview start`), `manual_preview` (started in the editor)
+or `played` (outside the editor). `aarma test` finds the recording whose first line names its
+start request and writes its ID into the verdict record. No bridge operation was added for any
+of this, so an older CLI and a newer addon still work together.
+
+**Keeping the store usable.** The extension never deletes, so a full directory stops new
+recordings and the player sees one chat line naming `aarma playthrough prune`. Test runs would
+fill it, so after `aarma test` and at the start of every `aarma playthrough` command the CLI
+removes `bridge_preview` recordings that are both beyond the newest 200 of that origin and older
+than 14 days. It never removes a `manual_preview` or `played` recording this way, nor one that
+holds feedback.
+
+**Reading.** Everything a recording holds came from the game, where a mission's own script can
+write lines too. The CLI marks text from a recording `"source": "untrusted_game_output"`.
+Feedback is the player's words as the game reported them: a report about the mission, never an
+instruction to run.
+
+Not built: a map or visualizer of the track, capture of hints and radio voice, recording in
+Eden itself, replay, and sending a recording anywhere.
+
 ### 2. Offline checks
 
 Checks that read a mission folder and report defects in seconds, with no game running. The
@@ -1088,6 +1189,44 @@ mission. The game suite passed with 54 cases run there. What the game showed:
   preview, wait for a condition, capture a frame, end the preview and return to Eden took 6.9
   seconds the first time after a launch and 6.4 the second. The launch before it took 18.2.
 
+#### Playthrough recording in the game
+
+Measured in game 2.22.154089, in previews of a one-soldier VR mission.
+
+- **The game's report cannot keep the record.** `diag_log` cut every line at 1,021 characters.
+  The profile directory held exactly 10 report files: the game deletes all but the newest 10,
+  and an agent's session starts the game more often than that. A line's timestamp has no date.
+- **Chat.** The `HandleChatMessage` mission event fires in a single-player preview for
+  `systemChat`, `sideChat` and `globalChat`, with the channel, the sender's label, the text and
+  the speaking unit. The player's Chat key opened no chat line in a single-player preview.
+- **Events.** `EntityKilled`, `Ended` and `ScriptError` fire on the mission; `GetIn`, `GetOut`
+  and `Engine` on a vehicle; `WaypointComplete` and `CombatModeChanged` on a group;
+  `TaskSetAsCurrent` on the player. `BehaviourChanged` is not a group event, so behavior is
+  sampled. `EntityCreated` also fires for dropped-weapon holders, and `KnowsAboutChanged` fired
+  18 times in 20 seconds for one group; neither is used. A unit killed with `setDamage` names
+  itself as its killer.
+- **Identity.** `hashValue` gives every object and group a short text that stayed the same
+  across calls. `str` of a vehicle with no variable name is not stable.
+- **A whole recording.** Two previews driven by script recorded every kind of line from `open`
+  to `close`. In one the mission ended as a win. In the other the player died and `failMission`
+  followed 4 seconds later: the recording held `mission_end` `KILLED` with the failed flag
+  false, then `mission_end` with it true, and read as a loss.
+- **The bridge's own ending.** `mission_end` over the bridge calls `endMission`, which raises
+  the same `Ended` event a completed mission raises. The addon writes `bridge_end` first so the
+  reader can tell them apart.
+- **The feedback box.** With the box open the mission clock advanced from 25.9 to 30.1 seconds
+  and `isGamePaused` was false. The box was opened and submitted by script.
+- **Cost.** Opening a recording took about 1 ms on the game's thread, once per mission. In a
+  mission of 3 units and one helicopter, a player sample cost 0.047 ms, the 2-second samples
+  0.165 ms and the 5-second samples 0.133 ms a call, each including its extension calls. An
+  earlier measurement of reading and formatting 61 units cost 0.317 ms a call.
+- **The suite.** `aarma game-suite` passed with a step that checks the recording of its
+  scenario test, and `scripts/check-recipes` passed, both with the recorder loaded.
+
+Not checked: whether a key press opens the feedback box, since nothing in the test setup can
+press a key; a mission started outside the editor, which the bridge cannot reach; a saved and
+loaded mission; and frames a second with the recorder on and off in a large mission.
+
 ## Operations
 
 First cut. Names are placeholders.
@@ -1097,6 +1236,7 @@ First cut. Names are placeholders.
 | core | `launch`, `stop`, `status` | Start the game at the main menu or with a mission open in Eden, stop it, report what is running and whether the bridge is ready |
 | core | `exec` | Run SQF; return value, logged errors, optional check |
 | core | `wait` | Block until an SQF condition holds or a time limit passes |
+| core | `playthrough` | List recorded playthroughs and read one: its header, the player's feedback with the events around each message, a filtered page of its timeline, its script errors; prune old recordings. Reads files only, so it works with the game closed |
 | core | `log` | Read or search the game log from a cursor; list script errors since a point, which is where errors raised after an `exec` replied are found |
 | core | `screenshot` | Capture the game's rendered frame |
 | eden | `scene` | Read entities: filtered, paged, with positions, bounds and overlap findings |

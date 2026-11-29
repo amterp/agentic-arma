@@ -1,0 +1,20 @@
+id = "playthrough-recording"
+question = "May the extension write files, so that a played mission is recorded?"
+tags = ["security", "bridge", "addon"]
+paths = ["cmd/aarma-extension", "internal/playthrough/recorder", "dev"]
+
+[[revisions]]
+id = "aeyk359l"
+date = 2026-11-29
+recorded_by = "other"
+level = "owner-decided"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Yes, for one purpose. The extension can append lines to playthrough recordings in one directory, aarma\\playthroughs under the user's Local AppData, and can still do nothing else: no process launch, no URL open, no network. It creates that directory and new files in it under names it generates from the time and random characters, and appends to the one file it has open. Nothing gives it a path or a name. It never reads, renames, truncates or deletes a file and never opens one that already exists. It stops a file at 64 MiB and opens no new one while the directory holds 2 GiB or 4,096 recordings, counting each file as at least 64 KiB. Removing recordings is the CLI's job. The extension cannot tell who calls it, so any script running in the game can open a recording and append within those limits, and every field of a recording is untrusted game data."
+why = "The owner wants what happened in a played mission kept where an agent can find it days later, with no agent involved in between. The game's report cannot keep it: in game 2.22.154089 the game deleted all but its newest 10 report files, cut every logged line at 1,021 characters, stamps lines with a time of day and no date, and a common launcher option turns the report off. Only the extension can write a file from inside the game. The limits are enforced in Go: the DLL's file access is one package whose test allows it to make a directory, list it and create new files for appending, and the gate's import check keeps the file system out of every other package in the DLL. Who calls the extension cannot be enforced, because a call carries no caller; the same has always been true of the pipe functions. The added exposure is disk space, bounded at 2 GiB, and forged lines, which the reader marks as untrusted. The extension never deletes, so that its abilities stay append-only; a full directory stops new recordings until the user prunes."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-29
+  quote = "yes"
+  note = "Asked on its own: do you approve changing the rule that the extension writes no files, so that it appends lines to recording files in its own folder, names them itself, never reads, renames or deletes, stops a file at 64 MiB and the folder at 2 GiB or 4,096 files, with any script in the game able to append within those limits?"

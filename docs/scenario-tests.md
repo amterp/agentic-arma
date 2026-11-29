@@ -291,6 +291,7 @@ printed belongs to another run.
     "profile_dir": "…", "file": "….rpt", "start_byte": 40112, "end_byte": 48300,
     "script_errors": {"count": 0, "complete": true, "entries": []}
   },
+  "playthrough": {"id": "20261129T161513Z-k3v7q2aa"},
   "preview_end": "ended; the game is back in the editor"
 }
 ```
@@ -333,6 +334,15 @@ command found when it read that range for script errors:
 When the count is not zero or the reading is incomplete, the command also prints a line starting
 `log:` with the command that reads the errors:
 `aarma log --errors --profile-dir '<profile_dir>' --file '<file>' --from-byte <start_byte>`.
+
+`playthrough` names the game's own recording of the run's preview, in every record of a run
+that started one. The command finds it by the start request the recording's first line names
+and prints a line starting `playthrough:` with the command that reads it
+(`aarma playthrough show <id>`). When the game made no such recording, the field holds
+`"status": "not_found"` and a `detail`: the addon in the game may predate recording, or the
+playthrough directory may be full. Like the log it is evidence only, and no verdict depends on
+it. The recording ends with the bridge ending the mission, so its own `ending` reads `none`
+unless the mission ended by itself first.
 
 The log is evidence only: no assertion reads it, and neither a logged error nor a log that
 cannot be found changes a verdict. An error in a condition makes its assertion unjudged, but an

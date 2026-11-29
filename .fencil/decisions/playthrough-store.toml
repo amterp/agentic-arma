@@ -1,0 +1,21 @@
+id = "playthrough-store"
+question = "How is a playthrough recorded, kept and read back?"
+tags = ["bridge", "addon", "cli"]
+paths = ["internal/playthrough", "internal/cli/playthrough.go", "addons/main/functions/fn_recordStart.sqf", "addons/main/recording.hpp"]
+
+[[revisions]]
+id = "tpu0k0vk"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Every preview and single-player mission is recorded while the addon is loaded, one JSON-lines file per playthrough, with nothing to switch on. The addon writes engine values as text and compares nothing but a snapshot with the last of its kind; the CLI derives the rest when it reads (a vehicle leaving the ground, damage, a task or trigger changing, the ending) and marks it derived. Samples follow the mission clock: the player each second; vehicles, tasks and triggers every 2 seconds; units and groups every 5. The player leaves feedback in a one-line box the addon opens on the key bound to Chat. The CLI works out the workspace and revision at read time from the copy's files and their modification times; nothing is hashed during play. No bridge operation was added: aarma test finds its recording by the start request the first line names. The format version is 1, in the first line, and a reader refuses a version it does not know. The CLI removes recordings of previews a bridge request started once they are both beyond the newest 200 of that origin and older than 14 days, after aarma test and at the start of each playthrough command; it never removes that way a preview started in the editor, a played mission, or a recording that holds feedback. Recordings stay on the user's machine, and none made by the game enters the repository."
+why = "SQF stays thin so the meaning of a change is tested in Go against hand-written recordings. Text values avoid the engine's JSON encoder rounding numbers to six significant digits. A full sample of 61 units cost about 0.4 ms, a tenth of a frame at 275 frames a second, so the periods cost little. The engine's chat line does not open in single player, so the addon needs its own box. Hashing during play would need the extension to read files. Every aarma test writes a recording, so without pruning an agent's session could fill the directory and the owner's next playthrough would go unrecorded; a person's play and anything with feedback is what the recordings exist to keep."
+review = "The owner asked for always-on recording, typed feedback with times, a rich timeline and recordings kept for later. The format, the sampling periods, the feedback box on the Chat key, read-time derivation and the pruning numbers were chosen during the work."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-11-29
+  quote = "maybe we need to have our own way in game to do equivalent"
+  note = "Said after pressing the Chat key in a single-player preview opened no chat line, about how typed feedback could be captured."
