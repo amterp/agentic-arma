@@ -1,0 +1,15 @@
+id = "sync-assets"
+question = "Which files does aarma sync install into a workspace's mission?"
+tags = ["workspace"]
+paths = ["internal/workspace/tree.go", "internal/workspace/sync.go", "internal/notes/recipes.go"]
+
+[[revisions]]
+id = "z6yxv6ii"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Scripts and config (.sqf, .sqs, .fsm, .hpp, .inc, description.ext), sounds the game plays from a mission (.ogg, .wss, .wav), and conversation files (.bikb), each sound or conversation file at most 32 MiB. Recipes may hold the same files, with sounds of at most 1 MiB read as bytes."
+why = "Spoken dialogue needs its audio and its .bikb in the mission, and sync is how an agent changes a mission's files (workspace-recovery). The manifest the voice build writes stays out, since the game never reads it, as does anything else: a mission's other files are edited in Eden."
+review = "Widening sync beyond scripts was a choice made during the work."

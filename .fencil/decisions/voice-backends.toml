@@ -1,0 +1,15 @@
+id = "voice-backends"
+question = "How does aarma voice talk to a text-to-speech engine, and which engines can it use?"
+tags = ["voice", "security"]
+paths = ["internal/voice", "internal/cli/voice.go"]
+
+[[revisions]]
+id = "6ehqq5xm"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "Every engine is a backend behind one Go interface: a name, an ID, its voices, the words it does not know, and Synthesize, which takes one request (normalized text, a voice, a speed ratio, an optional style, pronunciations of the line's own words) and returns mono 16-bit PCM. Two backends exist. kokoro runs the pinned sherpa-onnx program on the pinned Kokoro model that `aarma voice fetch` installs, one process per line. command runs a program the user names by absolute path in voice.json in their own configuration directory: one JSON request on stdin, a WAV written to the request's output path in a fresh temporary directory, exit 0, no shell, a 120-second timeout. The backend's ID keys a cache of dry engine output, so effects such as the radio filter run after the cache. A faster or streaming engine for lines made while the mission runs would be another interface beside Backend, not a change to it."
+why = "The owner asked for engines to be swappable and for a user's own program to plug in: \"if you have an exe file that represents the text-to-speech engine then that can just plug in ... I don't want to overengineer it, but yeah, we do want to be a little bit flexible.\" A program on stdin and a WAV file is the smallest contract any engine can meet, from any language. Only the user's own configuration can name a program, so a mission or dialogue file from someone else can never run one. sherpa-onnx skips words missing from its lexicon and still exits 0, so the kokoro backend checks each word before synthesis rather than ship a line with words left out."
+review = "The contract's shape and its two backends were chosen during the work from the owner's request; the owner has not seen them."

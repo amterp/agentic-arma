@@ -1,0 +1,15 @@
+id = "dialogue-file"
+question = "What does an agent write to give a mission spoken dialogue, and what does the build put in the mission?"
+tags = ["voice"]
+paths = ["internal/voice/dialogue.go", "internal/voice/output.go", "internal/voice/build.go"]
+
+[[revisions]]
+id = "90v1tnil"
+date = 2026-11-29
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = "One strict YAML dialogue file per conversation topic: version, topic, speakers (each a backend/voice name with an optional speed ratio, radio effect and style), pronunciations keyed by backend, and lines (an ID, a speaker, the subtitle text, and optional spoken text and style). Topic and line IDs are identifiers that are also safe Windows file names. `aarma voice build` refuses the whole file if any line cannot be spoken: an unknown word, a number with more than one reading, a backend that is not set up. Otherwise it writes sound/dialogue/<topic>/<line>.wav, a dialogue/<topic>.bikb conversation file whose sentences name those files with a leading backslash, and a dialogue/<topic>.json manifest with each line's duration. The mission plays lines with kbAddTopic and kbTell, and waits on kbWasSaid, which turns true when a line ends."
+why = "The .bikb conversation system is the game's own way to play a voiced line with a subtitle, and a probe in the game settled its details (the probe cases \"kbTell resolves a .bikb sound path only with a leading backslash\" and \"kbWasSaid turns true when a sentence finishes\"). Generating the .bikb from the dialogue file keeps the subtitle and the audio from drifting apart. Refusing a line rather than guessing keeps a mission from shipping a line with words silently dropped."
+review = "The file format and the build's outputs were chosen during the work; the owner has not seen them."
