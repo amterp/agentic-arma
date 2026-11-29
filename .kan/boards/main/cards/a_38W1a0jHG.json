@@ -3,18 +3,27 @@
   "alias": "record-a-human",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "uncommitted",
+  "column": "next",
+  "comments": [
+    {
+      "id": "c_38WGFj5La",
+      "body": "The owner asked to build it now (2026-11-29): 'I would actually be keen on building this now ... Design and build, ideally.' His requirements: always on, no per-scenario setup ('the user can just go and play, you know, five different scenarios without involving the agent'); the player's chat messages are timestamped automatically ('the log is itself injecting timestamps'); the record is kept and findable days later ('way out two days from now'); rich telemetry and logging, also useful to automated tests and an agent's own trials; 'maybe our extension needs to do more in order to enrich this stuff'.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795968581596
+    }
+  ],
   "created_at_millis": 1795968017567,
   "creator": "Alexander Terp",
   "description": "The owner's idea (2026-11-29): when he plays a scenario, agents should be able to read what happened during the playthrough, to act on his feedback and to find problems he did not notice. Sketch: while a preview runs, the addon records a timeline of mission events (task states, trigger activations, deaths, vehicles entered and left, the ending, script errors, the player's position every few seconds), and the player can drop a 'something's wrong here' mark from a key or chat; afterwards aarma gives the agent the timeline beside the game's own log. The extension may not write files, so the record has to reach disk through the game's own log (diag_log to the RPT, which aarma log already reads) or through the CLI over the pipe. Undecided: whether he wants this, the recording channel, and what a mark carries.",
   "effort": "m",
   "id": "a_38W1a0jHG",
-  "position": "a2",
-  "provenance": "human-raised",
+  "position": "a9",
+  "provenance": "approved",
   "title": "Record a human playthrough so an agent can read what happened",
   "type": "feature",
-  "updated_at_millis": 1795968017567,
+  "updated_at_millis": 1795968581596,
   "history": [
-    {"field":"column","value":"uncommitted","at":1795968017567}
+    {"field":"column","value":"uncommitted","at":1795968017567},
+    {"field":"column","value":"next","at":1795968581579}
   ]
 }
