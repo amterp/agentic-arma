@@ -210,11 +210,15 @@ scripts/check-new-mission <output-directory>/aarma.exe
 For VR and Stratis it makes a workspace with `workspace new`, launches it, checks that Eden holds
 one `B_Soldier_F` within half a meter of the ground, and runs `aarma test` to confirm the soldier
 is the player on the named terrain. `test` saves the mission first, so the script then runs
-`aarma check` on Eden's save and prints a diff between the generated `mission.sqm` and the saved
-one. The diff is for a person to read: it shows what Eden adds or rewrites, which is how the
-format is learned. Give `world=east,north,height` arguments to try other terrains; the height is
-above sea level. It is not part of `game-suite` because it needs one launch per terrain, and the
-suite's cases expect the fixture's contents.
+`aarma check --all-lints` on Eden's save and prints a diff between the generated `mission.sqm` and
+the saved one. The diff is for a person to read: it shows what Eden adds or rewrites, which is how
+the format is learned. The check uses a Linux build of the CLI and the HEMTT that
+`scripts/build-windows` already needs. Give `world=east,north,height` arguments to try other
+terrains; the height is above sea level.
+
+The script stops only the game its own `launch` reported starting, by process ID, so a game that
+was already running is left alone. It is not part of `game-suite` because it needs one launch per
+terrain, and the suite's cases expect the fixture's contents.
 
 ## Rules
 

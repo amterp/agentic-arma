@@ -9,15 +9,16 @@
 # aarma.exe built by scripts/build-windows; the rest are terrains as
 # world=east,north,height-above-sea-level. The default spots are on land:
 # VR's is the fixture player's, and Stratis's was read from a mission Eden
-# saved there, so its ground height is the one thing it assumes.
+# saved there, so its ground height is the one thing it assumes. It needs Go
+# and HEMTT on this side, as scripts/build-windows does.
 set -euo pipefail
 
-aarma=${1:?usage: scripts/check-new-mission <aarma.exe> [world=east,north,height ...]}
+aarma=$(realpath "${1:?usage: scripts/check-new-mission <aarma.exe> [world=east,north,height ...]}")
 shift
 if [ $# -eq 0 ]; then
     set -- VR=4000,4000,5 Stratis=4715.594,4580.532,158.428
 fi
-for tool in jq wslpath diff; do
+for tool in jq wslpath diff go hemtt; do
     command -v "$tool" >/dev/null 2>&1 || { echo "check-new-mission needs $tool on the PATH." >&2; exit 1; }
 done
 
@@ -27,6 +28,8 @@ work=$(dirname "$(realpath "$aarma")")/check-new-mission-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$work"
 root=$(wslpath -w "$work/workspaces")
 echo "Working in $work"
+# The offline check runs on this side, where HEMTT is installed for the build.
+(cd "$(dirname "$0")/.." && scripts/go-build -o "$work/aarma-linux" ./cmd/aarma)
 
 failures=0
 step() { printf '%-8s %-10s %s\n' "$1" "$world" "$2"; }
@@ -43,9 +46,21 @@ check_world() {
     cp "$generated" "$work/$name.generated.sqm"
     step ok "workspace new: $generated"
 
-    "$aarma" launch "${ws[@]}" >"$work/$name.launch.json" ||
-        { fail "launch: see $work/$name.launch.json"; "$aarma" stop >/dev/null 2>&1 || true; return; }
-    step ok "launch: bridge ready"
+    # Only the game this launch started is ever stopped: a refused launch can
+    # mean someone else's game is running, with unsaved work in it.
+    local launched=0 pid
+    "$aarma" launch "${ws[@]}" >"$work/$name.launch.out" 2>&1 && launched=1
+    pid=$(sed -n 's/^pid: \([0-9][0-9]*\)\r*$/\1/p' "$work/$name.launch.out" | head -n 1)
+    if [ "$launched" -ne 1 ]; then
+        fail "launch: see $work/$name.launch.out"
+        if [ -n "$pid" ]; then "$aarma" stop --pid "$pid" >/dev/null || fail "stop pid $pid"; fi
+        return
+    fi
+    if [ -z "$pid" ]; then
+        fail "launch reported no pid, so the script cannot tell which game to stop: see $work/$name.launch.out"
+        return
+    fi
+    step ok "launch: bridge ready, pid $pid"
 
     if scene=$("$aarma" scene --kind object); then
         if jq -e '.entities | length == 1 and .[0].class_name == "B_Soldier_F"' <<<"$scene" >/dev/null; then
@@ -84,11 +99,12 @@ EOF
         fail "test: see $work/$name.verdict.json"
     fi
 
-    "$aarma" stop >/dev/null || fail "stop"
+    "$aarma" stop --pid "$pid" >/dev/null || fail "stop pid $pid"
 
     saved=$(wslpath -u "$("$aarma" workspace list --workspace-root "$root" | jq -r --arg n "$name" '.[] | select(.workspace == $n) | .mission_path')")
-    if "$aarma" check "$(wslpath -w "$(dirname "$saved")")" >"$work/$name.check.out"; then
-        step ok "check: Eden's save passes the offline checks"
+    # No lint is admitted by default yet, so plain check refuses to judge.
+    if "$work/aarma-linux" check --all-lints "$(dirname "$saved")" >"$work/$name.check.out" 2>&1; then
+        step ok "check: no findings in Eden's save from rules still awaiting verification"
     else
         fail "check: see $work/$name.check.out"
     fi
