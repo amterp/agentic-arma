@@ -47,7 +47,7 @@ verdict file: convoy.verdict.json
   "ended_at": "2000-01-01T00:00:02Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 0.006,
+    "save": 0.008,
     "preview_start": 0.255,
     "judging": 1.813,
     "preview_end": 0.509
@@ -171,7 +171,7 @@ after eden_mission#2 eden-reopens
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: the preview did not start: the game changed state since the command read it; nothing was sent
+reason: the mission was not confirmed saved, so there is no revision to test, and no preview was started. The save: the game changed state since the command read it; nothing was sent
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -179,75 +179,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "the preview did not start: the game changed state since the command read it; nothing was sent",
-  "counts": {
-    "fail": 0,
-    "not_run": 1,
-    "pass": 0,
-    "unjudged": 0
-  },
-  "test_file": {
-    "path": "<ROOT>/tests/convoy.yaml",
-    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
-  },
-  "mission": {
-    "workspace": "lap",
-    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
-    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
-    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
-    "save_changed_contents": true
-  },
-  "protocol_version": "1",
-  "started_at": "2000-01-01T00:00:00Z",
-  "ended_at": "2000-01-01T00:00:00Z",
-  "wall_limit_seconds": 60,
-  "seconds_taken": {
-    "save": 0.006,
-    "preview_start": 0.001,
-    "judging": 0,
-    "preview_end": 0
-  },
-  "assertions": [
-    {
-      "name": "the convoy reaches the bridge",
-      "expect": "true_within_sim_seconds",
-      "limit_sim_seconds": 2,
-      "result": "not_run",
-      "detail": "The run ended before this assertion was evaluated.",
-      "evaluations": 0,
-      "samples_lost": 0
-    }
-  ]
-}
-### EXIT ###
-3
-### GAME ###
-mode eden, saves 1
-
-### TITLE ###
-another mission opening while the save is confirmed: nothing is started
-### TEST ###
-version: 1
-wall_limit_seconds: 60
-assertions:
-  - name: the convoy reaches the bridge
-    condition: |
-      arrived
-    true_within_sim_seconds: 2
-### SCENE ###
-after eden_save eden-reopens
-### STDOUT ###
-run: run1
-verdict: could_not_run
-reason: the mission was not confirmed saved, so there is no revision to test: another save completed, or the editor changed state, while this one was being confirmed, so the file cannot be credited to this save. No preview was started
-assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
-verdict file: convoy.verdict.json
-### VERDICT ###
-{
-  "record_version": 1,
-  "run_id": "run1",
-  "verdict": "could_not_run",
-  "reason": "the mission was not confirmed saved, so there is no revision to test: another save completed, or the editor changed state, while this one was being confirmed, so the file cannot be credited to this save. No preview was started",
+  "reason": "the mission was not confirmed saved, so there is no revision to test, and no preview was started. The save: the game changed state since the command read it; nothing was sent",
   "counts": {
     "fail": 0,
     "not_run": 1,
@@ -287,6 +219,71 @@ verdict file: convoy.verdict.json
 ### EXIT ###
 3
 ### GAME ###
+mode eden, saves 0
+
+### TITLE ###
+another mission opening while the save is confirmed: nothing is started
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 2
+### SCENE ###
+after eden_save eden-reopens
+### STDOUT ###
+run: run1
+verdict: could_not_run
+reason: the mission was not confirmed saved, so there is no revision to test, and no preview was started. The game reported this save. Another save completed, or the editor changed state, between this command's first and last reading of the file, so the file's contents cannot be credited to this save alone. Run save again.
+assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "could_not_run",
+  "reason": "the mission was not confirmed saved, so there is no revision to test, and no preview was started. The game reported this save. Another save completed, or the editor changed state, between this command's first and last reading of the file, so the file's contents cannot be credited to this save alone. Run save again.",
+  "counts": {
+    "fail": 0,
+    "not_run": 1,
+    "pass": 0,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "25284dcaf4d59fb194809709d5b3651acf5386cc9cd21c73929278fcf8c583af"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm"
+  },
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:00Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.007,
+    "preview_start": 0,
+    "judging": 0,
+    "preview_end": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 2,
+      "result": "not_run",
+      "detail": "The run ended before this assertion was evaluated.",
+      "evaluations": 0,
+      "samples_lost": 0
+    }
+  ]
+}
+### EXIT ###
+3
+### GAME ###
 mode eden, saves 1
 
 ### TITLE ###
@@ -304,7 +301,7 @@ save-writes-nothing
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: the mission was not confirmed saved, so there is no revision to test: the game reported a completed save and the mission file had not changed when this command stopped looking. No preview was started
+reason: the mission was not confirmed saved, so there is no revision to test, and no preview was started. The game reported a completed save and the mission file had not changed when this command stopped looking. Do not treat the mission as saved; read the file again before saving again.
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -312,7 +309,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "the mission was not confirmed saved, so there is no revision to test: the game reported a completed save and the mission file had not changed when this command stopped looking. No preview was started",
+  "reason": "the mission was not confirmed saved, so there is no revision to test, and no preview was started. The game reported a completed save and the mission file had not changed when this command stopped looking. Do not treat the mission as saved; read the file again before saving again.",
   "counts": {
     "fail": 0,
     "not_run": 1,
@@ -332,7 +329,7 @@ verdict file: convoy.verdict.json
   "ended_at": "2000-01-01T00:00:19Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 19.004,
+    "save": 19.006,
     "preview_start": 0,
     "judging": 0,
     "preview_end": 0
@@ -369,7 +366,7 @@ lose eden_save
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: the mission was not confirmed saved, so there is no revision to test: read eden_save reply: context canceled. No preview was started
+reason: the mission was not confirmed saved, so there is no revision to test, and no preview was started. The save: read eden_save reply: context canceled
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -377,7 +374,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "the mission was not confirmed saved, so there is no revision to test: read eden_save reply: context canceled. No preview was started",
+  "reason": "the mission was not confirmed saved, so there is no revision to test, and no preview was started. The save: read eden_save reply: context canceled",
   "counts": {
     "fail": 0,
     "not_run": 1,
@@ -397,7 +394,7 @@ verdict file: convoy.verdict.json
   "ended_at": "2000-01-01T00:00:10Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 10.002,
+    "save": 10.004,
     "preview_start": 0,
     "judging": 0,
     "preview_end": 0
@@ -596,7 +593,7 @@ verdict file: convoy.verdict.json
   "ended_at": "2000-01-01T00:01:29Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 0.006,
+    "save": 0.008,
     "preview_start": 89.753,
     "judging": 0,
     "preview_end": 0.001
@@ -668,7 +665,7 @@ aarma test: a preview may have started and was left alone. Check `aarma status` 
   "ended_at": "2000-01-01T00:00:10Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 0.006,
+    "save": 0.008,
     "preview_start": 10,
     "judging": 0,
     "preview_end": 0
@@ -743,7 +740,7 @@ aarma test: the preview this run started was not ended: the game is in a preview
   "ended_at": "2000-01-01T00:00:01Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 0.006,
+    "save": 0.008,
     "preview_start": 0.255,
     "judging": 0.778,
     "preview_end": 0.003
@@ -841,7 +838,7 @@ verdict file: convoy.verdict.json
   "ended_at": "2000-01-01T00:00:00Z",
   "wall_limit_seconds": 60,
   "seconds_taken": {
-    "save": 0.006,
+    "save": 0.008,
     "preview_start": 0.255,
     "judging": 0.014,
     "preview_end": 0.509

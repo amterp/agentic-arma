@@ -204,12 +204,16 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	if !active.IsFolder(mission.MissionDir) {
 		return fmt.Sprintf("Eden has another mission folder open (%s), not the mission of workspace %s. Nothing was saved or started. Open the workspace with `%s launch --workspace %s`", mission.MissionDir, active.Workspace, name, active.Workspace), ""
 	}
-	changed, err := saveForTest(ctx, d, editor, mission)
+	saved, err := saveMission(ctx, d, editor)
 	record.SecondsTaken.Save = took(began)
+	notSaved := "the mission was not confirmed saved, so there is no revision to test, and no preview was started. "
 	if err != nil {
-		return "the mission was not confirmed saved, so there is no revision to test: " + err.Error() + ". No preview was started", ""
+		return notSaved + "The save: " + err.Error(), ""
 	}
-	record.Mission.SaveChangedContents = &changed
+	if saved.Outcome != "saved" {
+		return notSaved + saved.Message, ""
+	}
+	record.Mission.SaveChangedContents = &saved.Changed
 	revision, err := active.Revision(ctx)
 	if err != nil {
 		return "the saved mission's files could not be digested: " + err.Error() + ". No preview was started", ""
@@ -308,44 +312,6 @@ func (c testCommand) judge(ctx context.Context, deps Dependencies, bridge client
 		reason = record.Judging.EndedEarly
 	}
 	return reason
-}
-
-// saveForTest saves the mission Eden has open and confirms, as `aarma save`
-// does, that the game reported this save, that the mission file was
-// rewritten, and that no other save came between. It reports whether the
-// file's contents changed.
-func saveForTest(ctx context.Context, d drive.Driver, editor client.Status, mission protocol.EdenMissionReply) (changed bool, err error) {
-	plain := func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }
-	file := filepath.Join(mission.MissionDir, "mission.sqm")
-	before, err := readFileState(file)
-	if err != nil {
-		return false, fmt.Errorf("the mission file could not be read before saving (%v), and nothing was sent", err)
-	}
-	saved, err := drive.Send[protocol.ActionRequest, protocol.EdenSaveReply](ctx, d, editor, protocol.EdenSave, plain)
-	if err != nil {
-		return false, err
-	}
-	if saved.SaveCountAfter != saved.SaveCountBefore+1 {
-		return false, errors.New("the game ran the save action and did not report a completed save")
-	}
-	rewritten := false
-	for {
-		if after, err := readFileState(file); err == nil {
-			rewritten = after.Modified != before.Modified || after.SizeBytes != before.SizeBytes || after.SHA256 != before.SHA256
-			changed = after.SHA256 != before.SHA256
-		}
-		if rewritten || d.Deadline.Sub(d.Now()) <= time.Second || d.Sleep(ctx, 250*time.Millisecond) != nil {
-			break
-		}
-	}
-	if !rewritten {
-		return false, errors.New("the game reported a completed save and the mission file had not changed when this command stopped looking")
-	}
-	again, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, editor, protocol.EdenMission, plain)
-	if err != nil || saved.SaveCountBefore != mission.SaveCount || again.SaveCount != saved.SaveCountAfter {
-		return false, errors.New("another save completed, or the editor changed state, while this one was being confirmed, so the file cannot be credited to this save")
-	}
-	return changed, nil
 }
 
 // refuseTestPaths says why the test file or the verdict path may not be

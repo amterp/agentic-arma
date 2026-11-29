@@ -253,42 +253,86 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 		defer selected.Close()
 		d, saving = guarded, &selected
 	}
-	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
-		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }, protocol.EdenSave)
+	output, err := saveMission(ctx, d, status)
+	var notSent *saveNotSent
+	if errors.As(err, &notSent) {
+		fmt.Fprintf(stderr, "%s save: %s\n", name, notSent.message)
+		return notSent.code
+	}
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
+	code := 0
+	switch output.Outcome {
+	case "indeterminate":
+		code = exitIndeterminate
+	case "not_saved":
+		code = exitFailed
+	}
+	if *c.workspace != "" && output.Outcome == "saved" {
+		revision, err := saving.Revision(ctx)
+		if err != nil {
+			output.Message = "The mission was saved, and the workspace's revision could not be read afterward: " + err.Error()
+			code = exitIncomplete
+		}
+		output.Workspace, output.RevisionSHA256 = saving.Workspace, revision
+	}
+	if !printJSON(stdout, stderr, "save", output) {
+		return exitIncomplete
+	}
+	return code
+}
+
+// saveReport is what a save established. Only the outcome "saved" means
+// the game reported this save, the file was rewritten, and no other save
+// came between.
+type saveReport struct {
+	Outcome      string     `json:"outcome"`
+	MissionName  string     `json:"mission_name"`
+	File         string     `json:"file"`
+	GameReported bool       `json:"game_reported_save"`
+	Rewritten    bool       `json:"file_rewritten"`
+	Changed      bool       `json:"contents_changed"`
+	Before       fileState  `json:"before"`
+	After        *fileState `json:"after"`
+	Message      string     `json:"message,omitempty"`
+	// Workspace and its revision are set only with --workspace.
+	Workspace      string `json:"workspace,omitempty"`
+	RevisionSHA256 string `json:"revision_sha256,omitempty"`
+}
+
+// saveNotSent is a save refused before anything was sent to the game.
+type saveNotSent struct {
+	message string
+	code    int
+}
+
+func (e *saveNotSent) Error() string { return e.message }
+
+// saveMission saves the mission Eden has open in the state the status
+// describes, and reports the three facts a save is confirmed by.
+func saveMission(ctx context.Context, d drive.Driver, status client.Status) (saveReport, error) {
+	mission, err := drive.Send[protocol.ActionRequest, protocol.EdenMissionReply](ctx, d, status, protocol.EdenMission,
+		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} }, protocol.EdenSave)
+	if err != nil {
+		return saveReport{}, err
+	}
 	if mission.MissionDir == "" {
-		fmt.Fprintf(stderr, "%s save: the mission Eden has open has never been saved, so it has no folder to save into, and saving it would open a dialog in the game. Nothing was sent. Open a mission from a folder first\n", name)
-		return exitFailed
+		return saveReport{}, &saveNotSent{"the mission Eden has open has never been saved, so it has no folder to save into, and saving it would open a dialog in the game. Nothing was sent. Open a mission from a folder first", exitFailed}
 	}
 	file := filepath.Join(mission.MissionDir, "mission.sqm")
 	before, err := readFileState(file)
 	if err != nil {
-		fmt.Fprintf(stderr, "%s save: could not read the mission file before saving, so a save could not be confirmed: %v. Nothing was sent. This command must run on the machine the game runs on\n", name, err)
-		return exitIncomplete
+		return saveReport{}, &saveNotSent{fmt.Sprintf("could not read the mission file before saving, so a save could not be confirmed: %v. Nothing was sent. This command must run on the machine the game runs on", err), exitIncomplete}
 	}
 	// Pinned to the state the mission was read in: if Eden has opened
 	// another mission since, nothing is sent.
 	saved, err := drive.Send[protocol.ActionRequest, protocol.EdenSaveReply](ctx, d, status, protocol.EdenSave,
 		func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
 	if err != nil {
-		return c.fail(stdout, stderr, err)
+		return saveReport{}, err
 	}
-	output := struct {
-		Outcome      string     `json:"outcome"`
-		MissionName  string     `json:"mission_name"`
-		File         string     `json:"file"`
-		GameReported bool       `json:"game_reported_save"`
-		Rewritten    bool       `json:"file_rewritten"`
-		Changed      bool       `json:"contents_changed"`
-		Before       fileState  `json:"before"`
-		After        *fileState `json:"after"`
-		Message      string     `json:"message,omitempty"`
-		// Workspace and its revision are set only with --workspace.
-		Workspace      string `json:"workspace,omitempty"`
-		RevisionSHA256 string `json:"revision_sha256,omitempty"`
-	}{MissionName: mission.MissionName, File: file, Before: before,
+	output := saveReport{MissionName: mission.MissionName, File: file, Before: before,
 		GameReported: saved.SaveCountAfter == saved.SaveCountBefore+1}
 	// A save by anyone else since the file was read would make the file
 	// check below describe their save as well as this one.
@@ -314,32 +358,20 @@ func (c saveCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			func(action protocol.Action) protocol.ActionRequest { return protocol.ActionRequest{Action: action} })
 		alone = err == nil && again.SaveCount == saved.SaveCountAfter
 	}
-	code := 0
 	switch {
 	case output.GameReported && output.Rewritten && !alone:
-		output.Outcome, code = "indeterminate", exitIndeterminate
+		output.Outcome = "indeterminate"
 		output.Message = "The game reported this save. Another save completed, or the editor changed state, between this command's first and last reading of the file, so the file's contents cannot be credited to this save alone. Run save again."
 	case output.GameReported && output.Rewritten:
 		output.Outcome = "saved"
 	case output.GameReported:
-		output.Outcome, code = "indeterminate", exitIndeterminate
+		output.Outcome = "indeterminate"
 		output.Message = "The game reported a completed save and the mission file had not changed when this command stopped looking. Do not treat the mission as saved; read the file again before saving again."
 	default:
-		output.Outcome, code = "not_saved", exitFailed
+		output.Outcome = "not_saved"
 		output.Message = fmt.Sprintf("The game ran the save action and did not report a completed save: its count of completed saves was %d before the action and %d after it.", saved.SaveCountBefore, saved.SaveCountAfter)
 	}
-	if *c.workspace != "" && output.Outcome == "saved" {
-		revision, err := saving.Revision(ctx)
-		if err != nil {
-			output.Message = "The mission was saved, and the workspace's revision could not be read afterward: " + err.Error()
-			code = exitIncomplete
-		}
-		output.Workspace, output.RevisionSHA256 = saving.Workspace, revision
-	}
-	if !printJSON(stdout, stderr, "save", output) {
-		return exitIncomplete
-	}
-	return code
+	return output, nil
 }
 
 type screenshotCommand struct {
