@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -29,6 +30,11 @@ const (
 	// clockMarginSeconds is how far from its limit a clock reading must be
 	// to count as on one side of it, since the reading is rounded.
 	clockMarginSeconds = 0.002
+	// spanWorthNamingSeconds is how long an evaluation's bracketing clock
+	// readings must be apart for a detail to give both: an ordinary
+	// evaluation spans a few milliseconds, one placed by a later reading
+	// can span seconds.
+	spanWorthNamingSeconds = 0.1
 )
 
 // Judging is what Judge needs to reach the preview it judges.
@@ -149,7 +155,9 @@ type run struct {
 	endingUnknown string
 	// notEndedAt is the mission time of the last read that found the
 	// mission running.
-	notEndedAt   float64
+	notEndedAt float64
+	// runningReads counts the reads that found the mission running.
+	runningReads int
 	playerKilled bool
 	// waited is set once a read has waited out a game between states, so
 	// the wait is not paid twice.
@@ -226,6 +234,7 @@ func (r *run) look(settle bool) {
 	switch {
 	case !seen.Ended:
 		r.notEndedAt, r.playerKilled = max(r.notEndedAt, at), seen.PlayerKilled
+		r.runningReads++
 	case seen.Failed:
 		earliest := min(r.notEndedAt, at)
 		// A failed mission's clock stops at the failure, and the game
@@ -293,11 +302,18 @@ func (r *run) settleEnding() {
 	at := e.latest - r.start
 	// The mission answers scripts for a while after it ends, with its state
 	// no longer the running mission's, so answers taken since the last read
-	// that found it running are on neither side of the ending. A false one
-	// is dropped; a true one is kept as an answer that cannot be placed.
+	// that found it running are on neither side of the ending. One that had
+	// to hold until the ending is set aside. For other kinds a false one is
+	// dropped and a true one is kept as an answer that cannot be placed.
 	for _, held := range r.heldSamples {
-		if isTrue, _ := drive.Condition(held.reply); isTrue && !held.assertion.decided {
-			held.assertion.unplaced = &unplaced{held.reply, held.before}
+		assertion := held.assertion
+		isTrue, _ := drive.Condition(held.reply)
+		switch {
+		case assertion.decided:
+		case assertion.Expect == FalseUntilEnding:
+			assertion.SetAsideAnswers = append(assertion.SetAsideAnswers, isTrue)
+		case isTrue:
+			assertion.unplaced = &unplaced{held.reply, held.before, r.runningReads}
 		}
 	}
 	r.heldSamples = nil
@@ -319,18 +335,50 @@ func (r *run) closeUntilEnding(at float64) {
 		if assertion.Expect != FalseUntilEnding || assertion.decided {
 			continue
 		}
+		// An answer whose closing clock read was lost, with no read since
+		// that found the mission running, may be from after the ending.
+		if unplaced := assertion.unplaced; unplaced != nil {
+			assertion.unplaced = nil
+			isTrue, _ := drive.Condition(unplaced.reply)
+			assertion.SetAsideAnswers = append(assertion.SetAsideAnswers, isTrue)
+		}
+		setAside := setAsideNote(assertion.SetAsideAnswers)
 		switch {
-		case assertion.unplaced != nil:
-			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the condition was seen true in an answer taken as the mission ended, which cannot be placed before or after the ending. It was false at each of %d usable samples before that.", assertion.Evaluations))
 		case asserted.Result != Pass:
-			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the mission did not end as the assertion %q requires, so there is no ending to hold until. It was false at each of %d usable samples.", asserted.Name, assertion.Evaluations))
+			r.decide(assertion, Unjudged, at, fmt.Sprintf("Not decided: the mission did not end as the assertion %q requires, so there is no ending to hold until. It was false at each of %d usable samples.%s", asserted.Name, assertion.Evaluations, setAside))
 		case assertion.cleanInWindow == 0:
-			r.decide(assertion, Unjudged, at, "No evaluation returned a result before the mission ended, so nothing is known about the time before the ending.")
+			r.decide(assertion, Unjudged, at, "No evaluation returned a result before the mission ended, so nothing is known about the time before the ending."+setAside)
 		default:
-			r.decide(assertion, Pass, at, fmt.Sprintf("False at each of %d samples up to the mission's ending at %s sim seconds, the last at %s, the largest gap between them %s sim seconds, %d samples lost.",
-				assertion.Evaluations, seconds(at), seconds(*assertion.LastFalseAtSimSeconds), seconds(*assertion.MaxGapSimSeconds), assertion.SamplesLost))
+			// The last evaluation may have run as early as the clock reading
+			// before it, so the unobserved stretch is measured from there.
+			last, from := *assertion.LastFalseAtSimSeconds, assertion.sampledFrom
+			lastRan := fmt.Sprintf("the last at %s", seconds(last))
+			if last-from > spanWorthNamingSeconds {
+				lastRan = fmt.Sprintf("the last in an evaluation that ran between %s and %s", seconds(from), seconds(last))
+			}
+			observed := fmt.Sprintf("False at each of %d samples before the mission's ending at %s sim seconds, %s, so up to %s sim seconds before the ending were not observed; the largest gap between samples was %s sim seconds, %d samples lost.",
+				assertion.Evaluations, seconds(at), lastRan, seconds(at-from), seconds(*assertion.MaxGapSimSeconds), assertion.SamplesLost)
+			if slices.Contains(assertion.SetAsideAnswers, true) {
+				// A true reading in the unobserved stretch is what a careful
+				// author would look at first, so the detail opens with it.
+				r.decide(assertion, Pass, at, "Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. "+observed)
+				continue
+			}
+			r.decide(assertion, Pass, at, observed+setAside)
 		}
 	}
+}
+
+// setAsideNote is the sentence a detail adds for answers taken as the
+// mission ended.
+func setAsideNote(answers []bool) string {
+	switch {
+	case len(answers) == 0:
+		return ""
+	case slices.Contains(answers, true):
+		return " An answer taken as the mission ended read TRUE and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending."
+	}
+	return " An answer taken as the mission ended read false and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending."
 }
 
 // recordEnding puts what the game said about the mission's ending in the
@@ -387,6 +435,9 @@ type pending struct {
 type unplaced struct {
 	reply  protocol.ExecReply
 	before float64
+	// runningReads is the run's count when the answer came, so a later read
+	// that found the mission running shows the answer preceded the ending.
+	runningReads int
 }
 
 var errLeftPreview = errors.New("the game left the preview")
@@ -491,6 +542,7 @@ func (r *run) stopped(stop string) string {
 		stop = r.endingReason()
 	}
 	r.countHeldSamples()
+	r.placeBeforeEnding()
 	if r.undecided() == 0 {
 		return ""
 	}
@@ -524,6 +576,7 @@ func (r *run) round(acceleration float64) string {
 		return r.endingReason()
 	}
 	r.countHeldSamples()
+	r.placeBeforeEnding()
 	if r.undecided() == 0 {
 		return ""
 	}
@@ -546,6 +599,11 @@ func (r *run) round(acceleration float64) string {
 	}
 	for _, assertion := range r.pending {
 		if assertion.decided || assertion.Expect == EndsWithin {
+			continue
+		}
+		if assertion.unplaced != nil && assertion.Expect == FalseUntilEnding {
+			// A clock reading does not show the mission was running when the
+			// answer came; only a read of the ending does (placeBeforeEnding).
 			continue
 		}
 		if unplaced := assertion.unplaced; unplaced != nil {
@@ -572,13 +630,34 @@ func (r *run) round(acceleration float64) string {
 		if stop, lost := r.unanswered(err, nil); stop != "" || lost {
 			// The answer is known and when it was given is not. It is
 			// kept until a clock reading can place it.
-			assertion.unplaced = &unplaced{reply, before - r.start}
+			assertion.unplaced = &unplaced{reply, before - r.start, r.runningReads}
 			return stop
 		}
 		r.heldSamples = append(r.heldSamples, heldSample{assertion, reply, before - r.start, after - r.start})
 		before = after
 	}
 	return ""
+}
+
+// placeBeforeEnding places an answer that had to stay false until the
+// ending and is waiting for a clock read, once a read has found the mission
+// running after it. That read's mission time bounds the answer, and for this
+// kind only which side of the ending it lies on matters.
+func (r *run) placeBeforeEnding() {
+	for _, assertion := range r.pending {
+		unplaced := assertion.unplaced
+		if assertion.decided || assertion.Expect != FalseUntilEnding || unplaced == nil || r.runningReads == unplaced.runningReads {
+			continue
+		}
+		assertion.unplaced = nil
+		after := r.notEndedAt - r.start
+		if held, _ := drive.Condition(unplaced.reply); held {
+			assertion.Evaluations++
+			r.decide(assertion, Fail, after, fmt.Sprintf("Seen true in an evaluation that ran between %s and %s sim seconds, before the mission ended. The clock read after it was lost, and a later read found the mission still running.", seconds(unplaced.before), seconds(after)))
+			continue
+		}
+		r.sample(assertion, unplaced.reply, unplaced.before, after)
+	}
 }
 
 func (r *run) clock() (float64, error) {

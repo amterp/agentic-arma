@@ -137,9 +137,10 @@ overtaken by a failure before it arrived is a loss.
 
 `false_until_ending` is for a condition that must hold until the mission ends, when you cannot
 say how long that is. It needs an ending assertion in the same test. It fails at the first true
-sample, and passes when the ending assertion passed and every sample before the ending was false.
-When the mission ends another way, or does not end, it is `unjudged`: there was no such ending to
-hold until.
+sample known to come before the ending. It passes when the ending assertion passed and every such
+sample was false, with at least one. When the mission ends another way, or does not end, it is
+`unjudged`: there was no such ending to hold until. It samples, so a pass's `detail` gives the
+last sample and how many seconds before the ending were not observed.
 
 | What the game reported | The ending assertion |
 |---|---|
@@ -153,8 +154,15 @@ No sample taken after the mission ends is used: mission state changes there (`al
 false in a debriefing), so such a sample says nothing about the mission while it ran. The game
 goes on answering scripts for a while after an ending, so the command counts a round's samples
 only once its next reading finds the mission still running. Samples from the last round before
-an ending are therefore dropped, and a `false_until_ending` condition seen true in that round is
-`unjudged`: it turned true before or after the ending, and which is not known. Every other
+an ending are therefore not counted. For a `false_until_ending` assertion each such answer is set
+aside: the record lists what it read in `set_aside_answers`, and the `detail` says so. The answer
+began after the last counted sample, so it falls inside the seconds the `detail` names as not
+observed. One that read true does not stop a pass, since the mission's own closing can make a
+condition true (`!alive <unit>` once the units are removed). The command prints a `passed with a
+true answer set aside` line for it, so the author can judge whether the condition could have
+turned true before the ending. An answer whose closing clock reading was lost is treated the same
+way, unless a later reading found the mission still running: then it came before the ending, and
+a true one fails. Every other
 assertion still undecided when the mission ends is `unjudged`, and its `detail` names the ending
 and when it came. Give such an assertion a limit shorter than the time to the ending, or make it
 `false_until_ending`.

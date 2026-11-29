@@ -165,15 +165,19 @@ type AssertionRecord struct {
 	Ending *AssertedEnding `json:"ending,omitempty"`
 	Result string          `json:"result"`
 	// Detail is a sentence this program wrote. Nothing from the game is in it.
-	Detail                string      `json:"detail"`
-	DecidedAtSimSeconds   *float64    `json:"decided_at_sim_seconds,omitempty"`
-	DecidedAtWallSeconds  *float64    `json:"decided_at_wall_seconds,omitempty"`
-	Evaluations           int         `json:"evaluations"`
-	SamplesLost           int         `json:"samples_lost"`
-	MaxGapSimSeconds      *float64    `json:"max_gap_sim_seconds,omitempty"`
-	LastFalseAtSimSeconds *float64    `json:"last_false_at_sim_seconds,omitempty"`
-	LogEndByte            *int64      `json:"log_end_byte,omitempty"`
-	GameOutput            *GameOutput `json:"game_output,omitempty"`
+	Detail                string   `json:"detail"`
+	DecidedAtSimSeconds   *float64 `json:"decided_at_sim_seconds,omitempty"`
+	DecidedAtWallSeconds  *float64 `json:"decided_at_wall_seconds,omitempty"`
+	Evaluations           int      `json:"evaluations"`
+	SamplesLost           int      `json:"samples_lost"`
+	MaxGapSimSeconds      *float64 `json:"max_gap_sim_seconds,omitempty"`
+	LastFalseAtSimSeconds *float64 `json:"last_false_at_sim_seconds,omitempty"`
+	// SetAsideAnswers holds what each answer taken as the mission ended read,
+	// for an assertion that had to stay false until the ending. Such an
+	// answer is not a sample: it cannot be placed before or after the ending.
+	SetAsideAnswers []bool      `json:"set_aside_answers,omitempty"`
+	LogEndByte      *int64      `json:"log_end_byte,omitempty"`
+	GameOutput      *GameOutput `json:"game_output,omitempty"`
 }
 
 type LogRecord struct {

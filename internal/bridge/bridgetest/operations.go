@@ -38,6 +38,8 @@ type Editor struct {
 	PreviewFails bool
 	// LoseReplyTo names an operation that acts and whose reply is lost.
 	LoseReplyTo string
+	// LoseReplyTimes, when set, loses only that many replies to LoseReplyTo.
+	LoseReplyTimes int
 	// After runs once the named operation has acted and built its reply,
 	// where another actor could change the game between a command's steps.
 	After func(operation string)
@@ -124,6 +126,12 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 		}
 		if g.Eden.LoseReplyTo != op.Name {
 			g.reply(ticket, v)
+			return
+		}
+		if g.Eden.LoseReplyTimes > 0 {
+			if g.Eden.LoseReplyTimes--; g.Eden.LoseReplyTimes == 0 {
+				g.Eden.LoseReplyTo = ""
+			}
 		}
 	}
 	reject := func(message string) {

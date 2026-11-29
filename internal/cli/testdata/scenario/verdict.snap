@@ -5076,13 +5076,16 @@ verdict file: convoy.verdict.json
       "name": "the hostage is alive when the mission ends",
       "expect": "false_until_ending",
       "result": "pass",
-      "detail": "False at each of 6 samples up to the mission's ending at 1.74 sim seconds, the last at 1.339, the largest gap between them 0.27 sim seconds, 0 samples lost.",
+      "detail": "False at each of 6 samples before the mission's ending at 1.74 sim seconds, the last at 1.339, so up to 0.405 sim seconds before the ending were not observed; the largest gap between samples was 0.27 sim seconds, 0 samples lost. An answer taken as the mission ended read false and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending.",
       "decided_at_sim_seconds": 1.74,
       "decided_at_wall_seconds": 1.853,
       "evaluations": 6,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.27,
       "last_false_at_sim_seconds": 1.339,
+      "set_aside_answers": [
+        false
+      ],
       "log_end_byte": 90
     },
     {
@@ -5151,7 +5154,7 @@ run: run1
 verdict: fail
 assertions: 0 passed, 1 failed, 1 unjudged, 0 not run
 fail: the convoy's arrival ends the mission: The mission ended as ConvoyLost, a loss, and the assertion names ConvoySaved.
-unjudged: the hostage is alive when the mission ends: Not decided: the mission did not end as the assertion "the convoy's arrival ends the mission" requires, so there is no ending to hold until. It was false at each of 6 usable samples.
+unjudged: the hostage is alive when the mission ends: Not decided: the mission did not end as the assertion "the convoy's arrival ends the mission" requires, so there is no ending to hold until. It was false at each of 6 usable samples. An answer taken as the mission ended read false and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending.
 ending: the mission ended as ConvoyLost (loss) at 1.74 sim seconds; debriefing: no
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
@@ -5220,13 +5223,16 @@ verdict file: convoy.verdict.json
       "name": "the hostage is alive when the mission ends",
       "expect": "false_until_ending",
       "result": "unjudged",
-      "detail": "Not decided: the mission did not end as the assertion \"the convoy's arrival ends the mission\" requires, so there is no ending to hold until. It was false at each of 6 usable samples.",
+      "detail": "Not decided: the mission did not end as the assertion \"the convoy's arrival ends the mission\" requires, so there is no ending to hold until. It was false at each of 6 usable samples. An answer taken as the mission ended read false and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending.",
       "decided_at_sim_seconds": 1.74,
       "decided_at_wall_seconds": 1.844,
       "evaluations": 6,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
       "last_false_at_sim_seconds": 1.323,
+      "set_aside_answers": [
+        false
+      ],
       "log_end_byte": 90
     }
   ],
@@ -6132,7 +6138,7 @@ verdict file: convoy.verdict.json
 mode eden, saves 1
 
 ### TITLE ###
-a condition seen true as the mission ends leaves false_until_ending unjudged
+an answer taken as the mission ends that reads true is set aside, and false_until_ending passes on the samples before it
 ### TEST ###
 version: 1
 wall_limit_seconds: 60
@@ -6149,9 +6155,9 @@ alarm => true at 1.8
 at 2 mission-ends-as ConvoySaved win
 ### STDOUT ###
 run: run1
-verdict: incomplete
-assertions: 1 passed, 0 failed, 1 unjudged, 0 not run
-unjudged: the alarm stays silent until the mission ends: Not decided: the condition was seen true in an answer taken as the mission ended, which cannot be placed before or after the ending. It was false at each of 6 usable samples before that.
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+passed with a true answer set aside: the alarm stays silent until the mission ends: Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 6 samples before the mission's ending at 1.74 sim seconds, the last at 1.323, so up to 0.421 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.
 ending: the mission ended as ConvoySaved (win) at 1.74 sim seconds; debriefing: yes
 preview: ended; the game is back in the editor
 verdict file: convoy.verdict.json
@@ -6159,12 +6165,12 @@ verdict file: convoy.verdict.json
 {
   "record_version": 1,
   "run_id": "run1",
-  "verdict": "incomplete",
+  "verdict": "pass",
   "counts": {
     "fail": 0,
     "not_run": 0,
-    "pass": 1,
-    "unjudged": 1
+    "pass": 2,
+    "unjudged": 0
   },
   "test_file": {
     "path": "<ROOT>/tests/convoy.yaml",
@@ -6217,14 +6223,17 @@ verdict file: convoy.verdict.json
     {
       "name": "the alarm stays silent until the mission ends",
       "expect": "false_until_ending",
-      "result": "unjudged",
-      "detail": "Not decided: the condition was seen true in an answer taken as the mission ended, which cannot be placed before or after the ending. It was false at each of 6 usable samples before that.",
+      "result": "pass",
+      "detail": "Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 6 samples before the mission's ending at 1.74 sim seconds, the last at 1.323, so up to 0.421 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.",
       "decided_at_sim_seconds": 1.74,
       "decided_at_wall_seconds": 1.837,
       "evaluations": 6,
       "samples_lost": 0,
       "max_gap_sim_seconds": 0.266,
       "last_false_at_sim_seconds": 1.323,
+      "set_aside_answers": [
+        true
+      ],
       "log_end_byte": 90
     }
   ],
@@ -6253,7 +6262,775 @@ verdict file: convoy.verdict.json
   "preview_origin": "confirmed",
   "preview_end": "ended; the game is back in the editor"
 }
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+an answer taken as the mission ends that reads false is set aside and named in the pass
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoySaved
+    ends_within_sim_seconds: 30
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => false
+at 2 mission-ends-as ConvoySaved win
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+ending: the mission ended as ConvoySaved (win) at 1.74 sim seconds; debriefing: yes
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 2,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "202dbffa8f4c1123558eb058a272821d8c8dc0cdb929199160d89db98a67ed54"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:02Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 1.842,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.846,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 8,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 30,
+      "ending": {
+        "name": "ConvoySaved"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoySaved, a win, at 1.74 sim seconds, within the limit of 30.",
+      "decided_at_sim_seconds": 1.74,
+      "decided_at_wall_seconds": 1.837,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "pass",
+      "detail": "False at each of 6 samples before the mission's ending at 1.74 sim seconds, the last at 1.323, so up to 0.421 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost. An answer taken as the mission ended read false and was set aside: the game answers scripts while a mission closes, so that answer cannot be placed before or after the ending.",
+      "decided_at_sim_seconds": 1.74,
+      "decided_at_wall_seconds": 1.837,
+      "evaluations": 6,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 1.323,
+      "set_aside_answers": [
+        false
+      ],
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "yes",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoySaved"
+    },
+    "outcome": "win",
+    "at_sim_seconds": 1.74,
+    "mission_time_seconds": 2.001
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a true answer whose clock read is lost before a win is set aside, and the unobserved stretch covers it
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoySaved
+    ends_within_sim_seconds: 30
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => clock-lost-after-true from 1 to 1.2
+at 3 mission-ends-as ConvoySaved win
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+passed with a true answer set aside: the alarm stays silent until the mission ends: Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 2.74 sim seconds, the last at 0.537, so up to 2.207 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.
+ending: the mission ended as ConvoySaved (win) at 2.74 sim seconds; debriefing: yes
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 2,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "202dbffa8f4c1123558eb058a272821d8c8dc0cdb929199160d89db98a67ed54"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:11Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 11.054,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.056,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 5,
+    "samples_lost": 1
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 30,
+      "ending": {
+        "name": "ConvoySaved"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoySaved, a win, at 2.74 sim seconds, within the limit of 30.",
+      "decided_at_sim_seconds": 2.74,
+      "decided_at_wall_seconds": 11.049,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "pass",
+      "detail": "Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 2.74 sim seconds, the last at 0.537, so up to 2.207 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.",
+      "decided_at_sim_seconds": 2.74,
+      "decided_at_wall_seconds": 11.049,
+      "evaluations": 3,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
+      "set_aside_answers": [
+        true
+      ],
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "yes",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoySaved"
+    },
+    "outcome": "win",
+    "at_sim_seconds": 2.74,
+    "mission_time_seconds": 3.001
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a true answer whose clock read is lost before a loss is set aside, and the unobserved stretch covers it
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoyLost
+    outcome: loss
+    ends_within_sim_seconds: 30
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => clock-lost-after-true from 1 to 1.2
+at 3 mission-ends-as ConvoyLost loss
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+passed with a true answer set aside: the alarm stays silent until the mission ends: Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 2.74 sim seconds, the last at 0.537, so up to 2.207 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.
+ending: the mission ended as ConvoyLost (loss) at 2.74 sim seconds; debriefing: no
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 2,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "9d77bf1b3658baf6592d71b9dcdadaf43c62bd6a3d87994ff9adfb26fa71869f"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:11Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 11.062,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.056,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 5,
+    "samples_lost": 1
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 30,
+      "ending": {
+        "name": "ConvoyLost",
+        "outcome": "loss"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoyLost, a loss, at 2.74 sim seconds, within the limit of 30.",
+      "decided_at_sim_seconds": 2.74,
+      "decided_at_wall_seconds": 11.056,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "pass",
+      "detail": "Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 2.74 sim seconds, the last at 0.537, so up to 2.207 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.",
+      "decided_at_sim_seconds": 2.74,
+      "decided_at_wall_seconds": 11.056,
+      "evaluations": 3,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
+      "set_aside_answers": [
+        true
+      ],
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "no",
+    "detail": "The mission ended as failed. The game then stays in the mission on its mission-failed screen and shows no debriefing.",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoyLost"
+    },
+    "outcome": "loss",
+    "at_sim_seconds": 2.74,
+    "mission_time_seconds": 3.001
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a true answer whose clock read is lost fails once a read finds the mission running after it
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoySaved
+    ends_within_sim_seconds: 30
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => clock-lost-twice-after-true from 1 to 1.2
+at 15 mission-ends-as ConvoySaved win
+### STDOUT ###
+run: run1
+verdict: fail
+assertions: 1 passed, 1 failed, 0 unjudged, 0 not run
+fail: the alarm stays silent until the mission ends: Seen true in an evaluation that ran between 0.795 and 11.049 sim seconds, before the mission ended. The clock read after it was lost, and a later read found the mission still running.
+ending: the mission ended as ConvoySaved (win) at 14.74 sim seconds; debriefing: yes
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "fail",
+  "counts": {
+    "fail": 1,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "202dbffa8f4c1123558eb058a272821d8c8dc0cdb929199160d89db98a67ed54"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:21Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 21.31,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.056,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 6,
+    "samples_lost": 2
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 30,
+      "ending": {
+        "name": "ConvoySaved"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoySaved, a win, at 14.74 sim seconds, within the limit of 30.",
+      "decided_at_sim_seconds": 14.74,
+      "decided_at_wall_seconds": 21.305,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "fail",
+      "detail": "Seen true in an evaluation that ran between 0.795 and 11.049 sim seconds, before the mission ended. The clock read after it was lost, and a later read found the mission still running.",
+      "decided_at_sim_seconds": 11.049,
+      "decided_at_wall_seconds": 11.051,
+      "evaluations": 4,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "yes",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoySaved"
+    },
+    "outcome": "win",
+    "at_sim_seconds": 14.74,
+    "mission_time_seconds": 15.001
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
 ### EXIT ###
-3
+1
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a false answer placed by a later read of the ending counts from the clock reading before it
+### TEST ###
+version: 1
+wall_limit_seconds: 90
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoySaved
+    ends_within_sim_seconds: 60
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => clock-lost-twice-after-false from 1 to 1.2
+at 15 mission-ends-as ConvoySaved win
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+ending: the mission ended as ConvoySaved (win) at 14.74 sim seconds; debriefing: yes
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 2,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "294045c883e2b829cf5370031418ade90cbbfa716a2d5ce3faf692df30110df1"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:21Z",
+  "wall_limit_seconds": 90,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 21.31,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 1.056,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 6,
+    "samples_lost": 2
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 60,
+      "ending": {
+        "name": "ConvoySaved"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoySaved, a win, at 14.74 sim seconds, within the limit of 60.",
+      "decided_at_sim_seconds": 14.74,
+      "decided_at_wall_seconds": 21.305,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "pass",
+      "detail": "False at each of 4 samples before the mission's ending at 14.74 sim seconds, the last in an evaluation that ran between 0.795 and 11.049, so up to 13.945 sim seconds before the ending were not observed; the largest gap between samples was 10.516 sim seconds, 0 samples lost.",
+      "decided_at_sim_seconds": 14.74,
+      "decided_at_wall_seconds": 21.305,
+      "evaluations": 4,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 10.516,
+      "last_false_at_sim_seconds": 11.049,
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "yes",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoySaved"
+    },
+    "outcome": "win",
+    "at_sim_seconds": 14.74,
+    "mission_time_seconds": 15.001
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
+### GAME ###
+mode eden, saves 1
+
+### TITLE ###
+a true answer whose clock read is lost is not placed by a clock reading after a failed read of the ending
+### TEST ###
+version: 1
+wall_limit_seconds: 90
+assertions:
+  - name: the convoy's arrival ends the mission
+    ending: ConvoyLost
+    outcome: loss
+    ends_within_sim_seconds: 60
+  - name: the alarm stays silent until the mission ends
+    condition: |
+      alarm
+    false_until_ending: true
+### SCENE ###
+alarm => clock-and-ending-lost-after-true from 1 to 1.2
+at 5 mission-ends-as ConvoyLost loss
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 2 passed, 0 failed, 0 unjudged, 0 not run
+passed with a true answer set aside: the alarm stays silent until the mission ends: Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 4.739 sim seconds, the last at 0.537, so up to 4.206 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.
+ending: the mission ended as ConvoyLost (loss) at 4.739 sim seconds; debriefing: no
+preview: ended; the game is back in the editor
+verdict file: convoy.verdict.json
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 2,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "78c19f05148504aeb8e50946edf8871519816e31c91d4b607b3b50f00ae30fc8"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:21Z",
+  "wall_limit_seconds": 90,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.259,
+    "judging": 21.316,
+    "preview_end": 0.258
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.261,
+    "mission_time_at_end_seconds": 5,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 6,
+    "samples_lost": 1
+  },
+  "assertions": [
+    {
+      "name": "the convoy's arrival ends the mission",
+      "expect": "ends_within_sim_seconds",
+      "limit_sim_seconds": 60,
+      "ending": {
+        "name": "ConvoyLost",
+        "outcome": "loss"
+      },
+      "result": "pass",
+      "detail": "The mission ended as ConvoyLost, a loss, at 4.739 sim seconds, within the limit of 60.",
+      "decided_at_sim_seconds": 4.739,
+      "decided_at_wall_seconds": 21.31,
+      "evaluations": 0,
+      "samples_lost": 0,
+      "log_end_byte": 90
+    },
+    {
+      "name": "the alarm stays silent until the mission ends",
+      "expect": "false_until_ending",
+      "result": "pass",
+      "detail": "Passed on the samples before the ending, but an answer taken as the mission ended read TRUE and was set aside. The game answers scripts while a mission closes, so that answer cannot be placed before or after the ending; if the condition can turn true before the ending, it may have, unobserved. False at each of 3 samples before the mission's ending at 4.739 sim seconds, the last at 0.537, so up to 4.206 sim seconds before the ending were not observed; the largest gap between samples was 0.266 sim seconds, 0 samples lost.",
+      "decided_at_sim_seconds": 4.739,
+      "decided_at_wall_seconds": 21.31,
+      "evaluations": 3,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.266,
+      "last_false_at_sim_seconds": 0.537,
+      "set_aside_answers": [
+        true
+      ],
+      "log_end_byte": 90
+    }
+  ],
+  "ending": {
+    "mission_ended": "yes",
+    "debriefing": "no",
+    "detail": "The mission ended as failed. The game then stays in the mission on its mission-failed screen and shows no debriefing.",
+    "name": {
+      "source": "untrusted_game_output",
+      "value": "ConvoyLost"
+    },
+    "outcome": "loss",
+    "at_sim_seconds": 4.739,
+    "mission_time_seconds": 5
+  },
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90,
+    "script_errors": {
+      "count": 0,
+      "complete": true,
+      "entries": []
+    }
+  },
+  "preview_origin": "confirmed",
+  "preview_end": "ended; the game is back in the editor"
+}
 ### GAME ###
 mode eden, saves 1

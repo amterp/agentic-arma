@@ -348,6 +348,26 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 				fake.Mission.LoseClockReads = 1
 			}
 			return value("BOOL", strconv.FormatBool(within))
+		case "clock-lost-twice-after-true":
+			// True in the range, and the next two clock reads are lost.
+			if within {
+				fake.Mission.LoseClockReads = 2
+			}
+			return value("BOOL", strconv.FormatBool(within))
+		case "clock-lost-twice-after-false":
+			// False, and the next two clock reads are lost while in the range.
+			if within {
+				fake.Mission.LoseClockReads = 2
+			}
+			return value("BOOL", "false")
+		case "clock-and-ending-lost-after-true":
+			// True in the range; the clock read that follows and the next
+			// read of the mission's ending are lost.
+			if within {
+				fake.Mission.LoseClockReads = 1
+				fake.Eden.LoseReplyTo, fake.Eden.LoseReplyTimes = "mission_ending", 1
+			}
+			return value("BOOL", strconv.FormatBool(within))
 		case "lost":
 			// False, with the reply lost while the mission time is in range.
 			if within {

@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -169,8 +170,11 @@ func (c testCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	fmt.Fprintf(stdout, "assertions: %d passed, %d failed, %d unjudged, %d not run\n", record.Counts[scenario.Pass],
 		record.Counts[scenario.Fail], record.Counts[scenario.Unjudged], record.Counts[scenario.NotRun])
 	for _, assertion := range record.Assertions {
-		if assertion.Result == scenario.Fail || assertion.Result == scenario.Unjudged {
+		switch {
+		case assertion.Result == scenario.Fail || assertion.Result == scenario.Unjudged:
 			fmt.Fprintf(stdout, "%s: %s: %s\n", assertion.Result, assertion.Name, assertion.Detail)
+		case slices.Contains(assertion.SetAsideAnswers, true):
+			fmt.Fprintf(stdout, "passed with a true answer set aside: %s: %s\n", assertion.Name, assertion.Detail)
 		}
 	}
 	if ending := record.Ending; ending != nil {
