@@ -45,12 +45,13 @@ type Game struct {
 	delivered int
 	nextID    int
 
-	mode       protocol.Mode
-	generation protocol.Generation
-	sequence   int
-	hello      negotiation
-	partial    assembly
-	aborted    func()
+	mode         protocol.Mode
+	generation   protocol.Generation
+	replacements int
+	sequence     int
+	hello        negotiation
+	partial      assembly
+	aborted      func()
 }
 
 type Result struct {
@@ -172,10 +173,19 @@ func (g *Game) Enter(mode protocol.Mode) {
 	}
 	g.sequence++
 	g.generation = protocol.Generation{
-		Process: g.Extension.Generation(), Session: strconv.Itoa(g.sequence),
+		Process: g.Extension.Generation() + strings.Repeat("+", g.replacements), Session: strconv.Itoa(g.sequence),
 	}
 	g.hello = negotiation{}
 	g.partial = assembly{}
+}
+
+// ReplaceProcess stands for the game exiting and another starting under the
+// same process ID: a new process generation, in the editor, counting
+// previews from zero again.
+func (g *Game) ReplaceProcess() {
+	g.replacements++
+	g.Eden.previewSerial = 0
+	g.Enter(protocol.Eden)
 }
 
 func (g *Game) QueueCallback() int {

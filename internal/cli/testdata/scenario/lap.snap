@@ -52,7 +52,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.813,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -569,7 +569,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 89.755,
     "judging": 0,
-    "preview_end": 0.002
+    "preview_end": 0.001
   },
   "assertions": [
     {
@@ -717,7 +717,7 @@ aarma test: the preview this run started was not ended: the game is in preview 2
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.778,
-    "preview_end": 0.004
+    "preview_end": 0.003
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -816,7 +816,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.014,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1463,7 +1463,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.785,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1555,7 +1555,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.813,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1790,7 +1790,7 @@ HEMTT may download its own reference data.
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.787,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -1888,7 +1888,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 10,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "setup": {
     "outcome": "unknown"
@@ -1916,3 +1916,192 @@ verdict file: convoy.verdict.json
 3
 ### GAME ###
 mode eden, saves 1
+
+### TITLE ###
+another game under the same process ID, in a preview with the same serial, is left alone
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => false
+at 1 game-replaced
+### STDOUT ###
+run: run1
+verdict: incomplete
+reason: the game left the preview this run started and is now in "preview"
+assertions: 0 passed, 0 failed, 1 unjudged, 0 not run
+unjudged: the convoy reaches the bridge: Not decided: the game left the preview this run started and is now in "preview". It had 3 usable samples, the last false at 0.522 sim seconds.
+preview: not ended: another game process answers where the preview was started. Nothing was sent
+verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: the preview this run started was not ended: another game process answers where the preview was started. Nothing was sent. Check `aarma status` before the next command
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "incomplete",
+  "reason": "the game left the preview this run started and is now in \"preview\"",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 0,
+    "unjudged": 1
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "be7b0a41bf5a1e6be6d21d718cc8827a63ccdb359e086685150cc3583070e773"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:01Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.257,
+    "judging": 0.778,
+    "preview_end": 0.001
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 0.781,
+    "time_acceleration": {
+      "at_start": 1
+    },
+    "poll_rounds": 4,
+    "samples_lost": 0,
+    "ended_early": "the game left the preview this run started and is now in \"preview\""
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "unjudged",
+      "detail": "Not decided: the game left the preview this run started and is now in \"preview\". It had 3 usable samples, the last false at 0.522 sim seconds.",
+      "decided_at_sim_seconds": 0.522,
+      "decided_at_wall_seconds": 0.773,
+      "evaluations": 3,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.261,
+      "last_false_at_sim_seconds": 0.522,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "not ended: another game process answers where the preview was started. Nothing was sent"
+}
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 1
+
+### TITLE ###
+the game replaced while the test ends its preview: the new game's preview is left alone
+### TEST ###
+version: 1
+wall_limit_seconds: 60
+assertions:
+  - name: the convoy reaches the bridge
+    condition: |
+      arrived
+    true_within_sim_seconds: 3
+### SCENE ###
+arrived => true at 1
+after preview_state#2 game-replaced
+### STDOUT ###
+run: run1
+verdict: pass
+assertions: 1 passed, 0 failed, 0 unjudged, 0 not run
+preview: not confirmed ended: the game changed state since the command read it; nothing was sent
+verdict file: convoy.verdict.json
+### STDERR ###
+aarma test: the preview this run started was not confirmed ended: the game changed state since the command read it; nothing was sent. Check `aarma status` before the next command
+### VERDICT ###
+{
+  "record_version": 1,
+  "run_id": "run1",
+  "verdict": "pass",
+  "counts": {
+    "fail": 0,
+    "not_run": 0,
+    "pass": 1,
+    "unjudged": 0
+  },
+  "test_file": {
+    "path": "<ROOT>/tests/convoy.yaml",
+    "sha256": "be7b0a41bf5a1e6be6d21d718cc8827a63ccdb359e086685150cc3583070e773"
+  },
+  "mission": {
+    "workspace": "lap",
+    "mission_path": "<ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm",
+    "revision_sha256": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "revision_ran": "confirmed",
+    "revision_sha256_at_end": "45c6b503ba2eb846d69b30df0870462273c8f5620bf6f4ccbcd499c979a9ebdc",
+    "save_changed_contents": true
+  },
+  "game_version": "Arma 3 fake",
+  "protocol_version": "1",
+  "started_at": "2000-01-01T00:00:00Z",
+  "ended_at": "2000-01-01T00:00:01Z",
+  "wall_limit_seconds": 60,
+  "seconds_taken": {
+    "save": 0.008,
+    "preview_start": 0.257,
+    "judging": 0.785,
+    "preview_end": 0.004
+  },
+  "judging": {
+    "mission_time_at_start_seconds": 0.259,
+    "mission_time_at_end_seconds": 1.038,
+    "time_acceleration": {
+      "at_start": 1,
+      "at_end": 1
+    },
+    "poll_rounds": 4,
+    "samples_lost": 0
+  },
+  "assertions": [
+    {
+      "name": "the convoy reaches the bridge",
+      "expect": "true_within_sim_seconds",
+      "limit_sim_seconds": 3,
+      "result": "pass",
+      "detail": "Seen true at 0.779 sim seconds, within the limit of 3.",
+      "decided_at_sim_seconds": 0.779,
+      "decided_at_wall_seconds": 0.779,
+      "evaluations": 4,
+      "samples_lost": 0,
+      "max_gap_sim_seconds": 0.261,
+      "last_false_at_sim_seconds": 0.522,
+      "log_end_byte": 90
+    }
+  ],
+  "log": {
+    "profile_dir": "<ROOT>/profile",
+    "file": "arma3_2000-01-01.rpt",
+    "start_byte": 90,
+    "end_byte": 90
+  },
+  "preview_end": "not confirmed ended: the game changed state since the command read it; nothing was sent"
+}
+### GAME ###
+mode preview, saves 1

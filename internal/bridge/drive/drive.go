@@ -232,14 +232,38 @@ func (e *OtherPreview) Error() string {
 // PreviewEnd ends the preview the game is in, or closes its debriefing, and
 // returns once the editor has settled. It acts only on a preview started
 // from the editor, and only on the one it first saw.
-func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) { return d.PreviewEndOf(ctx, 0) }
+func (d Driver) PreviewEnd(ctx context.Context) (client.Status, error) {
+	return d.PreviewEndOf(ctx, Owned{})
+}
 
-// PreviewEndOf is PreviewEnd for one preview: with a serial other than
-// zero, it leaves any other preview alone.
-func (d Driver) PreviewEndOf(ctx context.Context, serial int) (client.Status, error) {
+// Owned names the one preview a caller may end. A zero field is not
+// checked.
+type Owned struct {
+	Serial int
+	// Process is the process generation of the game the preview was
+	// started in. A process ID can be reused, and a new game counts its
+	// previews from one again.
+	Process string
+}
+
+// OtherProcess means the game answering is not the process the caller's
+// preview was started in. Nothing was sent to it.
+type OtherProcess struct{}
+
+func (e *OtherProcess) Error() string {
+	return "another game process answers where the preview was started. Nothing was sent"
+}
+
+// PreviewEndOf is PreviewEnd for one preview: it leaves any other alone.
+// Every check is made on the status its requests are then pinned to.
+func (d Driver) PreviewEndOf(ctx context.Context, owned Owned) (client.Status, error) {
+	serial := owned.Serial
 	status, err := d.Status(ctx)
 	if err != nil {
 		return client.Status{}, err
+	}
+	if owned.Process != "" && status.Generation.Process != owned.Process {
+		return status, &OtherProcess{}
 	}
 	if status.Mode != protocol.Preview && status.Mode != protocol.Debrief {
 		return status, &WrongState{status.Mode, "there is no preview or debriefing to end"}

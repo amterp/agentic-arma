@@ -285,25 +285,17 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 		began = deps.Clock.Now()
 		ending := driver(testPreviewLimit)
 		ending.PID = editor.PID
-		cleanup := context.WithoutCancel(ctx)
-		now, err := ending.Status(cleanup)
-		if err == nil && now.Generation.Process != editor.Generation.Process {
-			// A process ID can be reused, and a new game counts previews
-			// from one again.
-			err = errors.New("another game process answers where this run's game did. Nothing was sent")
-		}
-		if err == nil {
-			_, err = ending.PreviewEndOf(cleanup, serial)
-		}
+		_, err := ending.PreviewEndOf(context.WithoutCancel(ctx), drive.Owned{Serial: serial, Process: editor.Generation.Process})
 		record.SecondsTaken.PreviewEnd = took(began)
 		var wrongState *drive.WrongState
 		var other *drive.OtherPreview
+		var replaced *drive.OtherProcess
 		switch {
 		case err == nil:
 			record.PreviewEnd = "ended; the game is back in the editor"
 		case errors.As(err, &wrongState) && wrongState.Mode == protocol.Eden:
 			record.PreviewEnd, err = "nothing to end; the game is in the editor", nil
-		case errors.As(err, &other):
+		case errors.As(err, &other), errors.As(err, &replaced):
 			record.PreviewEnd = "not ended: " + err.Error()
 		default:
 			record.PreviewEnd = "not confirmed ended: " + err.Error()

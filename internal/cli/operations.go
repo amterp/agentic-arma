@@ -503,7 +503,7 @@ func (c previewCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return code
 	}
 	if *c.action == "end" {
-		status, err := d.PreviewEndOf(ctx, *c.serial)
+		status, err := d.PreviewEndOf(ctx, drive.Owned{Serial: *c.serial})
 		if err != nil {
 			return c.fail(stdout, stderr, err)
 		}

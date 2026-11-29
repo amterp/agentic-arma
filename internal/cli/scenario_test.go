@@ -151,6 +151,10 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 			return func() { fake.Enter(protocol.Eden); fake.Enter(protocol.Preview) }
 		case "edit":
 			return fake.EditInEditor
+		case "game-replaced":
+			// Another game under the same process ID, in its own first
+			// preview, which has the serial this run's preview had.
+			return func() { fake.ReplaceProcess(); fake.Enter(protocol.Preview) }
 		case "eden-reopens":
 			return func() { fake.Enter(protocol.Eden) }
 		case "cancel":

@@ -56,7 +56,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 3.132,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.261,
@@ -169,7 +169,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 2.086,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -275,7 +275,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.012,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -379,7 +379,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.012,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -483,7 +483,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.013,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -586,7 +586,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.012,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -682,7 +682,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.012,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -779,7 +779,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.012,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -877,7 +877,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 2.07,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -969,7 +969,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.299,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1061,7 +1061,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.299,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1152,7 +1152,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 11.038,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1242,7 +1242,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.042,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1334,7 +1334,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 11.036,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1425,7 +1425,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 2.07,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1515,7 +1515,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 10.267,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1610,7 +1610,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 3.089,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1704,7 +1704,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 2.061,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -1804,7 +1804,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.814,
-    "preview_end": 0.257
+    "preview_end": 0.256
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -2011,7 +2011,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.002,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "setup": {
     "outcome": "completed",
@@ -2109,7 +2109,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 10,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "setup": {
     "outcome": "unknown"
@@ -2189,7 +2189,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.787,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.273,
@@ -2283,7 +2283,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.004,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "assertions": [
     {
@@ -2362,7 +2362,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.002,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "assertions": [
     {
@@ -2447,7 +2447,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 1.815,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -2557,7 +2557,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.745,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
@@ -2649,7 +2649,7 @@ verdict file: convoy.verdict.json
     "save": 0.008,
     "preview_start": 0.257,
     "judging": 0.014,
-    "preview_end": 0.51
+    "preview_end": 0.509
   },
   "judging": {
     "mission_time_at_start_seconds": 0.259,
