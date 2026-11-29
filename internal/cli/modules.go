@@ -111,7 +111,7 @@ func (c modulesCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		Categories []gamedata.Category `json:"categories"`
 	}{Source: describeSource(modules.Source, running, "modules"), Note: modulesNote, Asked: asked, Category: *c.category,
 		Matches: []moduleMatch{}, Categories: modules.Categories()}
-	if exact, found := modules.Lookup(asked); found {
+	if exact, found := modules.Lookup(asked); found && (*c.category == "" || strings.EqualFold(exact.Category, *c.category) || strings.EqualFold(exact.CategoryName, *c.category)) {
 		output.Module = &exact
 	}
 	found := modules.Find(gamedata.ModuleQuery{Text: asked, Category: *c.category})
@@ -133,7 +133,14 @@ func (c modulesCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		return exitIncomplete
 	}
 	if len(found) == 0 {
-		fmt.Fprintf(stderr, "%s modules: no module matches %q in the dump (%s). `categories` lists what the dump holds\n", name, asked, output.Source)
+		what := fmt.Sprintf("no module matches %q", asked)
+		switch {
+		case asked == "":
+			what = fmt.Sprintf("no module has the category %q", *c.category)
+		case *c.category != "":
+			what += fmt.Sprintf(" in the category %q", *c.category)
+		}
+		fmt.Fprintf(stderr, "%s modules: %s in the dump (%s). `categories` lists what the dump holds\n", name, what, output.Source)
 		return exitFailed
 	}
 	return 0
