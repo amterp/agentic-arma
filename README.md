@@ -491,7 +491,9 @@ script-dialogue` has the code. `text` is the subtitle and `spoken`, when given, 
 says. Plain numbers are spelled out. The build refuses a line with a word the engine does not
 know, or a token such as `200m` with more than one reading, and lists every such line; give the
 word under `pronounce` in the engine's phonemes, or reword the line. A speaker with `radio: true`
-sounds like a radio transmission.
+sounds like a radio transmission. A speaker or a line can give a `style`, a note on how to say it
+such as `Shouting over gunfire`, for engines that take one; a line's style replaces its speaker's,
+and Kokoro ignores both.
 
 When a rebuild drops a line, the build deletes its sound from the staging directory, but `sync`
 never deletes a file from a mission, so a mission synced earlier keeps the unused sound.
@@ -513,7 +515,8 @@ in a new temporary directory, and writes one JSON object to its standard input: 
 mono WAV to `output_path` and exits 0 within 120 seconds. aarma runs a program only when you named
 it in this file; nothing in a mission or a dialogue file can name one. The cache tells programs
 apart by their path, bytes and `args`. If the program's output changes some other way, such as a
-new model file, change the optional `revision` field or build with `--no-cache`.
+new model file, or an edit to the script that an interpreter such as `python.exe` runs, change the
+optional `revision` field or build with `--no-cache`.
 
 ## Reviewed knowledge notes
 

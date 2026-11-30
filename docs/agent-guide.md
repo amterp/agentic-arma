@@ -611,9 +611,11 @@ lines:
 
 `topic` names the conversation and each `id` names a line's sound file. `text` is the subtitle and
 `spoken`, when given, what the voice says. A speaker with `radio: true` sounds like a radio
-transmission. `pronounce` gives words the engine does not know, per backend, in that engine's
-phonemes. For `kokoro`, write IPA letters and stress marks as in the example; spaces between them
-are optional, and the build names any symbol the model does not have.
+transmission. A speaker or a line can give a `style`, a note on how to say it such as
+`Shouting over gunfire`, for engines that take one; a line's style replaces its speaker's, and
+Kokoro ignores both. `pronounce` gives words the engine does not know, per backend, in that
+engine's phonemes. For `kokoro`, write IPA letters and stress marks as in the example; spaces
+between them are optional, and the build names any symbol the model does not have.
 
 1. Run `aarma voice list`. If the `kokoro` backend is not ready and the user has configured no
    other, ask the user to run `aarma voice fetch`. It downloads a speech engine and model of about
