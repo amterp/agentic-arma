@@ -588,7 +588,32 @@ behavior or cutscenes. For those, look up each function and command, and test wh
 ### Spoken dialogue
 
 Spoken lines are sound files made before the mission runs, from a dialogue file you write outside
-the mission. The README's "Spoken dialogue" section has the file's format.
+the mission. A dialogue file holds one conversation:
+
+```yaml
+version: 1
+topic: m01
+speakers:
+  hq: {voice: kokoro/bm_george, radio: true}
+  lead: {voice: kokoro/am_michael, speed_ratio: 1.1}
+pronounce:
+  kokoro:
+    kavala: k ə v ˈɑ l ə
+lines:
+  - id: order_move
+    speaker: hq
+    text: Bravo Two, move to grid 047 132, north of Kavala.
+    spoken: Bravo Two, move to grid zero four seven, one three two, north of Kavala.
+  - id: reply
+    speaker: lead
+    text: Copy, moving now.
+```
+
+`topic` names the conversation and each `id` names a line's sound file. `text` is the subtitle and
+`spoken`, when given, what the voice says. A speaker with `radio: true` sounds like a radio
+transmission. `pronounce` gives words the engine does not know, per backend, in that engine's
+phonemes. For `kokoro`, write IPA letters and stress marks as in the example; spaces between them
+are optional, and the build names any symbol the model does not have.
 
 1. Run `aarma voice list`. If the `kokoro` backend is not ready and the user has configured no
    other, ask the user to run `aarma voice fetch`. It downloads a speech engine and model of about
