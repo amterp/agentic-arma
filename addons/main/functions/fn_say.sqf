@@ -103,8 +103,19 @@ switch (_channel) do {
     };
     case AARMA_SAY_CHANNEL_SYSTEM: {systemChat _text};
 };
+// A world sound at full file level is lost under the game's own mix, and is
+// muffled for a player inside a vehicle: a line heard that way in a
+// helicopter was inaudible. A radio line is heard in the ear, on the
+// effects volume, raised to sit with the game's sounds (measured by ear,
+// game 2.22.154089); only a direct line is spoken out loud at the speaker.
+private _soundVolume = 5;
 if (_sound != "") then {
-    private _id = playSound3D [getMissionPath _sound, [_unit, player] select (isNull _unit)];
+    private _path = getMissionPath _sound;
+    private _id = if (_channel == AARMA_SAY_CHANNEL_DIRECT) then {
+        playSound3D [_path, _unit, !isNull objectParent _unit, getPosASL _unit, _soundVolume]
+    } else {
+        playSoundUI [_path, _soundVolume, 1, true]
+    };
     _response set [AARMA_FIELD_SOUND_DURATION_S, (soundParams _id) param [2, 0]];
 };
 [_ticket, _response] call (uiNamespace getVariable "aarma_fnc_complete");

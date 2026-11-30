@@ -1174,6 +1174,41 @@
     }
   },
   {
+    "name": "say on the direct channel with a sound completes",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "speaker": "player",
+        "channel": "direct",
+        "text": "Hello.",
+        "sound": "line.wav"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
+    "name": "say as a side's headquarters with a sound completes",
+    "wire": {
+      "mode": "preview",
+      "operation": "say",
+      "fields": {
+        "hq_side": "WEST",
+        "hq_identity": "HQ",
+        "channel": "side",
+        "text": "Hello.",
+        "sound": "line.wav"
+      },
+      "want_outcome": "completed",
+      "want_fields": {
+        "problem": ""
+      }
+    }
+  },
+  {
     "name": "say rejects a line with no speaker",
     "wire": {
       "mode": "preview",

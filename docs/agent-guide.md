@@ -1108,8 +1108,10 @@ recorded as a `say` event whether or not the player saw it, so several agents ca
 other through `watch`. The command fails, and says nothing, for a unit the mission does not
 have, a dead unit, a unit on foot on the vehicle channel, and an identity no config holds.
 
-`--sound <file name>` plays a sound file at the speaker with the line, or at the player for a
-headquarters. It takes a name only, ending in `.ogg`, `.wss` or `.wav` and not beginning with a
+`--sound <file name>` plays a sound file with the line. A line on the `direct` channel is spoken
+out loud, so its sound plays in the world at the speaker; every other line is heard by radio, so
+its sound plays in the player's ear, inside a vehicle too. Both are raised to sit with the game's
+own sounds. It takes a name only, ending in `.ogg`, `.wss` or `.wav` and not beginning with a
 name Windows keeps for a device, such as `CON.` or `COM1.`, and the file must be in the
 mission's folder:
 

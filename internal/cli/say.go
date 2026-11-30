@@ -33,7 +33,7 @@ func registerSay(root *ra.Cmd, stdout io.Writer) sayCommand {
 		channel: must(ra.NewString("channel").SetDefault(protocol.SaySide).SetOptional(true).SetFlagOnly(true).SetEnumConstraint(protocol.SayChannels).
 			SetUsage("Where the line appears. direct shows a subtitle with the speaker's name; system has no speaker; vehicle needs a speaker in a vehicle.").Register(cmd)),
 		sound: must(ra.NewString("sound").SetOptional(true).SetFlagOnly(true).
-			SetUsage("A sound file in the mission's folder to play with the line, at the speaker: its name only, ending in .ogg, .wss or .wav.").Register(cmd)),
+			SetUsage("A sound file in the mission's folder to play with the line: at the speaker on the direct channel, else in the player's ear. Its name only, ending in .ogg, .wss or .wav.").Register(cmd)),
 		bridgeFlags: registerBridgeFlags(cmd, "say", "10s"),
 	}
 }
