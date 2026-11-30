@@ -16,6 +16,12 @@
       "body": "Owner, 2026-11-29: yes to a blind test, kept concise ('I don't have a ton of time'), preferably on the Mac Mini where he listens; also wants to type lines into a box and hear how fast and how good live generation is.",
       "author": "Alexander Terp",
       "created_at_millis": 1795985816254
+    },
+    {
+      "id": "c_399tmA0eg",
+      "body": "Round 1 results, 2026-11-30, the owner on the Mac, plain clips (no radio effect), 8 engines over 4 lines (A contact call, B man down, C calm radio report, D panicked call; D only ranks 1, 2 and 4 given). VoxCPM2 with a designed voice ranked 1st on all four lines and Qwen3-TTS VoiceDesign 2nd on all four. Qwen3 CustomVoice Ryan 3-5 ('bit nasaly'), Kokoro george 3-6, Kokoro michael 3-7, OpenAI onyx 4-7, Chatterbox 4-7, ZONOS3-Mini last on every line. The page later gained a toggle that plays every clip through aarma's own voice.Radio, level-matched; the owner did not rank that pass, judging it would not change the order. Next: confirm the winner on Windows (the clips came from mlx-audio 8-bit on the Mac) and check one speaker's voice stays the same across lines, since both leaders design the voice from a text description per line.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796063048782
     }
   ],
   "created_at_millis": 1795984343107,
@@ -27,7 +33,7 @@
   "provenance": "approved",
   "title": "Blind listening test of combat lines across TTS engines",
   "type": "research",
-  "updated_at_millis": 1795985816255,
+  "updated_at_millis": 1796063048783,
   "history": [
     {"field":"column","value":"next","at":1795984343107}
   ]
