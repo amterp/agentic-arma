@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "say-sound-is-nearly",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_39AJrhwVe",
+      "body": "Agent-approved: fixes a defect (the owner could not hear a live HQ line); no new interface, format or dependency.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796064051652
+    }
+  ],
+  "created_at_millis": 1796064044398,
+  "creator": "Alexander Terp",
+  "description": "**Seen:** 2026-11-30, the owner playing altis_air_assault on game 2.22.154089. `aarma say --hq WEST --sound hq_live_01.wav ...` showed the text and the engine reported the clip's 9.38 s, but the owner heard nothing; he was in a helicopter. The WAV peaks at 0 dBFS (RMS -14.8 dBFS), so the file is not quiet.\n\n**Cause, measured live:** fn_say.sqf plays the file with `playSound3D [getMissionPath _sound, player]`: a world sound outside any vehicle, which the engine muffles for a player inside one and mixes far below gunfire and rotors. Replays through exec, the player now on foot: `playSoundUI [path, 1]` (soundParams volume 0.63) \"extremely quiet\"; `playSoundUI [path, 5]` (volume 3.15) still faint; `playSoundUI [path, 5, 1, true]` (isEffect, effects volume) \"much better ... in line\" with the game's other sounds.\n\n**Fix:** a headquarters line (and a unit line heard by radio) plays with `playSoundUI [path, 5, 1, true]`; decide separately whether a unit speaking on the direct channel keeps a 3D sound, louder and with isInside set when the player shares its vehicle. Add a conformance case for whichever call the fake game models, and say in the guide's `--sound` text how loud and where it plays.\n\nThe mission's own voiced lines (kbTell, Sentences with speech[]) go through the radio-speech path and the voice slider, not this one; whether they are loud enough is still to be heard.",
+  "effort": "s",
+  "id": "a_39AJfzDVK",
+  "position": "az",
+  "provenance": "agent-approved",
+  "title": "say --sound is nearly inaudible: play a headquarters voice in the ear, louder",
+  "type": "bug",
+  "updated_at_millis": 1796064051652,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796064044398}
+  ]
+}
