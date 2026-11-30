@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "measure-whether-bis",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-lo",
+  "created_at_millis": 1795998567652,
+  "creator": "Alexander Terp",
+  "description": "Found in the fifth-revision trial: a test with time_acceleration 2 came back incomplete, 'time acceleration changed from 2 to 1 during the run', at the moment the mission called BIS_fnc_endMission. If the function resets setAccTime, the guide should say to leave time_acceleration out of a test that asserts an ending (or the tool could expect the reset at an ending).",
+  "effort": "s",
+  "id": "a_38iqKKDjO",
+  "position": "a5",
+  "provenance": "ai-proposed",
+  "title": "Measure whether BIS_fnc_endMission resets time acceleration",
+  "type": "chore",
+  "updated_at_millis": 1795998567652,
+  "history": [
+    {"field":"column","value":"backlog-lo","at":1795998567652}
+  ]
+}

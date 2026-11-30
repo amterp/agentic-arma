@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "a-comment-in-a-test",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_38iqUuS4p",
+      "body": "agent-approved: fixes a defect an agent hit in a trial; overturns nothing; no new interface, format or dependency; spends nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795998574201
+    }
+  ],
+  "created_at_millis": 1795998567623,
+  "creator": "Alexander Terp",
+  "description": "Found in the fifth-revision trial: setup and condition code is not preprocessed, so a // comment passed 'aarma test --validate-only' and failed in the game with 'Invalid number in expression'. Refuse // and /* */ comments in validation (or lint), and say in the guide that test code is not preprocessed.",
+  "effort": "s",
+  "id": "a_38iqKHYus",
+  "position": "ay",
+  "provenance": "agent-approved",
+  "title": "A '//' comment in a test's setup passes validation and fails at run time",
+  "type": "bug",
+  "updated_at_millis": 1795998574201,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795998567623}
+  ]
+}

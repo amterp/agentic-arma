@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "voice-say-s-usage",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_38iqUsHTS",
+      "body": "agent-approved: fixes a defect an agent hit in a trial; overturns nothing; no new interface, format or dependency; spends nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795998574184
+    }
+  ],
+  "created_at_millis": 1795998567593,
+  "creator": "Alexander Terp",
+  "description": "Found in the fifth-revision trial: 'aarma voice say --help' prints 'say \u003cvoice\u003e \u003ctext\u003e \u003cout\u003e', but \u003cout\u003e is flag-only, so the positional form exits 2. Ra advertises a flag-only value in the synopsis (tooling-feedback card a_2v17orkgj); make --out optional with SetFlagOnly(true).SetOptional(true) and check presence, or let it be positional. Check other flag-only values.",
+  "effort": "s",
+  "id": "a_38iqKE45b",
+  "position": "ax",
+  "provenance": "agent-approved",
+  "title": "voice say's usage line shows --out as a positional",
+  "type": "bug",
+  "updated_at_millis": 1795998574184,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1795998567593}
+  ]
+}

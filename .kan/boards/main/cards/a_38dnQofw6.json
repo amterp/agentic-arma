@@ -3,13 +3,19 @@
   "alias": "fifth-revision-of",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "in-progress",
+  "column": "review",
   "comments": [
     {
       "id": "c_38eDRzVlR",
       "body": "Owner, 2026-11-29 evening: run the fifth revision overnight as the last step, once live play and voice land ('yes, go ahead and build that'); voices use Kokoro for now, and after his listening test a sixth revision replaces the voices only.",
       "author": "Alexander Terp",
       "created_at_millis": 1795987540115
+    },
+    {
+      "id": "c_38iqUvbGL",
+      "body": "Fifth revision done in trial 5 (Gemini 4 Neon high, 43 of 120 minutes, no help on the tool): two OPFOR groups garrison the largest buildings (from script-garrison); after 60 s without a kill Crossroad reveals and marks the nearest enemy, with a hint and a spoken line; Radio Alpha once a mission brings a four-man Alpha 1-2 (from script-reinforcements); extraction waits for every living squadmate aboard and wins above 12 m; 10 voiced radio lines in three Kokoro voices with the radio effect; an HQ officer and briefing entry for live '!' requests, with notes for a live agent. 12/12 tests and two supervisor probes pass. Voice was blocked for its first 26 minutes by the Windows engine defect (a_38h3Ym9Le), fixed mid-trial. Waiting for the owner to play it; checkpoint before-trial-5 holds what he played.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1795998574218
     }
   ],
   "created_at_millis": 1795986539954,
@@ -17,14 +23,15 @@
   "description": "Collected for the fifth revision, after live play and voice land. From his second playthrough (recording 20261129T200255Z-butdngxu): place some enemies more deliberately, such as in buildings, while letting the AI handle it; a timer or hint when kills stall, to help find the last enemies; a way to call for reinforcements; and at extraction the mission was won as soon as he boarded, with the squad not yet aboard and the helicopter not taking off, so make the win wait for the squad and the lift-off. Plus whatever live play and spoken radio make possible (HQ answering requests).",
   "effort": "m",
   "id": "a_38dnQofw6",
-  "position": "Zo",
+  "position": "Yzm",
   "provenance": "approved",
   "title": "Fifth revision of altis_air_assault: the owner's feedback so far",
   "type": "chore",
-  "updated_at_millis": 1795991864440,
+  "updated_at_millis": 1795998574239,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795986539954},
     {"field":"column","value":"next","at":1795987540135},
-    {"field":"column","value":"in-progress","at":1795991864440}
+    {"field":"column","value":"in-progress","at":1795991864440},
+    {"field":"column","value":"review","at":1795998574239}
   ]
 }
