@@ -3,18 +3,27 @@
   "alias": "script-garrison",
   "alias_explicit": false,
   "area": "knowledge",
-  "column": "in-progress",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_38ka5hePg",
+      "body": "Fixed in 4ce6637 and 443b3c9. Cause, measured: a follower in COMBAT that had already planned its path to its formation place moved back about 12 m in one frame 0.3-0.65 s after setPosATL; disableAI PATH stops new planning but not a path already planned. It was intermittent because the group was in COMBAT at placement only when it had already spotted the player. Fix: doStop before setPosATL. The test mission now puts the group in COMBAT and walking away, so every run reaches the cause: without doStop it fails 6 of 6; with it check-recipes passed 10 runs in a row in game 2.22.154089. Gemini medium review: one P3, taken.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796002710091
+    }
+  ],
   "created_at_millis": 1795999277796,
   "creator": "Alexander Terp",
   "description": "Found by the final check-recipes run on main's tip (b4a9f2f, game 2.22.154089): script-garrison passed 1 of 3 runs, with no script errors; a unit ends up more than 8 m from the house right after being placed, or never at a position. The recipe is marked proven, and the fifth revision of altis_air_assault garrisons two buildings with code from it. Being diagnosed and fixed in the game.",
   "effort": "s",
   "id": "a_38j8njdh6",
-  "position": "Zq",
+  "position": "Yzl",
   "provenance": "agent-approved",
   "title": "script-garrison fails one run in three in the game",
   "type": "bug",
-  "updated_at_millis": 1795999277796,
+  "updated_at_millis": 1796002710113,
   "history": [
-    {"field":"column","value":"in-progress","at":1795999277796}
+    {"field":"column","value":"in-progress","at":1795999277796},
+    {"field":"column","value":"review","at":1796002710113}
   ]
 }
