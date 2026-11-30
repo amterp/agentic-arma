@@ -22,6 +22,12 @@
       "body": "Round 1 results, 2026-11-30, the owner on the Mac, plain clips (no radio effect), 8 engines over 4 lines (A contact call, B man down, C calm radio report, D panicked call; D only ranks 1, 2 and 4 given). VoxCPM2 with a designed voice ranked 1st on all four lines and Qwen3-TTS VoiceDesign 2nd on all four. Qwen3 CustomVoice Ryan 3-5 ('bit nasaly'), Kokoro george 3-6, Kokoro michael 3-7, OpenAI onyx 4-7, Chatterbox 4-7, ZONOS3-Mini last on every line. The page later gained a toggle that plays every clip through aarma's own voice.Radio, level-matched; the owner did not rank that pass, judging it would not change the order. Next: confirm the winner on Windows (the clips came from mlx-audio 8-bit on the Mac) and check one speaker's voice stays the same across lines, since both leaders design the voice from a text description per line.",
       "author": "Alexander Terp",
       "created_at_millis": 1796063048782
+    },
+    {
+      "id": "c_39BfIBNcF",
+      "body": "Sixth revision of altis_air_assault (2026-11-30): VoxCPM2 runs on this PC's GPU through the command backend (user-installed, outside the repo; Apache-2.0 code and weights). On an RTX 4070 Ti SUPER, about 1.9 s of GPU time per second of speech and 21-26 s from process start to WAV per line, 6.1-6.5 GiB VRAM and about 9 GiB committed RAM per line's process (Windows counts GPU memory against commit, so building with the game open can fail with error 1455). Per speaker: calm reference, shouting reference, or designed per line; designed per line is the most expressive but drifts in pitch (one speaker 74-168 Hz), the matched calm/shouting references keep one voice and most of the urgency. The mission is built with the matched version; all 12 of its tests pass. Owner's comparison page: ~/voice-test-arma/mission.html on the Mac.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796067258591
     }
   ],
   "created_at_millis": 1795984343107,
@@ -33,7 +39,7 @@
   "provenance": "approved",
   "title": "Blind listening test of combat lines across TTS engines",
   "type": "research",
-  "updated_at_millis": 1796063048783,
+  "updated_at_millis": 1796067258591,
   "history": [
     {"field":"column","value":"next","at":1795984343107}
   ]

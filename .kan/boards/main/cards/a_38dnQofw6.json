@@ -22,6 +22,12 @@
       "body": "For the owner: the revision's garrison.sqf has the weakness the garrison recipe just fixed (setPosATL then disableAI PATH, with no doStop). Its exposure is lower, since it garrisons at mission start with SAFE groups on a Hold waypoint, but not measured. Adding 'doStop _x;' before its setPosATL removes the risk; left for the owner, since it changes his mission.",
       "author": "Alexander Terp",
       "created_at_millis": 1796002710131
+    },
+    {
+      "id": "c_39BfICSux",
+      "body": "Sixth revision built: only the voices change, to VoxCPM2 (see a_38csHWqi8). Checkpoint before-trial-6 restores the fifth. All 12 tests pass on revision a373c3e1.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796067258608
     }
   ],
   "created_at_millis": 1795986539954,
@@ -33,7 +39,7 @@
   "provenance": "approved",
   "title": "Fifth revision of altis_air_assault: the owner's feedback so far",
   "type": "chore",
-  "updated_at_millis": 1796002710131,
+  "updated_at_millis": 1796067258609,
   "history": [
     {"field":"column","value":"backlog-hi","at":1795986539954},
     {"field":"column","value":"next","at":1795987540135},
