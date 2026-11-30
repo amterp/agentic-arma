@@ -8,6 +8,7 @@
   ],
   "silent_failures": [
     "Without disableAI \"PATH\" the units walk back to their group's formation within seconds.",
+    "Without doStop before the move, a follower in a moving group can be put back where it was a moment after it is placed, most often when the group is in combat.",
     "A building with no positions, such as a wall or a ruin, places nobody and raises no error. The function returns how many it placed."
   ],
   "check": "The function's return value, and for each unit the distance from its getPosATL to the nearest of the building's positions, from `aarma exec` or an assertion.",
@@ -21,6 +22,6 @@
     "status": "proven",
     "game_version": "2.22.154089",
     "checked_on": "2026-11-29",
-    "files_sha256": "1105b4b1534971d7ad892d50871581e7b503b8f03e8acc435abebd57ff4e0335"
+    "files_sha256": "6d70fa111c260fb07df14d9ac224d06f4d5ca76399b2891fab362741691a045d"
   }
 }
