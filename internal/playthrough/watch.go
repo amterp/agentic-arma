@@ -26,8 +26,8 @@ const StillRadiusM = 10
 type WatchOptions struct {
 	// Kinds are the event kinds wanted; none means every kind.
 	Kinds []string
-	// Requests narrows the player's messages to requests, and with no
-	// Kinds leaves only those.
+	// Requests narrows the player's messages to requests and gives them
+	// beside any Kinds; with no Kinds it leaves only those.
 	Requests   bool
 	Samples    bool
 	ChatNoText bool
@@ -42,7 +42,7 @@ type WatchOptions struct {
 
 // PrintsRequests reports whether a request the player types would be given.
 func (o WatchOptions) PrintsRequests() bool {
-	return len(o.Kinds) == 0 || slices.Contains(o.Kinds, string(KindFeedback))
+	return o.Requests || len(o.Kinds) == 0 || slices.Contains(o.Kinds, string(KindFeedback))
 }
 
 // WatchEvent is a timeline event, or one sample with a row per entity.
@@ -118,8 +118,8 @@ func (w *Watcher) Add(record Record) []WatchEvent {
 
 func (w *Watcher) wanted(event TimelineEvent) bool {
 	kinds := w.options.Kinds
-	if len(kinds) == 0 && w.options.Requests {
-		kinds = []string{string(KindFeedback)}
+	if w.options.Requests && !slices.Contains(kinds, string(KindFeedback)) {
+		kinds = append(slices.Clone(kinds), string(KindFeedback))
 	}
 	switch {
 	case len(kinds) > 0 && !slices.Contains(kinds, event.Kind):

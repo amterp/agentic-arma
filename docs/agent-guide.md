@@ -987,8 +987,8 @@ Run it one of two ways:
 What is printed:
 
 - `--kind <kind>`, repeated, chooses event kinds; without it, every kind.
-- `--requests` narrows the player's messages to requests, and with no `--kind` prints nothing
-  else.
+- `--requests` narrows the player's messages to requests and prints them beside any `--kind`;
+  with no `--kind` it prints nothing else.
 - `--still 120s` adds an event of kind `still` when a living group's leader has moved less than
   10 m in that long, once per stop. It carries the group, its leader, `pos_asl_m`, `behaviour`
   and `waypoint_index`, so you can tell a garrison from a squad that should be moving.
@@ -1012,7 +1012,7 @@ that an agent is watching, and the game counts one as watching for 60 seconds af
 poll loop therefore stays "watching" between calls. The cost is that the game goes on answering
 `request sent` for up to a minute after you stop. A watch with `--no-heartbeat`, one on a
 finished recording, one given the `--id` of a recording the game is not writing, and one whose
-`--kind` leaves messages out never tell the game.
+`--kind` leaves out `feedback` with no `--requests` never tell the game.
 
 ### An example
 

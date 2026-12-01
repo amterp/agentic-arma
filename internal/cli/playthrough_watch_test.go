@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -270,6 +271,27 @@ func TestAPollReturnsWhatCameAfterItsLineAndWaitsNoLongerThanAsked(t *testing.T)
 		w.start("--wait", "3s", "--id", id, "--after-line", strconv.Itoa(idle[len(idle)-1].LastLine), "--requests")
 		w.pass(time.Second)
 		wantMessages(t, w.ended("events"), "request watched ! now")
+	})
+}
+
+// Asking for other kinds as well must not drop the requests, nor leave the
+// player told that nobody is watching.
+func TestAWatchGivesRequestsBesideTheKindsAskedFor(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWatched(t)
+		w.game.Enter(protocol.Preview)
+		w.pass(time.Second)
+		w.start("--wait", "3s", "--requests", "--kind", "kill")
+		w.pass(time.Second)
+		w.game.RecordFeedback("a note")
+		w.game.RecordText(`{"k":"kill","sim_s":"2.000","killed_id":"u9","killer_id":"p1"}`)
+		w.game.RecordFeedback("! send reinforcements")
+		w.pass(time.Second)
+		lines := w.ended("events")
+		wantMessages(t, lines, "request watched ! send reinforcements")
+		if !slices.ContainsFunc(lines, func(line watchOutput) bool { return line.Event.Kind == "kill" }) {
+			t.Fatalf("the kill asked for was not given:\n%s", w.stdout.String())
+		}
 	})
 }
 
