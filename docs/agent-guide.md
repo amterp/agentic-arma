@@ -1131,6 +1131,15 @@ Change the running mission with `aarma exec`. A live change exists in the runnin
 touches no file, and is gone when the mission ends. When the player liked a change, write it
 into the mission afterwards, as `aarma guide script` describes, with a test that proves it.
 
+Read the mission's scripts before a change that touches what they track. A mission often fixes its
+lists when it starts: who must board before an extraction lifts off, who counts toward a squad
+wiped out, who Team Switch offers. A unit you create or move into the player's group is missing
+from such a list until you add it; check `switchableUnits` and use `addSwitchableUnit` for Team
+Switch. Count free seats before adding soldiers who must ride out: a boarding loop that waits for
+everyone never finishes when one cannot fit, and a loop that fills only cargo seats leaves a freed
+gunner seat empty. An ending the mission works out for itself, such as a win at lift-off, can
+arrive before your change plays out.
+
 ## Recover
 
 - **Another mission is open.** Read `status`, `workspace list`, and the current mission path.
