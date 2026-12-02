@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "music-in-missions-a",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1796179437915,
+  "creator": "Alexander Terp",
+  "description": "Give agents a tested way to schedule music: a track at a moment (the opening, first contact, the win), fading under voiced dialogue so lines stay audible, and stopping. Say that the game has a separate music volume many players turn down. Record music starting and stopping in playthrough recordings, so a scenario test can check that a track played at the right moment and `playthrough show` lists it. A mission's own music files (.ogg, installed by sync) get a short recipe; aarma never fetches music. The owner asked for this (2026-12-01).",
+  "effort": "m",
+  "id": "a_39wjaZxqg",
+  "position": "b01",
+  "provenance": "approved",
+  "title": "Music in missions: a guide recipe and recorded music events",
+  "type": "feature",
+  "updated_at_millis": 1796179437915,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796179437915}
+  ]
+}

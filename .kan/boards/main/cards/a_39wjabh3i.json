@@ -1,0 +1,19 @@
+{
+  "_v": 4,
+  "alias": "start-every-mission",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "uncommitted",
+  "created_at_millis": 1796179437944,
+  "creator": "Alexander Terp",
+  "description": "The owner's idea (2026-12-01), not yet decided: some setup may belong in every mission aarma helps make, such as what a second agent-controlled camera would need, so an agent does not add it by hand each time. aarma could initialize or check a mission with those basics. Which basics, if any, depends on what the agent-camera probe (probe-an-independent) and live play show is needed per mission; no other example is known yet.",
+  "id": "a_39wjabh3i",
+  "position": "a7",
+  "provenance": "human-raised",
+  "title": "Start every mission with the plumbing agentic-arma relies on",
+  "type": "feature",
+  "updated_at_millis": 1796179437944,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1796179437944}
+  ]
+}

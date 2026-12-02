@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "look-up-the-game-s",
+  "alias_explicit": false,
+  "area": "knowledge",
+  "column": "backlog-hi",
+  "created_at_millis": 1796179437885,
+  "creator": "Alexander Terp",
+  "description": "An agent that wants music in a mission has no way to see which tracks the game has: the guide says no recipe covers music, and track names written from memory may not exist on this machine. Arma ships a few hundred tracks in CfgMusic, each with a name, a length and a mood class (CfgMusicClasses), across the base game and DLC.\n\nDump the game's music with the other game data and let an agent look a track up by name or mood, getting its class name, display name, length, mood and the addon or DLC it comes from, as `classes` and `functions` do for theirs. The owner asked for this (2026-12-01).",
+  "effort": "m",
+  "id": "a_39wjaWUHy",
+  "position": "b00",
+  "provenance": "approved",
+  "title": "Look up the game's music tracks",
+  "type": "feature",
+  "updated_at_millis": 1796179437885,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796179437885}
+  ]
+}
