@@ -136,6 +136,12 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 		fmt.Fprintf(stderr, "%s launch: warning: %s\n", name, warning)
 	}
 	if err != nil && launched.Process.PID == 0 {
+		var running *game.AlreadyRunning
+		if *command.workspaceName != "" && errors.As(err, &running) {
+			fmt.Fprintf(stderr, "%s launch: a game is already running (pid %d, session %d). To switch workspaces with the current launch settings, use `aarma open %s` in Eden%s.\n",
+				name, running.Process.PID, running.Process.Session, *command.workspaceName, workspaceRootHint(*command.workspaceRoot))
+			return exitFailed
+		}
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
 		if errors.Is(err, game.ErrIndeterminate) {
 			fmt.Fprintf(stderr, "stage: %s\nexecutable: %s\narguments: %s\n", stageNoProcess, launched.Executable, launched.Arguments)

@@ -124,7 +124,7 @@ eden-has-another-mission
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: Eden has "<ROOT>/elsewhere.vr" open, which is not workspace "lap"'s selected mission <ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm. Open it with `restore` or `launch --workspace`. Nothing was sent
+reason: workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: Eden has "<ROOT>/elsewhere.vr" open, which is not workspace "lap"'s selected mission <ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm. Use `aarma open lap` to switch in Eden. Nothing was sent
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -132,7 +132,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: Eden has \"<ROOT>/elsewhere.vr\" open, which is not workspace \"lap\"'s selected mission <ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm. Open it with `restore` or `launch --workspace`. Nothing was sent",
+  "reason": "workspace lap's mission is not confirmed open in Eden, so nothing was saved or started: Eden has \"<ROOT>/elsewhere.vr\" open, which is not workspace \"lap\"'s selected mission <ROOT>/workspaces/ws-lap/copies/copy-copy1/lap.vr/mission.sqm. Use `aarma open lap` to switch in Eden. Nothing was sent",
   "counts": {
     "fail": 0,
     "not_run": 1,

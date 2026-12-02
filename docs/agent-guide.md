@@ -63,8 +63,8 @@ aarma checkpoint create lap before
 aarma checkpoint list lap
 ```
 
-Use the managed profile that `launch` chooses. Live sync and restore need it to open a new copy
-through the profile's `missions` folder. `launch` loads the bridge mod from `@aarma` beside the
+Use the managed profile that `launch` chooses. Live open, sync and restore use the profile's
+`missions` folder to open a workspace copy. `launch` loads the bridge mod from `@aarma` beside the
 binary by default and only loads additional mods that you pass with `--mod`. Windows needs an
 interactive desktop session for your user. Check that the game can start there.
 
@@ -91,12 +91,25 @@ A checkpoint copies the selected files on disk, so its `source` is `disk`. Take 
 checkpoint before the first edit. Use `checkpoint list` to find checkpoint names and revision
 digests when you need to restore.
 
+To switch scenarios in a running game, return to Eden after the current playthrough and use
+`aarma open <workspace>`. If the game is at a preview's debriefing, `aarma preview end` returns
+to Eden. At the main menu, enter Eden on the desktop so the bridge can answer. Save any edits
+you want to keep before switching. `open` refuses to replace a mission with unsaved edits.
+
+```sh
+aarma open demo
+aarma scene
+```
+
+`outcome: opened` confirms Eden loaded the workspace's selected mission. `already_open` means Eden
+already held that copy. After a switch, pass the new workspace explicitly to commands such as
+`aarma test --workspace demo`. The running game keeps the profile and mods it started with.
+
 With no game, you can create and list workspaces, stage scripts, inspect saved files, make
 checkpoints, and run the offline checks. Use the Windows CLI to sync or restore with the game
 stopped. If the game is running and `status` cannot reach it, wait for the bridge or check the game
-on its desktop. Launch the workspace only after confirming the managed game has stopped. Ask the
-user to make the Windows game available if you cannot start it. Keep all live checks pending while
-it is unavailable.
+on its desktop. Use `launch --workspace` to start a closed game. Ask the user to make the Windows
+game available if you cannot start it. Keep all live checks pending while it is unavailable.
 
 ## Lookup
 
@@ -498,8 +511,8 @@ mission root. Pass the files to install, or omit the file list to install every 
 sound (`.ogg`, `.wss`, `.wav`) and conversation file (`.bikb`) in the staging folder. Arma
 holds mission files it has read against writes until exit, so sync opens a new copy. `mission_path` and `revision_sha256` describe the selected copy.
 `outcome: selected` and `opened_in_game: true` confirm the new copy is selected and Eden opened
-it. Eden's first save after it opens a mission can change the file with nothing edited, so sync
-and restore then save once. `settling_save.outcome: saved` confirms that save, and
+it. Eden's first save after it opens a mission can change the file with nothing edited, so
+`open`, `sync` and `restore` save once after a load. `settling_save.outcome: saved` confirms that save, and
 `revision_sha256` is the revision after it. Any other outcome comes with a `message`: run
 `save --workspace` before you take the revision as settled. `launch --workspace` makes the same
 save and prints `settling_save`. `scenario` is the name Eden opened. `copied_bytes`, `copy_elapsed_ms`, and
@@ -836,7 +849,7 @@ change or confirmation is unavailable, read `revision_ran_detail` and
 
 `mission.save_changed_contents: true` means the test's save wrote different bytes from the files
 on disk. Eden's first save after it loads a mission can change the file with nothing edited, so
-`launch --workspace`, `sync` and `restore` make that save themselves
+`launch --workspace`, `open`, `sync` and `restore` make that save after a load
 (`aarma notes show save-after-settle-writes-atloffset`). If their `settling_save` is not `saved`,
 the test's save may be that first one; run `save --workspace` before the test. Either way the
 verdict's `revision_sha256` is the files its preview ran. Any other change you did not expect
@@ -1194,15 +1207,15 @@ arrive before your change plays out.
 ## Recover
 
 - **Another mission is open.** Read `status`, `workspace list`, and the current mission path.
-  Keep the other mission's unsaved work intact. Arrange to reopen the selected workspace copy,
-  or close the managed game after preserving its edits and use `launch --workspace`. Keep the
-  workspace guard on the write. Never point an unguarded edit at a mission you are replacing.
-- **Sync or restore refused unsaved edits.** Confirm which copy Eden holds. If it is the selected
+  Preserve any unsaved work, then use `aarma open <workspace>` to load the selected copy in Eden.
+  Keep the workspace guard on the write. Never point an unguarded edit at a mission you are replacing.
+- **Open, sync or restore refused unsaved edits.** Confirm which copy Eden holds. If it is the selected
   copy and you want the edits, use `save --workspace` and check the save result. Checkpoint saved
-  work you will need. Use `--discard-unsaved` only when you intend to lose those edits.
+  work you will need. Use sync or restore's `--discard-unsaved` only when you intend to lose those edits.
 - **A write returned exit 4 or `indeterminate`.** Keep the reply and read state before deciding
   what to do. Inspect the entity or group in Eden, the file on disk for save or screenshot, or
-  the mode and preview serial for a preview. Do not blindly resend. For sync or restore, compare
+  the mode and preview serial for a preview. For open, compare Eden's mission path with the
+  selected copy before trying again. Do not blindly resend. For sync or restore, compare
   `workspace list` with the copy Eden actually holds. The staged copy may exist even when the
   old selection remains. `opened_not_selected` means Eden opened the new copy and selection
   could not be recorded. Keep both copies while reconciling. If Eden holds an unselected copy

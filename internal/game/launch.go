@@ -64,6 +64,12 @@ var ErrNoBridge = errors.New("the game started and its bridge did not answer")
 // The game may still be starting, so the caller must not simply retry.
 var ErrIndeterminate = errors.New("the game may or may not be starting")
 
+type AlreadyRunning struct{ Process Process }
+
+func (e *AlreadyRunning) Error() string {
+	return fmt.Sprintf("a game is already running (pid %d, session %d). Use it, or end it with `aarma stop`", e.Process.PID, e.Process.Session)
+}
+
 // ResolveExecutable finds the game's executable from the flag, or the
 // install directory the game recorded on this machine.
 func ResolveExecutable(host Host, gameDir string) (string, error) {
@@ -111,7 +117,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		return Launched{}, fmt.Errorf("could not list running games: %v. Nothing was started", err)
 	}
 	if len(running) > 0 {
-		return Launched{}, fmt.Errorf("a game is already running (pid %d, session %d). Use it, or end it with `aarma stop`", running[0].PID, running[0].Session)
+		return Launched{}, &AlreadyRunning{Process: running[0]}
 	}
 	if plan.ProfileDir != "" {
 		if err := os.MkdirAll(plan.ProfileDir, 0o700); err != nil {

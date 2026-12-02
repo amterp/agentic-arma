@@ -1291,7 +1291,7 @@ mission. The game suite passed with 54 cases run there. What the game showed:
     relaunch's first save wrote a car's angle of -0 as 0. A sync's first save wrote the mission's
     `sourceName` as the name of the link the copy was opened under, and the next launch's first
     save wrote it back as the folder's name. A preview alone changed nothing. So
-    `launch --workspace`, `sync` and `restore` save once after Eden opens the workspace's copy,
+    `launch --workspace`, `open`, `sync` and `restore` save once after Eden opens the workspace's copy,
     unless Eden holds an unsaved change, and report the revision after that save. The suite saves
     again after each sync and requires that nothing changed.
   - A height above terrain came back off by a 32-bit float rounding step of the heights above

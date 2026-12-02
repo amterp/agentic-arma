@@ -28,6 +28,7 @@ Commands:
   modules       Show a dumped editor module's description and settings, or list the modules whose name, category or description contains the text. Works with the game closed.
   music         List the dumped music tracks by name or mood. Works with the game closed.
   notes         Search reviewed knowledge notes and script recipes, show one, and rerun the notes' SQF probes.
+  open          Open a workspace's selected mission in the running Eden editor. Save the current mission first if it has unsaved changes.
   place         Place an entity in Eden and report its measured position.
   playable      Make units playable, so the player can switch to them, or not playable.
   player        Show which unit the player is and which are playable, or make a unit the player.

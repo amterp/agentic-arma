@@ -353,7 +353,8 @@ may not have run.
 ## What the record says about the mission
 
 The command runs only on a workspace's mission, named with `--workspace` or taken from the last
-`aarma launch --workspace`. It ties its preview to the mission's files with the steps
+`aarma launch --workspace`. After switching scenarios with `aarma open`, name the new workspace
+with `--workspace`. The test ties its preview to the mission's files with the steps
 `aarma save --workspace` and `aarma preview start --workspace` use, through the same code
 ([docs/lap.md](lap.md) describes them):
 
@@ -380,7 +381,7 @@ assertions say. A record of a run that started no preview has no `revision_ran`.
 disk. Eden's first save after it loads a mission can change the file with nothing edited. In game
 2.22.154089 it wrote `atlOffset` values of well under a millimeter for three units, a car's angle
 of -0 as 0, and the mission's `sourceName` as the name the copy was opened under; a preview alone
-changed nothing. So `launch --workspace`, `sync` and `restore` save once after Eden opens the
+changed nothing. So `launch --workspace`, `open`, `sync` and `restore` save once after Eden opens the
 workspace's copy and report that save as `settling_save`. When it is not `saved`, a test's save
 can be the first one and come back true with nothing edited. The
 `save-after-settle-writes-atloffset` note records the measurements. `revision_sha256` is still the

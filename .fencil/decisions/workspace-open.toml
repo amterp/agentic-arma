@@ -1,0 +1,34 @@
+id = "workspace-open"
+question = "How does the CLI switch workspaces while Eden is running?"
+tags = ["cli", "workspace", "eden"]
+paths = ["internal/cli/open.go", "internal/cli/editor.go", "internal/cli/launch.go", "docs/agent-guide.md"]
+
+[[revisions]]
+id = "54pktcs2"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use `aarma open <workspace>` to load the workspace's selected copy in the running Eden editor.
+The command uses the current game profile and mods. It refuses a load over unsaved changes, and
+an already selected and open mission needs no action. The CLI verifies the new mission folder
+before reporting it opened and attempts the settling save for that load. An unconfirmed load is
+indeterminate and is never resent automatically. When a game is already running, `launch
+--workspace` refuses and names `open`.
+'''
+why = '''
+The owner switches scenarios between playthroughs and wants to keep the editor running. The
+existing editor loader and per-copy profile link can open the selected copy without restarting
+the game or staging another copy. Keeping `launch` a process-start command makes its profile and
+mod flags explicit. The game must be back in Eden before a switch so the command cannot end a
+playthrough or replace unsaved work.
+'''
+review = "The owner asked to switch in Eden and delegated the CLI workflow. Review the new open command and the launch refusal that points to it."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-12-01
+  quote = "implement the switching to the next scenario inside the editor if you can, or at least that should just be able to detect maybe what mode you're in, like just guide you accordingly ... I defer to you."
+  note = "Asked how to switch to another saved scenario when the game is already running."

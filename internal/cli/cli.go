@@ -56,6 +56,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready. With no game running for this Windows user it says so and exits 3, so it also confirms that no game is running before a launch.")
 	exec := registerLive(root, stdout, protocol.Exec, "Run SQF in Eden or single-player Arma 3.")
 	launch := registerLaunch(root, stdout)
+	open := registerOpen(root, stdout)
 	stop := registerStop(root, stdout)
 	closeWindow := registerCloseWindow(root, stdout)
 	log := registerLog(root, stdout)
@@ -126,6 +127,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *launch.used {
 		return launch.run(ctx, stdout, stderr, deps)
+	}
+	if *open.used {
+		return open.run(ctx, stdout, stderr, deps)
 	}
 	if *stop.used {
 		return stop.run(ctx, stdout, stderr, deps)

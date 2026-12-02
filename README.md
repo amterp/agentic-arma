@@ -47,9 +47,9 @@ otherwise. The linked page has the measurement.
   everything else is placed through Eden.
 - Standalone single-player outside the editor. Every run is an Eden preview.
 - Roads, terrain heights and buildings in the game-data lookups. Read them with an `exec` probe.
-- A settled revision for a mission Eden opened some other way than `launch --workspace`, `sync`
+- A settled revision for a mission Eden opened outside `launch --workspace`, `open`, `sync`
   or `restore`. Eden's first save after a load can change the mission once with nothing edited,
-  and those three commands make that save themselves
+  and these commands make that save after a load
   ([scenario tests](docs/scenario-tests.md#what-the-record-says-about-the-mission)).
 - Lip movement for spoken lines, and speech made while a mission runs. `voice build` makes every
   line beforehand.
@@ -194,6 +194,9 @@ aarma sync demo path/to/edited-files init.sqf scripts/check.sqf
 aarma checkpoint create demo baseline
 aarma launch --workspace demo
 ```
+
+When Eden is already running, use `aarma open demo` to load that workspace in place. Return
+to Eden when the current playthrough is over and save any edits you want to keep first.
 
 The workspace holds a full copy under `%LOCALAPPDATA%/aarma/workspaces`. Pass `--workspace-root`
 to use a different directory. The commands print the mission path and a SHA-256 digest of the

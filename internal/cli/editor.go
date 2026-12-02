@@ -173,8 +173,8 @@ func holdOpen(ctx context.Context, d drive.Driver, status client.Status, active 
 		return held{}, d, err
 	}
 	if !sameMission(state.MissionDir, active.MissionPath) {
-		return held{}, d, &refused{fmt.Sprintf("Eden has %q open, which is not workspace %q's selected mission %s. Open it with `restore` or `launch --workspace`",
-			state.MissionDir, active.Workspace, active.MissionPath)}
+		return held{}, d, &refused{fmt.Sprintf("Eden has %q open, which is not workspace %q's selected mission %s. Use `aarma open %s` to switch in Eden",
+			state.MissionDir, active.Workspace, active.MissionPath, active.Workspace)}
 	}
 	d = d.Expecting(state)
 	if !exact {
@@ -195,35 +195,41 @@ type settlingSave struct {
 	Message         string `json:"message,omitempty"`
 }
 
+func unsettledSave(active workspace.ActiveMission, outcome, why string) (settlingSave, string) {
+	return settlingSave{Outcome: outcome, Message: why + " The first save may change the mission with nothing edited, and move its revision. Run `save --workspace " + active.Workspace + "` before taking a revision as settled."}, ""
+}
+
 // settle saves the locked workspace's selected mission if Eden has it open
 // with nothing unsaved, and returns the revision after the save, or ""
 // when there was no confirmed save.
 func settle(ctx context.Context, d drive.Driver, active workspace.ActiveMission) (settlingSave, string) {
-	unsettled := func(outcome, why string) (settlingSave, string) {
-		return settlingSave{Outcome: outcome, Message: why + " The first save may change the mission with nothing edited, and move its revision. Run `save --workspace " + active.Workspace + "` before taking a revision as settled."}, ""
-	}
 	status, err := d.Status(ctx)
 	if err != nil {
-		return unsettled("not_saved", "The bridge did not answer, so the mission Eden opened was not saved: "+err.Error()+".")
+		return unsettledSave(active, "not_saved", "The bridge did not answer, so the mission Eden opened was not saved: "+err.Error()+".")
 	}
 	if status.Mode != protocol.Eden {
-		return unsettled("not_saved", fmt.Sprintf("The game is in %q, so the mission Eden opened was not saved.", status.Mode))
+		return unsettledSave(active, "not_saved", fmt.Sprintf("The game is in %q, so the mission Eden opened was not saved.", status.Mode))
 	}
 	// Exact: an edit made since the load refuses the save, so nobody's
 	// change is saved for them.
 	mission, guarded, err := holdOpen(ctx, d, status, active, true, protocol.EdenSave)
 	if err != nil {
-		return unsettled("not_saved", "The mission Eden has open was not confirmed to be the workspace's, so it was not saved: "+err.Error()+".")
+		return unsettledSave(active, "not_saved", "The mission Eden has open was not confirmed to be the workspace's, so it was not saved: "+err.Error()+".")
 	}
+	return settleHeld(ctx, guarded, status, mission)
+}
+
+func settleHeld(ctx context.Context, guarded drive.Driver, status client.Status, mission held) (settlingSave, string) {
+	active := mission.ActiveMission
 	if mission.state.ChangeSerial != mission.state.CleanSerial {
-		return unsettled("not_saved", "Eden holds changes nobody has saved, so the mission was not saved for them.")
+		return unsettledSave(active, "not_saved", "Eden holds changes nobody has saved, so the mission was not saved for them.")
 	}
 	saved, err := saveMission(ctx, guarded, status)
 	if err != nil {
-		return unsettled("not_saved", "The save was not confirmed: "+err.Error()+".")
+		return unsettledSave(active, "not_saved", "The save was not confirmed: "+err.Error()+".")
 	}
 	if saved.Outcome != "saved" {
-		return unsettled(saved.Outcome, saved.Message)
+		return unsettledSave(active, saved.Outcome, saved.Message)
 	}
 	report := settlingSave{Outcome: saved.Outcome, ContentsChanged: &saved.Changed}
 	revision, err := active.Revision(ctx)
@@ -320,10 +326,57 @@ func treeBytes(dir string) (total int64) {
 
 const linkPrefix = "aarma-"
 
+type missionLink struct {
+	path, scenario string
+	created        bool
+}
+
+// Each copy needs its own link name because the game keeps reading the
+// folder the name first led to.
+func linkMission(files FileSystem, profile string, mission workspace.Mission) (missionLink, error) {
+	missions := filepath.Join(profile, "missions")
+	if err := os.MkdirAll(missions, 0700); err != nil {
+		return missionLink{}, err
+	}
+	copyDir := filepath.Dir(mission.MissionPath)
+	linkName := linkPrefix + mission.Workspace + "-" + strings.TrimPrefix(filepath.Base(filepath.Dir(copyDir)), "copy-") + filepath.Ext(copyDir)
+	link := missionLink{path: filepath.Join(missions, linkName), scenario: `missions\` + linkName}
+	err := files.Link(link.path, copyDir)
+	if err == nil {
+		link.created = true
+	} else if !errors.Is(err, fs.ErrExist) || !sameDir(link.path, copyDir) {
+		return missionLink{}, err
+	}
+	return link, nil
+}
+
+func (link missionLink) open(ctx context.Context, d drive.Driver, status client.Status, state protocol.EdenStateReply,
+	files FileSystem, missionPath string) (protocol.EdenStateReply, client.Status, error) {
+	guarded := d.Expecting(state)
+	guarded.Expect.SaveCount = &state.SaveCount
+	opened, settled, err := guarded.OpenMission(ctx, status, link.scenario)
+	if err != nil {
+		var lost *client.Indeterminate
+		var unconfirmed *drive.Unconfirmed
+		if !errors.As(err, &lost) && !errors.As(err, &unconfirmed) {
+			if link.created {
+				_ = files.Unlink(link.path)
+			}
+			err = &workspace.NotOpened{Err: err}
+		}
+		return opened, settled, err
+	}
+	if !sameMission(opened.MissionDir, missionPath) {
+		return opened, settled, &drive.Unconfirmed{
+			Sent: "the request to open " + link.scenario, Waiting: "Eden to report the selected mission",
+			Last: &settled, Err: fmt.Errorf("Eden reported %q", opened.MissionDir),
+		}
+	}
+	return opened, settled, nil
+}
+
 // open is a workspace.Open. The engine opens a mission only by name from
-// the profile's missions folder, so the copy gets a junction there. Each
-// copy needs a name of its own: the game keeps reading the folder a name
-// first led to.
+// the profile's missions folder, so the copy gets a junction there.
 func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) error {
 	untouched := func(format string, args ...any) error {
 		return &workspace.NotOpened{Err: &refused{fmt.Sprintf(format, args...)}}
@@ -355,7 +408,7 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 		holdsWorkspace = holdsWorkspace || sameMission(state.MissionDir, mission)
 	}
 	if !holdsWorkspace {
-		return untouched("the game has %q open, which is no copy of workspace %q. Stop the game, or open the workspace with `launch --workspace`", state.MissionDir, candidate.Workspace)
+		return untouched("the game has %q open, which is no copy of workspace %q. Use `aarma open %s` to switch in Eden", state.MissionDir, candidate.Workspace, candidate.Workspace)
 	}
 	if err := candidate.SourceUnchanged(ctx); err != nil {
 		return &workspace.NotOpened{Err: err}
@@ -370,38 +423,17 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if info, statErr := os.Stat(profile); profile == "" || statErr != nil || !info.IsDir() {
 		return untouched("this game was not started by `launch` with a profile directory of aarma's own, or with --play on the player's own profile, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`, or `launch --play --workspace` to play")
 	}
-	missions := filepath.Join(profile, "missions")
-	if err := os.MkdirAll(missions, 0700); err != nil {
-		return &workspace.NotOpened{Err: err}
-	}
-	copyDir := filepath.Dir(candidate.MissionPath)
-	linkName := linkPrefix + candidate.Workspace + "-" + strings.TrimPrefix(filepath.Base(filepath.Dir(copyDir)), "copy-") + filepath.Ext(copyDir)
-	link := filepath.Join(missions, linkName)
 	files := o.deps.Files.orDefault()
-	if err := files.Link(link, copyDir); err != nil {
-		return &workspace.NotOpened{Err: err}
-	}
-	scenario := `missions\` + linkName
-	// A save after this point would stay behind in the copy Eden leaves,
-	// so the open also names the save count it was written for.
-	guarded := d.Expecting(state)
-	guarded.Expect.SaveCount = &state.SaveCount
-	opened, _, err := guarded.OpenMission(ctx, status, scenario)
-	var lost *client.Indeterminate
-	var unconfirmed *drive.Unconfirmed
-	if err != nil && !errors.As(err, &lost) && !errors.As(err, &unconfirmed) {
-		_ = files.Unlink(link)
-		return &workspace.NotOpened{Err: err}
-	}
+	link, err := linkMission(files, profile, candidate.Mission)
 	if err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	if _, _, err := link.open(ctx, d, status, state, files, candidate.MissionPath); err != nil {
 		return err
 	}
-	if !sameMission(opened.MissionDir, candidate.MissionPath) {
-		return fmt.Errorf("the game accepted %s and now has %q open, which is not the new copy", scenario, opened.MissionDir)
-	}
-	o.scenario, o.loadedByEden = scenario, d.Now()
+	o.scenario, o.loadedByEden = link.scenario, d.Now()
 	// Links to copies Eden no longer has open only clutter its mission list.
-	unlinkOthers(files, missions, link, func(other string) bool {
+	unlinkOthers(files, filepath.Dir(link.path), link.path, func(other string) bool {
 		for _, mission := range candidate.Copies {
 			if sameDir(other, filepath.Dir(mission)) {
 				return true
