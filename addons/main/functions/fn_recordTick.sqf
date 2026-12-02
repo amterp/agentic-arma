@@ -81,7 +81,10 @@ if (!isNull _display && {!(_display getVariable ["aarma_rec_hooked", false])}) t
 private _paused = isGamePaused;
 if (_paused isNotEqualTo (missionNamespace getVariable ["aarma_rec_paused", false])) then {
     missionNamespace setVariable ["aarma_rec_paused", _paused];
-    [AARMA_REC_KIND_PAUSE, [[AARMA_REC_FIELD_ACTION, ["end", "start"] select _paused]]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
+    [AARMA_REC_KIND_PAUSE, [
+        [AARMA_REC_FIELD_ACTION, ["end", "start"] select _paused],
+        [AARMA_REC_FIELD_MODE, ["", "menu"] select (!isNull findDisplay 49)]
+    ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
 };
 
 // Read every frame and not with the samples: a mission that fails stops the

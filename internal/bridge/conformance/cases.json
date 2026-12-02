@@ -8088,5 +8088,21 @@
       "input": "Read positionCameraToWorld, getCameraViewDirection and weaponDirection with the player on foot. Add a MOVE waypoint to a group and read its waypoint type and position. Add, edit and remove a synthetic marker, reading the map marker set at each step.",
       "observed": "The camera and weapon provided separate direction observations and the camera position converted to ASL above the player. The waypoint had the assigned MOVE type and its position was relative to ground. The set and label reflected marker creation, the label edit and deletion."
     }
+  },
+  {
+    "name": "the main gunner's weapon has a direction and a cargo seat has no weapon",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Move the player into the gunner seat of a vehicle with a turret, fire its weapon, and read the player's seat and weaponState. Move into a cargo seat and read them again.",
+      "observed": "The main gunner's seat named a turret and its weaponState named the firing weapon. Reading weaponDirection on the vehicle with that weapon returned its direction. The cargo seat's weaponState had an empty weapon. The firing callback gave the vehicle and player as separate shot parents."
+    }
+  },
+  {
+    "name": "a damage callback can repeat an identical observation",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Fire a shot from one unit into the player and cause blast damage from a vehicle. Read each Hit callback's recipient, source, instigator, time and the recipient's current damage.",
+      "observed": "Both sources could give repeated Hit callbacks with identical recorded time, recipient, source, instigator and damage. A later callback for the shot could also report a different damage reading."
+    }
   }
 ]

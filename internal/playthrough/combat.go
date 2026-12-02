@@ -29,6 +29,7 @@ type impactTarget struct {
 
 func (b *builder) combat(record Record, out TimelineEvent) {
 	event := &record.Event
+	seenHits := map[[8]string]bool{}
 	for _, row := range event.Rows {
 		observedSimS, ok := number(row[0])
 		if !ok || observedSimS < 0 {
@@ -57,6 +58,10 @@ func (b *builder) combat(record Record, out TimelineEvent) {
 				b.impacts[key] = true
 			}
 		case KindHit:
+			if seenHits[[8]string(row)] {
+				continue
+			}
+			seenHits[[8]string(row)] = true
 			target, source, instigator = row[1], row[2], row[3]
 			item.Combat.Damage = observedNumber(row[4])
 			item.Combat.SourcePositionASLM = point(row[5:8])

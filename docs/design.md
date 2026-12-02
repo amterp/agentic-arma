@@ -352,7 +352,7 @@ reader links a projectile to its origin and identifies the source the engine rep
 of suppression gives a passing distance. Damage readings can establish an injury without
 identifying a projectile. The addon writes omission counts at the end of a mission second.
 
-Player samples include the view and on-foot aim. The addon records map and simulation-pause
+Player samples include the view and the aim on foot or in the main gunner seat. The addon records map and simulation-pause
 transitions and samples group orders, markers and active mission-local audio. The reader
 compares samples. It reports an item as absent only after a complete sample leaves it out.
 These additions use new kinds and optional fields in format 1. Older readers see the new

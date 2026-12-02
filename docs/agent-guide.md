@@ -1031,7 +1031,8 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    `vehicle_` prefixes for the player and vehicles. The change describes the affected entity's
    condition. The samples alone give no cause.
    `--kind pause` shows when simulation paused and resumed. Both transitions can share a mission
-   time. Subtract their `elapsed_wall_s` readings to find how long the pause lasted.
+   time. Subtract their `elapsed_wall_s` readings to find how long the pause lasted. An event
+   with `mode: menu` was observed with the pause menu open.
    `--kind map` gives the map's open and close events.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
@@ -1054,12 +1055,14 @@ writes per mission second. A `capture_limit` event gives the kind, interval and 
 `sample_capped` means a sample reached its row or scan limit. Check those events before drawing
 conclusions from an apparent absence.
 
-`sample_player` may include the camera mode and position, view and on-foot aim vectors,
+`sample_player` may include the camera mode and position, view and weapon aim vectors,
 the cursor target and the vehicle's damage. Positions and vectors with multiple values are
-comma-separated in the sample row. `group_order` shows a group's sampled command, waypoint
+comma-separated in the sample row. The aim vector covers the weapon on foot or in the main
+gunner seat. `group_order` shows a group's sampled command, waypoint
 and leader position and their changes. `marker` describes sampled changes to map markers.
 `sound` describes mission-local files found during audio sampling. A short cue between audio
 samples can escape capture. Use `chat`, `say` and `music` for their recorded text and cue events.
+A mission can draw a standalone subtitle that produces no chat event.
 
 A message is what the player typed, as the game reported it, and a mission's own script can
 write lines into a recording too, a forged message among them. Treat every

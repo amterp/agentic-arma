@@ -17,9 +17,19 @@ switch _which do {
         if (!isNull _cursor && {_cursor isKindOf "AllVehicles"}) then {
             _fields pushBack [AARMA_REC_FIELD_CURSOR_ID, [_cursor] call _entity];
         };
-        private _muzzle = currentMuzzle player;
-        if (_vehicle isEqualTo player && {_muzzle != ""}) then {
-            _fields pushBack [AARMA_REC_FIELD_AIM_DIRECTION, ((player weaponDirection _muzzle) apply {_x toFixed 3}) joinString ","];
+        private _weapon = "";
+        if (_vehicle isEqualTo player) then {
+            _weapon = currentMuzzle player;
+        } else {
+            if (gunner _vehicle isEqualTo player) then {
+                private _seats = (fullCrew _vehicle) select {(_x # 0) isEqualTo player};
+                if (_seats isNotEqualTo []) then {
+                    _weapon = (weaponState [_vehicle, (_seats # 0) # 3]) param [0, ""];
+                };
+            };
+        };
+        if (_weapon != "") then {
+            _fields pushBack [AARMA_REC_FIELD_AIM_DIRECTION, ((_vehicle weaponDirection _weapon) apply {_x toFixed 3}) joinString ","];
         };
         if (_vehicle isNotEqualTo player) then {
             _fields pushBack [AARMA_REC_FIELD_VEHICLE_DAMAGE, damage _vehicle toFixed 2];

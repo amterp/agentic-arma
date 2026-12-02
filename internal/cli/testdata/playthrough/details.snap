@@ -8,7 +8,7 @@ explain shots, impacts, suppression and damage attribution in a time window
 {"k":"player","sim_s":"160.000","pos_asl":["10","20","1"],"dir":"90","damage":"0","camera_mode":"INTERNAL","camera_pos_asl_m":"10,20,2.5","view_direction":"1,0,0","aim_direction":"1,0,0","cursor_id":"q"}
 {"k":"shot","sim_s":"161.0","rows":[["160.101","1","q","q","test_round","50","20","2.5"]]}
 {"k":"impact","sim_s":"161.0","rows":[["160.201","1","p","q","q","test_round","10","20","2.1","direct"],["160.202","1","p","q","q","test_round","10.2","20","2.1","direct"]]}
-{"k":"hit","sim_s":"161.0","rows":[["160.201","p","q","q","0.22","49","20","1"],["160.603","q","","","0.10","","",""]]}
+{"k":"hit","sim_s":"161.0","rows":[["160.201","p","q","q","0.22","49","20","1"],["160.201","p","q","q","0.22","49","20","1"],["160.603","q","","","0.10","","",""]]}
 {"k":"suppression","sim_s":"161.0","rows":[["160.2","1","p","q","q","test_round","0.5","50","20","1"]]}
 {"k":"capture_limit","sim_s":"160","rows":[["shot","2"]]}
 {"k":"map","sim_s":"162","action":"open"}
