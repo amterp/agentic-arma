@@ -132,6 +132,16 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 			t.Fatalf("retry after a delayed load: %+v", late)
 		}
 		launchCopy := first
+		missionsDir := eden.MissionsDir
+		eden.MissionsDir = filepath.Join(root, "other-missions")
+		refuse("the game's loader refused", "open", first.Workspace)
+		eden.MissionsDir = missionsDir
+		copiesDir := filepath.Dir(filepath.Dir(filepath.Dir(first.MissionPath)))
+		if copies, err := os.ReadDir(copiesDir); err != nil || len(copies) != 1 {
+			t.Fatalf("a refused return left a staged copy behind: %v, %v", copies, err)
+		}
+		checkMission(target)
+
 		eden.OpenStalls = true
 		stalledReturn := open(4, first.Workspace, "--timeout", "2s")
 		if stalledReturn.MissionPath == "" || stalledReturn.MissionPath == launchCopy.MissionPath {
@@ -177,7 +187,6 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 		checkMission(first)
 
 		// A loader refusal after a link is reused must leave it in place.
-		missionsDir := eden.MissionsDir
 		targetLink := linkPath(target)
 		eden.MissionsDir = filepath.Join(root, "other-missions")
 		refuse("the game's loader refused", "open", target.Workspace)
