@@ -379,7 +379,8 @@ func (b *builder) add(record Record) {
 			watched := event.Watched == "true"
 			out.Watched = &watched
 		}
-		if seq, err := strconv.ParseUint(event.ScreenshotSeq, 10, 24); err == nil && strconv.FormatUint(seq, 10) == event.ScreenshotSeq {
+		screenshotSeq := string(event.ScreenshotSeq)
+		if seq, err := strconv.ParseUint(screenshotSeq, 10, 24); err == nil && strconv.FormatUint(seq, 10) == screenshotSeq {
 			out.ScreenshotSeq = uint32(seq)
 		}
 		b.emit(out)

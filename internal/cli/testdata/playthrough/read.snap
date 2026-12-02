@@ -1890,6 +1890,7 @@ feedback-png documents/Arma 3 - Other Profiles/third/Screenshots/aarma/feedback/
 {"k":"feedback","sim_s":"4.000","text":"missing image","screenshot_seq":"4"}
 {"k":"feedback","sim_s":"5.000","text":"invalid sequence","screenshot_seq":"../picture"}
 {"k":"feedback","sim_s":"6.000","text":"old recording"}
+{"k":"feedback","sim_s":"7.000","text":"wrong attachment type","screenshot_seq":1}
 ### ARGS ###
 playthrough
 events
@@ -1959,15 +1960,22 @@ feedback
         "kind": "feedback",
         "text": "old recording",
         "label": "note"
+      },
+      {
+        "index": 7,
+        "at_sim_s": 7,
+        "kind": "feedback",
+        "text": "wrong attachment type",
+        "label": "note"
       }
     ]
   },
-  "matching_events": 6,
+  "matching_events": 7,
   "chat_no_text_omitted": 0,
-  "total_events": 6,
+  "total_events": 7,
   "next_after_index": null,
   "kinds_in_recording": {
-    "feedback": 6
+    "feedback": 7
   }
 }
 ### STORE ###

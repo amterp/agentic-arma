@@ -143,7 +143,8 @@ func (g *Game) RecordFeedbackWithScreenshot(text string, sequence uint32) {
 
 func (g *Game) recordFeedback(text, screenshotSeq string) {
 	watched := g.Watched()
-	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched), ScreenshotSeq: screenshotSeq})
+	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched),
+		ScreenshotSeq: format.ScreenshotSequence(screenshotSeq)})
 	echo := format.EchoNote
 	if strings.HasPrefix(strings.TrimLeft(text, " \t"), format.RequestPrefix) {
 		echo = format.EchoRequestUnwatched

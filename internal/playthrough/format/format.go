@@ -5,6 +5,7 @@
 package format
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -161,7 +162,7 @@ type Event struct {
 	// player's message was taken. Recordings made before it existed omit it.
 	Watched string `json:"watched,omitempty"`
 
-	ScreenshotSeq string `json:"screenshot_seq,omitempty"`
+	ScreenshotSeq ScreenshotSequence `json:"screenshot_seq,omitempty"`
 
 	PlayerID  string   `json:"player_id,omitempty"`
 	PosASL    []string `json:"pos_asl,omitempty"`
@@ -196,6 +197,16 @@ type Event struct {
 	Line     string `json:"line,omitempty"`
 	Ending   string `json:"ending,omitempty"`
 	Failed   string `json:"failed,omitempty"`
+}
+
+type ScreenshotSequence string
+
+func (s *ScreenshotSequence) UnmarshalJSON(data []byte) error {
+	var sequence string
+	// An invalid optional attachment must leave the message readable.
+	_ = json.Unmarshal(data, &sequence)
+	*s = ScreenshotSequence(sequence)
+	return nil
 }
 
 // KindSpec says what a kind of event must carry. Columns names the cells of
