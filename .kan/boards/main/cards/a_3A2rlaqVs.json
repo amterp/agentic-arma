@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "write-a-test-s",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "uncommitted",
+  "created_at_millis": 1796194051952,
+  "creator": "Alexander Terp",
+  "description": "`aarma test tests/x.yaml` writes x.verdict.json into the current directory, so verdicts pile up away from their tests when an agent runs a suite from elsewhere. Writing it beside the test by default (keeping an explicit path option) may suit agents better. Unclear whether the current default was chosen deliberately; check the scenario-test decisions before changing it.",
+  "effort": "xs",
+  "id": "a_3A2rlaqVs",
+  "position": "a9",
+  "provenance": "ai-proposed",
+  "title": "Write a test's verdict beside the test file by default",
+  "type": "enhancement",
+  "updated_at_millis": 1796194051952,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1796194051952}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "say-in-the-guide",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1796194051921,
+  "creator": "Alexander Terp",
+  "description": "A `//` comment in a scenario test's `setup` is a script error, because setup goes to the game unpreprocessed, as `exec` does. The guide says so for `exec` but not for test setup; an agent writing tests met it. Say it where the test format is described, or strip comments before sending if that is safe.",
+  "effort": "xs",
+  "id": "a_3A2rlX9Ih",
+  "position": "b08",
+  "provenance": "agent-approved",
+  "title": "Say in the guide that a test's setup is not preprocessed",
+  "type": "bug",
+  "updated_at_millis": 1796194051921,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796194051921}
+  ]
+}
