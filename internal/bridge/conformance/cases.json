@@ -7357,6 +7357,22 @@
     }
   },
   {
+    "name": "a render-to-texture camera appears in a screenshot when the player sees it on a prop",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Create a second camera in a VR preview and aim it at a prop behind the player. Push the player sideways with an EachFrame handler. Take an engine screenshot with the camera targeting a texture, then put the texture in a picture control and on a TV in the player's view. Compare the TV with the isolated profile's PiP setting High and Disabled.",
+      "observed": "The hidden camera and the picture control both left the PNG as the player's rendered scene. A visible TV with PiP High showed the second angle inside that scene. It stayed blank with PiP Disabled. With PiP High and HDR 16 at 1024 by 768, the movement samples advanced while the game remained focused and unpaused. Over 120 frames per condition, median frame time was 2.5 ms without the camera, 3.0 ms with the camera and no surface, and 3.0 ms with a picture control."
+    }
+  },
+  {
+    "name": "taking a screenshot of the second camera needs at least one main view frame",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "With a second view aimed away from the player view, switch the main camera and request a screenshot. Restore the main view in the same frame or after one, two, or three frames. Check the PNG and sample the camera position, player position, focus and mission clock in each frame.",
+      "observed": "Restoring the camera in the same frame captured the player. One frame gave a blurred shot of the second view. Two or three frames gave a clearer shot. With PiP Disabled, the two-frame switch also gave a clear shot. The game stayed focused and unpaused, and scripted movement continued in the PiP High trials. The gap between callbacks around the switch captures was 105 to 135 ms with PiP High. With PiP Disabled, the switch capture had a 121 ms gap and a regular screenshot had a 102 ms gap."
+    }
+  },
+  {
     "name": "opening a recording costs about a millisecond on the game's thread",
     "probe": {
       "game_version": "2.22.154089",

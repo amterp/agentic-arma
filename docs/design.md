@@ -1387,6 +1387,32 @@ whether a key press opens the feedback box, since nothing in the test setup can
 press a key; a mission started outside the editor, which the bridge cannot reach; a saved and
 loaded mission; and frames a second with the recorder on and off in a large mission.
 
+#### A second camera during live play
+
+A script can create and aim another camera during a running mission in Arma 3 2.22.154089.
+The test created its camera and props at runtime in a stock VR preview using the original
+mission file. It tried two ways to capture the image.
+
+- **Picture-in-Picture.** With PiP set to High, the camera showed a second angle on a TV prop
+  placed in the scene. The TV stayed blank with PiP disabled. With the camera running and no
+  prop in view, `screenshot` still took the player's view. A picture control could hold the
+  texture, but the engine PNG omitted the control. The PNG showed the feed only when the TV
+  was in the player's view. The engine listed one `screenshot` command, which takes a filename.
+  Across 120 frames per condition, median frame time was 2.5 ms without the second camera and
+  3.0 ms both with a camera alone and with a picture control. The player kept moving by script,
+  the mission clock advanced, and the game reported focus throughout.
+- **Switching the main view.** Activating the camera, requesting the screenshot and restoring
+  the player's view in one frame captured the player's view. Leaving the camera active for one
+  frame captured the second angle with heavy blur. Two frames gave a clearer image, including
+  with PiP disabled. The game stayed focused and unpaused. In the PiP High trials, the player
+  also kept moving by script. The gap between frame callbacks around the capture was 105 to
+  135 ms across the four switch tests with PiP High. A plain screenshot with PiP disabled had
+  a 102 ms gap. The tests sampled the engine's frames, so they give no count of frames displayed
+  on a monitor or of missed input.
+
+The tested screenshot paths need either a visible prop or a main-camera switch to include the
+other angle.
+
 ## Operations
 
 First cut. Names are placeholders.
