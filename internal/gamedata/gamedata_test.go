@@ -108,7 +108,14 @@ func TestStoreRefusesACacheInsideACheckout(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(checkout, ".git"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := gamedata.Open(filepath.Join(checkout, "sub", "cache")); err == nil || !strings.Contains(err.Error(), "git checkout") {
+	cache := filepath.Join(checkout, "sub", "cache")
+	if _, err := gamedata.Open(cache); err != nil {
+		t.Fatalf("refused a cache below an empty .git directory: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(checkout, ".git", "HEAD"), []byte("ref: refs/heads/main\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := gamedata.Open(cache); err == nil || !strings.Contains(err.Error(), "git checkout") {
 		t.Fatalf("opened a store inside a checkout: %v", err)
 	}
 	if _, err := gamedata.Open(t.TempDir()); err != nil {

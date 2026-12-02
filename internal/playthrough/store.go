@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/amterp/agentic-arma/internal/localstate"
 	"github.com/amterp/agentic-arma/internal/playthrough/format"
 )
 
@@ -29,14 +30,10 @@ func OpenStore(localAppData string) (Store, error) {
 	if err != nil {
 		return Store{}, err
 	}
-	for parent := dir; ; parent = filepath.Dir(parent) {
-		if _, err := os.Lstat(filepath.Join(parent, ".git")); err == nil {
-			return Store{}, fmt.Errorf("the playthrough directory %s is inside the git checkout %s; a recording is never kept in a repository. Point Local AppData elsewhere", dir, parent)
-		}
-		if parent == filepath.Dir(parent) {
-			return Store{Dir: dir}, nil
-		}
+	if checkout, inside := localstate.GitCheckout(dir); inside {
+		return Store{}, fmt.Errorf("the playthrough directory %s is inside the git checkout %s; a recording is never kept in a repository. Point Local AppData elsewhere", dir, checkout)
 	}
+	return Store{Dir: dir}, nil
 }
 
 // Entry is one recording file, known by its name and size alone.

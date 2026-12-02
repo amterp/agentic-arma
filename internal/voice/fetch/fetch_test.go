@@ -180,6 +180,9 @@ func TestOpenStoreRefusesAGitCheckout(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(cache, ".git"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(cache, ".git", "HEAD"), []byte("ref: refs/heads/main\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := OpenStore(cache); err == nil || !strings.Contains(err.Error(), "inside the git checkout") {
 		t.Fatalf("err = %v", err)
 	}

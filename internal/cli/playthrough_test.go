@@ -162,7 +162,7 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 		case "remove-copy":
 			must(os.RemoveAll(filepath.Dir(lap)))
 		case "git-checkout":
-			must(os.MkdirAll(filepath.Join(local, ".git"), 0o700))
+			write(filepath.Join(local, ".git", "HEAD"), "ref: refs/heads/main\n")
 		case "test-recordings":
 			count, _ := strconv.Atoi(words[1])
 			days, _ := strconv.Atoi(words[2])
