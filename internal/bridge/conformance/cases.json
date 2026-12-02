@@ -2508,6 +2508,14 @@
     }
   },
   {
+    "name": "Eden cannot save through a junction to the mission this process opened at launch",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Launch Eden on a VR mission by absolute path and save it. Open a Stratis mission through a profile junction and save it. Open the original VR mission through its own junction and attempt to save, then edit an entity and attempt to save again. Repeat the switch with a fresh copy of the saved VR mission and revisit both junctions.",
+      "observed": "Eden loaded both terrains in the same process. On returning to VR through the junction to the launch copy, MissionSave completed no save, even after an edit. Loading an identical fresh VR copy through another junction restored saving. Later visits to both junction-opened copies loaded and saved."
+    }
+  },
+  {
     "name": "a preview runs what Eden holds, with the scripts of the folder Eden opened",
     "probe": {
       "game_version": "2.22.154089",
