@@ -1,0 +1,23 @@
+{
+  "_v": 4,
+  "alias": "probe-an-independent",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "uncommitted",
+  "created_at_millis": 1796178564665,
+  "creator": "Alexander Terp",
+  "description": "A player asked for a view of their approach from another angle. The current screenshot command\ncaptured their view from the truck. An agent needs a way to see the same live mission from a\nposition it chooses while the player keeps their camera, controls, and uninterrupted play.\n\nProbe whether an agent can position and aim a second camera, then retrieve a still image from\nthat camera without taking focus, showing an overlay, or pausing the game. Demonstrate it with\na player moving while the agent takes a shot. Record which capture paths work, what graphics\nsettings they need, and any noticeable cost to the player. Use the game's or CLI's capture\npath for image output under the project's existing extension trust rules.",
+  "effort": "m",
+  "id": "a_39wMs5nSb",
+  "position": "a6",
+  "provenance": "human-raised",
+  "related": [
+    "a_389qk1buJ"
+  ],
+  "title": "Probe an independent agent camera during live play",
+  "type": "research",
+  "updated_at_millis": 1796178600529,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1796178564665}
+  ]
+}

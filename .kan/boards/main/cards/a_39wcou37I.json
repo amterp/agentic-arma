@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "open-another",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "backlog-hi",
+  "created_at_millis": 1796179177726,
+  "creator": "Alexander Terp",
+  "description": "To move from one scenario to the next, an agent restarts the game: `launch --workspace` starts it, and `sync` and `restore` open only the workspace Eden already has. The owner, who switches between scenarios while playtesting, prefers that the next scenario load in the editor that is already running, which takes one mission load instead of a game restart.\n\nGive the CLI a way to have the running Eden open a different workspace's mission (the bridge already has `eden_open_mission`), refused while Eden holds unsaved changes, as `sync` is. The agent guide should name it as the way to switch scenarios.",
+  "effort": "s",
+  "id": "a_39wcou37I",
+  "position": "az",
+  "provenance": "approved",
+  "title": "Open another workspace's mission in the running editor",
+  "type": "feature",
+  "updated_at_millis": 1796179177726,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796179177726}
+  ]
+}

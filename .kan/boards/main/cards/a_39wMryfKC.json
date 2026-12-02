@@ -1,0 +1,24 @@
+{
+  "_v": 4,
+  "alias": "attach-screenshots",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "uncommitted",
+  "created_at_millis": 1796178564596,
+  "creator": "Alexander Terp",
+  "description": "During a live playthrough, a player asked for a screenshot while describing a wall. The agent\ncould capture the current frame after receiving the message, by which point the camera could\nalready have moved. A screenshot attached to the feedback would preserve the view the player\nwas describing and make the note easier to interpret later.\n\nExplore a player-triggered capture in the feedback box and automatic capture with a message.\nCheck when to take the frame so the feedback UI does not obscure the scene. The player should\nbe able to find the image alongside the message and its mission time when reviewing the\nplaythrough. Try the workflow with and without a live watcher.",
+  "effort": "m",
+  "id": "a_39wMryfKC",
+  "position": "a5",
+  "provenance": "human-raised",
+  "related": [
+    "a_39wMs5nSb",
+    "a_38W1a0jHG"
+  ],
+  "title": "Attach screenshots to in-game playthrough feedback",
+  "type": "feature",
+  "updated_at_millis": 1796179180018,
+  "history": [
+    {"field":"column","value":"uncommitted","at":1796178564596}
+  ]
+}
