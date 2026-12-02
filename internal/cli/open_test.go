@@ -146,12 +146,14 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 		nextID := deps.NewID
 		deps.NewID = func() string {
 			time.Sleep(2 * time.Second)
+			writeWorkspaceFile(t, filepath.Dir(first.MissionPath), "mission.sqm", "changed after timeout")
 			return nextID()
 		}
 		if _, diagnostic := run(3, "open", first.Workspace, "--timeout", "1s"); !strings.Contains(diagnostic, "context deadline exceeded") {
 			t.Fatalf("open with its deadline exceeded while staging: %s", diagnostic)
 		}
 		deps.NewID = nextID
+		writeWorkspaceFile(t, filepath.Dir(first.MissionPath), "mission.sqm", string(firstBytes))
 		if copies, err := os.ReadDir(copiesDir); err != nil || len(copies) != 1 {
 			t.Fatalf("a timed out stage left a copy behind: %v, %v", copies, err)
 		}
