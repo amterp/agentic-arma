@@ -3,13 +3,21 @@
   "alias": "attach-screenshots",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_39xjh0OIj",
+      "body": "Built (0d13670, a13bd59): opening the feedback box takes the engine screenshot of that moment (the box is not in it); the submitted message records screenshot_seq, and playthrough show/feedback/events/watch give the PNG's file and path. Real game 2.22.154089: watched, unwatched and closed-game reads all found their images. Check: leave a note in play and read it with playthrough feedback. Images from canceled boxes stay in the profile's Screenshots/aarma/feedback.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796181825180
+    }
+  ],
   "created_at_millis": 1796178564596,
   "creator": "Alexander Terp",
   "description": "During a live playthrough, a player asked for a screenshot while describing a wall. The agent\ncould capture the current frame after receiving the message, by which point the camera could\nalready have moved. A screenshot attached to the feedback would preserve the view the player\nwas describing and make the note easier to interpret later.\n\nExplore a player-triggered capture in the feedback box and automatic capture with a message.\nCheck when to take the frame so the feedback UI does not obscure the scene. The player should\nbe able to find the image alongside the message and its mission time when reviewing the\nplaythrough. Try the workflow with and without a live watcher.",
   "effort": "m",
   "id": "a_39wMryfKC",
-  "position": "b02",
+  "position": "Yzj",
   "provenance": "approved",
   "related": [
     "a_39wMs5nSb",
@@ -17,9 +25,10 @@
   ],
   "title": "Attach screenshots to in-game playthrough feedback",
   "type": "feature",
-  "updated_at_millis": 1796179442520,
+  "updated_at_millis": 1796181825205,
   "history": [
     {"field":"column","value":"uncommitted","at":1796178564596},
-    {"field":"column","value":"backlog-hi","at":1796179442479}
+    {"field":"column","value":"backlog-hi","at":1796179442479},
+    {"field":"column","value":"review","at":1796181825205}
   ]
 }

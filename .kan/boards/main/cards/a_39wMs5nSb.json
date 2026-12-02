@@ -3,22 +3,34 @@
   "alias": "probe-an-independent",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_39xjh5Q0v",
+      "body": "Probe done (34e01ab, observations in conformance and design.md). No path gives a second view without the player seeing it: a picture-in-picture camera rendered to a TV appears in the engine's screenshot only when the TV is in the player's view; switching the main view gives a blurred shot after one frame and a clear one after two, with a 105-135 ms frame gap. No mission setup needed (the camera is made at run time). No camera command built; whether to build one that flashes the player's view on his request is the owner's call.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796181825232
+    }
+  ],
   "created_at_millis": 1796178564665,
   "creator": "Alexander Terp",
   "description": "A player asked for a view of their approach from another angle. The current screenshot command\ncaptured their view from the truck. An agent needs a way to see the same live mission from a\nposition it chooses while the player keeps their camera, controls, and uninterrupted play.\n\nProbe whether an agent can position and aim a second camera, then retrieve a still image from\nthat camera without taking focus, showing an overlay, or pausing the game. Demonstrate it with\na player moving while the agent takes a shot. Record which capture paths work, what graphics\nsettings they need, and any noticeable cost to the player. Use the game's or CLI's capture\npath for image output under the project's existing extension trust rules.",
   "effort": "m",
   "id": "a_39wMs5nSb",
-  "position": "b03",
+  "labels": [
+    "needs-decision"
+  ],
+  "position": "Yzi",
   "provenance": "approved",
   "related": [
     "a_389qk1buJ"
   ],
   "title": "Probe an independent agent camera during live play",
   "type": "research",
-  "updated_at_millis": 1796179442502,
+  "updated_at_millis": 1796181825308,
   "history": [
     {"field":"column","value":"uncommitted","at":1796178564665},
-    {"field":"column","value":"backlog-hi","at":1796179442502}
+    {"field":"column","value":"backlog-hi","at":1796179442502},
+    {"field":"column","value":"review","at":1796181825264}
   ]
 }
