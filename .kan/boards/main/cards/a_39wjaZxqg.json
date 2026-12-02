@@ -3,18 +3,27 @@
   "alias": "music-in-missions-a",
   "alias_explicit": false,
   "area": "workflow",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_39yI1hx06",
+      "body": "Built (ea566b4, 8e23511): music start/stop recorded as kind music (show lists up to 20; events/watch --kind music); proven recipe script-music plays a cue, ducks it under a radio line, restores it (checked at a 2% starting volume) and stops it; guide covers a mission's own Ogg. Check: aarma guide recipe script-music.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796183144975
+    }
+  ],
   "created_at_millis": 1796179437915,
   "creator": "Alexander Terp",
   "description": "Give agents a tested way to schedule music: a track at a moment (the opening, first contact, the win), fading under voiced dialogue so lines stay audible, and stopping. Say that the game has a separate music volume many players turn down. Record music starting and stopping in playthrough recordings, so a scenario test can check that a track played at the right moment and `playthrough show` lists it. A mission's own music files (.ogg, installed by sync) get a short recipe; aarma never fetches music. The owner asked for this (2026-12-01).",
   "effort": "m",
   "id": "a_39wjaZxqg",
-  "position": "b01",
+  "position": "Yzh",
   "provenance": "approved",
   "title": "Music in missions: a guide recipe and recorded music events",
   "type": "feature",
-  "updated_at_millis": 1796179437915,
+  "updated_at_millis": 1796183144975,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1796179437915}
+    {"field":"column","value":"backlog-hi","at":1796179437915},
+    {"field":"column","value":"review","at":1796183144933}
   ]
 }
