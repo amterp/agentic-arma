@@ -279,3 +279,62 @@ func jsonPath(path string) string {
 	text, _ := json.Marshal(path)
 	return strings.Trim(string(text), `"`)
 }
+
+func TestPlaythroughFeedbackRetainsEventsNearDenseSamples(t *testing.T) {
+	root := longTempDir(t)
+	store := filepath.Join(root, "aarma", "playthroughs")
+	if err := os.MkdirAll(store, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	id := "20261130T090000Z-bbbbbbbb"
+	lines := []string{
+		`{"k":"open","mission_name":"Patrol","world":"VR","in_preview":"true","player_id":"p","utc":"x"}`,
+		`{"k":"kill","sim_s":"19.9","killed_id":"q","killer_id":"p"}`,
+		`{"k":"feedback","sim_s":"20","text":"What happened before this?"}`,
+	}
+	for _, simS := range []int{21, 26, 31} {
+		rows := make([][]string, 70)
+		for i := range rows {
+			rows[i] = []string{strconv.Itoa(i), "p", strconv.Itoa(simS), "20", "1", "MOVE", "MOVE", "50", "20", "1"}
+		}
+		encoded, err := json.Marshal(rows)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lines = append(lines, fmt.Sprintf(`{"k":"group_orders","sim_s":"%d","rows":%s}`, simS, encoded))
+	}
+	path := filepath.Join(store, id+format.FileSuffix)
+	if err := os.WriteFile(path, []byte(frameRecording(t, id, lines)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	deps := cli.Dependencies{
+		AppData: func() (string, error) { return root, nil },
+		Clock:   game.Clock{Now: func() time.Time { return time.Date(2026, 12, 1, 12, 0, 0, 0, time.UTC) }},
+		Game:    &fakeHost{root: root},
+	}
+	if code := cli.Run(t.Context(), []string{"playthrough", "feedback", id}, &stdout, &stderr, deps); code != 0 {
+		t.Fatalf("feedback exited %d: %s", code, stderr.String())
+	}
+	var response struct {
+		Feedback []struct {
+			EventsOmitted int `json:"events_omitted"`
+			Timeline      struct {
+				Events []struct {
+					Kind string `json:"kind"`
+				} `json:"events"`
+			} `json:"timeline"`
+		} `json:"feedback"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &response); err != nil {
+		t.Fatal(err)
+	}
+	if len(response.Feedback) != 1 {
+		t.Fatalf("got %d feedback messages", len(response.Feedback))
+	}
+	feedback := response.Feedback[0]
+	events := feedback.Timeline.Events
+	if len(events) != 200 || feedback.EventsOmitted != 11 || events[0].Kind != "kill" {
+		t.Fatalf("got %d events, omitted %d, first events %v", len(events), feedback.EventsOmitted, events[:min(1, len(events))])
+	}
+}

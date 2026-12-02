@@ -1022,6 +1022,8 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    still be arriving or may be in a different profile. Reread the message, or pass that
    profile's `Screenshots` folder with `--screenshots-dir`. A message such as "a minute ago" is
    the player's estimate: widen the window with `--before 5m` when the cause is not in it.
+   When the window reaches its event limit, kills, tasks and other regular events get space
+   before the detailed combat and group-order events closest to the message.
 4. To answer what happened around 2:40, use the `events` command above. `--samples` puts player,
    unit, vehicle and group samples alongside the events in that time window. Use `--kind` and
    `--entity` to narrow the result. Continue with `--after-index` set to `next_after_index`
@@ -1052,6 +1054,7 @@ when the event fired. A linked event gives the earlier `shot_origin_asl_m`.
 
 The addon follows the player's shots and nearby AI fire. It limits how much combat detail it
 writes per mission second. A `capture_limit` event gives the kind, interval and number omitted.
+Include `--kind capture_limit` in a filtered combat query to see omissions that overlap it.
 `sample_capped` means a sample reached its row or scan limit. Check those events before drawing
 conclusions from an apparent absence.
 
@@ -1152,7 +1155,8 @@ What is printed:
 - `--quiet 180s` adds an event of kind `quiet` when nobody has been killed for that long, once,
   and again after the next kill.
 - `--samples` adds the raw samples, a row per entity: `sample_player` every second,
-  `sample_vehicles` every 2, `sample_units` every 5, and `sample_groups` when a group changes.
+  `sample_vehicles` every 2, `sample_units` every 5, `sample_groups` when a group changes, and
+  `sample_group_orders` every 5 with each group's leader position, current command and waypoint.
 - `--entity <text>` and `--side WEST|EAST|GUER|CIV` keep, of the events that name an entity, the
   ones naming a match. Events that name nobody, such as a message or a task change, are kept.
   A vehicle has the side its crew had when it was first seen.

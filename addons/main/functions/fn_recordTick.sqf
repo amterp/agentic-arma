@@ -80,6 +80,9 @@ if (!isNull _display && {!(_display getVariable ["aarma_rec_hooked", false])}) t
 
 private _paused = isGamePaused;
 if (_paused isNotEqualTo (missionNamespace getVariable ["aarma_rec_paused", false])) then {
+    if (_paused) then {
+        ["", false, 0, true] call (uiNamespace getVariable "aarma_fnc_recordCombatBudget");
+    };
     missionNamespace setVariable ["aarma_rec_paused", _paused];
     [AARMA_REC_KIND_PAUSE, [
         [AARMA_REC_FIELD_ACTION, ["end", "start"] select _paused],

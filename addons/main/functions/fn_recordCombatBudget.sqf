@@ -20,11 +20,13 @@ if (_flush || {_nowS != _secondS}) then {
             [AARMA_REC_FIELD_ROWS, (keys _omitted) apply {[_x, (_omitted get _x) toFixed 0]}]
         ]] call _record;
     };
-    _budget set [0, _nowS];
-    _budget set [1, createHashMap];
+    if (_nowS != _secondS) then {
+        _budget set [0, _nowS];
+        _budget set [1, createHashMap];
+        _counts = _budget # 1;
+    };
     _budget set [2, createHashMap];
     _budget set [3, createHashMap];
-    _counts = _budget # 1;
     _omitted = _budget # 2;
     _batches = _budget # 3;
 };

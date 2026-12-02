@@ -8062,7 +8062,7 @@
     "probe": {
       "game_version": "2.22.154089",
       "input": "Log Hit and Dammaged on the player and a target, and the projectile's HitPart and HitExplosion. Apply a scripted damage change and fire a controlled hit. Set the parent of a delayed explosive to the player's vehicle, move the vehicle and let the explosive resolve beside the target.",
-      "observed": "Dammaged repeated for several selections and some repeats lost the projectile, while Hit named the source and instigator. Hit reported the vehicle and the player as distinct values for delayed splash, even after the vehicle moved. HitExplosion reported the same projectile and the actual recipient. Direct setDamage changed the numeric reading without a projectile impact."
+      "observed": "Dammaged repeated for several selections and some repeats lost the projectile, while Hit named the source and instigator. Hit reported the vehicle and the player as distinct values for delayed splash, even after the vehicle moved. HitExplosion reported the same projectile and the actual recipient. Its fourth operand held collision records. The first field of the first record was an ASL triple. Direct setDamage changed the numeric reading without a projectile impact."
     }
   },
   {

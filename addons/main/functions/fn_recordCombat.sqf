@@ -36,12 +36,12 @@ switch _kind do {
         (getShotParents _projectile) params ["_platform", "_instigator"];
         if (isNull _source) then {_source = _platform};
         _important = _instigator isEqualTo player || {_target isEqualTo player} || {_target isEqualTo vehicle player};
-        private _batch = [_kind, _important, [10, 12] select _important] call _budget;
-        if (isNil "_batch") exitWith {};
         if (_mode == "splash") then {
             _where = (_where param [0, []]) param [0, []];
         };
         if (count _where != 3) exitWith {};
+        private _batch = [_kind, _important, [10, 12] select _important] call _budget;
+        if (isNil "_batch") exitWith {};
         private _targetID = if (!isNull _target && {_target isKindOf "AllVehicles"}) then {[_target] call _entity} else {""};
         _batch pushBack ([
             time toFixed 3, _projectile getVariable ["aarma_rec_shot_id", ""], _targetID,

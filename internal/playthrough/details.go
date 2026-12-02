@@ -30,9 +30,10 @@ type observedRow struct {
 }
 
 type observedRows struct {
-	atSimS float64
-	rows   map[string]observedRow
-	cut    bool
+	atSimS         float64
+	completeAtSimS *float64
+	rows           map[string]observedRow
+	cut            bool
 }
 
 func (b *builder) observeRows(event Event, out TimelineEvent) {
@@ -57,9 +58,9 @@ func (b *builder) observeRows(event Event, out TimelineEvent) {
 		seen[id] = true
 		prev := state.rows[id]
 		first := prev.cells == nil
-		fromSimS := prev.simS
-		if first {
-			fromSimS = state.atSimS
+		fromSimS := state.completeAtSimS
+		if !first {
+			fromSimS = &prev.simS
 		}
 		if first || !slices.Equal(prev.cells, row) {
 			item := observation(out, fromSimS, row, prev.cells)
@@ -69,6 +70,7 @@ func (b *builder) observeRows(event Event, out TimelineEvent) {
 	}
 	if !cut {
 		b.missingRows(out, state, seen)
+		state.completeAtSimS = &simS
 	}
 	state.atSimS, state.cut = simS, cut
 }
@@ -83,16 +85,18 @@ func (b *builder) missingRows(out TimelineEvent, state *observedRows, seen map[s
 	sort.Strings(missing)
 	for _, id := range missing {
 		prev := state.rows[id]
-		item := observation(out, prev.simS, prev.cells, nil)
+		item := observation(out, &prev.simS, prev.cells, nil)
 		item.Action = "absent"
 		b.emitObservation(item)
 		delete(state.rows, id)
 	}
 }
 
-func observation(out TimelineEvent, fromSimS float64, row, prev []string) TimelineEvent {
-	out.Derived = true
-	out.BetweenSimS = &[2]float64{fromSimS, out.AtSimS}
+func observation(out TimelineEvent, fromSimS *float64, row, prev []string) TimelineEvent {
+	if fromSimS != nil {
+		out.Derived = true
+		out.BetweenSimS = &[2]float64{*fromSimS, out.AtSimS}
+	}
 	out.Action = "observed"
 	if prev != nil {
 		out.Action = "changed"

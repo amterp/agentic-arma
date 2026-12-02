@@ -644,10 +644,11 @@ func (prev damageSample) changeTo(now damageSample, threshold float64) (Timeline
 		return TimelineEvent{}, false
 	}
 	var kind string
+	change := math.Round(now.value*100) - math.Round(prev.value*100)
 	switch {
-	case now.value >= prev.value+threshold:
+	case change >= threshold*100:
 		kind = "damaged"
-	case now.value <= prev.value-threshold:
+	case change <= -threshold*100:
 		kind = "damage_reduced"
 	default:
 		return TimelineEvent{}, false

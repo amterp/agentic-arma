@@ -9,12 +9,12 @@ reconstruct damage for a vehicle and units across a player switch
 {"k":"entity","id":"v1","entity_kind":"vehicle","var_name":"transport","class":"B_Heli_Transport_01_F"}
 {"k":"player","sim_s":"150","pos_asl":["15","25","1"],"dir":"45","damage":"0.40"}
 {"k":"units","sim_s":"150","rows":[["a1","20","25","1","240","","true","0.45"]]}
-{"k":"vehicles","sim_s":"150","rows":[["v1","15","25","160","155","false","true","150","2","0.10"]]}
-{"k":"vehicles","sim_s":"152","rows":[["v1","30","25","155","150","false","true","140","2","0.40"]]}
+{"k":"vehicles","sim_s":"150","rows":[["v1","15","25","160","155","false","true","150","2","0.01"]]}
+{"k":"vehicles","sim_s":"152","rows":[["v1","30","25","155","150","false","true","140","2","0.06"]]}
 {"k":"player_changed","sim_s":"153","player_id":"p2"}
-{"k":"player","sim_s":"153","pos_asl":["30","25","155"],"dir":"90","damage":"0.60","vehicle_id":"v1"}
-{"k":"vehicles","sim_s":"154","rows":[["v1","39","25","155","150","false","true","120","2","0.30"]]}
-{"k":"player","sim_s":"154","pos_asl":["39","25","155"],"dir":"90","damage":"0.31","vehicle_id":"v1"}
+{"k":"player","sim_s":"153","pos_asl":["30","25","155"],"dir":"90","damage":"0.94","vehicle_id":"v1"}
+{"k":"vehicles","sim_s":"154","rows":[["v1","39","25","155","150","false","true","120","2","0.00"]]}
+{"k":"player","sim_s":"154","pos_asl":["39","25","155"],"dir":"90","damage":"0.93","vehicle_id":"v1"}
 {"k":"units","sim_s":"155","rows":[["a1","20","25","1","240","","true","0.20"]]}
 {"k":"vehicles","sim_s":"156","rows":[["v1","39","25","155","150","false","true","120","2","unreadable"]]}
 {"k":"vehicles","sim_s":"158","rows":[["v1","39","25","155","150","false","true","120","2","0.80"]]}
@@ -40,8 +40,8 @@ events
         "kind": "vehicle_damaged",
         "derived": true,
         "vehicle": "transport (B_Heli_Transport_01_F)",
-        "damage_from": 0.1,
-        "damage_to": 0.4
+        "damage_from": 0.01,
+        "damage_to": 0.06
       },
       {
         "index": 2,
@@ -59,8 +59,8 @@ events
         "kind": "vehicle_damage_reduced",
         "derived": true,
         "vehicle": "transport (B_Heli_Transport_01_F)",
-        "damage_from": 0.4,
-        "damage_to": 0.3
+        "damage_from": 0.06,
+        "damage_to": 0
       },
       {
         "index": 4,
@@ -71,8 +71,8 @@ events
         ],
         "kind": "player_damage_reduced",
         "derived": true,
-        "damage_from": 0.6,
-        "damage_to": 0.31
+        "damage_from": 0.94,
+        "damage_to": 0.93
       },
       {
         "index": 5,

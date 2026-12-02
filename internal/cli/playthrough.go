@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -798,20 +800,32 @@ func (c playthroughCommand) runFeedback(deps Dependencies, store playthrough.Sto
 			m.Player = &player{PositionASLM: sample.PosASL, OnFoot: sample.VehicleID == "", Damage: sample.Damage, SampledAtS: sample.SimS,
 				Vehicle: recorded(playthrough.Label(timeline.Entities, sample.VehicleID))}
 		}
-		var events []playthrough.TimelineEvent
+		var events, details []playthrough.TimelineEvent
 		for _, event := range timeline.Between(m.Window.FromSimS, m.Window.ToSimS) {
 			switch {
 			case event.Kind == string(playthrough.KindFeedback) && event.AtSimS == feedback.AtSimS:
 			case event.Kind == playthrough.ChatNoText && !*c.feedbackNoText:
 				m.ChatNoTextOmitted++
+			case event.Combat != nil || event.Kind == "group_order":
+				details = append(details, event)
 			default:
 				events = append(events, event)
 			}
 		}
-		// The events nearest the message matter most, so the earliest go.
 		if len(events) > feedbackWindowEvents {
 			m.EventsOmitted = len(events) - feedbackWindowEvents
 			events = events[m.EventsOmitted:]
+		}
+		if len(details) > 0 {
+			available := min(len(details), feedbackWindowEvents-len(events))
+			if available < len(details) {
+				sort.SliceStable(details, func(i, j int) bool {
+					return math.Abs(details[i].AtSimS-feedback.AtSimS) < math.Abs(details[j].AtSimS-feedback.AtSimS)
+				})
+				m.EventsOmitted += len(details) - available
+			}
+			events = append(events, details[:available]...)
+			sort.Slice(events, func(i, j int) bool { return events[i].Index < events[j].Index })
 		}
 		m.Timeline = untrusted(events)
 		messages = append(messages, m)
@@ -834,11 +848,16 @@ func (c playthroughCommand) runEvents(deps Dependencies, store playthrough.Store
 	// Naming the kind asks for it as plainly as the flag does.
 	showNoText := *c.eventsNoText || slices.Contains(*c.eventsKinds, playthrough.ChatNoText)
 	for _, event := range timeline.Events {
+		captureLimit := event.Kind == string(playthrough.KindCaptureLimit)
+		beforeWindow := event.AtSimS < *c.eventsFrom
+		if captureLimit && event.BetweenSimS != nil {
+			beforeWindow = event.BetweenSimS[1] <= *c.eventsFrom
+		}
 		switch {
-		case c.eventsCmd.Configured("from-sim-s") && event.AtSimS < *c.eventsFrom,
+		case c.eventsCmd.Configured("from-sim-s") && beforeWindow,
 			c.eventsCmd.Configured("to-sim-s") && event.AtSimS > *c.eventsTo,
 			len(*c.eventsKinds) > 0 && !slices.Contains(*c.eventsKinds, event.Kind),
-			*c.eventsEntity != "" && !timeline.About(event, *c.eventsEntity):
+			*c.eventsEntity != "" && !captureLimit && !timeline.About(event, *c.eventsEntity):
 			continue
 		}
 		if event.Kind == playthrough.ChatNoText && !showNoText {
