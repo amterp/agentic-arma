@@ -57,6 +57,8 @@ type watchFlags struct {
 	noText      *bool
 	noHeartbeat *bool
 	pid         *int64
+
+	screenshotsDir *string
 }
 
 func registerWatchFlags(cmd *ra.Cmd) watchFlags {
@@ -82,7 +84,8 @@ func registerWatchFlags(cmd *ra.Cmd) watchFlags {
 			SetUsage("Of the events that name an entity, only those naming one whose name, class or ID contains this text, whatever its case.").Register(cmd)),
 		side: must(ra.NewString("side").SetOptional(true).SetFlagOnly(true).SetEnumConstraint([]string{"WEST", "EAST", "GUER", "CIV"}).
 			SetUsage("Of the events that name an entity, only those naming one recorded on this side. A vehicle has the side its crew had when it was first seen.").Register(cmd)),
-		noText: chatNoTextFlag(cmd),
+		noText:         chatNoTextFlag(cmd),
+		screenshotsDir: feedbackScreenshotsFlag(cmd),
 		noHeartbeat: must(ra.NewBool("no-heartbeat").SetFlagOnly(true).
 			SetUsage("Do not tell the game that an agent is watching. The player's requests are then answered with \"no agent is watching\".").Register(cmd)),
 		pid: must(ra.NewInt64("pid").SetOptional(true).SetFlagOnly(true).SetMin(1, true).SetMax(maxPID, true).
@@ -191,6 +194,8 @@ type watch struct {
 	stdout  io.Writer
 	stderr  io.Writer
 	options playthrough.WatchOptions
+
+	screenshots feedbackScreenshots
 
 	// id is the recording followed; empty until one is found.
 	id      string
@@ -345,6 +350,7 @@ func (w *watch) read() (string, error) {
 	if w.watcher == nil && w.tail.Started() {
 		rec := w.tail.Recording()
 		w.watcher = playthrough.NewWatcher(rec.Header, rec.Open, w.options)
+		w.screenshots = feedbackScreenshots{deps: w.deps, explicit: *w.f.screenshotsDir, id: w.id}
 		if err := w.print(watchStarted{"started", w.id, playthroughNote}); err != nil {
 			return "", err
 		}
@@ -354,6 +360,7 @@ func (w *watch) read() (string, error) {
 			if event.FileLine <= *w.f.afterLine {
 				continue
 			}
+			w.screenshots.resolve(&event.TimelineEvent)
 			if err := w.print(watchLine{event.FileLine, event}); err != nil {
 				return "", err
 			}

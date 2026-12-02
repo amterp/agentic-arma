@@ -94,6 +94,7 @@
 #define AARMA_REC_FIELD_ROLE "role"
 #define AARMA_REC_FIELD_ROWS "rows"
 #define AARMA_REC_FIELD_ROWS_CUT "rows_cut"
+#define AARMA_REC_FIELD_SCREENSHOT_SEQ "screenshot_seq"
 #define AARMA_REC_FIELD_SIDE "side"
 #define AARMA_REC_FIELD_SIM_S "sim_s"
 #define AARMA_REC_FIELD_SOUND "sound"

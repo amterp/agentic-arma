@@ -89,6 +89,8 @@ type playthroughCommand struct {
 	eventsAfter    *int
 	eventsNoText   *bool
 
+	showScreenshotsDir, feedbackScreenshotsDir, eventsScreenshotsDir *string
+
 	errs         *bool
 	errsSelector playthroughSelector
 
@@ -133,13 +135,15 @@ func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 			SetUsage("Maximum number of playthroughs listed.").Register(list)),
 
 		show: must(group.RegisterCmd(show)), showSelector: registerSelector(show), showRoot: workspaceRootFlag(show),
+		showScreenshotsDir: feedbackScreenshotsFlag(show),
 
 		feedback: must(group.RegisterCmd(feedback)), feedbackSelector: registerSelector(feedback),
 		feedbackBefore: must(ra.NewString("before").SetDefault("120s").SetOptional(true).SetFlagOnly(true).
 			SetUsage("How much mission time before each message to show events from, such as 120s or 5m.").Register(feedback)),
 		feedbackAfter: must(ra.NewString("after").SetDefault("15s").SetOptional(true).SetFlagOnly(true).
 			SetUsage("How much mission time after each message to show events from.").Register(feedback)),
-		feedbackNoText: chatNoTextFlag(feedback),
+		feedbackNoText:         chatNoTextFlag(feedback),
+		feedbackScreenshotsDir: feedbackScreenshotsFlag(feedback),
 
 		events: must(group.RegisterCmd(events)), eventsCmd: events, eventsSelector: registerSelector(events),
 		eventsFrom: must(ra.NewFloat64("from-sim-s").SetOptional(true).SetFlagOnly(true).SetMin(0, true).
@@ -154,7 +158,8 @@ func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 			SetUsage("Maximum number of events in the page.").Register(events)),
 		eventsAfter: must(ra.NewInt("after-index").SetDefault(0).SetOptional(true).SetFlagOnly(true).SetMin(0, true).
 			SetUsage("Continue after the event with this index, as next_after_index of the page before says.").Register(events)),
-		eventsNoText: chatNoTextFlag(events),
+		eventsNoText:         chatNoTextFlag(events),
+		eventsScreenshotsDir: feedbackScreenshotsFlag(events),
 
 		errs: must(group.RegisterCmd(errs)), errsSelector: registerSelector(errs),
 
@@ -224,9 +229,9 @@ func (c playthroughCommand) run(ctx context.Context, stdout, stderr io.Writer, d
 			return c.runShow(ctx, deps, store, now)
 		})
 	case *c.feedback:
-		return run("feedback", func(store playthrough.Store, _ time.Time) (any, int, error) { return c.runFeedback(store) })
+		return run("feedback", func(store playthrough.Store, _ time.Time) (any, int, error) { return c.runFeedback(deps, store) })
 	case *c.events:
-		return run("events", func(store playthrough.Store, _ time.Time) (any, int, error) { return c.runEvents(store) })
+		return run("events", func(store playthrough.Store, _ time.Time) (any, int, error) { return c.runEvents(deps, store) })
 	case *c.errs:
 		return run("errors", func(store playthrough.Store, _ time.Time) (any, int, error) { return c.runErrors(deps, store) })
 	case *c.prune:
@@ -583,11 +588,12 @@ type feedbackMessage struct {
 	Label string `json:"label"`
 	// Watched is whether the game believed an agent was watching when the
 	// message was taken; absent when the recording does not say.
-	Watched      *bool   `json:"watched,omitempty"`
-	AtSimS       float64 `json:"at_sim_s"`
-	MissionClock string  `json:"mission_clock"`
-	AtWall       string  `json:"at_wall"`
-	AtLocal      string  `json:"at_local,omitempty"`
+	Watched      *bool                           `json:"watched,omitempty"`
+	Screenshot   *playthrough.FeedbackScreenshot `json:"screenshot,omitempty"`
+	AtSimS       float64                         `json:"at_sim_s"`
+	MissionClock string                          `json:"mission_clock"`
+	AtWall       string                          `json:"at_wall"`
+	AtLocal      string                          `json:"at_local,omitempty"`
 }
 
 type recordedError struct {
@@ -604,7 +610,7 @@ func feedbackOf(timeline *playthrough.Timeline, now *time.Time) []feedbackMessag
 		if event.Kind != string(playthrough.KindFeedback) {
 			continue
 		}
-		message := feedbackMessage{Message: recorded(event.Text), Label: event.Label, Watched: event.Watched, AtSimS: event.AtSimS,
+		message := feedbackMessage{Message: recorded(event.Text), Label: event.Label, Watched: event.Watched, Screenshot: event.Screenshot, AtSimS: event.AtSimS,
 			MissionClock: playthrough.Clock(event.AtSimS), AtWall: playthrough.WallTime(event.WallUnixMs)}
 		if now != nil {
 			message.AtLocal = localTime(time.UnixMilli(event.WallUnixMs), *now)
@@ -634,6 +640,8 @@ func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, stor
 	if err != nil {
 		return nil, code, err
 	}
+	screenshots := feedbackScreenshots{deps: deps, explicit: *c.showScreenshotsDir, id: id}
+	screenshots.attach(timeline.Events)
 	workspaces, storeErr := workspaceStore(deps, *c.showRoot)
 	resolver := &missionResolver{store: workspaces, err: storeErr}
 	open, start := rec.Open, time.UnixMilli(rec.Header.WallUnixMs)
@@ -720,7 +728,7 @@ func chatNoTextFlag(cmd *ra.Cmd) *bool {
 
 const feedbackWindowEvents = 200
 
-func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, error) {
+func (c playthroughCommand) runFeedback(deps Dependencies, store playthrough.Store) (any, int, error) {
 	before, err := span("before", *c.feedbackBefore)
 	if err != nil {
 		return nil, exitUsage, err
@@ -733,6 +741,8 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 	if err != nil {
 		return nil, code, err
 	}
+	screenshots := feedbackScreenshots{deps: deps, explicit: *c.feedbackScreenshotsDir, id: id}
+	screenshots.attach(timeline.Events)
 	type player struct {
 		PositionASLM [3]float64    `json:"position_asl_m"`
 		OnFoot       bool          `json:"on_foot"`
@@ -788,7 +798,7 @@ func (c playthroughCommand) runFeedback(store playthrough.Store) (any, int, erro
 	}{id, playthroughNote, messages, problemsOf(rec)}, 0, nil
 }
 
-func (c playthroughCommand) runEvents(store playthrough.Store) (any, int, error) {
+func (c playthroughCommand) runEvents(deps Dependencies, store playthrough.Store) (any, int, error) {
 	id, rec, timeline, code, err := c.eventsSelector.load(store)
 	if err != nil {
 		return nil, code, err
@@ -836,6 +846,8 @@ func (c playthroughCommand) runEvents(store playthrough.Store) (any, int, error)
 	if len(page) > 0 && next < lastMatching {
 		result.NextAfter = &next
 	}
+	screenshots := feedbackScreenshots{deps: deps, explicit: *c.eventsScreenshotsDir, id: id}
+	screenshots.attach(page)
 	return result, 0, nil
 }
 

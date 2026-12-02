@@ -161,6 +161,8 @@ type Event struct {
 	// player's message was taken. Recordings made before it existed omit it.
 	Watched string `json:"watched,omitempty"`
 
+	ScreenshotSeq string `json:"screenshot_seq,omitempty"`
+
 	PlayerID  string   `json:"player_id,omitempty"`
 	PosASL    []string `json:"pos_asl,omitempty"`
 	Dir       string   `json:"dir,omitempty"`

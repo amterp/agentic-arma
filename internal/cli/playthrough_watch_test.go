@@ -114,10 +114,14 @@ type watchOutput struct {
 		State string `json:"state"`
 	} `json:"ending"`
 	Event struct {
-		Kind    string `json:"kind"`
-		Text    string `json:"text"`
-		Label   string `json:"label"`
-		Watched *bool  `json:"watched"`
+		Kind       string `json:"kind"`
+		Text       string `json:"text"`
+		Label      string `json:"label"`
+		Watched    *bool  `json:"watched"`
+		Screenshot *struct {
+			File string `json:"file"`
+			Path string `json:"path"`
+		} `json:"screenshot"`
 	} `json:"untrusted_game_output"`
 }
 
@@ -223,15 +227,33 @@ func TestAWatchStartedInTheEditorFollowsThePreviewToItsClose(t *testing.T) {
 
 		w.game.Enter(protocol.Preview)
 		w.pass(6 * time.Second)
-		w.game.RecordFeedback("! send help to the north side")
-		w.game.RecordFeedback("the convoy took the wrong road")
-		w.pass(time.Second)
-		w.running()
 		lines := w.lines()
 		if len(lines) == 0 || lines[0].Watch != "started" || lines[0].ID == "" {
 			t.Fatalf("no started line:\n%s", w.stdout.String())
 		}
+		id := lines[0].ID
+		file := id + "-1.png"
+		path := filepath.Join(filepath.Dir(w.dir), "profile", "Users", "player", "Screenshots", "aarma", "feedback", file)
+		writeFeedbackPNG(t, path)
+		w.game.RecordFeedbackWithScreenshot("! send help to the north side", 1)
+		w.game.RecordFeedback("the convoy took the wrong road")
+		w.pass(time.Second)
+		w.running()
+		lines = w.lines()
 		wantMessages(t, lines, "request watched ! send help to the north side", "note watched the convoy took the wrong road")
+		found := false
+		for _, line := range lines {
+			if line.Event.Label == "request" {
+				shot := line.Event.Screenshot
+				if shot == nil || shot.File != file || shot.Path != path {
+					t.Fatalf("want screenshot %s in the watched request:\n%s", path, w.stdout.String())
+				}
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("no captured request:\n%s", w.stdout.String())
+		}
 
 		w.game.EndMission("ConvoySaved", false)
 		w.pass(time.Second)

@@ -86,6 +86,9 @@ type TimelineEvent struct {
 	PlayerAboard    *bool    `json:"player_aboard,omitempty"`
 	PlayerDistanceM *float64 `json:"player_distance_m,omitempty"`
 
+	Screenshot    *FeedbackScreenshot `json:"screenshot,omitempty"`
+	ScreenshotSeq uint32              `json:"-"`
+
 	WallUnixMs int64 `json:"-"`
 	// FileLine is the recording line that produced the event.
 	FileLine int `json:"-"`
@@ -94,6 +97,11 @@ type TimelineEvent struct {
 	// side is the side of an event that names one without an entity, as a
 	// line spoken by a headquarters does.
 	side string
+}
+
+type FeedbackScreenshot struct {
+	File string `json:"file"`
+	Path string `json:"path,omitempty"`
 }
 
 // PlayerSample is the player's state at one mission second.
@@ -370,6 +378,9 @@ func (b *builder) add(record Record) {
 		if event.Watched != "" {
 			watched := event.Watched == "true"
 			out.Watched = &watched
+		}
+		if seq, err := strconv.ParseUint(event.ScreenshotSeq, 10, 24); err == nil && strconv.FormatUint(seq, 10) == event.ScreenshotSeq {
+			out.ScreenshotSeq = uint32(seq)
 		}
 		b.emit(out)
 	case KindScriptError:

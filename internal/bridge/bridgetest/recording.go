@@ -134,8 +134,16 @@ func (g *Game) RecordText(event string) {
 // RecordFeedback is the player submitting the addon's message box: the
 // event, and the line shown back, which the game's chat handler records too.
 func (g *Game) RecordFeedback(text string) {
+	g.recordFeedback(text, "")
+}
+
+func (g *Game) RecordFeedbackWithScreenshot(text string, sequence uint32) {
+	g.recordFeedback(text, strconv.FormatUint(uint64(sequence), 10))
+}
+
+func (g *Game) recordFeedback(text, screenshotSeq string) {
 	watched := g.Watched()
-	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched)})
+	g.RecordEvent(format.Event{K: format.KindFeedback, SimS: simS(g.Mission.Seconds), Text: text, Watched: strconv.FormatBool(watched), ScreenshotSeq: screenshotSeq})
 	echo := format.EchoNote
 	if strings.HasPrefix(strings.TrimLeft(text, " \t"), format.RequestPrefix) {
 		echo = format.EchoRequestUnwatched

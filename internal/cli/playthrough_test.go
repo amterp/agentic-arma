@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -42,6 +44,7 @@ import (
 //	git-checkout              Local AppData is inside a git checkout
 //	test-recordings <n> <days>  n recordings of bridge-started previews, a minute apart, the newest that many days old
 //	report <file> <token>     a game report holding the recorder's marker with that token
+//	feedback-png <path>       a feedback image at a path relative to the test root
 func TestPlaythrough(t *testing.T) {
 	t.Setenv("RA_COLOR", "never")
 	suite := snap.Suite{
@@ -171,6 +174,9 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 			}
 		case "report":
 			write(filepath.Join(profile, words[1]), "12:00:00 engine line\r\n12:00:01 \"aarma playthrough marker "+words[2]+"\"\r\n12:00:02 Error in expression <x>\r\n")
+		case "feedback-png":
+			_, path, _ := strings.Cut(line, " ")
+			writeFeedbackPNG(t, filepath.Join(root, filepath.FromSlash(path)))
 		default:
 			t.Fatalf("unknown SCENE line %q", line)
 		}
@@ -205,6 +211,7 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 	deps := cli.Dependencies{
 		AppData: func() (string, error) { return local, nil },
 		Clock:   game.Clock{Now: func() time.Time { return now }},
+		Game:    &fakeHost{root: root},
 	}
 	var args []string
 	for _, arg := range c.List("ARGS") {
@@ -216,16 +223,18 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 	// One spelling of a path below the case's directory for every system,
 	// as the scenario snapshots have.
 	below := regexp.MustCompile(`<ROOT>(?:[^\s"',;\\]|\\[^"])*`)
+	quotedBelow := regexp.MustCompile(`"<ROOT>(?:[^"\\\n]|\\\\)*"`)
 	clean := func(text string) string {
 		for _, spelling := range []string{jsonPath(jsonPath(root)), jsonPath(root), root} {
 			text = strings.ReplaceAll(text, spelling, "<ROOT>")
 		}
-		return below.ReplaceAllStringFunc(text, func(path string) string {
+		separators := func(path string) string {
 			for _, separator := range []string{`\\\\`, `\\`, `\`} {
 				path = strings.ReplaceAll(path, separator, "/")
 			}
 			return path
-		})
+		}
+		return below.ReplaceAllStringFunc(quotedBelow.ReplaceAllStringFunc(text, separators), separators)
 	}
 	out := stdout.String()
 	var indented bytes.Buffer
@@ -249,6 +258,20 @@ func runPlaythroughCase(t *testing.T, c *snap.Case) {
 		left = append(left[:3], fmt.Sprintf("... %d more ...", len(left)-6), left[len(left)-3], left[len(left)-2], left[len(left)-1])
 	}
 	c.Out("STORE", strings.Join(left, "\n"))
+}
+
+func writeFeedbackPNG(t *testing.T, path string) {
+	t.Helper()
+	var body bytes.Buffer
+	if err := png.Encode(&body, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, body.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // jsonPath spells a path as it stands inside a JSON string.

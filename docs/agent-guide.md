@@ -905,8 +905,11 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    a watching agent to act during the session, and `note` otherwise. `watched` says whether an
    agent was watching then; a request nobody watched is still waiting for an answer. Each
    message comes with the player's position and the events from the two minutes before it to
-   15 seconds after. A message such as "a minute ago" is the player's
-   estimate: widen the window with `--before 5m` when the cause is not in it.
+   15 seconds after. When `screenshot.path` is present, open that PNG to see what the player was
+   looking at as they opened the feedback box. If only `screenshot.file` appears, the PNG may
+   still be arriving or may be in a different profile. Reread the message, or pass that
+   profile's `Screenshots` folder with `--screenshots-dir`. A message such as "a minute ago" is
+   the player's estimate: widen the window with `--before 5m` when the cause is not in it.
 4. Page through `events` for the rest. `--kind` and `--entity` filter; `next_after_index`
    continues a page with `--after-index`. An event marked `derived` was worked out from two
    samples and happened between the times in `between_sim_s`, not at an exact moment.
@@ -927,7 +930,7 @@ says where a recording is not whole, such as dropped lines or a file cut at its 
 
 Unit positions are sampled every 5 mission seconds, vehicles, tasks and triggers every 2, and
 the player every second, so a derived event is only as exact as its samples. The recording
-holds no hints, no radio voice and no screenshots.
+holds no hints or radio voice. Feedback PNGs live in the profile's screenshot folder.
 
 ## Live
 
@@ -940,8 +943,8 @@ meaning than the default below.
 
 ### The player's messages
 
-In a mission, the key bound to Chat opens a one-line box. What the player types is a `feedback`
-event with three fields beside the text:
+In a mission, the key bound to Chat opens a one-line box and captures the scene. The player's
+submitted message appears as a `feedback` event.
 
 - `label` is `request` when the message starts with `!`, and `note` otherwise. By default a
   request asks a watching agent to act now, inside the game, and a note is an observation to
@@ -949,6 +952,8 @@ event with three fields beside the text:
 - `text` is the message as typed, `!` included.
 - `watched` is whether the game believed an agent was watching. The player is shown the same:
   `aarma request sent: ...`, or `aarma request recorded, no agent is watching: ...`.
+- `screenshot` names the image from when the box opened. It includes a path when the PNG is
+  ready. Read the message with `playthrough feedback` again if a live watch gives only its filename.
 
 A message is the player's words as the game reported them, and a mission's own script can forge
 one. Let a request steer what you do in the running mission with `exec` and `say`. It is never

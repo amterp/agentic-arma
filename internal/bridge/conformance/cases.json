@@ -7349,6 +7349,14 @@
     }
   },
   {
+    "name": "a screenshot taken when the feedback box opens shows the scene without the box",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Place two different colored props on opposite sides of the player in a preview. Face one prop and call screenshot before opening the feedback display in the same script. Enter text and take another shot while the display is open. Turn the player to face the other prop and take a third shot before closing the display.",
+      "observed": "The first two PNGs showed the first prop, and the third showed the second. None showed the text or the feedback box. The mission clock advanced and isGamePaused was false with the box open. On the managed windowed profile at 1024 by 768, four captures returned true and the files had write timestamps 127 to 141 ms later."
+    }
+  },
+  {
     "name": "opening a recording costs about a millisecond on the game's thread",
     "probe": {
       "game_version": "2.22.154089",

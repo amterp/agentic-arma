@@ -193,7 +193,7 @@ a snapshot with the last one of its kind, to skip an equal one.
 | `units`, `groups` | Every 5 mission seconds; groups only when changed |
 | `kill`, `get_in`, `get_out`, `engine`, `waypoint`, `combat_mode`, `task_current` | When the engine raises the event |
 | `chat` | What the mission says to the player (`sideChat`, `systemChat` and the rest) |
-| `feedback` | What the player typed into the feedback box |
+| `feedback` | What the player typed into the feedback box, with the opening screenshot if accepted |
 | `script_error` | Each script error, the first 200 |
 | `ended`, `mission_end` | The engine's `Ended` event, and each change of what `missionEnd` reports, read every frame because a failed mission stops its clock |
 | `bridge_end` | The bridge was asked to end the mission, as `aarma test` and `aarma preview end` do |
@@ -221,10 +221,18 @@ unless `--chat-no-text` or `--kind chat_no_text` asks for it: in a played firefi
 events had no text, and they hid the kills and waypoints around each feedback message.
 
 **The player's messages.** The engine's chat line does not open in single player, so the addon
-brings its own box. Pressing the key bound to Chat opens one line near the bottom of the screen.
-Enter records the text as a `feedback` event, with the mission clock from the moment the box
-opened, and shows it back in the chat with that clock. Escape records nothing. The mission keeps
-running behind the box.
+brings its own box. Pressing the key bound to Chat requests a screenshot and opens one line
+near the bottom of the screen. Enter records the text as a `feedback` event with the mission
+clock from the moment the box opened and shows it back in the chat with that clock. The mission
+keeps running behind the box.
+
+The engine writes the PNG under the profile's `Screenshots/aarma/feedback` folder. Its name
+combines the playthrough ID and a sequence number. The event holds only the optional
+`screenshot_seq`. The reader uses the ID of the recording it opened and that number to look
+for the file. It checks the built-in profile locations and the last managed launch, or the
+`--screenshots-dir` folder the caller names. A watch prints the filename as soon as it reads the
+message and includes the path if the PNG is ready. Escape and empty submissions leave no feedback
+event. The game can still have written a PNG, and pruning recordings leaves the images in place.
 
 A message that starts with `!` is a request, for a watching agent to act on now; any other is a
 note, for later. The reader labels each message and keeps the text as typed. The meaning is the
@@ -1340,6 +1348,11 @@ Measured in game 2.22.154089, in previews of a one-soldier VR mission.
   reader can tell them apart.
 - **The feedback box.** With the box open the mission clock advanced from 25.9 to 30.1 seconds
   and `isGamePaused` was false. The box was opened and submitted by script.
+- **Feedback screenshots.** With the box opened by script, the engine wrote PNGs of the opening
+  scene and a different scene after the player turned while the box was open. Neither showed the
+  box. On a 1024 by 768 managed profile, four screenshot files had write timestamps 127 to
+  141 ms after the request. The updated addon attached the opening view in tests with and without
+  a watcher, even though the player was turned before submitting each message.
 - **Cost.** Opening a recording took about 1 ms on the game's thread, once per mission. In a
   mission of 3 units and one helicopter, a player sample cost 0.047 ms, the 2-second samples
   0.165 ms and the 5-second samples 0.133 ms a call, each including its extension calls. An

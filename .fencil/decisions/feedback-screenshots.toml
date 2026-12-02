@@ -1,0 +1,25 @@
+id = "feedback-screenshots"
+question = "When does a playthrough take a screenshot for player feedback, and where does the reader find it?"
+tags = ["addon", "cli", "playthrough"]
+paths = ["addons/main/functions/fn_recordFeedback.sqf", "addons/main/functions/fn_recordTick.sqf", "internal/playthrough/format/format.go", "internal/cli/playthrough_screenshots.go"]
+
+[[revisions]]
+id = "olu2tu2r"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Opening the feedback box asks the game to capture the current scene, whether or not an agent is watching. Submitting a message links it to the accepted capture at the box's opening time. The game writes the PNG under Screenshots/aarma/feedback in its profile. The recording's optional screenshot_seq field identifies an image by number within that playthrough. The CLI reconstructs the basename from the recording ID and the number, and gives a path when it finds the PNG. The profile keeps images when the player submits an empty box, cancels, or later prunes the recording.
+'''
+why = '''
+The owner asked for an image of what the player was describing. The view can change while the player types, as the game demonstrated, so capturing when the box opens preserves the view. The same Chat key takes the shot every time. The game already writes screenshots in the profile, and the recording needs only a sequence number to refer to one. Existing readers ignore the optional field. Leaving PNG retention to the profile keeps recording pruning confined to the recording store.
+'''
+review = "The owner asked for screenshots with feedback. Automatic capture at box open, the link stored in the recording and the CLI lookup were chosen during the work."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-12-01
+  quote = "build the screenshots attached to in-game feedback"
+  note = "Asked for a change after a live playthrough in which a screenshot taken in response to a message showed a later view."
