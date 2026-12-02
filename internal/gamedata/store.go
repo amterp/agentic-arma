@@ -98,6 +98,27 @@ func (s Store) Modules(prefix, prefer string) (*Modules, error) {
 	return &dump, nil
 }
 
+const musicFile = "music.json"
+
+func (s Store) SaveMusic(dump *Music) (path string, sizeBytes int, err error) {
+	return s.save(s.modsetDir(dump.Source.ModsetFingerprint), musicFile, dump)
+}
+
+func (s Store) Music(prefix, prefer string) (*Music, error) {
+	path, err := s.choose(musicFile, prefix, prefer)
+	if err != nil {
+		return nil, err
+	}
+	var dump Music
+	if err := readDump(path, &dump); err != nil {
+		return nil, err
+	}
+	if dump.Format != musicFormat || dump.Source.ModsetFingerprint != filepath.Base(filepath.Dir(path)) {
+		return nil, fmt.Errorf("%s is not a music dump this version reads. Run `aarma dump music` again", path)
+	}
+	return &dump, nil
+}
+
 func terrainFile(world string) string { return "terrain-" + world + "-locations.json" }
 
 // SaveTerrain replaces the locations dump of its world and modset.

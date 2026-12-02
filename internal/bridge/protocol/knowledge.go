@@ -10,6 +10,7 @@ var (
 	GameInfo      = read[ActionRequest, GameInfoReply]("game_info", "aarma_fnc_gameInfo", AllModes)
 	ConfigClasses = read[ConfigClassesRequest, ConfigClassesReply]("config_classes", "aarma_fnc_configClasses", AllModes)
 	FunctionHeads = read[FunctionHeadsRequest, FunctionHeadsReply]("function_heads", "aarma_fnc_functionHeads", AllModes)
+	MusicTracks   = read[ConfigClassesRequest, ConfigClassesReply]("music_tracks", "aarma_fnc_configClasses", AllModes)
 )
 
 const (
@@ -33,6 +34,10 @@ const (
 	MaxConfigPageBytes = 120_000
 
 	UnknownConfigClass = "no config class has this path"
+
+	MusicConfigClass       = "CfgMusic"
+	MusicSourceAddonsField = "$sourceAddons"
+	MusicSourceModField    = "$sourceMod"
 
 	MaxFunctionPage      = 32
 	MaxFunctionPrefix    = 64

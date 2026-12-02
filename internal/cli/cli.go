@@ -82,6 +82,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	terrain := registerTerrain(root, stdout)
 	functions := registerFunctions(root, stdout)
 	modules := registerModules(root, stdout)
+	music := registerMusic(root, stdout)
 	trigger := registerTrigger(root, stdout)
 	attributes := registerAttributes(root, stdout)
 	connect := registerConnect(root, stdout)
@@ -206,6 +207,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *modules.used {
 		return modules.run(ctx, stdout, stderr, deps)
+	}
+	if *music.used {
+		return music.run(ctx, stdout, stderr, deps)
 	}
 	if *trigger.used {
 		return trigger.run(ctx, stdout, stderr, deps)

@@ -285,7 +285,7 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 				g.Enter(protocol.Debrief)
 			}
 		}
-	case protocol.GameInfo.Name, protocol.ConfigClasses.Name, protocol.FunctionHeads.Name:
+	case protocol.GameInfo.Name, protocol.ConfigClasses.Name, protocol.FunctionHeads.Name, protocol.MusicTracks.Name:
 		g.operateKnowledge(op, body, result, valid, reply, reject)
 	default:
 		eden.operateScene(op, body, result, valid, reply, reject)

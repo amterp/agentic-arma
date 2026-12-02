@@ -4,6 +4,7 @@ params ["_ticket", "", "", "_request", "_response"];
 if !(_this call (uiNamespace getVariable "aarma_fnc_admit")) exitWith {};
 
 private _path = _request getOrDefault [AARMA_FIELD_PATH, 0];
+private _music = (_request get AARMA_FIELD_OPERATION) == AARMA_OP_MUSIC_TRACKS;
 private _fields = _request getOrDefault [AARMA_FIELD_FIELDS, 0];
 private _after = _request getOrDefault [AARMA_FIELD_AFTER_INDEX, -2];
 private _limit = _request getOrDefault [AARMA_FIELD_LIMIT, -1];
@@ -18,7 +19,8 @@ private _whole = {
     params ["_number", "_min", "_max"];
     !isNil "_number" && {_number isEqualType 0} && {_number >= _min} && {_number <= _max} && {_number == floor _number}
 };
-if (!([_path, 1, AARMA_MAX_CONFIG_PATH] call _names) || {!([_fields, 0, AARMA_MAX_CONFIG_FIELDS] call _names)} ||
+if (!([_path, 1, AARMA_MAX_CONFIG_PATH] call _names) || {_music && {_path isNotEqualTo [AARMA_MUSIC_CONFIG_CLASS]}} ||
+    {!([_fields, 0, AARMA_MAX_CONFIG_FIELDS] call _names)} ||
     {!([_after, -1, AARMA_MAX_EDEN_ID] call _whole)} || {!([_limit, 1, AARMA_MAX_CONFIG_PAGE] call _whole)} ||
     {!([_budgetMs, 1, AARMA_MAX_CONFIG_BUDGET_MS] call _whole)}) exitWith {
     [_ticket, _response, AARMA_INVALID_ARGUMENTS] call (uiNamespace getVariable "aarma_fnc_reject");
@@ -64,6 +66,21 @@ private _array = {
     }]
 };
 
+private _readValue = {
+    params ["_entry", "_field"];
+    if (_music && {_field isEqualTo AARMA_MUSIC_SOURCE_ADDONS_FIELD}) exitWith {
+        [configSourceAddonList _entry, AARMA_MAX_CONFIG_ARRAY, false] call _array
+    };
+    if (_music && {_field isEqualTo AARMA_MUSIC_SOURCE_MOD_FIELD}) exitWith {
+        [configSourceMod _entry, AARMA_MAX_CONFIG_TEXT] call _text
+    };
+    private _property = _entry >> _field;
+    if (isText _property) exitWith {[getText _property, AARMA_MAX_CONFIG_TEXT] call _text};
+    if (isNumber _property) exitWith {["n", (getNumber _property) toFixed 20]};
+    if (isArray _property) exitWith {[getArray _property, AARMA_MAX_CONFIG_ARRAY, true] call _array};
+    ["nil"]
+};
+
 private _count = count _class;
 private _next = _after;
 private _rows = [];
@@ -78,22 +95,7 @@ while {!_stop && {_next + 1 < _count}} do {
             _stop = true;
         } else {
             _cut = false;
-            private _values = _fields apply {
-                private _property = _entry >> _x;
-                if (isText _property) then {
-                    [getText _property, AARMA_MAX_CONFIG_TEXT] call _text
-                } else {
-                    if (isNumber _property) then {
-                        ["n", (getNumber _property) toFixed 20]
-                    } else {
-                        if (isArray _property) then {
-                            [getArray _property, AARMA_MAX_CONFIG_ARRAY, true] call _array
-                        } else {
-                            ["nil"]
-                        }
-                    }
-                }
-            };
+            private _values = _fields apply {[_entry, _x] call _readValue};
             private _row = createHashMapFromArray [
                 [AARMA_FIELD_INDEX, (_next + 1) toFixed 0], [AARMA_FIELD_CLASS_NAME, configName _entry],
                 [AARMA_FIELD_PARENT, configName inheritsFrom _entry], [AARMA_FIELD_VALUES, _values], [AARMA_FIELD_CUT, _cut]

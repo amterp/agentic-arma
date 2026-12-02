@@ -276,6 +276,18 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			inventedEditorAttributes(&fake.Config)
 		case "modules":
 			inventedModules(&fake.Config)
+		case "music":
+			moods := fake.Config.Class("CfgMusicClasses", "")
+			moods.Class("ZedMellow", "").Text("displayName", "Mellow")
+			moods.Class("ZedBright", "").Text("displayName", "Bright")
+			tracks := fake.Config.Class(protocol.MusicConfigClass, "")
+			tracks.Array("tracks")
+			quiet := tracks.Class("Zed_Quiet", "").Text("name", "Quiet Walk").Text("musicClass", "ZedMellow")
+			quiet.SourceAddons = []string{"Zed_Audio", "Zed_Quiet_Patch"}
+			quiet.SourceMod = "@zed"
+			bell := tracks.Class("Zed_Bell", "").Text("name", "Morning Bell").Number("duration", 30.5).Text("musicClass", "ZedBright").Text("dlc", "Zed_DLC")
+			bell.SourceAddons = []string{"Zed_Bell_Audio"}
+			tracks.Class("Zed_Clear", "").Text("name", "Clear Skies").Number("duration", 78).Text("musicClass", "zedmellow")
 		case "config-entries-per-page":
 			fake.ConfigEntriesPerPage, _ = strconv.Atoi(words[1])
 		case "before-run":
@@ -288,6 +300,12 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 			beforeRun[step] = append(beforeRun[step], words[2])
 		case "old-addon":
 			fake.Capabilities = []string{"status", "exec"}
+		case "addon-without-music":
+			for _, op := range protocol.Operations {
+				if op.Name != protocol.MusicTracks.Name {
+					fake.Capabilities = append(fake.Capabilities, op.Capability)
+				}
+			}
 		case "addon-without-origin":
 			for _, op := range protocol.Operations {
 				if op.Name != protocol.PreviewOrigin.Name {

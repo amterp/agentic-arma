@@ -133,7 +133,7 @@ func loadClasses(ctx context.Context, deps Dependencies, modset string) (*gameda
 func noDump(stderr io.Writer, command string, err error) int {
 	if errors.Is(err, gamedata.ErrNoDump) {
 		dump := "classes"
-		if command == "terrain" || command == "functions" || command == "modules" {
+		if command == "terrain" || command == "functions" || command == "modules" || command == "music" {
 			dump = command
 		}
 		fmt.Fprintf(stderr, "%s %s: %v on this machine. Open the game in Eden and run `%s dump %s`\n", name, command, err, name, dump)
@@ -154,6 +154,7 @@ type dumpCommand struct {
 	terrain   dumpTerrainCommand
 	functions dumpFunctionsCommand
 	modules   dumpModulesCommand
+	music     dumpMusicCommand
 	usage     func()
 }
 
@@ -178,6 +179,7 @@ func registerDump(root *ra.Cmd, stdout io.Writer) dumpCommand {
 	terrain := newCommand("terrain", "Dump the named locations of the terrain the game has open.", stdout)
 	functions := newCommand("functions", "Dump the game's registered functions with the comment each file begins with. Only files shipped with the game are read.", stdout)
 	modules := newCommand("modules", "Dump every editor module of the loaded modset with its description and settings.", stdout)
+	music := newCommand("music", "Dump the music tracks of the loaded modset with their duration, mood and source.", stdout)
 	return dumpCommand{
 		used: must(root.RegisterCmd(group)),
 		functions: dumpFunctionsCommand{
@@ -187,6 +189,10 @@ func registerDump(root *ra.Cmd, stdout io.Writer) dumpCommand {
 		modules: dumpModulesCommand{
 			used:        must(group.RegisterCmd(modules)),
 			bridgeFlags: registerBridgeFlags(modules, "dump modules", "5m"),
+		},
+		music: dumpMusicCommand{
+			used:        must(group.RegisterCmd(music)),
+			bridgeFlags: registerBridgeFlags(music, "dump music", "2m"),
 		},
 		terrain: dumpTerrainCommand{
 			used:        must(group.RegisterCmd(terrain)),
@@ -213,15 +219,18 @@ func (c dumpCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if *c.modules.used {
 		return c.modules.run(ctx, stdout, stderr, deps)
 	}
+	if *c.music.used {
+		return c.music.run(ctx, stdout, stderr, deps)
+	}
 	c.usage()
 	return 0
 }
 
 // configPager reads config pages from the game the status describes, and
 // from no other: a restart or a mode change ends the dump.
-func configPager(d drive.Driver, status client.Status) gamedata.Pager {
+func configPager(d drive.Driver, status client.Status, op protocol.Operation) gamedata.Pager {
 	return func(ctx context.Context, request protocol.ConfigClassesRequest) (protocol.ConfigClassesReply, error) {
-		reply, err := drive.Send[protocol.ConfigClassesRequest, protocol.ConfigClassesReply](ctx, d, status, protocol.ConfigClasses,
+		reply, err := drive.Send[protocol.ConfigClassesRequest, protocol.ConfigClassesReply](ctx, d, status, op,
 			func(action protocol.Action) protocol.ConfigClassesRequest {
 				request.Action = action
 				return request
@@ -244,7 +253,7 @@ func configPager(d drive.Driver, status client.Status) gamedata.Pager {
 // so a dump is of one modset.
 func (c bridgeFlags) startDump(ctx context.Context, stderr io.Writer, deps Dependencies) (gamedata.Store, runningGame, gamedata.Pager, int) {
 	store, running, d, status, code := c.startDumpOn(ctx, stderr, deps)
-	return store, running, configPager(d, status), code
+	return store, running, configPager(d, status, protocol.ConfigClasses), code
 }
 
 func (c bridgeFlags) startDumpOn(ctx context.Context, stderr io.Writer, deps Dependencies) (gamedata.Store, runningGame, drive.Driver, client.Status, int) {

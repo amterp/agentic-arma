@@ -466,7 +466,7 @@ func (c attributesCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		}
 		output.Found, output.Kind, output.ClassName = entity.Found, entity.Kind, entity.ClassName
 		if entity.Found {
-			defined, err := eden.AttributeNames(ctx, configPager(d, status), entity.Kind, entity.ClassName)
+			defined, err := eden.AttributeNames(ctx, configPager(d, status, protocol.ConfigClasses), entity.Kind, entity.ClassName)
 			if err != nil {
 				return c.fail(stdout, stderr, err)
 			}

@@ -13,6 +13,8 @@ import (
 type ConfigClass struct {
 	Name, Parent string
 	Entries      []ConfigEntry
+	SourceAddons []string
+	SourceMod    string
 }
 
 // ConfigEntry is a class or a property. A property's Value is a text, a
@@ -156,6 +158,11 @@ func (g *Game) operateKnowledge(op protocol.Operation, body []byte, result proto
 	if !valid(json.Unmarshal(body, &request) == nil, request.Valid()) {
 		return
 	}
+	music := op.Name == protocol.MusicTracks.Name
+	if music && (len(request.Path) != 1 || request.Path[0] != protocol.MusicConfigClass) {
+		reject(protocol.InvalidArguments)
+		return
+	}
 	class := &g.Config
 	for _, name := range request.Path {
 		if class = class.child(name); class == nil {
@@ -174,7 +181,19 @@ func (g *Game) operateKnowledge(op protocol.Operation, body []byte, result proto
 			}
 			row := protocol.ConfigRow{Index: answer.NextIndex + 1, ClassName: entry.Name, Parent: entry.Class.Parent, Values: []protocol.Value{}}
 			for _, field := range request.Fields {
-				value, found := entry.Class.property(class, field)
+				var value protocol.Value
+				var found bool
+				switch {
+				case music && field == protocol.MusicSourceAddonsField:
+					value, found = protocol.Value{Kind: "a"}, true
+					for _, addon := range entry.Class.SourceAddons {
+						value.Items = append(value.Items, protocol.Value{Kind: "s", Text: addon})
+					}
+				case music && field == protocol.MusicSourceModField:
+					value, found = protocol.Value{Kind: "s", Text: entry.Class.SourceMod}, true
+				default:
+					value, found = entry.Class.property(class, field)
+				}
 				if !found {
 					value = protocol.Value{Kind: "nil"}
 				}
