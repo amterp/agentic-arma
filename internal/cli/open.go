@@ -77,7 +77,7 @@ func (c openCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	report := openReport{Mission: active.Mission, PID: status.PID}
 	if sameMission(state.MissionDir, active.MissionPath) {
-		if _, err := claimWorkspace(ctx, deps, active, status.PID); err != nil {
+		if _, err := claimWorkspace(ctx, deps, active, status.PID, ""); err != nil {
 			return c.fail(stdout, stderr, &refused{err.Error()})
 		}
 		report.Outcome = "already_open"
@@ -133,7 +133,7 @@ func switchMission(ctx context.Context, deps Dependencies, d drive.Driver, statu
 	var opened protocol.EdenStateReply
 	var settled client.Status
 	load := func(ctx context.Context, mission workspace.Mission) error {
-		cancelClaim, err := claimWorkspace(ctx, deps, active, status.PID)
+		cancelClaim, err := claimWorkspace(ctx, deps, active, status.PID, mission.MissionPath)
 		if err != nil {
 			return &workspace.NotOpened{Err: &refused{err.Error()}}
 		}

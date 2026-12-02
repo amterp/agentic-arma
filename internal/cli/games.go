@@ -135,12 +135,8 @@ func (s *gameSelection) choose(processes []game.Process, pid uint32) (game.Proce
 			if err != nil {
 				return game.Process{}, err
 			}
-			_, parallel, err := launchForProcess(local, processes[0])
-			if err != nil {
+			if _, err := implicitLaunch(local, processes[0]); err != nil {
 				return game.Process{}, err
-			}
-			if parallel != "" {
-				return game.Process{}, fmt.Errorf("%w %d (profile %s)", errParallelPID, processes[0].PID, parallel)
 			}
 			pid = processes[0].PID
 		default:
@@ -195,6 +191,9 @@ func launchForPID(ctx context.Context, deps Dependencies, pid uint32) (*launchRe
 		return nil, err
 	}
 	process, found := findGame(processes, pid)
+	if err := deps.selection.verify(process); err != nil {
+		return nil, err
+	}
 	if !found {
 		return nil, nil
 	}
@@ -207,9 +206,23 @@ func launchForPID(ctx context.Context, deps Dependencies, pid uint32) (*launchRe
 }
 
 func (s *gameSelection) pid() uint32 {
+	return s.process().PID
+}
+
+func (s *gameSelection) process() game.Process {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.chosen.PID
+	return s.chosen
+}
+
+func (s *gameSelection) verify(process game.Process) error {
+	if s != nil {
+		chosen := s.process()
+		if chosen.PID != 0 && !sameProcess(chosen, process) {
+			return fmt.Errorf("%w (pid %d)", errSelectedGameGone, chosen.PID)
+		}
+	}
+	return nil
 }
 
 func (s *gameSelection) pin(process game.Process) {

@@ -17,6 +17,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/transport"
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/workspace"
 )
 
 func TestParallelLaunchOwnsOneProfileAndWorkspacePerGame(t *testing.T) {
@@ -75,8 +76,9 @@ func testParallelLaunch(t *testing.T) {
 		return diagnostic
 	}
 
+	missions := make(map[string]workspace.Mission)
 	for _, ws := range []string{"first", "second", "third", "idle"} {
-		run(0, "workspace", "new", ws, "VR")
+		missions[ws] = workspaceJSON[workspace.Mission](t, run(0, "workspace", "new", ws, "VR"))
 	}
 	host.appears = primaryProcess
 	run(0, "launch", "--play", "--workspace", "first", "--profile-dir", firstProfile)
@@ -137,6 +139,11 @@ func testParallelLaunch(t *testing.T) {
 	if message := run(1, "open", "first", "--pid", bPID); !strings.Contains(message, "held by pid "+aPID) {
 		t.Fatalf("open did not honor the claim: %s", message)
 	}
+	deps.Files.WriteLocked = func(path string) (bool, error) { return path == missions["third"].MissionPath, nil }
+	if message := run(1, "open", "third", "--pid", bPID); !strings.Contains(message, "mission file is already held open") {
+		t.Fatalf("open accepted a workspace locked by a game with no claim: %s", message)
+	}
+	deps.Files.WriteLocked = nil
 	run(0, "open", "third", "--pid", bPID)
 	if message := run(1, "open", "second", "--pid", aPID); !strings.Contains(message, "held by pid "+bPID) {
 		t.Fatalf("open released the workspace before the game exited: %s", message)
@@ -213,6 +220,77 @@ func TestParallelLaunchRetainsReservationsWhenStartIsUnknown(t *testing.T) {
 	if calls != host.calls.String() {
 		t.Fatal("an indeterminate retry registered a task")
 	}
+	late := startedProcess(root, bridgetest.PID)
+	host.games = []game.Process{*late}
+	_, statusError := runLaunchCommand(t, deps, 3, "status")
+	_, stopError := runLaunchCommand(t, deps, 1, "stop", "--kill")
+	for _, diagnostic := range []string{statusError, stopError} {
+		if !strings.Contains(diagnostic, "unresolved parallel launch") || !strings.Contains(diagnostic, "--pid") {
+			t.Fatalf("an unnamed command could have selected the unconfirmed process: %s", diagnostic)
+		}
+	}
+	if host.calls.String() != calls {
+		t.Fatal("an unnamed stop acted on the unconfirmed process")
+	}
+}
+
+func TestSyncChecksForAGameThatStartedDuringStatus(t *testing.T) {
+	root := longTempDir(t)
+	host, deps := launchFixture(t, root)
+	copyID := 0
+	deps.NewID = func() string { copyID++; return "case-" + strconv.Itoa(copyID) }
+	deps.Bridge.Dial = func(_ context.Context, _ uint32) (transport.Conn, uint32, error) {
+		host.games = []game.Process{*startedProcess(root, bridgetest.PID)}
+		return nil, 0, client.ErrUnavailable
+	}
+	source := filepath.Join(root, "stage")
+	writeWorkspaceFile(t, source, "init.sqf", "probe = true;")
+	output, _ := runLaunchCommand(t, deps, 0, "workspace", "new", "fixture", "VR")
+	initial := workspaceJSON[workspace.Mission](t, output)
+	_, diagnostic := runLaunchCommand(t, deps, 1, "sync", "fixture", source)
+	if !strings.Contains(diagnostic, "a game is running") {
+		t.Fatalf("sync did not see the new game: %s", diagnostic)
+	}
+	output, _ = runLaunchCommand(t, deps, 0, "workspace", "list")
+	current := workspaceJSON[[]workspace.Mission](t, output)
+	if len(current) != 1 || current[0] != initial {
+		t.Fatalf("sync changed the selection while a game was starting: %+v", current)
+	}
+}
+
+type processesAtCalls struct {
+	game.Host
+	calls int
+	list  func(int) []game.Process
+}
+
+func (h *processesAtCalls) Processes(_ context.Context) ([]game.Process, error) {
+	h.calls++
+	return h.list(h.calls), nil
+}
+
+func TestScreenshotRejectsAReusedPIDAtProfileLookup(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		root := longTempDir(t)
+		host, deps := launchFixture(t, root)
+		original := startedProcess(root, bridgetest.PID)
+		replacement := *original
+		replacement.CreatedTicks++
+		deps.Game = &processesAtCalls{Host: host, list: func(calls int) []game.Process {
+			if calls <= 2 {
+				return []game.Process{*original}
+			}
+			return []game.Process{replacement}
+		}}
+		writeWorkspaceFile(t, filepath.Join(root, "local", "aarma"), "last-launch.json",
+			fmt.Sprintf(`{"version":1,"state":"started","requested_at":"2026-01-02T03:04:05Z","pid":%d,"created_filetime_100ns":"%d","managed_profile":true,"report_dir":%q}`,
+				replacement.PID, replacement.CreatedTicks, filepath.Join(root, "replacement")))
+		runFrames(t, host, &deps)
+		_, diagnostic := runLaunchCommand(t, deps, 3, "screenshot", "--pid", strconv.FormatUint(uint64(original.PID), 10))
+		if !strings.Contains(diagnostic, "selected game exited") || !strings.Contains(diagnostic, "Nothing was sent") {
+			t.Fatalf("screenshot did not reject the replacement before capture: %s", diagnostic)
+		}
+	})
 }
 
 func TestWatchKeepsItsGameAcrossPIDReuse(t *testing.T) {

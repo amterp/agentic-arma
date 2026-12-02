@@ -66,11 +66,12 @@ func (command stopCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 			if err != nil {
 				return liveError(stderr, "stop", err)
 			}
-			record, parallel, err := launchForProcess(local, process)
+			record, err := implicitLaunch(local, process)
 			if err != nil {
-				return liveError(stderr, "stop", err)
+				fmt.Fprintf(stderr, "%s stop: %v\n", name, err)
+				return exitFailed
 			}
-			if parallel != "" || record != nil && record.Play {
+			if record != nil && record.Play {
 				fmt.Fprintf(stderr, "%s stop: select the game to stop with --pid %d\n", name, process.PID)
 				return exitFailed
 			}

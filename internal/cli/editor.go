@@ -147,7 +147,7 @@ func (flags workspaceFlags) hold(ctx context.Context, deps Dependencies, d drive
 		return held{}, d, err
 	}
 	if deps.selection != nil {
-		if _, _, err := workspaceClaimForGame(ctx, deps, active, status.PID); err != nil {
+		if _, _, err := workspaceClaimForGame(ctx, deps, active, status.PID, ""); err != nil {
 			active.Close()
 			return held{}, d, &refused{err.Error()}
 		}
@@ -409,6 +409,7 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if errors.Is(err, client.ErrUnavailable) {
 		// No bridge is not no game: a game that is still loading, or whose
 		// addon failed, may hold the selected copy open.
+		running, listErr := ownedGames(ctx, o.deps.Game)
 		if len(running) != 0 && d.PID == 0 {
 			return untouched("a game is running and its bridge did not answer (%v). Use `aarma games` and wait for the selected bridge to answer", err)
 		}
@@ -450,7 +451,7 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 		return untouched("this game was not started by `launch` with a profile directory of aarma's own, or with --play on the player's own profile, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`, or `launch --play --workspace` to play")
 	}
 	files := o.deps.Files.orDefault()
-	cancelClaim, err := claimWorkspace(ctx, o.deps, candidate, status.PID)
+	cancelClaim, err := claimWorkspace(ctx, o.deps, candidate, status.PID, "")
 	if err != nil {
 		return &workspace.NotOpened{Err: err}
 	}

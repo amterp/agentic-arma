@@ -187,3 +187,30 @@ func launchForProcess(local string, process game.Process) (*launchRecord, string
 	}
 	return nil, "", nil
 }
+
+func implicitLaunch(local string, process game.Process) (*launchRecord, error) {
+	record, parallel, err := launchForProcess(local, process)
+	if err != nil {
+		return nil, err
+	}
+	if parallel != "" {
+		return nil, fmt.Errorf("%w %d (profile %s)", errParallelPID, process.PID, parallel)
+	}
+	if record != nil {
+		return record, nil
+	}
+	profiles, err := parallelProfiles(local)
+	if err != nil {
+		return nil, err
+	}
+	for _, profile := range profiles {
+		launch, err := readLaunchFile(profile, parallelRecordFile)
+		if err != nil {
+			return nil, err
+		}
+		if launch != nil && launch.State == launchIndeterminate {
+			return nil, fmt.Errorf("%w %d (there is an unresolved parallel launch)", errParallelPID, process.PID)
+		}
+	}
+	return nil, nil
+}

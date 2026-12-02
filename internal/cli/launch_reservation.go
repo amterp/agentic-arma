@@ -157,8 +157,8 @@ type claimedWorkspace interface {
 	SetGameClaim(workspace.GameClaim) error
 }
 
-func claimWorkspace(ctx context.Context, deps Dependencies, locked claimedWorkspace, pid uint32) (func() error, error) {
-	previous, target, err := workspaceClaimForGame(ctx, deps, locked, pid)
+func claimWorkspace(ctx context.Context, deps Dependencies, locked claimedWorkspace, pid uint32, opening string) (func() error, error) {
+	previous, target, err := workspaceClaimForGame(ctx, deps, locked, pid, opening)
 	if err != nil {
 		return nil, err
 	}
@@ -172,7 +172,7 @@ func claimWorkspace(ctx context.Context, deps Dependencies, locked claimedWorksp
 	return func() error { return locked.SetGameClaim(previous) }, nil
 }
 
-func workspaceClaimForGame(ctx context.Context, deps Dependencies, locked claimedWorkspace, pid uint32) (workspace.GameClaim, game.Process, error) {
+func workspaceClaimForGame(ctx context.Context, deps Dependencies, locked claimedWorkspace, pid uint32, opening string) (workspace.GameClaim, game.Process, error) {
 	previous, err := locked.GameClaim()
 	if err != nil {
 		return workspace.GameClaim{}, game.Process{}, err
@@ -182,7 +182,22 @@ func workspaceClaimForGame(ctx context.Context, deps Dependencies, locked claime
 		return workspace.GameClaim{}, game.Process{}, err
 	}
 	target, _ := findGame(running, pid)
-	return previous, target, checkWorkspaceClaim(previous, locked.GameClaimPath(), target, running)
+	if err := deps.selection.verify(target); err != nil {
+		return workspace.GameClaim{}, game.Process{}, err
+	}
+	if err := checkWorkspaceClaim(previous, locked.GameClaimPath(), target, running); err != nil {
+		return workspace.GameClaim{}, game.Process{}, err
+	}
+	if opening != "" && len(running) > 1 && previous != processClaim(target) {
+		locked, err := deps.Files.orDefault().WriteLocked(opening)
+		if err != nil {
+			return workspace.GameClaim{}, game.Process{}, fmt.Errorf("check the workspace mission file: %w", err)
+		}
+		if locked {
+			return workspace.GameClaim{}, game.Process{}, fmt.Errorf("the workspace mission file is already held open: %s", opening)
+		}
+	}
+	return previous, target, nil
 }
 
 func allGamesClaimed(deps Dependencies, running []game.Process) bool {

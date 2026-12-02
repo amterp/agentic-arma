@@ -128,7 +128,8 @@ aarma games
 `games` lists PIDs even when the bridge is still starting. Keep the PID printed by your launch.
 When several games are running, a live command without `--pid` lists the candidates and refuses.
 A parallel launch also requires its PID when it is the only game left. A lone player game
-still supports the live examples below without a PID.
+still supports the live examples below without a PID. If a parallel start is unresolved, pass
+the PID of any game whose launch the CLI could not identify.
 
 ```sh
 aarma status --pid 42

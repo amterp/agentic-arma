@@ -187,7 +187,7 @@ func (l *lap) once(lapName, value string) {
 	var previewSerial, previewRequestID string
 	steps := map[string]func() (string, error){
 		"log_cursor": func() (string, error) {
-			page, err := l.command("log", "--from-end", "--cursor", lapLogCursor)
+			page, err := l.bridge("log", "--from-end", "--cursor", lapLogCursor)
 			next, isNumber := page["next_byte"].(float64)
 			if err == nil && !isNumber {
 				err = fmt.Errorf("the log page has no next_byte: %v", page)
@@ -374,7 +374,7 @@ func (l *lap) once(lapName, value string) {
 			line := "aarma fixture init: " + value
 			// The game writes its log some seconds behind what it runs.
 			for waitedMS := 0; ; waitedMS += 250 {
-				found, err := l.command("log", "--from-byte", logByte, "--search", line)
+				found, err := l.bridge("log", "--from-byte", logByte, "--search", line)
 				if err != nil {
 					return "", err
 				}
@@ -388,7 +388,7 @@ func (l *lap) once(lapName, value string) {
 					return "", err
 				}
 			}
-			problems, err := l.command("log", "--from-byte", logByte, "--errors")
+			problems, err := l.bridge("log", "--from-byte", logByte, "--errors")
 			if err != nil {
 				return "", err
 			}
