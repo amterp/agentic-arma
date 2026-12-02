@@ -174,7 +174,7 @@ func (f watchFlags) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 			}
 			return w.end("", w.last.targetErr)
 		}
-		reason, err := w.poll()
+		reason, err := w.poll(ctx)
 		if err != nil || reason != "" {
 			return w.end(reason, err)
 		}
@@ -274,9 +274,9 @@ func (w *watch) heartbeat(ctx context.Context) {
 
 // poll finds the recording to follow if none is followed yet, reads what
 // was added to it, and says why the watch is over, if it is.
-func (w *watch) poll() (string, error) {
+func (w *watch) poll(ctx context.Context) (string, error) {
 	if w.id == "" {
-		id, err := w.find()
+		id, err := w.find(ctx)
 		if err != nil || id == "" {
 			return "", err
 		}
@@ -292,12 +292,23 @@ func (w *watch) poll() (string, error) {
 	return reason, err
 }
 
-func (w *watch) find() (string, error) {
+func (w *watch) find(ctx context.Context) (string, error) {
 	if w.last.answered {
 		return w.last.recordingID, nil
 	}
-	if *w.f.pid != 0 || w.deps.selection != nil && w.deps.selection.native {
-		return "", nil
+	pid := uint32(*w.f.pid)
+	if selection := w.deps.selection; pid == 0 && selection != nil {
+		processes, err := ownedGames(ctx, w.deps.Game)
+		if err != nil || len(processes) > 1 || len(processes) == 0 && selection.native {
+			return "", nil
+		}
+		if len(processes) == 1 {
+			process, err := selection.choose(processes, 0)
+			if err != nil {
+				return "", nil
+			}
+			pid = process.PID
+		}
 	}
 	entries, err := w.store.Entries()
 	if err != nil || len(entries) == 0 {
@@ -310,7 +321,20 @@ func (w *watch) find() (string, error) {
 			w.known[entry.ID] = true
 		}
 	}
-	newest := entries[0].ID
+	var newest string
+	for _, entry := range entries {
+		if pid != 0 {
+			header, _, err := w.store.Header(entry.ID)
+			if err != nil || header.PID != int(pid) {
+				continue
+			}
+		}
+		newest = entry.ID
+		break
+	}
+	if newest == "" {
+		return "", nil
+	}
 	if !w.known[newest] {
 		return newest, nil
 	}

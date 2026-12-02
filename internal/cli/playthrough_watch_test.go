@@ -215,6 +215,52 @@ func watchKill(n int, simS string) string {
 	return `{"n":` + strconv.Itoa(n) + `,"wall_unix_ms":1764324901000,"e":{"k":"kill","sim_s":"` + simS + `","killed_id":"u9","killer_id":"p1"}}`
 }
 
+func TestAnUnavailableBridgeWatchUsesTheLoneGamesRecording(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWatched(t)
+		root := t.TempDir()
+		process := startedProcess(root, bridgetest.PID)
+		w.deps.Game = &fakeHost{games: []game.Process{*process}}
+		w.noGame()
+		w.start("--wait", "2s", "--kind", "kill")
+		w.pass(500 * time.Millisecond)
+
+		ownOpen := strings.Replace(watchOpen, `"pid":4242`, `"pid":`+strconv.FormatUint(uint64(process.PID), 10), 1)
+		w.write(watchOldID, ownOpen, watchKill(1, "1"))
+		w.write(watchNewID, watchOpen, watchKill(1, "1"))
+		w.pass(time.Second)
+
+		lines := w.ended("events")
+		if lines[0].ID != watchOldID {
+			t.Fatalf("the watch followed another PID's recording: %+v", lines)
+		}
+	})
+}
+
+// A game started beside another is always named by --pid, and its bridge can
+// be busy just as a lone game's can.
+func TestAnUnavailableBridgeWatchUsesTheNamedGamesRecording(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		w := newWatched(t)
+		root := t.TempDir()
+		named := startedProcess(root, bridgetest.PID)
+		w.deps.Game = &fakeHost{games: []game.Process{*named}}
+		w.noGame()
+		w.start("--wait", "2s", "--kind", "kill", "--pid", strconv.FormatUint(uint64(named.PID), 10))
+		w.pass(500 * time.Millisecond)
+
+		namedOpen := strings.Replace(watchOpen, `"pid":4242`, `"pid":`+strconv.FormatUint(uint64(named.PID), 10), 1)
+		w.write(watchOldID, namedOpen, watchKill(1, "1"))
+		w.write(watchNewID, watchOpen, watchKill(1, "1"))
+		w.pass(time.Second)
+
+		lines := w.ended("events")
+		if len(lines) == 0 || lines[0].ID != watchOldID {
+			t.Fatalf("the watch did not follow the named game's recording: %+v", lines)
+		}
+	})
+}
+
 func TestAWatchStartedInTheEditorFollowsThePreviewToItsClose(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		w := newWatched(t)
