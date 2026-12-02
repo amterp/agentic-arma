@@ -10,6 +10,7 @@ import (
 	"regexp"
 
 	"github.com/amterp/agentic-arma/internal/gamelog"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	"github.com/amterp/ra"
 )
 
@@ -18,6 +19,7 @@ type logCommand struct {
 	cmd        *ra.Cmd
 	profileDir *string
 	ownProfile *bool
+	pid        *int64
 	fileName   *string
 	cursorName *string
 	search     *string
@@ -39,6 +41,9 @@ func registerLog(root *ra.Cmd, stdout io.Writer) logCommand {
 			SetExcludes([]string{"own-profile"}).SetUsage("Directory containing game reports. Default: the last launch's report directory, else aarma's own.").Register(cmd)),
 		ownProfile: must(ra.NewBool("own-profile").SetFlagOnly(true).
 			SetUsage("Use the player's default Arma 3 report directory.").Register(cmd)),
+		pid: must(ra.NewInt64("pid").SetOptional(true).SetFlagOnly(true).
+			SetMin(1, true).SetMax(maxPID, true).SetExcludes([]string{"profile-dir", "own-profile"}).
+			SetUsage("Use the report directory recorded for this running game.").Register(cmd)),
 		fileName: must(ra.NewString("file").SetOptional(true).SetFlagOnly(true).
 			SetUsage("RPT file name within the directory. Defaults to the newest report.").Register(cmd)),
 		cursorName: must(ra.NewString("cursor").SetDefault("default").SetOptional(true).SetFlagOnly(true).
@@ -72,7 +77,7 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 		fmt.Fprintf(stderr, "%s log: --file must be an RPT file name within the profile directory\n", name)
 		return exitUsage
 	}
-	dir, source, recorded, err := c.resolveProfile(deps)
+	dir, source, recorded, err := c.resolveProfile(ctx, deps)
 	if err != nil {
 		return liveError(stderr, "log", err)
 	}
@@ -103,7 +108,45 @@ func (c logCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 	return 0
 }
 
-func (c logCommand) resolveProfile(deps Dependencies) (dir, source string, recorded *launchRecord, err error) {
+func (c logCommand) resolveProfile(ctx context.Context, deps Dependencies) (dir, source string, recorded *launchRecord, err error) {
+	if *c.profileDir == "" && !*c.ownProfile && (*c.pid != 0 || deps.selection != nil) {
+		processes, err := ownedGames(ctx, deps.Game)
+		if err != nil {
+			return "", "", nil, err
+		}
+		if *c.pid == 0 && len(processes) > 1 {
+			return "", "", nil, gameproc.Ambiguous(processes)
+		}
+		if *c.pid != 0 || len(processes) == 1 {
+			pid := uint32(*c.pid)
+			if pid == 0 {
+				pid = processes[0].PID
+			}
+			process, found := findGame(processes, pid)
+			if !found {
+				return "", "", nil, fmt.Errorf("no Arma 3 process for this user has PID %d. For a stopped game use --profile-dir", pid)
+			}
+			local, err := deps.appData()
+			if err != nil {
+				return "", "", nil, err
+			}
+			record, parallel, err := launchForProcess(local, process)
+			if err != nil {
+				return "", "", nil, err
+			}
+			if record == nil {
+				return "", "", nil, fmt.Errorf("no launch record for pid %d. Use --profile-dir or --own-profile", pid)
+			}
+			if parallel != "" && *c.pid == 0 {
+				return "", "", nil, fmt.Errorf("%w %d (profile %s)", errParallelPID, pid, parallel)
+			}
+			source := "last_launch"
+			if *c.pid != 0 {
+				source = "pid"
+			}
+			return record.ReportDir, source, record, nil
+		}
+	}
 	return resolveProfileDir(deps, *c.profileDir, *c.ownProfile)
 }
 

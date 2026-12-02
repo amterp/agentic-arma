@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/game"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	"github.com/amterp/ra"
 )
 
@@ -43,13 +44,48 @@ func (command stopCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 		fmt.Fprintf(stderr, "%s stop: --kill and --no-kill cannot be used together\n", name)
 		return exitUsage
 	}
+	pid := uint32(*command.pid)
+	var createdFiletime100ns uint64
+	if pid == 0 && deps.selection != nil {
+		processes, err := ownedGames(ctx, deps.Game)
+		if err != nil {
+			fmt.Fprintf(stderr, "%s stop: %v\n", name, err)
+			return exitFailed
+		}
+		if len(processes) > 1 {
+			fmt.Fprintf(stderr, "%s stop: %v\n", name, gameproc.Ambiguous(processes))
+			return exitFailed
+		}
+		if len(processes) == 0 {
+			fmt.Fprintln(stdout, "No game is running.")
+			return 0
+		}
+		if len(processes) == 1 {
+			process := processes[0]
+			local, err := deps.appData()
+			if err != nil {
+				return liveError(stderr, "stop", err)
+			}
+			record, parallel, err := launchForProcess(local, process)
+			if err != nil {
+				return liveError(stderr, "stop", err)
+			}
+			if parallel != "" || record != nil && record.Play {
+				fmt.Fprintf(stderr, "%s stop: select the game to stop with --pid %d\n", name, process.PID)
+				return exitFailed
+			}
+			pid = process.PID
+			createdFiletime100ns = process.CreatedTicks
+		}
+	}
 	stopped, err := game.Stop(ctx, deps.Game, deps.Clock, game.StopOptions{
-		GameDir: orEnv(deps, *command.gameDir, "AARMA_GAME_DIR"),
-		PID:     uint32(*command.pid),
-		Wait:    time.Duration(*command.waitSeconds) * time.Second,
-		Kill:    *command.kill,
-		NoKill:  *command.noKill,
-		TaskID:  deps.NewID(),
+		GameDir:      orEnv(deps, *command.gameDir, "AARMA_GAME_DIR"),
+		PID:          pid,
+		CreatedTicks: createdFiletime100ns,
+		Wait:         time.Duration(*command.waitSeconds) * time.Second,
+		Kill:         *command.kill,
+		NoKill:       *command.noKill,
+		TaskID:       deps.NewID(),
 	})
 	for _, warning := range stopped.Warnings {
 		fmt.Fprintf(stderr, "%s stop: warning: %s\n", name, warning)

@@ -894,6 +894,9 @@ func findReport(deps Dependencies, marker string) *reportSpan {
 	if launch, err := readLaunchRecord(local); err == nil && launch != nil {
 		dirs = append(dirs, launch.ReportDir)
 	}
+	if profiles, err := parallelProfiles(local); err == nil {
+		dirs = append(dirs, profiles...)
+	}
 	dirs = append(dirs, gamelog.ProfilePath(local, true))
 	needle := []byte(reportMarkerPrefix + marker)
 	for i, dir := range dirs {

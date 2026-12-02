@@ -44,6 +44,7 @@ type Dependencies struct {
 	VoiceHTTP fetch.Downloader
 	// VoiceRunner starts speech engine programs. Default: voice.ExecRunner.
 	VoiceRunner voice.Runner
+	selection   *gameSelection
 }
 
 func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Dependencies) int {
@@ -53,11 +54,12 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	wiki := registerWiki(root, stdout)
 	check := registerCheck(root, stdout)
 	guide := registerGuide(root, stdout)
-	status := registerLive(root, stdout, protocol.Status, "Check whether the live Arma 3 bridge is ready. With no game running for this Windows user it says so and exits 3, so it also confirms that no game is running before a launch.")
+	status := registerLive(root, stdout, protocol.Status, "Check whether the selected Arma 3 bridge is ready. Use aarma games to list the running games.")
 	exec := registerLive(root, stdout, protocol.Exec, "Run SQF in Eden or single-player Arma 3.")
 	launch := registerLaunch(root, stdout)
 	open := registerOpen(root, stdout)
 	stop := registerStop(root, stdout)
+	games := registerGames(root, stdout)
 	closeWindow := registerCloseWindow(root, stdout)
 	log := registerLog(root, stdout)
 	gameSuite := registerGameSuite(root, stdout)
@@ -106,6 +108,7 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 		fmt.Fprintf(stderr, "%s: %v\n", name, err)
 		return exitUsage
 	}
+	deps = bindGameSelection(deps)
 	if *version {
 		fmt.Fprintln(stdout, name, buildversion.Value)
 		return 0
@@ -133,6 +136,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, deps Depe
 	}
 	if *stop.used {
 		return stop.run(ctx, stdout, stderr, deps)
+	}
+	if *games.used {
+		return games.run(ctx, stdout, stderr, deps)
 	}
 	if *closeWindow.used {
 		return closeWindow.run(deps)

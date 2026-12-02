@@ -64,6 +64,11 @@ func (s Store) Prune(ctx context.Context, name string, opts PruneOptions) (Prune
 		return result, err
 	}
 	defer w.Close()
+	if claim, err := w.gameClaim(); err != nil {
+		return result, err
+	} else if claim.Task != "" {
+		return result, fmt.Errorf("the workspace has a launch of unknown outcome (task %s, claim %s)", claim.Task, w.gameClaimPath())
+	}
 	selected, err := w.pruneSelected(ctx)
 	if err != nil {
 		return result, fmt.Errorf("check selected copy: %w", err)

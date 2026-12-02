@@ -6,10 +6,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/gamelog"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 )
 
 const pollInterval = 500 * time.Millisecond
@@ -26,11 +29,15 @@ type LaunchOptions struct {
 	Play bool
 	// PlayProfile uses aarma's profile for playing instead of the default one.
 	PlayProfile bool
+	Parallel    bool
 	Wait        time.Duration
 	TaskID      string
+	// Reserve runs under the launch mutex before the task is registered.
+	// The returned function rolls back a start that was never accepted.
+	Reserve func(requestedAt time.Time, task string, planned Launched, running []Process) (func() error, error)
 	// BridgeReady asks the bridge in one process for its state. Nil means
 	// the launch does not wait for it.
-	BridgeReady  func(ctx context.Context, pid uint32) (BridgeState, error)
+	BridgeReady  func(ctx context.Context, process Process) (BridgeState, error)
 	BridgeWait   time.Duration
 	RecordLaunch func(requestedAt time.Time, launched Launched) error
 }
@@ -64,10 +71,14 @@ var ErrNoBridge = errors.New("the game started and its bridge did not answer")
 // The game may still be starting, so the caller must not simply retry.
 var ErrIndeterminate = errors.New("the game may or may not be starting")
 
-type AlreadyRunning struct{ Process Process }
+type AlreadyRunning struct{ Processes []Process }
 
 func (e *AlreadyRunning) Error() string {
-	return fmt.Sprintf("a game is already running (pid %d, session %d). Use it, or end it with `aarma stop`", e.Process.PID, e.Process.Session)
+	if len(e.Processes) == 1 {
+		p := e.Processes[0]
+		return fmt.Sprintf("a game is already running (pid %d, session %d). Use it, or end it with `aarma stop`", p.PID, p.Session)
+	}
+	return gameproc.Ambiguous(e.Processes).Error()
 }
 
 // ResolveExecutable finds the game's executable from the flag, or the
@@ -99,6 +110,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	if err != nil {
 		return Launched{}, fmt.Errorf("another launch by this user is in progress, or the launch lock could not be taken: %v. Nothing was started", err)
 	}
+	unlock = sync.OnceFunc(unlock)
 	defer unlock()
 
 	userSID, err := host.UserSID()
@@ -112,25 +124,50 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	if !session.SteamRunning {
 		return Launched{}, fmt.Errorf("Steam is not running in the desktop session (session %d). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again", session.ID)
 	}
-	running, err := runningGames(ctx, host, plan.Executable)
+	processes, err := host.Processes(ctx)
 	if err != nil {
 		return Launched{}, fmt.Errorf("could not list running games: %v. Nothing was started", err)
 	}
-	if len(running) > 0 {
-		return Launched{}, &AlreadyRunning{Process: running[0]}
+	running := gameproc.OwnedBy(processes, userSID)
+	if !options.Parallel {
+		var sameInstallation []Process
+		for _, process := range running {
+			if sameFile(process.Image, plan.Executable) {
+				sameInstallation = append(sameInstallation, process)
+			}
+		}
+		if len(sameInstallation) != 0 {
+			return Launched{}, &AlreadyRunning{Processes: sameInstallation}
+		}
+	}
+	taskName := "aarma-launch-" + options.TaskID
+	requestedAt := clock.Now()
+	var cancel func() error
+	if options.Reserve != nil {
+		cancel, err = options.Reserve(requestedAt, taskName, plan.Launched, running)
+		if err != nil {
+			return Launched{}, fmt.Errorf("reserve launch: %w. Nothing was started", err)
+		}
+	}
+	rollback := func(cause error) error {
+		if cancel != nil {
+			cause = errors.Join(cause, cancel())
+		}
+		return cause
 	}
 	if plan.ProfileDir != "" {
 		if err := os.MkdirAll(plan.ProfileDir, 0o700); err != nil {
-			return Launched{}, fmt.Errorf("could not create the profile directory: %v. Nothing was started", err)
+			return Launched{}, rollback(fmt.Errorf("could not create the profile directory: %v. Nothing was started", err))
 		}
 	}
 
-	name := "aarma-launch-" + options.TaskID
-	task, err := host.RunTask(ctx, name, taskDefinition(userSID, plan.Executable, plan.Arguments, filepath.Dir(plan.Executable)), session.ID)
+	task, err := host.RunTask(ctx, taskName, taskDefinition(userSID, plan.Executable, plan.Arguments, filepath.Dir(plan.Executable)), session.ID)
 	if err != nil {
-		return Launched{}, fmt.Errorf("could not register and run the scheduled task %q that starts the game: %v. Nothing was started", name, err)
+		if errors.Is(err, ErrTaskStartUnknown) {
+			return plan.Launched, fmt.Errorf("%w: task %q: %v. Check the desktop and process list before retrying", ErrIndeterminate, taskName, err)
+		}
+		return Launched{}, rollback(fmt.Errorf("could not register and run the scheduled task %q that starts the game: %v. Nothing was started", taskName, err))
 	}
-	var requestedAt time.Time
 	recordLaunch := func() {
 		if options.RecordLaunch == nil {
 			return
@@ -140,7 +177,6 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 		}
 	}
 	if options.RecordLaunch != nil {
-		requestedAt = clock.Now()
 		recordLaunch()
 	}
 	// The task has done its work once its action has started, which it
@@ -149,13 +185,13 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	actionPID := task.ActionPID()
 	actionCode, actionEnded, actionErr := task.ExitCode(ctx, 0)
 	if err := task.Delete(); err != nil {
-		plan.Warnings = append(plan.Warnings, fmt.Sprintf("The scheduled task %q could not be deleted: %v. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN %s /F", name, err, name))
+		plan.Warnings = append(plan.Warnings, fmt.Sprintf("The scheduled task %q could not be deleted: %v. It has no trigger and will not run again on its own. Remove it with: schtasks /Delete /TN %s /F", taskName, err, taskName))
 	}
 	const checkFirst = "Before running launch again, look at the desktop or the process list for " + ExecutableName + ": launch refuses while a game of this user is running, and a game that is still starting is not listed yet"
 	if actionPID == 0 {
 		return plan.Launched, fmt.Errorf("%w: the task that starts it was told to run, and Task Scheduler did not say which process it started, so launch cannot tell its own game from one started another way and adopts none. %s", ErrIndeterminate, checkFirst)
 	}
-	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, actionPID, options.Wait)
+	process, appeared, waitErr := awaitGame(ctx, host, clock, plan.Executable, session.ID, actionPID, options.Wait, running)
 	if !appeared {
 		detail := fmt.Sprintf("its process (pid %d) was not a running game within %s", actionPID, options.Wait)
 		if waitErr != nil {
@@ -168,6 +204,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	}
 	plan.Process = process
 	recordLaunch()
+	unlock()
 	if options.BridgeReady == nil || plan.Mission == "" {
 		return plan.Launched, nil
 	}
@@ -178,7 +215,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 	last := errors.New("it never answered")
 	var previous BridgeState
 	for {
-		state, err := options.BridgeReady(ctx, process.PID)
+		state, err := options.BridgeReady(ctx, process)
 		switch {
 		case err != nil:
 			last, previous = err, BridgeState{}
@@ -189,7 +226,7 @@ func Launch(ctx context.Context, host Host, clock Clock, options LaunchOptions) 
 			last, previous = errors.New("it answered, and the game was still entering the editor"), state
 		}
 		if clock.Now().Sub(started) >= options.BridgeWait {
-			return plan.Launched, fmt.Errorf("%w within %s: %v. The game (pid %d) is still running; look at it at the desktop, or end it with `aarma stop`", ErrNoBridge, options.BridgeWait, last, process.PID)
+			return plan.Launched, fmt.Errorf("%w within %s: %v. The game (pid %d) is still running; look at it at the desktop, or end it with `aarma stop --pid %d`", ErrNoBridge, options.BridgeWait, last, process.PID, process.PID)
 		}
 		if err := clock.Sleep(ctx, bridgePollInterval); err != nil {
 			return plan.Launched, err
@@ -309,14 +346,16 @@ func desktopSession(ctx context.Context, host Host, userSID string) (Session, er
 // awaitGame waits for the process the task started to be listed as a game
 // in the desktop session. A game that someone else started in the meantime
 // is not the task's and is never returned.
-func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session, pid uint32, limit time.Duration) (Process, bool, error) {
+func awaitGame(ctx context.Context, host Host, clock Clock, executable string, session, pid uint32, limit time.Duration, before []Process) (Process, bool, error) {
 	for waited := time.Duration(0); ; waited += pollInterval {
 		games, err := runningGames(ctx, host, executable)
 		if err != nil {
 			return Process{}, false, err
 		}
 		for _, game := range games {
-			if game.Session == session && game.PID == pid {
+			if game.Session == session && game.PID == pid && !slices.ContainsFunc(before, func(prior Process) bool {
+				return prior.PID == game.PID && prior.CreatedTicks == game.CreatedTicks
+			}) {
 				return game, true, nil
 			}
 		}

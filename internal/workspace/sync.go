@@ -20,7 +20,14 @@ type Candidate struct {
 	// longer digest as they did then. Called after reading the editor's
 	// state, it catches a save the editor made while the copy was staged.
 	SourceUnchanged func(context.Context) error
+	workspace       *lockedWorkspace
 }
+
+func (c Candidate) GameClaim() (GameClaim, error) { return c.workspace.gameClaim() }
+
+func (c Candidate) SetGameClaim(claim GameClaim) error { return c.workspace.setGameClaim(claim) }
+
+func (c Candidate) GameClaimPath() string { return c.workspace.gameClaimPath() }
 
 // Open has the editor open a candidate and returns nil once it holds it,
 // or once it is known that no editor has this workspace open.
@@ -172,7 +179,7 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 		}
 		return err
 	}
-	if err := open(ctx, Candidate{candidate, copies, sourceUnchanged}); err != nil {
+	if err := open(ctx, Candidate{candidate, copies, sourceUnchanged, w}); err != nil {
 		var untouched *NotOpened
 		if errors.As(err, &untouched) {
 			discard()

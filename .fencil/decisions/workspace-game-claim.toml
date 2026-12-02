@@ -1,0 +1,31 @@
+id = "workspace-game-claim"
+question = "How does the CLI keep two games from using the same workspace?"
+tags = ["cli", "workspace", "windows"]
+paths = ["internal/workspace/game_claim.go", "internal/cli/launch_reservation.go", "internal/cli/open.go", "internal/cli/editor.go"]
+
+[[revisions]]
+id = "psjjcjff"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Launch and open claim the workspace under its existing lock before asking Windows or Eden to
+load a mission. A started claim includes the PID and Windows creation time. Keep it until
+that process exits, including after the editor switches away. A launch of unknown outcome
+retains a claim containing its scheduled task name until the outcome is reconciled.
+
+When all live games have verified launch claims and the selected workspace has no live
+claim, an unnamed sync or restore can select a new copy on disk. An explicit PID must
+match the workspace holder when one exists. Prune also checks the named profile directories
+for links to the copies it considers.
+'''
+why = '''
+Arma holds mission files it has read until the process exits, so its current mission alone
+cannot tell whether a workspace is safe to open from another process. The workspace lock
+serializes admission for the same workspace. Matching PID and creation time in the Windows
+process list distinguishes a previous owner from a game that reused its PID, without
+querying another game's bridge.
+'''
+review = "Review the workspace claim format and how idle workspaces can be updated beside another game."

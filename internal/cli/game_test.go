@@ -198,9 +198,8 @@ type fakeHost struct {
 	wrongNumber bool
 	// released is whether the scenario steps have let the walker go.
 	released bool
-	// pidReused: once the suite is running, the game exits and another
-	// process takes its pid.
-	pidReused, suiteRunning bool
+	// Once the suite's verdict is on disk, another process takes its PID.
+	pidReused bool
 	// taskPID is the process the scheduler reports for a task's action,
 	// when it is not the game that appears.
 	taskPID        *uint32
@@ -431,7 +430,6 @@ func (h *fakeHost) evaluate(script string) bridgetest.Result {
 	case strings.Contains(script, `get3DENAttribute "name"`):
 		return value("ARRAY", "["+strconv.Quote(unitName)+"]")
 	case strings.Contains(script, "productVersion"):
-		h.suiteRunning = true
 		return value("STRING", `"Arma 3 fake"`)
 	case script == "1234567" && h.wrongNumber:
 		return value("SCALAR", "1.23457e+06")
@@ -582,8 +580,10 @@ func (h *fakeHost) Processes(context.Context) ([]game.Process, error) {
 		h.gamesCalls++
 		if h.gamesCalls > h.appearsAfter {
 			appeared := *h.appears
-			if h.pidReused && h.suiteRunning {
-				appeared.CreatedTicks++
+			if h.pidReused {
+				if _, err := os.Stat(filepath.Join(h.root, "game-suite-verdict.json")); err == nil {
+					appeared.CreatedTicks++
+				}
 			}
 			found = append(found, appeared)
 		}

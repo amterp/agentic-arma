@@ -946,7 +946,7 @@ test
 ### STDOUT ###
 run: run1
 verdict: could_not_run
-reason: no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first
+reason: the selected game's launch did not name a workspace. Pass --workspace
 assertions: 0 passed, 0 failed, 0 unjudged, 1 not run
 verdict file: convoy.verdict.json
 ### VERDICT ###
@@ -954,7 +954,7 @@ verdict file: convoy.verdict.json
   "record_version": 1,
   "run_id": "run1",
   "verdict": "could_not_run",
-  "reason": "no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first",
+  "reason": "the selected game's launch did not name a workspace. Pass --workspace",
   "counts": {
     "fail": 0,
     "not_run": 1,
@@ -1336,11 +1336,11 @@ Usage:
 
 Arguments:
       --test-file str        The scenario test file. Keep it outside the workspace.
-      --workspace str        (optional) The workspace whose mission Eden has open. Default: the one the last launch opened.
+      --workspace str        (optional) The workspace whose mission Eden has open. Default: the one the selected game opened at launch.
       --workspace-root str   (optional) Directory holding mission workspaces. Default: aarma/workspaces under Local AppData.
       --verdict str          (optional) Where to write the verdict record. Default: the test file's name with .verdict.json, in the current directory. Only a new file or an earlier verdict record is written over.
       --pid int              (optional) Arma 3 process ID. Range: [1, 4294967295]
-      --profile-dir str      (optional) The profile directory the game was launched with, for the log range. Default: the last launch's.
+      --profile-dir str      (optional) The profile directory the game was launched with, for the log range.
       --validate-only        Check the test file and stop. The game is not touched and no verdict is written.
       --lint                 Also check the setup and every condition for undefined local variables with HEMTT, before the game is touched.
 

@@ -14,6 +14,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/game"
 	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/agentic-arma/internal/winfs"
 	"github.com/amterp/agentic-arma/internal/workspace"
@@ -103,26 +104,12 @@ func unlinkOthers(files FileSystem, missionsDir, keep string, owned func(target 
 // game must be the very process launch started, either with a profile
 // directory aarma chose or on the player's own profile to play.
 func linkableUserDir(ctx context.Context, deps Dependencies, pid uint32, profileName string) (string, *launchRecord, error) {
-	local, err := deps.appData()
-	if err != nil || deps.Game == nil {
-		return "", nil, nil
+	record, err := launchForPID(ctx, deps, pid)
+	if err != nil || record == nil || !record.ManagedProfile && !record.Play {
+		return "", nil, err
 	}
-	record, err := readLaunchRecord(local)
-	if err != nil || record == nil || record.State != launchStarted || record.PID != pid || !record.ManagedProfile && !record.Play {
-		return "", nil, nil
-	}
-	processes, err := deps.Game.Processes(ctx)
-	if err != nil {
-		return "", nil, nil
-	}
-	for _, process := range processes {
-		// A later process can reuse the pid; its creation time differs.
-		if process.PID == pid && process.CreatedTicks == record.CreatedFiletime100ns {
-			profile, err := profileUserDir(deps, record, profileName)
-			return profile, record, err
-		}
-	}
-	return "", nil, nil
+	profile, err := profileUserDir(deps, record, profileName)
+	return profile, record, err
 }
 
 // profileUserDir is the folder holding the named profile's missions and
@@ -158,6 +145,12 @@ func (flags workspaceFlags) hold(ctx context.Context, deps Dependencies, d drive
 	active, err := store.Active(ctx, *flags.workspace)
 	if err != nil {
 		return held{}, d, err
+	}
+	if deps.selection != nil {
+		if _, _, err := workspaceClaimForGame(ctx, deps, active, status.PID); err != nil {
+			active.Close()
+			return held{}, d, &refused{err.Error()}
+		}
 	}
 	mission, guarded, err := holdOpen(ctx, d, status, active, exact, needs...)
 	if err != nil {
@@ -384,12 +377,43 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	}
 	d := o.driver
 	o.copied, o.copiedBytes = d.Now(), treeBytes(filepath.Dir(candidate.MissionPath))
+	claim, err := candidate.GameClaim()
+	if err != nil {
+		return &workspace.NotOpened{Err: err}
+	}
+	if claim.Task != "" {
+		return &workspace.NotOpened{Err: checkWorkspaceClaim(claim, candidate.GameClaimPath(), game.Process{}, nil)}
+	}
+	running, listErr := ownedGames(ctx, o.deps.Game)
+	if listErr == nil {
+		holder, exists := findGame(running, claim.PID)
+		held := exists && processClaim(holder) == claim
+		if held && d.PID != 0 && d.PID != holder.PID {
+			return untouched("the workspace is held by pid %d until that game exits", holder.PID)
+		}
+		if !held && d.PID == 0 && allGamesClaimed(o.deps, running) {
+			for _, mission := range candidate.Copies {
+				if sameDir(filepath.Dir(mission), filepath.Dir(candidate.MissionPath)) {
+					continue
+				}
+				locked, err := o.deps.Files.orDefault().WriteLocked(mission)
+				if err != nil || locked {
+					return untouched("could not confirm the workspace is idle: mission file %q may be held open. Select the workspace's game with --pid", mission)
+				}
+			}
+			o.note = "No running game holds this workspace. The new copy was selected on disk."
+			return nil
+		}
+	}
 	status, err := d.Status(ctx)
 	if errors.Is(err, client.ErrUnavailable) {
 		// No bridge is not no game: a game that is still loading, or whose
 		// addon failed, may hold the selected copy open.
-		if running, checkErr := gameRunning(ctx, o.deps); checkErr != nil || running {
-			return untouched("a game is running and its bridge did not answer, so it could not be asked to open the new copy (%v). Wait for `status` to answer, or stop the game", checkErr)
+		if len(running) != 0 && d.PID == 0 {
+			return untouched("a game is running and its bridge did not answer (%v). Use `aarma games` and wait for the selected bridge to answer", err)
+		}
+		if listErr != nil || d.PID != 0 {
+			return untouched("the game could not be asked to open the new copy (%v). Use `aarma games` and wait for the selected bridge to answer", err)
 		}
 		o.note = "No game answered, so none was asked to open the new copy. The next `launch --workspace` opens it."
 		return nil
@@ -397,6 +421,7 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if err != nil {
 		return &workspace.NotOpened{Err: fmt.Errorf("a game may be running and did not answer: %w. Nothing was sent", err)}
 	}
+	d.PID = status.PID
 	if status.Mode != protocol.Eden {
 		return untouched("the game is in %q, and a mission is opened from the editor. End the preview first", status.Mode)
 	}
@@ -425,11 +450,18 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 		return untouched("this game was not started by `launch` with a profile directory of aarma's own, or with --play on the player's own profile, so there is no missions folder aarma may add a link to. Stop the game and run `launch --workspace`, or `launch --play --workspace` to play")
 	}
 	files := o.deps.Files.orDefault()
-	link, err := linkMission(files, profile, candidate.Mission)
+	cancelClaim, err := claimWorkspace(ctx, o.deps, candidate, status.PID)
 	if err != nil {
 		return &workspace.NotOpened{Err: err}
 	}
+	link, err := linkMission(files, profile, candidate.Mission)
+	if err != nil {
+		return &workspace.NotOpened{Err: errors.Join(err, cancelClaim())}
+	}
 	if _, _, err := link.open(ctx, d, status, state, files, candidate.MissionPath); err != nil {
+		if errors.As(err, new(*workspace.NotOpened)) {
+			return &workspace.NotOpened{Err: errors.Join(err, cancelClaim())}
+		}
 		return err
 	}
 	o.scenario, o.loadedByEden = link.scenario, d.Now()
@@ -531,13 +563,4 @@ func (c restoreCommand) run(ctx context.Context, stdout, stderr io.Writer, deps 
 		mission = opener.settle(ctx, store, mission)
 	}
 	return opener.result(stdout, stderr, "restore", mission, err)
-}
-
-// gameRunning reports whether any Arma 3 process of this user is running.
-func gameRunning(ctx context.Context, deps Dependencies) (bool, error) {
-	if deps.Game == nil {
-		return false, errors.New("this machine's processes cannot be listed")
-	}
-	processes, err := deps.Game.Processes(ctx)
-	return len(processes) > 0, err
 }

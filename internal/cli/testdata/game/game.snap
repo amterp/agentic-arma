@@ -694,7 +694,7 @@ stop
 game running 77 1
 game running 78 1
 ### STDERR ###
-aarma stop: more than one game is running: pid 77 (session 1), pid 78 (session 1). Name one with --pid
+aarma stop: multiple Arma 3 processes are running for this user (pids 77, 78); select one with --pid
 ### EXIT ###
 1
 
@@ -924,6 +924,7 @@ Arguments:
       --profile-dir str           (optional) Profile directory for the game. Default: aarma's own, kept apart from the player's and reused between launches.
       --wait-seconds int          How long to wait for the game's process to appear. Range: [1, 600] (default 30)
       --bridge-wait-seconds int   How long to wait, once the process is up, for the bridge to answer. Range: [1, 600] (default 120)
+      --parallel str              (optional) Start an additional game using this named managed profile. Use lowercase letters, digits, hyphens or underscores. Regex: ^[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?$. Requires: workspace. Excludes: play, own-profile, profile-dir
       --mod strs                  (optional) A further mod directory to load. Repeatable. No other mod is loaded.
       --own-profile               Use the player's own profile and settings.
       --play                      For a person who will play: start at full size, not in a window, on the player's own profile and settings unless --profile-dir or --play-profile names another.
@@ -1051,7 +1052,7 @@ mission: <ROOT>/missions/fixture.VR/mission.sqm
 profile: <ROOT>/local/aarma/profile
 mods: <ROOT>/tools/@aarma
 ### STDERR ###
-aarma launch: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
+aarma launch: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop --pid 42`
 ### CALLS ###
 register and run task aarma-launch-id1 in session 1: user S-1-5-21-1000, InteractiveToken, LeastPrivilege, triggers false, actions 1
   command: <ROOT>/game/arma3_x64.exe
@@ -1120,7 +1121,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 109 passed, 0 failed, 0 not run, 265 not applicable
+cases: 109 passed, 0 failed, 0 not run, 267 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
@@ -1139,7 +1140,7 @@ delete task aarma-close-id2
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 374, pass 109, fail 0, not_run 0, not_applicable 265
+cases: 376, pass 109, fail 0, not_run 0, not_applicable 267
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1293,7 +1294,7 @@ game appears 42 1 1
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 245 passed, 0 failed, 0 not run, 129 not applicable
+cases: 245 passed, 0 failed, 0 not run, 131 not applicable
 lap: pass
 verdict file: game-suite-verdict.json
 Stopped the game (pid 42).
@@ -1311,7 +1312,7 @@ delete task aarma-close-id10
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 374, pass 245, fail 0, not_run 0, not_applicable 129
+cases: 376, pass 245, fail 0, not_run 0, not_applicable 131
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1394,7 +1395,7 @@ bridge wrong-number
 ### STDOUT ###
 Started the game (pid 42).
 verdict: fail
-cases: 108 passed, 1 failed, 0 not run, 265 not applicable
+cases: 108 passed, 1 failed, 0 not run, 267 not applicable
 failed: a whole number above six digits keeps its digits: the reply's value differs from the expected SQF value: got {"version":"1","operation":"exec","id":"case-id","outcome":"completed","sqf_type":"SCALAR","value":"1.23457e+06","script_errors":"none_observed"}
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
@@ -1414,7 +1415,7 @@ delete task aarma-close-id2
 ### VERDICT ###
 verdict: fail
 game: "Arma 3 fake"
-cases: 374, pass 108, fail 1, not_run 0, not_applicable 265
+cases: 376, pass 108, fail 1, not_run 0, not_applicable 267
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1573,14 +1574,14 @@ desktop nobody
 ### STDOUT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: nobody is logged on at this machine's desktop. The game needs a desktop session to draw in, and an ssh or service login has none. Log on at the machine itself, start Steam, and run launch again
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1597,14 +1598,14 @@ desktop no-steam
 ### STDOUT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: Steam is not running in the desktop session (session 1). The game needs it, and a game started without it makes Steam start where it has no window. Start Steam at the desktop and run launch again
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1624,8 +1625,8 @@ bridge silent
 ### STDOUT ###
 Started the game (pid 42).
 verdict: could_not_run
-reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop --pid 42`
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -1643,8 +1644,8 @@ register and run task aarma-close-id2 in session 1: user S-1-5-21-1000, Interact
 delete task aarma-close-id2
 ### VERDICT ###
 verdict: could_not_run
-reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop`
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+reason: the game started and its bridge did not answer within 5s: read bridge hello: context canceled. The game (pid 42) is still running; look at it at the desktop, or end it with `aarma stop --pid 42`
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1662,7 +1663,7 @@ game pid-reused
 ### STDOUT ###
 Started the game (pid 42).
 verdict: pass
-cases: 109 passed, 0 failed, 0 not run, 265 not applicable
+cases: 109 passed, 0 failed, 0 not run, 267 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
@@ -1676,7 +1677,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 374, pass 109, fail 0, not_run 0, not_applicable 265
+cases: 376, pass 109, fail 0, not_run 0, not_applicable 267
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -1832,7 +1833,7 @@ missions/fixture.VR
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -1845,7 +1846,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 3s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1862,14 +1863,14 @@ game running 77 1
 ### STDOUT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: could_not_run
 reason: a game is already running (pid 77, session 1). Use it, or end it with `aarma stop`
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###
@@ -1884,14 +1885,14 @@ game-suite
 game running 42 1
 ### STDOUT ###
 verdict: pass
-cases: 109 passed, 0 failed, 0 not run, 265 not applicable
+cases: 109 passed, 0 failed, 0 not run, 267 not applicable
 lap: not_applicable
 lap detail: runs only in a game this run started on a workspace of its own, and this run used --attach or --mission
 verdict file: game-suite-verdict.json
 ### VERDICT ###
 verdict: pass
 game: "Arma 3 fake"
-cases: 374, pass 109, fail 0, not_run 0, not_applicable 265
+cases: 376, pass 109, fail 0, not_run 0, not_applicable 267
 not_applicable: single player supports exec: the subject cannot be brought to this state (single_player): a mission outside the editor is started from the main menu, where the bridge does not serve
 not_applicable: switching to preview clears the Eden hello: the subject cannot be brought to this state (preview): the bridge serves one connection at a time, so nothing can change the game's state while a case holds the connection
 not_applicable: the editor closing to the main menu closes the connection: the subject cannot be brought to this state (main_menu): the suite has no way to bring the game to this state
@@ -2043,7 +2044,7 @@ game-suite
 ### STDOUT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 0 passed, 0 failed, 374 not run, 0 not applicable
+cases: 0 passed, 0 failed, 376 not run, 0 not applicable
 lap: not_run
 lap detail: the game's bridge was never reached
 verdict file: game-suite-verdict.json
@@ -2058,7 +2059,7 @@ delete task aarma-launch-id1
 ### VERDICT ###
 verdict: could_not_run
 reason: the game may or may not be starting: the task that starts it was told to run, but its process (pid 4242) was not a running game within 30s. Before running launch again, look at the desktop or the process list for arma3_x64.exe: launch refuses while a game of this user is running, and a game that is still starting is not listed yet. The suite stops only a game it saw start: if one appears, end it with `aarma stop` before the next run
-cases: 374, pass 0, fail 0, not_run 374, not_applicable 0
+cases: 376, pass 0, fail 0, not_run 376, not_applicable 0
 lap: not_run the game's bridge was never reached
   first log_cursor: not_run
 ### EXIT ###

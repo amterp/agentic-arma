@@ -57,8 +57,11 @@ func (flags launchFlags) options(deps Dependencies) game.LaunchOptions {
 		Wait:       time.Duration(*flags.waitSeconds) * time.Second,
 		BridgeWait: time.Duration(*flags.bridgeWaitSeconds) * time.Second,
 		TaskID:     deps.NewID(),
-		BridgeReady: func(ctx context.Context, pid uint32) (game.BridgeState, error) {
-			status, err := bridge.Status(ctx, client.Target{PID: pid, Timeout: 2 * time.Second})
+		BridgeReady: func(ctx context.Context, process game.Process) (game.BridgeState, error) {
+			if deps.selection != nil {
+				deps.selection.pin(process)
+			}
+			status, err := bridge.Status(ctx, client.Target{PID: process.PID, Timeout: 2 * time.Second})
 			if err != nil {
 				return game.BridgeState{}, err
 			}
@@ -72,6 +75,7 @@ type launchCommand struct {
 	used, ownProfile, play, playProfile, allowOriginalMission *bool
 	mission, workspaceName, workspaceRoot                     *string
 	mods                                                      *[]string
+	parallel                                                  *string
 }
 
 func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
@@ -87,6 +91,10 @@ func registerLaunch(root *ra.Cmd, stdout io.Writer) launchCommand {
 		allowOriginalMission: must(ra.NewBool("allow-original-mission").SetFlagOnly(true).
 			SetUsage("Allow opening a mission outside the workspace root.").Register(cmd)),
 		launchFlags: registerLaunchFlags(cmd),
+		parallel: must(ra.NewString("parallel").SetFlagOnly(true).SetOptional(true).
+			SetRequires([]string{"workspace"}).SetExcludes([]string{"play", "own-profile", "profile-dir"}).
+			SetRegexConstraint(parallelProfileName).
+			SetUsage("Start an additional game using this named managed profile. Use lowercase letters, digits, hyphens or underscores.").Register(cmd)),
 		mods: must(ra.NewStringSlice("mod").SetFlagOnly(true).SetOptional(true).
 			SetUsage("A further mod directory to load. Repeatable. No other mod is loaded.").Register(cmd)),
 		ownProfile: must(ra.NewBool("own-profile").
@@ -111,6 +119,22 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	}
 	options := command.options(deps)
 	options.Mission, options.Mods, options.Play, options.PlayProfile = *command.mission, *command.mods, *command.play, *command.playProfile
+	if *command.parallel != "" {
+		if *command.workspaceName == "" {
+			fmt.Fprintf(stderr, "%s launch: --parallel needs a workspace name\n", name)
+			return exitUsage
+		}
+		local, err := deps.appData()
+		if err != nil {
+			return liveError(stderr, "launch", err)
+		}
+		options.Parallel = true
+		options.ProfileDir = parallelProfile(local, *command.parallel)
+	} else if options.ProfileDir != "" {
+		if err := refuseParallelProfile(deps, options.ProfileDir); err != nil {
+			return liveError(stderr, "launch", err)
+		}
+	}
 	// A person who plays gets the profile they play with from Steam.
 	options.OwnProfile = *command.ownProfile || options.Play && !options.PlayProfile && options.ProfileDir == ""
 	var selected workspace.Mission
@@ -128,9 +152,9 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 			options.Mission = active.MissionPath
 		}
 	}
-	options.RecordLaunch = func(requestedAt time.Time, launched game.Launched) error {
-		return recordLaunch(deps, requestedAt, launched, selected)
-	}
+	reservation := launchReservation{deps: deps, active: active, named: options.Parallel}
+	options.Reserve = reservation.reserve
+	options.RecordLaunch = reservation.record
 	launched, err := game.Launch(ctx, deps.Game, deps.Clock, options)
 	for _, warning := range launched.Warnings {
 		fmt.Fprintf(stderr, "%s launch: warning: %s\n", name, warning)
@@ -138,8 +162,14 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 	if err != nil && launched.Process.PID == 0 {
 		var running *game.AlreadyRunning
 		if *command.workspaceName != "" && errors.As(err, &running) {
-			fmt.Fprintf(stderr, "%s launch: a game is already running (pid %d, session %d). To switch workspaces with the current launch settings, use `aarma open %s` in Eden%s.\n",
-				name, running.Process.PID, running.Process.Session, *command.workspaceName, workspaceRootHint(*command.workspaceRoot))
+			if len(running.Processes) == 1 {
+				p := running.Processes[0]
+				fmt.Fprintf(stderr, "%s launch: a game is already running (pid %d, session %d). To switch workspaces with the current launch settings, use `aarma open %s` in Eden%s.\n",
+					name, p.PID, p.Session, *command.workspaceName, workspaceRootHint(*command.workspaceRoot))
+			} else {
+				fmt.Fprintf(stderr, "%s launch: %v. To switch workspaces, use `aarma open %s --pid <pid>` in Eden%s.\n",
+					name, running, *command.workspaceName, workspaceRootHint(*command.workspaceRoot))
+			}
 			return exitFailed
 		}
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)

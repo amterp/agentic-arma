@@ -20,6 +20,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	"github.com/amterp/agentic-arma/internal/eden"
+	"github.com/amterp/agentic-arma/internal/gamelog"
 	"github.com/amterp/ra"
 )
 
@@ -482,16 +483,25 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	}
 	profileDir := *c.profileDir
 	var launched *launchRecord
-	if profileDir == "" && *c.screenshotsDir == "" {
-		var err error
-		if profileDir, _, launched, err = resolveProfileDir(deps, "", false); err != nil {
-			fmt.Fprintf(stderr, "%s screenshot: could not find aarma's profile directory: %v. Nothing was sent. Pass --profile-dir or --screenshots-dir\n", name, err)
-			return exitIncomplete
-		}
-	}
 	status, err := d.Status(ctx)
 	if err != nil {
 		return c.fail(stdout, stderr, err)
+	}
+	if profileDir == "" && *c.screenshotsDir == "" {
+		launched, err = launchForPID(ctx, deps, status.PID)
+		if err == nil && launched != nil {
+			profileDir = launched.ReportDir
+		} else if err == nil && deps.LogProfileDir != nil {
+			profileDir, err = deps.LogProfileDir(false)
+		} else if err == nil {
+			var local string
+			local, err = deps.appData()
+			profileDir = gamelog.ProfilePath(local, false)
+		}
+		if err != nil {
+			fmt.Fprintf(stderr, "%s screenshot: could not find aarma's profile directory: %v. Nothing was sent. Pass --profile-dir or --screenshots-dir\n", name, err)
+			return exitIncomplete
+		}
 	}
 	// The command picks the name, so it cannot match a file that was
 	// already there and the caller cannot aim the engine at another path.

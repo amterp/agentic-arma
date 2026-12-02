@@ -6,6 +6,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/amterp/agentic-arma/internal/game"
@@ -15,12 +17,17 @@ import (
 )
 
 const (
-	launchRecordFile     = "last-launch.json"
-	launchRecordMaxBytes = 64 * 1024
-	launchRecordVersion  = 1
-	launchIndeterminate  = "indeterminate"
-	launchStarted        = "started"
+	launchRecordFile      = "last-launch.json"
+	launchRecordMaxBytes  = 64 * 1024
+	launchRecordVersion   = 1
+	launchIndeterminate   = "indeterminate"
+	launchStarted         = "started"
+	parallelDir           = "parallel"
+	parallelProfilePrefix = "profile-"
+	parallelRecordFile    = "launch.json"
 )
+
+var parallelProfileName = regexp.MustCompile(`^[a-z0-9]([a-z0-9_-]{0,62}[a-z0-9])?$`)
 
 type launchRecord struct {
 	Version              int       `json:"version"`
@@ -38,21 +45,19 @@ type launchRecord struct {
 	ManagedProfile bool `json:"managed_profile,omitempty"`
 	// Play marks a launch for a person to play. On the player's own
 	// profile it is the one case that allows a link in its missions folder.
-	Play bool `json:"play,omitempty"`
+	Play             bool   `json:"play,omitempty"`
+	Task             string `json:"task,omitempty"`
+	WorkspaceClaimed bool   `json:"workspace_claimed,omitempty"`
 }
 
-func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launched, selected workspace.Mission) error {
+func launchDetails(local string, requestedAt time.Time, started game.Launched, selected workspace.Mission) (launchRecord, error) {
 	reportDir := started.ProfileDir
-	local, err := deps.appData()
-	if err != nil {
-		return fmt.Errorf("locate Local AppData: %w. Use log with --own-profile or --profile-dir", err)
-	}
 	if reportDir == "" {
 		reportDir = gamelog.ProfilePath(local, true)
 	}
-	reportDir, err = filepath.Abs(reportDir)
+	reportDir, err := filepath.Abs(reportDir)
 	if err != nil {
-		return err
+		return launchRecord{}, err
 	}
 	record := launchRecord{
 		Version: launchRecordVersion, State: launchIndeterminate, RequestedAt: requestedAt.UTC(),
@@ -63,13 +68,26 @@ func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launche
 	if started.Process.PID != 0 {
 		record.State, record.PID, record.CreatedFiletime100ns = launchStarted, started.Process.PID, started.Process.CreatedTicks
 	}
-	if err := saveLaunchRecord(filepath.Join(local, name), record); err != nil {
-		return fmt.Errorf("%s start: %w. Use log --profile-dir %q", record.State, err, reportDir)
+	return record, nil
+}
+
+func recordLaunch(deps Dependencies, requestedAt time.Time, started game.Launched, selected workspace.Mission, claimed bool) error {
+	local, err := deps.appData()
+	if err != nil {
+		return fmt.Errorf("locate Local AppData: %w. Use log with --own-profile or --profile-dir", err)
+	}
+	record, err := launchDetails(local, requestedAt, started, selected)
+	if err != nil {
+		return err
+	}
+	record.WorkspaceClaimed = claimed
+	if err := saveLaunchRecord(filepath.Join(local, name), launchRecordFile, record); err != nil {
+		return fmt.Errorf("%s start: %w. Use log --profile-dir %q", record.State, err, record.ReportDir)
 	}
 	return nil
 }
 
-func saveLaunchRecord(dir string, record launchRecord) error {
+func saveLaunchRecord(dir, file string, record launchRecord) error {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
 	}
@@ -78,11 +96,15 @@ func saveLaunchRecord(dir string, record launchRecord) error {
 		return err
 	}
 	defer root.Close()
-	return localstate.WriteJSON(root, launchRecordFile, record)
+	return localstate.WriteJSON(root, file, record)
 }
 
 func readLaunchRecord(local string) (*launchRecord, error) {
-	root, err := os.OpenRoot(filepath.Join(local, name))
+	return readLaunchFile(filepath.Join(local, name), launchRecordFile)
+}
+
+func readLaunchFile(dir, file string) (*launchRecord, error) {
+	root, err := os.OpenRoot(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -91,7 +113,7 @@ func readLaunchRecord(local string) (*launchRecord, error) {
 	}
 	defer root.Close()
 	var record launchRecord
-	err = localstate.ReadJSON(root, launchRecordFile, launchRecordMaxBytes, &record)
+	err = localstate.ReadJSON(root, file, launchRecordMaxBytes, &record)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
@@ -102,7 +124,66 @@ func readLaunchRecord(local string) (*launchRecord, error) {
 		record.State == launchIndeterminate && record.PID == 0 && record.CreatedFiletime100ns == 0
 	if record.Version != launchRecordVersion || !validState || record.RequestedAt.IsZero() ||
 		!filepath.IsAbs(record.ReportDir) || (record.Mission != "" && !filepath.IsAbs(record.Mission)) {
-		return nil, errors.New("invalid or unsupported last launch record")
+		return nil, fmt.Errorf("invalid or unsupported launch record %q", filepath.Join(dir, file))
 	}
 	return &record, nil
+}
+
+func parallelProfile(local, profile string) string {
+	return filepath.Join(local, name, parallelDir, parallelProfilePrefix+profile)
+}
+
+func parallelProfiles(local string) ([]string, error) {
+	dir := filepath.Join(local, name, parallelDir)
+	if err := ordinaryProfilePath(dir); errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var profiles []string
+	for _, entry := range entries {
+		profile, ok := strings.CutPrefix(entry.Name(), parallelProfilePrefix)
+		if !ok || !parallelProfileName.MatchString(profile) {
+			continue
+		}
+		path := filepath.Join(dir, entry.Name())
+		if !entry.IsDir() {
+			return nil, fmt.Errorf("parallel profile %q must be an ordinary directory", path)
+		}
+		profiles = append(profiles, path)
+	}
+	return profiles, nil
+}
+
+func (record launchRecord) matches(process game.Process) bool {
+	return record.State == launchStarted && record.PID == process.PID &&
+		record.CreatedFiletime100ns != 0 && record.CreatedFiletime100ns == process.CreatedTicks
+}
+
+func launchForProcess(local string, process game.Process) (*launchRecord, string, error) {
+	primary, err := readLaunchRecord(local)
+	if err != nil || primary != nil && primary.matches(process) {
+		return primary, "", err
+	}
+	profiles, err := parallelProfiles(local)
+	if err != nil {
+		return nil, "", err
+	}
+	for _, profile := range profiles {
+		record, err := readLaunchFile(profile, parallelRecordFile)
+		if err != nil {
+			return nil, "", err
+		}
+		if record != nil && record.matches(process) {
+			if !record.ManagedProfile || record.Play || !sameDir(profile, record.ReportDir) {
+				return nil, "", fmt.Errorf("parallel launch record does not match its profile directory %q", profile)
+			}
+			return record, strings.TrimPrefix(filepath.Base(profile), parallelProfilePrefix), nil
+		}
+	}
+	return nil, "", nil
 }

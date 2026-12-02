@@ -50,3 +50,32 @@ Reports are available from disk after the game exits.
 '''
 change = "Use the persisted last launch attempt when no directory override is supplied."
 review = "Review the log selection rules and last-launch record, including indeterminate starts."
+
+[[revisions]]
+id = "9pp7rs23"
+base = "dxbpdznj"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+An explicit --profile-dir or --own-profile chooses a report directory directly. Otherwise
+log uses the running game's launch record, selected by PID and creation time. An unnamed
+live log request refuses when more than one game runs, or when the sole game was a parallel
+launch. A stopped game's log is available by its report directory. When no game is running
+and no directory is supplied, use the primary last launch record, then the default managed
+profile. Choose the newest regular report unless the caller selects an RPT in that directory.
+
+The primary launch record is kept apart from named profile records. Both can represent an
+indeterminate launch or identify an observed process. A last launch record alone does not
+prove its game is still running.
+'''
+why = '''
+The launcher knows the report directory before the game answers. With several games the
+last launch could name another agent's report, so a live read needs the same process
+identity as its bridge operations. Keeping the directory picker independent of a running
+process also supports crash reports and archives.
+'''
+change = "Use the chosen running process's launch record when several games can hold different profiles."
+review = "Review selecting the live game's log by PID and preserving access to stopped games' reports."

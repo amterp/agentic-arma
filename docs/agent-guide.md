@@ -113,6 +113,58 @@ stopped. If the game is running and `status` cannot reach it, wait for the bridg
 on its desktop. Use `launch --workspace` to start a closed game. Ask the user to make the Windows
 game available if you cannot start it. Keep all live checks pending while it is unavailable.
 
+### Several games on one machine
+
+Choose a separate workspace and profile name for each agent. Start an additional game with
+`launch --parallel NAME`. Arma creates the profile on its first run and reuses its video and
+control settings next time. Plain `launch` still refuses if the game is already running.
+
+```sh
+aarma launch --workspace first
+aarma launch --parallel beta --workspace second
+aarma games
+```
+
+`games` lists PIDs even when the bridge is still starting. Keep the PID printed by your launch.
+When several games are running, a live command without `--pid` lists the candidates and refuses.
+A parallel launch also requires its PID when it is the only game left. A lone player game
+still supports the live examples below without a PID.
+
+```sh
+aarma status --pid 42
+aarma scene --pid 42
+aarma preview start --pid 42 --workspace second
+aarma log --pid 42 --from-start
+aarma screenshot --pid 42
+aarma playthrough watch --pid 42 --wait 30s
+```
+
+Pass the same PID to `exec`, `open`, `sync`, `restore`, `test` and every other command that acts in
+that live game. End only the preview you started. Close only your game with `stop --pid 42
+--no-kill`. To read its reports after it exits, use the profile directory printed at launch.
+A workspace stays assigned to its game until the process exits, even after Eden opens a
+different workspace. If all running games are tracked and none holds your workspace, sync and
+restore can select a new copy on disk for its next launch.
+
+Check Windows committed memory before adding another game. In PowerShell,
+`Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory` reports `CommittedBytes` and `CommitLimit`.
+One VR test added about 3.7 GiB of system commit at default 1024×768 settings and 4.3 GiB with a
+3440×1440 full-size game. Two 640×480 low-quality previews added 5.8 GiB together. They fit a
+35.3 GiB commit limit with about 1.7 GiB to spare and a no-game baseline of 27.8 GiB. Add the
+cost of each copy to your baseline and leave room for startup and larger missions. Run frame-time
+checks with one game and keep the other workload steady.
+
+The minimized low-quality game continued its preview and recorded feedback. In the unfocused
+and minimized 640×480 checks, the engine accepted screenshot requests but wrote no PNG. The
+same failure occurred with one unfocused game at those settings. Count capture as evidence only
+when the CLI confirms a complete file. If it fails, restore the target window before retrying.
+
+After an unknown launch, keep the profile reservation and workspace claim while the task or its
+game could still start. The refusal names the task and state files. Check Task Scheduler and the
+running games. Once you can confirm the task and its possible process are gone, move the named
+state files aside to retry. To retire a named profile, first stop its game and keep any reports
+and screenshots you need. Then move the profile directory shown by `launch` aside.
+
 ## Lookup
 
 Look a class, place, function or music track up before you use it. The lookups read dumps of the
@@ -1035,13 +1087,16 @@ where `line` is the recording line that produced it. The last line says why the 
 |---|---|
 | `mission_closed` | The mission ended or was left. `ending` says how. |
 | `recording_changed` | The game is recording another mission, or none. |
-| `game_gone` | No game answered and the recording did not grow for 10 seconds. |
+| `game_gone` | The selected game exited, or no game answered and the recording did not grow for 10 seconds. |
 | `events` | With `--wait`: something was printed. |
 | `wait_elapsed` | With `--wait`: nothing came in that time. |
 
 Without `--id` the watch follows the recording the game is writing, and waits for one if the
 game is still in the editor, so it can be started before the player presses Play. `aarma status`
 names that recording as `recording_id`.
+When more than one game is running, give the player's PID with `--pid`. A watch already bound to
+a running game follows that process until it exits. Use `--id` to read a particular recording
+from disk.
 
 Run it one of two ways:
 

@@ -22,6 +22,8 @@ var ErrNotSameProcess = errors.New("the process is not the one that was listed")
 // ErrTaskExists means a scheduled task of the requested name is already registered.
 var ErrTaskExists = errors.New("a scheduled task of that name already exists")
 
+var ErrTaskStartUnknown = errors.New("Task Scheduler did not confirm whether it started the action")
+
 // Session describes who is logged on at the machine's physical desktop.
 type Session struct {
 	ID           uint32

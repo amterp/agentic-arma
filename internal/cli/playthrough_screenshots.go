@@ -65,6 +65,9 @@ func findScreenshotsDirs(deps Dependencies, explicit string) []string {
 			!slices.Contains(profiles, launch.ReportDir) {
 			profiles = append(profiles, launch.ReportDir)
 		}
+		if parallel, err := parallelProfiles(local); err == nil {
+			profiles = append(profiles, parallel...)
+		}
 		for _, profile := range profiles {
 			users := filepath.Join(profile, "Users")
 			entries, _ := os.ReadDir(users)

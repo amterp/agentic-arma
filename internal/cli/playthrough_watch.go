@@ -14,6 +14,7 @@ import (
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
+	"github.com/amterp/agentic-arma/internal/gameproc"
 	"github.com/amterp/agentic-arma/internal/playthrough"
 	"github.com/amterp/ra"
 )
@@ -99,7 +100,8 @@ type watchBeat struct {
 	answered    bool
 	recordingID string
 	// err is why the game did not take a watch_alive request.
-	err error
+	err       error
+	targetErr error
 }
 
 type watchLine struct {
@@ -166,6 +168,12 @@ func (f watchFlags) run(ctx context.Context, stdout, stderr io.Writer, deps Depe
 	}
 	for {
 		w.heartbeat(ctx)
+		if *f.id == "" && w.last.targetErr != nil {
+			if errors.Is(w.last.targetErr, errSelectedGameGone) {
+				return w.end(watchGameGone, nil)
+			}
+			return w.end("", w.last.targetErr)
+		}
 		reason, err := w.poll()
 		if err != nil || reason != "" {
 			return w.end(reason, err)
@@ -233,6 +241,9 @@ func (w *watch) beat(ctx context.Context) watchBeat {
 		Deadline: w.deps.Clock.Now().Add(watchBeatLimit)}
 	status, err := d.Status(ctx)
 	if err != nil {
+		if errors.Is(err, gameproc.ErrSeveralGames) || errors.Is(err, errParallelPID) || errors.Is(err, errSelectedGameGone) {
+			return watchBeat{targetErr: err}
+		}
 		return watchBeat{}
 	}
 	if !w.beating || (*w.f.id != "" && status.RecordingID != *w.f.id) {
@@ -281,11 +292,12 @@ func (w *watch) poll() (string, error) {
 	return reason, err
 }
 
-// find names the recording to follow: the one the game says it is writing,
-// or, when no game says, one that began or grew while the watch looked.
 func (w *watch) find() (string, error) {
 	if w.last.answered {
 		return w.last.recordingID, nil
+	}
+	if *w.f.pid != 0 || w.deps.selection != nil && w.deps.selection.native {
+		return "", nil
 	}
 	entries, err := w.store.Entries()
 	if err != nil || len(entries) == 0 {

@@ -325,6 +325,9 @@ func runScenarioCase(t *testing.T, c *snap.Case) {
 				write(verdictFile, "notes someone wants to keep\n")
 			}
 		case "launched-workspace":
+			process := startedProcess(root, bridgetest.PID)
+			process.CreatedTicks = 1
+			host.games = []game.Process{*process}
 			write(filepath.Join(root, "local", "aarma", "last-launch.json"),
 				`{"version":1,"state":"started","requested_at":"2000-01-01T00:00:00Z","pid":42,"created_filetime_100ns":"1","report_dir":`+
 					strconv.Quote(filepath.Join(root, "profile"))+`,"workspace":"lap"}`)

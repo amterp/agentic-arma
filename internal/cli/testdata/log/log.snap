@@ -11,6 +11,7 @@ Usage:
 Arguments:
       --profile-dir str   (optional) Directory containing game reports. Default: the last launch's report directory, else aarma's own. Excludes: own-profile
       --own-profile       Use the player's default Arma 3 report directory.
+      --pid int           (optional) Use the report directory recorded for this running game. Range: [1, 4294967295]. Excludes: profile-dir, own-profile
       --file str          (optional) RPT file name within the directory. Defaults to the newest report.
       --cursor str        Name of the saved read position. Regex: ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ (default default)
       --search str        (optional) Show lines containing this literal, case-sensitive text. Excludes: errors

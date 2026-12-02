@@ -1,0 +1,32 @@
+id = "parallel-launch"
+question = "How does a user start and target several Arma games at once?"
+tags = ["cli", "windows", "bridge"]
+paths = ["internal/cli/games.go", "internal/cli/launch.go", "internal/cli/launch_state.go", "internal/game/launch.go", "docs/agent-guide.md"]
+
+[[revisions]]
+id = "ii75fg8s"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Start an additional game explicitly with launch --parallel NAME --workspace WORKSPACE. The name
+selects a reusable windowed profile under aarma's Local AppData directory. Its launch record
+reserves that profile before the task starts. A matching live process or a start of unknown
+outcome prevents reuse. The primary last-launch record is separate.
+
+aarma games lists running PIDs without a bridge connection. With several same-user games,
+commands that could reach more than one require a PID. A sole parallel game also requires
+its PID. A sole player game remains the implicit live-play target, and stop requires its PID.
+Reconnects retain the PID and verify the Windows process creation time. The scheduled task
+still starts the game, and the pipe's identity and ownership checks still apply.
+'''
+why = '''
+The owner asked for agents to use the game at the same time. Two Arma 3 2.22.154089 processes
+started by the existing desktop task ran separate Eden and preview sessions through the
+existing per-PID bridge when given different profiles and mission copies. The named profile
+keeps graphics settings between runs. The new game and the running game can have different
+settings and commit costs. Default launch keeps its existing single-game behavior.
+'''
+review = "Review the named profile, launch reservation format and PID selection for multiple running games."

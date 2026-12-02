@@ -97,7 +97,7 @@ func (windowsHost) RunTask(_ context.Context, name, definition string, session u
 			}
 			_ = running.Clear()
 		} else {
-			err = fmt.Errorf("running: %w", comError(err))
+			err = fmt.Errorf("%w: %w", ErrTaskStartUnknown, comError(err))
 			if _, deleteErr := oleutil.CallMethod(folder, "DeleteTask", name, 0); deleteErr != nil {
 				err = fmt.Errorf("%w; the task is still registered, remove it with: schtasks /Delete /TN %s /F", err, name)
 			}

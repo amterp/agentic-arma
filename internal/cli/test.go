@@ -50,14 +50,14 @@ func registerTest(root *ra.Cmd, stdout io.Writer) testCommand {
 		used: must(root.RegisterCmd(cmd)),
 		file: must(ra.NewString("test-file").SetUsage("The scenario test file. Keep it outside the workspace.").Register(cmd)),
 		workspace: must(ra.NewString("workspace").SetFlagOnly(true).SetOptional(true).
-			SetUsage("The workspace whose mission Eden has open. Default: the one the last launch opened.").Register(cmd)),
+			SetUsage("The workspace whose mission Eden has open. Default: the one the selected game opened at launch.").Register(cmd)),
 		workspaceRoot: workspaceRootFlag(cmd),
 		verdict: must(ra.NewString("verdict").SetFlagOnly(true).SetOptional(true).
 			SetUsage("Where to write the verdict record. Default: the test file's name with .verdict.json, in the current directory. Only a new file or an earlier verdict record is written over.").Register(cmd)),
 		pid: must(ra.NewInt64("pid").SetOptional(true).SetFlagOnly(true).
 			SetMin(1, true).SetMax(maxPID, true).SetUsage("Arma 3 process ID.").Register(cmd)),
 		profile: must(ra.NewString("profile-dir").SetOptional(true).SetFlagOnly(true).
-			SetUsage("The profile directory the game was launched with, for the log range. Default: the last launch's.").Register(cmd)),
+			SetUsage("The profile directory the game was launched with, for the log range.").Register(cmd)),
 		validateOnly: must(ra.NewBool("validate-only").SetFlagOnly(true).
 			SetUsage("Check the test file and stop. The game is not touched and no verdict is written.").Register(cmd)),
 		lint: must(ra.NewBool("lint").SetFlagOnly(true).
@@ -245,14 +245,14 @@ func playthroughOf(deps Dependencies, requestID, process string) *scenario.Playt
 // record cannot name the bytes that ran, if it cannot.
 func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencies, test scenario.Test, record *scenario.Record) (reason, revisionProblem string) {
 	workspaceName := *c.workspace
-	if workspaceName == "" {
+	if workspaceName == "" && deps.selection == nil {
 		if local, err := deps.appData(); err == nil {
 			if launched, err := readLaunchRecord(local); err == nil && launched != nil {
 				workspaceName = launched.Workspace
 			}
 		}
 	}
-	if workspaceName == "" {
+	if workspaceName == "" && deps.selection == nil {
 		return "no workspace was named and the last launch did not open one. Pass --workspace. A test runs only on a workspace's copy of a mission, because it saves the mission first", ""
 	}
 	bridge := deps.Bridge
@@ -275,6 +275,16 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	}
 	if editor.Mode != protocol.Eden {
 		return fmt.Sprintf("the game is in %q; a test starts from the editor. Nothing was saved or started", editor.Mode), ""
+	}
+	if workspaceName == "" {
+		launched, err := launchForPID(ctx, deps, editor.PID)
+		if err != nil {
+			return "could not find the selected game's launch record: " + err.Error(), ""
+		}
+		if launched == nil || launched.Workspace == "" {
+			return "the selected game's launch did not name a workspace. Pass --workspace", ""
+		}
+		workspaceName = launched.Workspace
 	}
 	// The workspace stays locked to the end of the run, so no other
 	// command can stage or select a copy under a running test. The driver
@@ -323,7 +333,7 @@ func (c testCommand) lap(ctx context.Context, stderr io.Writer, deps Dependencie
 	}
 	// The log range opens before the preview starts, so it holds what
 	// init.sqf logs.
-	logEnd := c.openLog(deps, record)
+	logEnd := c.openLog(ctx, deps, editor.PID, record)
 	defer func() { closeLog(context.WithoutCancel(ctx), deps, record.Log, logEnd) }()
 	preview, started, ran, err := previewOf(ctx, deps, saved, previewDriver.Expecting(state), editor)
 	record.SecondsTaken.PreviewStart = took(began)
@@ -430,9 +440,23 @@ type logPosition func() (file string, sizeBytes *int64)
 
 // openLog starts the record's log range at the end of the game's log. The
 // log is evidence: without it the run goes on all the same.
-func (c testCommand) openLog(deps Dependencies, record *scenario.Record) logPosition {
+func (c testCommand) openLog(ctx context.Context, deps Dependencies, pid uint32, record *scenario.Record) logPosition {
 	record.Log = &scenario.LogRecord{}
-	profileDir, _, _, err := resolveProfileDir(deps, *c.profile, false)
+	profileDir := *c.profile
+	var err error
+	if profileDir == "" {
+		if deps.selection != nil && deps.selection.pid() != 0 {
+			var launch *launchRecord
+			launch, err = launchForPID(ctx, deps, pid)
+			if launch != nil {
+				profileDir = launch.ReportDir
+			} else if err == nil {
+				err = fmt.Errorf("no launch record for pid %d. Use --profile-dir", pid)
+			}
+		} else {
+			profileDir, _, _, err = resolveProfileDir(deps, "", false)
+		}
+	}
 	if err == nil {
 		_, _, err = gamelog.End(profileDir)
 	}

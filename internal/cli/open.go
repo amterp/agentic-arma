@@ -77,6 +77,9 @@ func (c openCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	}
 	report := openReport{Mission: active.Mission, PID: status.PID}
 	if sameMission(state.MissionDir, active.MissionPath) {
+		if _, err := claimWorkspace(ctx, deps, active, status.PID); err != nil {
+			return c.fail(stdout, stderr, &refused{err.Error()})
+		}
 		report.Outcome = "already_open"
 		report.SettlingSave = settlingSave{Outcome: "not_saved", Message: fmt.Sprintf(
 			"If Eden has just loaded this mission, run `aarma save --workspace %s`%s before taking its revision as settled.",
@@ -130,13 +133,19 @@ func switchMission(ctx context.Context, deps Dependencies, d drive.Driver, statu
 	var opened protocol.EdenStateReply
 	var settled client.Status
 	load := func(ctx context.Context, mission workspace.Mission) error {
+		cancelClaim, err := claimWorkspace(ctx, deps, active, status.PID)
+		if err != nil {
+			return &workspace.NotOpened{Err: &refused{err.Error()}}
+		}
 		link, err := linkMission(files, profile, mission)
 		if err != nil {
-			return &workspace.NotOpened{Err: err}
+			return &workspace.NotOpened{Err: errors.Join(err, cancelClaim())}
 		}
 		opened, settled, err = link.open(ctx, d, status, state, files, mission.MissionPath)
 		if err == nil {
 			report.Scenario = link.scenario
+		} else if errors.As(err, new(*workspace.NotOpened)) {
+			err = &workspace.NotOpened{Err: errors.Join(err, cancelClaim())}
 		}
 		return err
 	}

@@ -67,6 +67,11 @@ func (w suiteWorkspace) selectedDir(ctx context.Context, deps Dependencies) (str
 // made from the fixture mission; own is nil when --mission named the mission.
 func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (launched game.Launched, own *suiteWorkspace, err error) {
 	options := command.options(deps)
+	if options.ProfileDir != "" {
+		if err := refuseParallelProfile(deps, options.ProfileDir); err != nil {
+			return game.Launched{}, nil, err
+		}
+	}
 	var selected workspace.Mission
 	if options.Mission = *command.mission; options.Mission == "" {
 		self, err := deps.Game.Executable()
@@ -86,7 +91,7 @@ func (command gameSuiteCommand) launch(ctx context.Context, deps Dependencies) (
 		options.Mission = selected.MissionPath
 		// The lap's sync and restore find the game's profile through this record.
 		options.RecordLaunch = func(requestedAt time.Time, launched game.Launched) error {
-			return recordLaunch(deps, requestedAt, launched, selected)
+			return recordLaunch(deps, requestedAt, launched, selected, false)
 		}
 	}
 	launched, err = game.Launch(ctx, deps.Game, deps.Clock, options)

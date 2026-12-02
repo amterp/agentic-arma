@@ -6,6 +6,8 @@ package gameproc
 import (
 	"errors"
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -22,6 +24,7 @@ type Process struct {
 }
 
 var ErrNoGame = errors.New("no Arma 3 process is running for this Windows user")
+var ErrSeveralGames = errors.New("multiple Arma 3 processes are running for this user")
 
 // OwnedBy keeps the processes one user runs. The game's directory is not
 // compared, so a game started by hand or from Steam counts wherever it is installed.
@@ -44,9 +47,18 @@ func Only(processes []Process, ownerSID string) (Process, error) {
 	case 1:
 		return owned[0], nil
 	}
-	var pids []string
-	for _, process := range owned {
-		pids = append(pids, fmt.Sprint(process.PID))
+	return Process{}, Ambiguous(owned)
+}
+
+func Ambiguous(processes []Process) error {
+	pids := make([]uint32, 0, len(processes))
+	for _, process := range processes {
+		pids = append(pids, process.PID)
 	}
-	return Process{}, fmt.Errorf("multiple Arma 3 processes are running for this user (pids %s); select one with --pid", strings.Join(pids, ", "))
+	slices.Sort(pids)
+	labels := make([]string, 0, len(pids))
+	for _, pid := range pids {
+		labels = append(labels, strconv.FormatUint(uint64(pid), 10))
+	}
+	return fmt.Errorf("%w (pids %s); select one with --pid", ErrSeveralGames, strings.Join(labels, ", "))
 }

@@ -60,7 +60,7 @@ still need a helper in the desktop session, and the first spike showed neither d
   task in the logged-on user's session, with no stored password, and the game gets a window.
   Someone must be logged on at the desktop with Steam running, and `launch` refuses with a
   message of its own for each case when nobody is, when another user is, or when Steam is not
-  running there. It also refuses while a game of this user is running. `launch` uses the task
+  running there. Starting an additional game requires `launch --parallel NAME`. `launch` uses the task
   when run at the desktop too, so there is one way to start the game and it is the tested one.
 - **Capturing a frame.** The engine's `screenshot` command writes a PNG of the rendered scene,
   without the editor's interface, under the profile directory within a second. It accepts a file
@@ -87,6 +87,15 @@ through. A list of forbidden ones would not hold: the game can read further argu
 file, and some select multiplayer hosting. For a mission, `launch` requires an active
 workspace copy by default. `--workspace` names a workspace directly and `--allow-original-mission`
 permits an external mission path.
+
+Each parallel launch uses a separate named profile below aarma's Local AppData directory and
+requires a workspace copy. The existing per-process pipe identifies the bridge. The CLI lists
+running games without a bridge round trip and requires a PID when several are running. A
+command that reconnects keeps its chosen PID and checks the process creation time. The primary
+launch record stays separate from each named profile's record and an unknown start retains its
+reservation. Arma can hold files from earlier Eden missions until exit. The CLI claims a
+workspace under its existing lock before a launch or load and retains the claim until the
+identified process exits.
 
 `launch --play` is for a person who will play the scenario, and starts the game as Steam does. It
 leaves out `-window`, and by default also `-profiles` and `-name`, so the game picks the player's

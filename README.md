@@ -18,7 +18,7 @@ otherwise. The linked page has the measurement.
 
 | What | Commands | Shown by |
 | --- | --- | --- |
-| Start and stop the game, with the bridge ready in Eden | `launch`, `status`, `stop` | [The warm lap](docs/lap.md) |
+| Start, list and stop games, with the bridge ready in Eden | `launch`, `games`, `status`, `stop` | [The warm lap](docs/lap.md) |
 | Run SQF and wait for a condition, with the script errors it raised | `exec`, `wait` | [Design: script errors](docs/design.md#script-errors) |
 | Work on copies of a mission, never the original; save, sync scripts, checkpoint, restore, prune | `workspace`, `save`, `sync`, `checkpoint`, `restore` | [The warm lap](docs/lap.md): one lap in 7.3 to 9.4 seconds |
 | Start a mission from nothing: one playable soldier on a named terrain | `workspace new` | VR and Stratis ([testing](docs/testing.md#generated-missions)) |

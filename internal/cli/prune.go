@@ -68,6 +68,7 @@ type pruneProfiles struct {
 	loaded          bool
 	uncertain       string
 	record          *launchRecord
+	pendingParallel bool
 	redirectedUsers bool
 	junctions       []pruneJunction
 }
@@ -104,6 +105,18 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 	if record != nil && record.ManagedProfile && !slices.ContainsFunc(profiles, func(profile string) bool { return sameDir(profile, record.ReportDir) }) {
 		profiles = append(profiles, record.ReportDir)
 	}
+	parallel, err := parallelProfiles(local)
+	if err != nil {
+		return err
+	}
+	for _, profile := range parallel {
+		record, err := readLaunchFile(profile, parallelRecordFile)
+		if err != nil {
+			return err
+		}
+		p.pendingParallel = p.pendingParallel || record != nil && record.State == launchIndeterminate
+	}
+	profiles = append(profiles, parallel...)
 	for _, profile := range profiles {
 		if err := p.scanProfile(profile); err != nil {
 			return err
@@ -121,6 +134,9 @@ func (p *pruneProfiles) load(ctx context.Context) error {
 }
 
 func (p *pruneProfiles) gameState(ctx context.Context) (mayRun bool, heldReason string) {
+	if p.pendingParallel {
+		return true, "a parallel game launch still has an unknown outcome"
+	}
 	processes, err := p.deps.Game.Processes(ctx)
 	if err != nil {
 		return true, fmt.Sprintf("could not list running games: %v", err)
