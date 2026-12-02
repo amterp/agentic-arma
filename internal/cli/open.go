@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/amterp/agentic-arma/internal/bridge/client"
 	"github.com/amterp/agentic-arma/internal/bridge/drive"
@@ -79,14 +80,21 @@ func (c openCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 			"If Eden has just loaded this mission, run `aarma save --workspace %s`%s before taking its revision as settled.",
 			active.Workspace, workspaceRootHint(*c.root))}
 	} else {
-		report, err = switchMission(ctx, deps, d, status, state, active)
+		report, err = switchMission(ctx, deps, d, status, state, store, active)
 		if err != nil {
+			if errors.As(err, new(*drive.NotOpened)) {
+				return c.fail(stdout, stderr, &refused{err.Error()})
+			}
 			var lost *client.Indeterminate
 			var unconfirmed *drive.Unconfirmed
-			if errors.As(err, &lost) || errors.As(err, &unconfirmed) {
+			var unselected *workspace.NotSelected
+			if errors.As(err, &lost) || errors.As(err, &unconfirmed) || errors.As(err, &unselected) {
 				output := map[string]any{
-					"outcome": "indeterminate", "pid": status.PID, "workspace": active.Workspace, "mission_path": active.MissionPath,
+					"outcome": "indeterminate", "pid": status.PID, "workspace": report.Workspace, "mission_path": report.MissionPath,
 					"message": err.Error() + ". Check the mission Eden has open before running open again.",
+				}
+				if unselected != nil {
+					output["outcome"] = "opened_not_selected"
 				}
 				if lost != nil {
 					output["id"] = lost.ID
@@ -104,11 +112,11 @@ func (c openCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 }
 
 func switchMission(ctx context.Context, deps Dependencies, d drive.Driver, status client.Status,
-	state protocol.EdenStateReply, active workspace.ActiveMission) (openReport, error) {
+	state protocol.EdenStateReply, store workspace.Store, active workspace.ActiveMission) (openReport, error) {
 	if state.ChangeSerial != state.CleanSerial {
 		return openReport{}, &refused{"Eden holds unsaved changes. Save the current mission in Eden or, if you know its workspace, use `aarma save --workspace <current-workspace>`"}
 	}
-	profile, err := linkableUserDir(ctx, deps, status.PID, state.ProfileName)
+	profile, launched, err := linkableUserDir(ctx, deps, status.PID, state.ProfileName)
 	if err != nil {
 		return openReport{}, &refused{fmt.Sprintf("could not find the running game's profile: %v. Open the selected mission manually in Eden", err)}
 	}
@@ -116,18 +124,39 @@ func switchMission(ctx context.Context, deps Dependencies, d drive.Driver, statu
 		return openReport{}, &refused{"the running game has no profile folder aarma can link from. Open the selected mission manually in Eden, or use aarma's managed profile on the next launch"}
 	}
 	files := deps.Files.orDefault()
-	link, err := linkMission(files, profile, active.Mission)
-	if err != nil {
-		return openReport{}, err
+	report := openReport{Mission: active.Mission, Outcome: "opened", PID: status.PID}
+	var opened protocol.EdenStateReply
+	var settled client.Status
+	load := func(ctx context.Context, mission workspace.Mission) error {
+		link, err := linkMission(files, profile, mission)
+		if err != nil {
+			return &workspace.NotOpened{Err: err}
+		}
+		opened, settled, err = link.open(ctx, d, status, state, files, mission.MissionPath)
+		if err == nil {
+			report.Scenario = link.scenario
+		}
+		return err
 	}
-	opened, settled, err := link.open(ctx, d, status, state, files, active.MissionPath)
-	if errors.As(err, new(*drive.NotOpened)) {
-		return openReport{}, &refused{err.Error()}
+	if launched.Mission != "" && sameMission(filepath.Dir(launched.Mission), active.MissionPath) {
+		// Eden cannot save to the launch copy when it reopens that file
+		// through a junction.
+		fresh, err := store.CopyActive(ctx, active, func(ctx context.Context, candidate workspace.Candidate) error {
+			if err := candidate.SourceUnchanged(ctx); err != nil {
+				return &workspace.NotOpened{Err: err}
+			}
+			return load(ctx, candidate.Mission)
+		})
+		if fresh.MissionPath != "" {
+			report.Mission = fresh.Mission
+		}
+		if err != nil {
+			return report, err
+		}
+		active = fresh
+	} else if err := load(ctx, active.Mission); err != nil {
+		return report, err
 	}
-	if err != nil {
-		return openReport{}, err
-	}
-	report := openReport{Mission: active.Mission, Outcome: "opened", PID: status.PID, Scenario: link.scenario}
 	guarded := d.Expecting(opened)
 	guarded.Expect.SaveCount = &opened.SaveCount
 	save, revision := settleHeld(ctx, guarded, settled, held{active, opened})

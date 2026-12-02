@@ -102,26 +102,27 @@ func unlinkOthers(files FileSystem, missionsDir, keep string, owned func(target 
 // may add a link to its missions folder in, or "" if there is none: the
 // game must be the very process launch started, either with a profile
 // directory aarma chose or on the player's own profile to play.
-func linkableUserDir(ctx context.Context, deps Dependencies, pid uint32, profileName string) (string, error) {
+func linkableUserDir(ctx context.Context, deps Dependencies, pid uint32, profileName string) (string, *launchRecord, error) {
 	local, err := deps.appData()
 	if err != nil || deps.Game == nil {
-		return "", nil
+		return "", nil, nil
 	}
 	record, err := readLaunchRecord(local)
 	if err != nil || record == nil || record.State != launchStarted || record.PID != pid || !record.ManagedProfile && !record.Play {
-		return "", nil
+		return "", nil, nil
 	}
 	processes, err := deps.Game.Processes(ctx)
 	if err != nil {
-		return "", nil
+		return "", nil, nil
 	}
 	for _, process := range processes {
 		// A later process can reuse the pid; its creation time differs.
 		if process.PID == pid && process.CreatedTicks == record.CreatedFiletime100ns {
-			return profileUserDir(deps, record, profileName)
+			profile, err := profileUserDir(deps, record, profileName)
+			return profile, record, err
 		}
 	}
-	return "", nil
+	return "", nil, nil
 }
 
 // profileUserDir is the folder holding the named profile's missions and
@@ -416,7 +417,7 @@ func (o *copyOpener) open(ctx context.Context, candidate workspace.Candidate) er
 	if state.ChangeSerial != state.CleanSerial && !o.discardUnsaved {
 		return untouched("Eden holds changes it has not saved, and opening the new copy would drop them. Run `save` first, or pass --discard-unsaved")
 	}
-	profile, err := linkableUserDir(ctx, o.deps, status.PID, state.ProfileName)
+	profile, _, err := linkableUserDir(ctx, o.deps, status.PID, state.ProfileName)
 	if err != nil {
 		return untouched("this game runs on the player's own profile and its folder was not found (%v), so the new copy has no missions folder to be linked from. Stop the game and run `launch --play --workspace` again, or `launch --workspace` for aarma's own profile", err)
 	}

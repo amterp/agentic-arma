@@ -714,6 +714,9 @@ because a typed write can be read back and checked, not because script is forbid
 - A sync or a restore costs one full copy of the mission, which stays on disk until something
   removes it, and one mission load in Eden. Their output gives the copy's size and both times.
   Copies never share bytes through hard links: an Eden save into one must not reach another.
+- `open` normally loads the selected copy through a junction. If the running game opened that
+  copy directly at launch, Eden can reopen it through a junction but cannot save to it.
+  `open` stages an identical copy in this case and selects it after Eden confirms the load.
 - Opening a mission drops what Eden holds unsaved, so `sync` and `restore` refuse while Eden has
   unsaved changes unless told to discard them. The addon makes that check itself, in the request
   that opens the mission, so an edit that lands after the CLI looked still stops it.

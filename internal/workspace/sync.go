@@ -85,9 +85,17 @@ func (s Store) Sync(ctx context.Context, name, sourcePath string, requested []st
 	}, open)
 }
 
+// CopyActive gives Eden a fresh copy of the selected files when it cannot
+// save to the one it opened at launch. It uses the caller's workspace lock.
+func (s Store) CopyActive(ctx context.Context, active ActiveMission, open Open) (ActiveMission, error) {
+	w := active.workspace
+	copy, err := w.replace(ctx, s, w.missionDir(), active.RevisionSHA256, nil, open)
+	return ActiveMission{Mission: copy, workspace: w}, err
+}
+
 // replace stages a copy of the mission in sourceDir, applies change to it,
-// has the editor open it and then selects it. A copy that would equal the
-// active one is not made.
+// has the editor open it and then selects it. An unchanged sync leaves
+// the selected copy in place.
 func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expectedSHA256 string,
 	change func(*os.Root) error, open Open) (Mission, error) {
 	if open == nil {
@@ -143,7 +151,7 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 		return Mission{}, err
 	}
 	active := Mission{w.name, filepath.Join(w.root.Name(), w.missionDir(), missionFile), copied}
-	if sourceDir == w.missionDir() && digest == copied {
+	if change != nil && sourceDir == w.missionDir() && digest == copied {
 		discard()
 		return active, nil
 	}
@@ -176,11 +184,12 @@ func (w *lockedWorkspace) replace(ctx context.Context, s Store, sourceDir, expec
 		return candidate, &NotSelected{candidate.MissionPath, active.MissionPath, err}
 	}
 	// A failed history write leaves the old copy protected by prune.
-	if sourceDir == w.missionDir() {
+	if change != nil {
 		_ = w.recordCopy(w.manifest.ActiveID, syncedCopy, copied)
-	} else {
+	} else if sourceDir != w.missionDir() {
 		_ = w.recordCopy(w.manifest.ActiveID, restoredCopy, "")
 	}
+	w.manifest.ActiveID = id
 	return candidate, nil
 }
 

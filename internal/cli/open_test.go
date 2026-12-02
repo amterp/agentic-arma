@@ -101,6 +101,10 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 		refuse("Eden holds unsaved changes", "open", second.Workspace)
 		checkMission(first)
 		run(0, "save", "--workspace", first.Workspace)
+		firstBytes, err := os.ReadFile(first.MissionPath)
+		if err != nil {
+			t.Fatal(err)
+		}
 
 		writeWorkspaceFile(t, eden.MissionsDir, filepath.Base(linkPath(second)), "unrelated profile entry")
 		if _, diagnostic := run(3, "open", second.Workspace); !strings.Contains(diagnostic, filepath.Base(linkPath(second))) {
@@ -127,7 +131,31 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 			!strings.Contains(late.SettlingSave.Message, "aarma save --workspace target") {
 			t.Fatalf("retry after a delayed load: %+v", late)
 		}
-		open(0, first.Workspace)
+		launchCopy := first
+		eden.OpenStalls = true
+		stalledReturn := open(4, first.Workspace, "--timeout", "2s")
+		if stalledReturn.MissionPath == "" || stalledReturn.MissionPath == launchCopy.MissionPath {
+			t.Fatalf("open should stage a fresh copy when returning to the launch mission: %+v", stalledReturn)
+		}
+		if got, err := os.ReadFile(stalledReturn.MissionPath); err != nil || string(got) != string(firstBytes) {
+			t.Fatalf("open did not keep the staged copy after the stall: %q, %v", got, err)
+		}
+		output, _ := run(0, "workspace", "list")
+		for _, mission := range workspaceJSON[[]workspace.Mission](t, output) {
+			if mission.Workspace == first.Workspace && mission.MissionPath != launchCopy.MissionPath {
+				t.Fatalf("open selected a copy Eden was not seen to load: %+v", mission)
+			}
+		}
+		eden.OpenStalls = false
+		reopened := open(0, first.Workspace)
+		if reopened.MissionPath == launchCopy.MissionPath || reopened.SettlingSave.Outcome != "saved" {
+			t.Fatalf("return to the launch mission using a fresh copy: %+v", reopened)
+		}
+		if got, err := os.ReadFile(launchCopy.MissionPath); err != nil || string(got) != string(firstBytes) {
+			t.Fatalf("return to the launch mission changed the old copy: %q, %v", got, err)
+		}
+		first = reopened.Mission
+		checkMission(first)
 
 		opened := open(0, target.Workspace)
 		if opened.Outcome != "opened" || opened.PID != bridgetest.PID ||
@@ -136,14 +164,14 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 			t.Fatalf("open the selected mission and settle its revision: %+v", opened)
 		}
 		checkMission(target)
-		output, _ := run(0, "workspace", "list")
+		output, _ = run(0, "workspace", "list")
 		for _, mission := range workspaceJSON[[]workspace.Mission](t, output) {
 			if mission.Workspace == target.Workspace && mission != opened.Mission {
 				t.Fatalf("opened mission differs from the selected copy on disk: %+v, %+v", opened.Mission, mission)
 			}
 		}
 		back := open(0, first.Workspace)
-		if back.Outcome != "opened" || back.PID != opened.PID {
+		if back.Outcome != "opened" || back.PID != opened.PID || back.MissionPath != first.MissionPath {
 			t.Fatalf("open the first workspace again: %+v", back)
 		}
 		checkMission(first)

@@ -104,6 +104,8 @@ aarma scene
 `outcome: opened` confirms Eden loaded the workspace's selected mission. `already_open` means Eden
 already held that copy. After a switch, pass the new workspace explicitly to commands such as
 `aarma test --workspace demo`. The running game keeps the profile and mods it started with.
+If you switch back to the mission opened at launch, `open` may select a fresh copy because Eden
+can load the launch copy through a junction but cannot save it. Use the returned `mission_path`.
 
 With no game, you can create and list workspaces, stage scripts, inspect saved files, make
 checkpoints, and run the offline checks. Use the Windows CLI to sync or restore with the game
@@ -1214,11 +1216,10 @@ arrive before your change plays out.
   work you will need. Use sync or restore's `--discard-unsaved` only when you intend to lose those edits.
 - **A write returned exit 4 or `indeterminate`.** Keep the reply and read state before deciding
   what to do. Inspect the entity or group in Eden, the file on disk for save or screenshot, or
-  the mode and preview serial for a preview. For open, compare Eden's mission path with the
-  selected copy before trying again. Do not blindly resend. For sync or restore, compare
-  `workspace list` with the copy Eden actually holds. The staged copy may exist even when the
-  old selection remains. `opened_not_selected` means Eden opened the new copy and selection
-  could not be recorded. Keep both copies while reconciling. If Eden holds an unselected copy
+  the mode and preview serial for a preview. For open, sync or restore, compare `workspace list`
+  with the copy Eden actually holds before trying again. The staged copy may exist even when the
+  old selection remains. `opened_not_selected` means Eden opened the new copy and the CLI could
+  not record the selection. Keep both copies while reconciling. If Eden holds an unselected copy
   with work worth preserving, preserve it before reopening another copy. Do not use a guarded
   save on it as though it were the selected copy.
 - **An edit sequence failed.** Return to a known checkpoint after reading what the failed writes

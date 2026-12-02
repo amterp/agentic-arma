@@ -32,3 +32,37 @@ review = "The owner asked to switch in Eden and delegated the CLI workflow. Revi
   date = 2026-12-01
   quote = "implement the switching to the next scenario inside the editor if you can, or at least that should just be able to detect maybe what mode you're in, like just guide you accordingly ... I defer to you."
   note = "Asked how to switch to another saved scenario when the game is already running."
+
+[[revisions]]
+id = "16cjo5sc"
+base = "54pktcs2"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+Use `aarma open <workspace>` to load the workspace's selected copy in the running Eden editor.
+The command uses the current game profile and mods, refuses a load over unsaved changes, and
+leaves a copy that Eden already holds alone. When the running game opened the selected copy
+directly at launch, the CLI stages an identical copy and selects it only after Eden confirms
+the load. It keeps the original copy and reports the new path.
+
+The CLI verifies the mission folder and attempts the settling save for that load. An
+unconfirmed load is indeterminate and is never resent automatically. When a game is already
+running, `launch --workspace` refuses and names `open`.
+'''
+why = '''
+The owner switches scenarios between playthroughs and wants to keep the editor running.
+The existing loader and per-copy profile link can open most selected copies in place.
+In Arma 3 2.22.154089, reopening the launch copy through a junction loaded it but Eden could
+not save, even after an edit. An identical fresh copy opened and saved. Copies already opened
+through a profile junction saved when reopened through that junction. This exception keeps
+the new path writable and uses the existing transaction for creating and selecting a copy.
+
+Keeping `launch` a process-start command makes its profile and mod flags explicit. The game
+must be back in Eden before a switch so the command cannot end a playthrough or replace
+unsaved work.
+'''
+change = "Stage a fresh copy when switching back to the selected copy this game opened at launch."
+review = "The engine needs a fresh copy on return to the mission opened at launch. Review when open is allowed to select a new copy."
