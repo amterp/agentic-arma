@@ -261,6 +261,10 @@ gives a `pass` verdict whose `log.script_errors` has a count of 0 and is complet
 starts before the preview does, so it covers `init.sqf`. The restore means no test sees another
 recipe's files or another test's preview.
 
+For `script-music`, the checker also reads the playthrough named by the verdict. It requires one
+start and one stop for the same track, in that order. Each event's mission time must be within
+0.1 seconds of the test's own callback marker.
+
 Before the first recipe the script runs two checks of the checker, and stops unless both hold.
 A mission whose `init.sqf` has an error must give a verdict that counts it. The ending recipe's
 mission, which wins, must give `fail` under a test that asserts its loss, so that a pass of an

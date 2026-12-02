@@ -115,6 +115,7 @@ const (
 	// KindSay is a line the bridge spoke in the mission for an agent,
 	// written before the engine is asked to show it.
 	KindSay              Kind = "say"
+	KindMusic            Kind = "music"
 	KindScriptError      Kind = "script_error"
 	KindScriptErrorLimit Kind = "script_error_limit"
 	KindEnded            Kind = "ended"
@@ -189,14 +190,16 @@ type Event struct {
 	Typed         string `json:"typed,omitempty"`
 	// Identity is the headquarters identity a say event spoke as, with
 	// Side; Sound the sound file played with it.
-	Identity string `json:"identity,omitempty"`
-	Sound    string `json:"sound,omitempty"`
-	Text     string `json:"text,omitempty"`
-	Message  string `json:"message,omitempty"`
-	File     string `json:"file,omitempty"`
-	Line     string `json:"line,omitempty"`
-	Ending   string `json:"ending,omitempty"`
-	Failed   string `json:"failed,omitempty"`
+	Identity   string `json:"identity,omitempty"`
+	Sound      string `json:"sound,omitempty"`
+	TrackClass string `json:"track_class,omitempty"`
+	Action     string `json:"action,omitempty"`
+	Text       string `json:"text,omitempty"`
+	Message    string `json:"message,omitempty"`
+	File       string `json:"file,omitempty"`
+	Line       string `json:"line,omitempty"`
+	Ending     string `json:"ending,omitempty"`
+	Failed     string `json:"failed,omitempty"`
 }
 
 type ScreenshotSequence string
@@ -243,6 +246,7 @@ var Kinds = map[Kind]KindSpec{
 	KindChat:             {Required: []string{"sim_s"}},
 	KindFeedback:         {Required: []string{"sim_s", "text"}},
 	KindSay:              {Required: []string{"sim_s", "channel", "text"}},
+	KindMusic:            {Required: []string{"sim_s", "track_class", "action"}},
 	KindScriptError:      {Required: []string{"sim_s", "message"}},
 	KindScriptErrorLimit: {Required: []string{"sim_s"}},
 	KindEnded:            {Required: []string{"sim_s"}},

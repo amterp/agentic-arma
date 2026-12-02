@@ -1,0 +1,46 @@
+version: 1
+wall_limit_seconds: 40
+setup: |
+  musicExampleEvents = [];
+  addMusicEventHandler ["MusicStart", {
+      params ["_trackClass"];
+      musicExampleEvents pushBack ["start", _trackClass, time];
+      systemChat format ["music recipe observed start %1", _trackClass];
+  }];
+  addMusicEventHandler ["MusicStop", {
+      params ["_trackClass"];
+      musicExampleEvents pushBack ["stop", _trackClass, time];
+      systemChat format ["music recipe observed stop %1", _trackClass];
+  }];
+assertions:
+  - name: no track plays before the cue
+    condition: |
+      count musicExampleEvents > 0
+    false_for_sim_seconds: 2
+  - name: the scheduled track starts in the opening
+    condition: |
+      count musicExampleEvents > 0 && {
+          (musicExampleEvents select 0) params ["_action", "_trackClass", "_atS"];
+          _action == "start" && { _trackClass == musicExampleTrack } &&
+          { _atS >= 6 } && { _atS < 9 }
+      }
+    true_within_sim_seconds: 10
+  - name: the music is quieter while the line plays
+    condition: |
+      !isNil "musicExampleLineStartedAtS" && { isNil "musicExampleLineEndedAtS" } &&
+      { musicExampleEntryVolume > 0 } && { (musicVolume / musicExampleEntryVolume) < 0.35 }
+    true_within_sim_seconds: 12
+  - name: the line lasts and the music returns to its starting level
+    condition: |
+      !isNil "musicExampleLineEndedAtS" && {
+          musicExampleLineEndedAtS - musicExampleLineStartedAtS >= 1.5
+      } && { abs (musicVolume - musicExampleEntryVolume) < 0.03 }
+    true_within_sim_seconds: 13
+  - name: the same track stops at the second cue
+    condition: |
+      count musicExampleEvents == 2 && {
+          (musicExampleEvents select 1) params ["_action", "_trackClass", "_atS"];
+          _action == "stop" && { _trackClass == musicExampleTrack } &&
+          { _atS >= 13 } && { _atS < 16 }
+      }
+    true_within_sim_seconds: 16

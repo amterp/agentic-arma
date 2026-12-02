@@ -71,6 +71,8 @@ type TimelineEvent struct {
 	Channel string `json:"channel,omitempty"`
 	// Sound is the sound file a say event played with its line.
 	Sound      string   `json:"sound,omitempty"`
+	TrackClass string   `json:"track_class,omitempty"`
+	Action     string   `json:"action,omitempty"`
 	Message    string   `json:"message,omitempty"`
 	File       string   `json:"file,omitempty"`
 	Line       string   `json:"line,omitempty"`
@@ -372,6 +374,9 @@ func (b *builder) add(record Record) {
 		if channel, heard := ChatChannelOf[event.Channel]; heard && event.Side == "" {
 			b.said = append(b.said, saidLine{channel: channel, unitID: event.UnitID, text: event.Text, simS: simS})
 		}
+		b.emit(out)
+	case KindMusic:
+		out.TrackClass, out.Action = event.TrackClass, event.Action
 		b.emit(out)
 	case KindFeedback:
 		out.Text, out.Label = event.Text, MessageLabel(event.Text)

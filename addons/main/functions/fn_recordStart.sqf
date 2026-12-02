@@ -56,6 +56,22 @@ addMissionEventHandler ["Ended", {
     ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
 }];
 
+addMusicEventHandler ["MusicStart", {
+    params ["_trackClass"];
+    [AARMA_REC_KIND_MUSIC, [
+        [AARMA_REC_FIELD_TRACK_CLASS, [_trackClass, AARMA_REC_MAX_NAME_CHARS] call (uiNamespace getVariable "aarma_fnc_recordCut")],
+        [AARMA_REC_FIELD_ACTION, "start"]
+    ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
+}];
+
+addMusicEventHandler ["MusicStop", {
+    params ["_trackClass"];
+    [AARMA_REC_KIND_MUSIC, [
+        [AARMA_REC_FIELD_TRACK_CLASS, [_trackClass, AARMA_REC_MAX_NAME_CHARS] call (uiNamespace getVariable "aarma_fnc_recordCut")],
+        [AARMA_REC_FIELD_ACTION, "stop"]
+    ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
+}];
+
 // What the mission says to the player. The engine's chat line does not open
 // in single player, so nothing here is typed by the player.
 addMissionEventHandler ["HandleChatMessage", {

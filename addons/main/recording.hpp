@@ -37,6 +37,7 @@
 #define AARMA_REC_COLUMNS_GROUPS 6
 #define AARMA_REC_KIND_KILL "kill"
 #define AARMA_REC_KIND_MISSION_END "mission_end"
+#define AARMA_REC_KIND_MUSIC "music"
 #define AARMA_REC_KIND_OPEN "open"
 #define AARMA_REC_KIND_PLAYER "player"
 #define AARMA_REC_KIND_PLAYER_CHANGED "player_changed"
@@ -54,6 +55,7 @@
 #define AARMA_REC_COLUMNS_VEHICLES 10
 #define AARMA_REC_KIND_WAYPOINT "waypoint"
 #define AARMA_REC_FIELD_ACC_TIME "acc_time"
+#define AARMA_REC_FIELD_ACTION "action"
 #define AARMA_REC_FIELD_BRIEFING_NAME "briefing_name"
 #define AARMA_REC_FIELD_CHANNEL "channel"
 #define AARMA_REC_FIELD_CLASS "class"
@@ -100,6 +102,7 @@
 #define AARMA_REC_FIELD_SOUND "sound"
 #define AARMA_REC_FIELD_TASK_ID "task_id"
 #define AARMA_REC_FIELD_TEXT "text"
+#define AARMA_REC_FIELD_TRACK_CLASS "track_class"
 #define AARMA_REC_FIELD_TYPED "typed"
 #define AARMA_REC_FIELD_UNIT_ID "unit_id"
 #define AARMA_REC_FIELD_UTC "utc"

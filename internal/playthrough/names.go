@@ -45,6 +45,7 @@ const (
 	KindPlayer           = format.KindPlayer
 	KindUnits            = format.KindUnits
 	KindSay              = format.KindSay
+	KindMusic            = format.KindMusic
 	KindVehicles         = format.KindVehicles
 	KindGroups           = format.KindGroups
 	KindTasks            = format.KindTasks

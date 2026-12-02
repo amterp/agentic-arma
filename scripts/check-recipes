@@ -158,6 +158,35 @@ run_test() {
     game_versions="$game_versions$(jq -r '.game_version // "unknown"' "$verdict")"$'\n'
 }
 
+check_music_recording() {
+    local label=$1 verdict=$2
+    local recording output
+    recording=$(jq -er '.playthrough.id // empty' "$verdict") ||
+        { fail "$label: the test's verdict names no recording: see $verdict"; return 1; }
+    output=$work/$label.music-events.json
+    "$aarma" playthrough events "$recording" --kind music --kind chat --limit 200 >"$output" 2>"$output.err" ||
+        { fail "$label: could not read the test's recording: see $output.err"; return 1; }
+    if jq -e '
+        def near($first_s; $second_s): ($first_s - $second_s | fabs) <= 0.1;
+        .timeline.events as $events |
+        [$events[] | select(.kind == "music")] as $music |
+        [$events[] | select(.kind == "chat" and (.text | startswith("music recipe observed "))) ] as $markers |
+        .incomplete == null and .next_after_index == null and
+        ($music | length) == 2 and ($markers | length) == 2 and
+        $music[0].action == "start" and $music[1].action == "stop" and
+        $music[0].track_class == $music[1].track_class and
+        $music[0].at_sim_s < $music[1].at_sim_s and
+        all(range(0; 2); . as $i |
+            $markers[$i].text == ("music recipe observed " + $music[$i].action + " " + $music[$i].track_class) and
+            near($markers[$i].at_sim_s; $music[$i].at_sim_s))
+    ' "$output" >/dev/null; then
+        step ok "$label: recording has both music events at their observed mission times"
+    else
+        fail "$label: the recording did not match the test's music callbacks: see $output"
+        return 1
+    fi
+}
+
 # Before trusting a pass of an ending assertion, show that one can fail: the
 # ending recipe's mission wins as ConvoySaved, and this test asserts the loss.
 id=ending-check
@@ -195,6 +224,9 @@ for id in "${ordered[@]}"; do
             step ok "$(basename "$test"): no script error in the log during the run"
         else
             fail "$(basename "$test"): the verdict's log.script_errors is not a complete count of 0: see $verdict"
+            proven=0
+        fi
+        if [ "$id" = "script-music" ] && ! check_music_recording "$label" "$verdict"; then
             proven=0
         fi
     done

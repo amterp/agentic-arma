@@ -1,0 +1,13 @@
+class Sentences
+{
+    class sky
+    {
+        text = "Look at the sky.";
+        speech[] = { "\sound\dialogue\music_example\sky.wav" };
+        class Arguments {};
+    };
+};
+class Arguments {};
+class Special {};
+startWithVocal[] = {};
+startWithConsonant[] = {};

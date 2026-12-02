@@ -109,7 +109,7 @@ var playthroughOrigins = []string{playthrough.OriginBridgePreview, playthrough.O
 func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 	group := newCommand("playthrough", "Read what happened in a played mission. Every preview and single-player mission is recorded while the addon is loaded.", stdout)
 	list := newCommand("list", "List recorded playthroughs, newest first.", stdout)
-	show := newCommand("show", "Summarize one playthrough: its mission, revision, ending, counts, feedback and first script errors.", stdout)
+	show := newCommand("show", "Summarize one playthrough: its mission, revision, ending, counts, feedback, music and first script errors.", stdout)
 	feedback := newCommand("feedback", "Show what the player typed as feedback, each message with the events around it.", stdout)
 	events := newCommand("events", "Page through a playthrough's timeline: what handlers recorded and what the samples imply.", stdout)
 	errs := newCommand("errors", "List the script errors recorded in a playthrough.", stdout)
@@ -634,6 +634,7 @@ func errorsOf(timeline *playthrough.Timeline, limit int) (listed []recordedError
 }
 
 const shownErrors = 10
+const shownMusicEvents = 20
 
 func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, store playthrough.Store, now time.Time) (any, int, error) {
 	id, rec, timeline, code, err := c.showSelector.load(store)
@@ -647,6 +648,28 @@ func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, stor
 	open, start := rec.Open, time.UnixMilli(rec.Header.WallUnixMs)
 	workspaceName, revision := resolver.resolve(ctx, open, start, true)
 	firstErrors, errorCount := errorsOf(timeline, shownErrors)
+	var musicEvents *untrustedEvents
+	var music []playthrough.TimelineEvent
+	for _, event := range timeline.Events {
+		if event.Kind == string(playthrough.KindMusic) {
+			music = append(music, event)
+			if len(music) == shownMusicEvents {
+				break
+			}
+		}
+	}
+	if len(music) > 0 {
+		events := untrusted(music)
+		musicEvents = &events
+	}
+	next := []string{
+		fmt.Sprintf("%s playthrough feedback %s", name, id),
+		fmt.Sprintf("%s playthrough events %s", name, id),
+		fmt.Sprintf("%s playthrough errors %s", name, id),
+	}
+	if musicEvents != nil {
+		next = append(next, fmt.Sprintf("%s playthrough events %s --kind music", name, id))
+	}
 	mods := []*recordedText{}
 	for _, mod := range open.Mods {
 		if len(mod) > 0 {
@@ -683,6 +706,7 @@ func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, stor
 		PID          int                   `json:"game_pid"`
 		Ending       endingInfo            `json:"ending"`
 		EventCounts  map[string]int        `json:"event_counts"`
+		Music        *untrustedEvents      `json:"music,omitempty"`
 		Feedback     []feedbackMessage     `json:"feedback"`
 		ScriptErrors []recordedError       `json:"script_errors"`
 		ErrorCount   int                   `json:"script_error_count"`
@@ -699,11 +723,7 @@ func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, stor
 		Extension: rec.Header.Extension, PID: rec.Header.PID, Ending: recordedEnding(timeline.Ending),
 		EventCounts: timeline.Counts(), Feedback: feedbackOf(timeline, &now), ScriptErrors: firstErrors, ErrorCount: errorCount,
 		ErrorsCut: timeline.ScriptErrorsCut, Closed: timeline.Closed, Incomplete: problemsOf(rec),
-		Next: []string{
-			fmt.Sprintf("%s playthrough feedback %s", name, id),
-			fmt.Sprintf("%s playthrough events %s", name, id),
-			fmt.Sprintf("%s playthrough errors %s", name, id),
-		},
+		Music: musicEvents, Next: next,
 	}, 0, nil
 }
 

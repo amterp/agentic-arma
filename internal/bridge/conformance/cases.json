@@ -7923,6 +7923,69 @@
     }
   },
   {
+    "name": "the music track read refuses a different config tree",
+    "wire": {
+      "operation": "music_tracks",
+      "fields": {
+        "path": ["CfgVehicles"],
+        "fields": [],
+        "after_index": -1,
+        "limit": 1,
+        "budget_ms": 5
+      },
+      "want_outcome": "rejected",
+      "want_message": "invalid arguments"
+    }
+  },
+  {
+    "name": "music classes expose track properties and config provenance",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read the immediate classes of CfgMusic and CfgMusicClasses in Eden with only the bridge mod. Check which properties are defined and count configSourceAddonList and configSourceMod results.",
+      "observed": "All 350 track classes had a sound, a numeric duration and a source addon. Some omitted the name or musicClass, and none declared dlc. The engine reported a source mod for 226 tracks. Each mood class had displayName."
+    }
+  },
+  {
+    "name": "a config page tags a source array as one field value",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read CfgMusic properties and a source addon list in one page, with exitWith for the source field inside the fields apply block.",
+      "observed": "The Go client received the array tag itself where it expected a tagged field value."
+    }
+  },
+  {
+    "name": "music callbacks describe starts and explicit stops in a preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Register MusicStart and MusicStop, play one track, replace it with another, stop with an empty class, then leave during a third play and repeat in another preview.",
+      "observed": "Both callbacks named the track and carried its position and duration. Replacement raised only the new start, and the explicit stop named the replacement. A second preview started handler IDs at zero and raised each event once."
+    }
+  },
+  {
+    "name": "a mission music track reports its natural end",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Sync a mission with a CfgMusic class pointing to a two-second generated WAV. Play the class and observe MusicStart and MusicStop without explicitly stopping it.",
+      "observed": "The engine named the mission's class in both callbacks. The start gave position 0 of a two-second track; the stop gave position 1 about two mission seconds later."
+    }
+  },
+  {
+    "name": "music volume reflects a scripted fade in the running preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Play a track, set music volume to 0.7, fade to 0.15 in half a second, and restore it in half a second. Read musicVolume after each fade.",
+      "observed": "The engine read 0.15 after the first fade and 0.7 after the restore. The dedicated profile's initial value was 0.5, and restoring it read 0.5."
+    }
+  },
+  {
+    "name": "kbAddTopic does not resolve a mission topic with forward slashes",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Sync a mission with a topic file in its dialogue subdirectory. Pass the file's relative path with a forward slash to kbAddTopic in a preview.",
+      "observed": "Both calls warned that the script was missing, even though sync installed the topic file."
+    }
+  },
+  {
     "name": "a radio kbTell sentence is a chat line with its subtitle",
     "probe": {
       "game_version": "2.22.154089",

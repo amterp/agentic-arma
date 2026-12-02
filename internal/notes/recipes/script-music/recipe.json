@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "script-music",
+  "does": "Starts a track at an opening cue, fades it down during one dialogue line, restores its previous level, and stops it at a second cue.",
+  "needs": [
+    "An installed track longer than the cue sequence. Use aarma music to pick one and put its class name in the script.",
+    "A radio dialogue speaker, a topic and the line's sound file. The fixture uses a synthetic tone in place of speech."
+  ],
+  "silent_failures": [
+    "A missing dialogue audio file can make kbWasSaid turn true almost immediately. Check the line's measured duration against the sound file.",
+    "Playing a replacement track raises a start for the new class. Use that start to recognize the handoff."
+  ],
+  "check": "Check the track and cue times, then read musicVolume during the line and after it ends. The recipe checker compares both callback times with the test's recorded music events.",
+  "not_observed": [
+    "How clearly a player hears the line at their own music and dialogue volumes.",
+    "A track supplied in the mission's own CfgMusic."
+  ],
+  "look_up": [
+    "aarma music",
+    "aarma wiki search playMusic",
+    "aarma wiki search fadeMusic",
+    "aarma wiki search addMusicEventHandler"
+  ],
+  "proof": {
+    "status": "proven",
+    "game_version": "2.22.154089",
+    "checked_on": "2026-12-01",
+    "files_sha256": "1276cf40e6ba87496e782273375c55305ed90bff37f987985ac3b9b53f78ef4e"
+  }
+}

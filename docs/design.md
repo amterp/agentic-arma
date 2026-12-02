@@ -193,6 +193,7 @@ a snapshot with the last one of its kind, to skip an equal one.
 | `units`, `groups` | Every 5 mission seconds; groups only when changed |
 | `kill`, `get_in`, `get_out`, `engine`, `waypoint`, `combat_mode`, `task_current` | When the engine raises the event |
 | `chat` | What the mission says to the player (`sideChat`, `systemChat` and the rest) |
+| `music` | The engine reports a track starting or stopping, with its class and mission time |
 | `feedback` | What the player typed into the feedback box, with the opening screenshot if accepted |
 | `script_error` | Each script error, the first 200 |
 | `ended`, `mission_end` | The engine's `Ended` event, and each change of what `missionEnd` reports, read every frame because a failed mission stops its clock |
@@ -483,6 +484,11 @@ editor hides it". A dump is made only by that command (`no-background-fetch`).
   modules and 1,201 settings and took 23 seconds. Measured there: a module created by script does
   nothing until its function is called, and Eden holds each `Arguments` setting as
   `<class>_<argument>`, which `attributes` now lists.
+- **Music.** `aarma dump music` reads the installed tracks in `CfgMusic`, including their declared
+  lengths, mood classes and source metadata, and reads mood labels from `CfgMusicClasses`. The
+  result is `music.json` in the same modset directory. `aarma music` searches by name and filters
+  by mood. `music_tracks` is a read-only capability that uses the config page format and also
+  returns which addons and mod contributed each class. The addon reads the loaded config.
 - **Which files are read.** The addon opens a function's file only when it lies inside a loaded
   addon and every addon it lies inside ships with the game: one in no mod, or in a mod the engine
   marks official. A mod's, a mission's or a profile's function is listed by name and path with
@@ -594,9 +600,8 @@ the rules below prevent is reach from anywhere else.
   typed operations that carry no script. `say` appends one `say` event made of the fields it
   was sent. `watch_alive` appends nothing: it sets the time until which the addon tells the
   player that an agent is watching, and returns the open recording's ID.
-- The reads that carry game data (`game_info`, `config_classes`) read the game's loaded config and
-  nothing on disk. Their output is written by the CLI, into the user's cache directory, and only
-  by `aarma dump`.
+- `game_info`, `config_classes` and `music_tracks` read only the game's loaded config. The CLI
+  writes their output into the user's cache directory only when the user runs `aarma dump`.
 - `say` is the one operation that names a file. It carries a sound file's name, which the
   command and the addon each check against the same two patterns: letters, digits, `-`, `_` and
   `.`, ending in `.ogg`, `.wss` or `.wav`, and not beginning with a name Windows opens as a
@@ -1439,6 +1444,7 @@ First cut. Names are placeholders.
 | knowledge | `find`, `classes` | Search the dumped classes by name, kind, side or faction; show one class |
 | knowledge | `terrain` | List a terrain's dumped named locations by name, type or distance from a point |
 | knowledge | `functions` | Show a dumped game function's file and header, or list functions by name |
+| knowledge | `music` | List installed music tracks from a dump, filtered by name or mood |
 | knowledge | `wiki`, `notes` | Look up reference and notes |
 | offline | `check` | Run the offline checks on a mission folder |
 | offline | `voice` | Install the pinned speech engine, list voices, speak one line, or build a dialogue file into sounds, a conversation file and a manifest |

@@ -100,9 +100,8 @@ it is unavailable.
 
 ## Lookup
 
-Look a class, place or function up before you use it. The lookups read dumps of the game's own
-data on this machine, so a name you place or call is one the game has. Dumps are written to the
-user's cache, never into the mission.
+Look a class, place, function or music track up before you use it. The lookups read dumps of the
+game's own data on this machine, so a name you use is one the game has. Dumps go in the user's cache.
 
 Dump once after `launch`, with Eden open on the workspace's mission. Dump again after changing
 mods or updating the game, and dump the terrain again after opening another terrain. In game
@@ -115,6 +114,7 @@ aarma dump classes
 aarma dump terrain
 aarma dump functions
 aarma dump modules
+aarma dump music
 aarma find rifle --kind object --side west
 aarma classes B_Soldier_F
 aarma terrain --type NameVillage
@@ -123,6 +123,7 @@ aarma functions BIS_fnc_findSafePos
 aarma functions --header-contains "building"
 aarma modules civilian
 aarma modules ModuleCivilianPresence_F
+aarma music --limit 10
 ```
 
 `find` takes part of a class name or display name, or `--kind`, `--side` or `--faction` alone.
@@ -157,6 +158,11 @@ category or description, or `--category` with a name from `categories`, which ev
 with its counts. `modules <class>` shows one module: its `description`, what it is meant to be
 `sync`ed with, whether its own position matters, and every setting with its `attribute` (the
 name `edit` takes), `type`, `default` and `values`. See Modules under Build for using one.
+
+`music` lists installed tracks. Search by part of a class or display name, or give `--mood`
+a name from `moods`. Pass the returned `class_name` to `playMusic` in the mission.
+`duration_s` is the length declared in config. The source fields identify which addons or mods
+define the track's class.
 
 Every answer starts with `source`, which says how the dump relates to the game. Read
 `compared_with_game` before you trust a name for the mission you are editing.
@@ -537,6 +543,7 @@ test that proves it.
 | `script-description-ext` | Name the mission and its author, and set the loading-screen text |
 | `script-message` | Show the player a hint, system text or radio text |
 | `script-dialogue` | Play spoken lines with subtitles, one after another (see Spoken dialogue) |
+| `script-music` | Cue a track, lower it during a spoken line, then stop it (see Music) |
 | `script-garrison` | Put a group's units at a building's positions and keep them there |
 | `script-reinforcements` | Let the player call reinforcements from the radio menu |
 | `module-support` | Let the player call air support from the comm menu, through the support modules |
@@ -582,7 +589,7 @@ call lets it end the mission. A test kills the player in `setup` and asserts the
 `aarma test` and `preview end` end such a preview by closing the screen, and the game returns to
 the editor with no debriefing.
 
-No recipe covers a function library (`CfgFunctions`), saving, music and sound effects, AI
+No recipe covers a function library (`CfgFunctions`), saving, sound effects, AI
 behavior or cutscenes. For those, look up each function and command, and test what you write.
 
 ### Spoken dialogue
@@ -637,6 +644,44 @@ between them are optional, and the build names any symbol the model does not hav
 line in the game's log. A test that a line played compares the time from `kbTell` to `kbWasSaid`
 with the line's `duration_ms`, as the recipe's test does. Leave `time_acceleration` out of such a
 test: an accelerated line ends early.
+
+### Music
+
+Run `aarma dump music` with the game open in Eden, then `aarma music` to find a track. Use its
+`class_name` in `playMusic`. Call it from the opening script, from a trigger's activation
+statement, or before the mission's ending call. Stop the track with `playMusic ""`.
+
+`aarma notes show script-music` gives the tested pattern. It remembers `musicVolume`, fades the
+track to a fraction of that level, waits for the fade, then plays the line. It restores the saved
+level after `kbWasSaid` reports the line finished. The player's Music setting is separate from
+dialogue volume and can be set to zero.
+
+The recipe's scenario test checks when the engine reports the start and stop and reads the
+volume during the line. Use the verdict's `playthrough.id` to see the recording:
+
+```sh
+aarma playthrough events <playthrough-id> --kind music
+```
+
+Each event gives `track_class`, `action` and `at_sim_s`. A natural end and an explicit stop
+each produce `stop`. Replacing a track produces the new track's `start`.
+
+For your own track, put `music/opening.ogg` in the staging directory. Declare the class in
+the mission's `description.ext`, adding it to the existing `CfgMusic` if there is one:
+
+```cpp
+class CfgMusic
+{
+    class OpeningCue
+    {
+        name = "Opening cue";
+        sound[] = {"music\opening.ogg", 1, 1};
+    };
+};
+```
+
+Install both files with `aarma sync`, then call `playMusic "OpeningCue"`. Supply audio you can
+include with your mission. aarma never fetches music.
 
 ## Preview
 
@@ -915,7 +960,8 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    samples and happened between the times in `between_sim_s`, not at an exact moment.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
-   shows them.
+   shows them. `--kind music` shows the engine's track starts and stops. `show` lists the first 20
+   beside the total in `event_counts.music`.
 5. `errors` lists the script errors with their mission times, and while the game's report is
    still on disk, the `aarma log` command that reads the code around them.
 
