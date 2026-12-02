@@ -148,15 +148,13 @@ type Timeline struct {
 }
 
 type vehicleState struct {
-	simS     float64
+	damageSample
 	onGround bool
-	crew     int
 }
 
 type unitState struct {
-	simS      float64
+	damageSample
 	vehicleID string
-	damage    float64
 }
 
 type lastLine struct {
@@ -171,14 +169,15 @@ type lastLine struct {
 }
 
 type builder struct {
-	t         *Timeline
-	playerID  string
-	vehicles  map[string]vehicleState
-	units     map[string]unitState
-	behaviour lastLine
-	tasks     lastLine
-	taskTitle map[string]string
-	triggers  lastLine
+	t            *Timeline
+	playerID     string
+	playerDamage damageSample
+	vehicles     map[string]vehicleState
+	units        map[string]unitState
+	behaviour    lastLine
+	tasks        lastLine
+	taskTitle    map[string]string
+	triggers     lastLine
 	// boarded holds the last mission time a handler recorded a unit getting
 	// in or out, so the same change is not derived again from samples.
 	boarded    map[string]float64
@@ -447,6 +446,9 @@ func (b *builder) add(record Record) {
 		}
 		b.emit(out)
 	case KindPlayerChanged:
+		if b.playerID != event.PlayerID {
+			b.playerDamage = damageSample{}
+		}
 		b.playerID = event.PlayerID
 		out.Unit, out.entityIDs = b.label(event.PlayerID), []string{event.PlayerID}
 		b.emit(out)
@@ -514,37 +516,34 @@ func MessageLabel(text string) string {
 }
 
 func (b *builder) player(event Event, simS float64, wallMs int64) {
-	sample := PlayerSample{SimS: simS, WallUnixMs: wallMs, VehicleID: event.VehicleID}
+	damage := sampledDamage(simS, event.Damage)
+	sample := PlayerSample{SimS: simS, WallUnixMs: wallMs, VehicleID: event.VehicleID, Damage: damage.value}
 	for i := 0; i < 3 && i < len(event.PosASL); i++ {
 		sample.PosASL[i], _ = number(event.PosASL[i])
 	}
-	sample.Damage, _ = number(event.Damage)
 	sample.FPS, _ = number(event.FPS)
-	if n := len(b.t.Player); n > 0 {
-		if prev := b.t.Player[n-1]; sample.Damage >= prev.Damage+0.01 {
-			between := [2]float64{prev.SimS, simS}
-			from, to := prev.Damage, sample.Damage
-			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "player_damaged", Derived: true,
-				DamageFrom: &from, DamageTo: &to, entityIDs: []string{b.playerID}})
-		}
+	if change, ok := b.playerDamage.changeTo(damage, 0.01); ok {
+		change.Kind = "player_" + change.Kind
+		change.entityIDs = []string{b.playerID}
+		b.emit(change)
 	}
+	b.playerDamage = damage
 	b.t.Player = append(b.t.Player, sample)
 }
 
 func (b *builder) unitRows(event Event, simS float64) {
 	for _, row := range event.Rows {
 		id, vehicleID := row[0], row[5]
-		damage, _ := number(row[7])
+		damage := sampledDamage(simS, row[7])
 		prev, seen := b.units[id]
-		b.units[id] = unitState{simS: simS, vehicleID: vehicleID, damage: damage}
+		b.units[id] = unitState{damageSample: damage, vehicleID: vehicleID}
 		if !seen || id == b.playerID {
 			continue
 		}
 		between := [2]float64{prev.simS, simS}
-		if damage >= prev.damage+0.05 {
-			from, to := prev.damage, damage
-			b.emit(TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "damaged", Derived: true,
-				Unit: b.label(id), DamageFrom: &from, DamageTo: &to, entityIDs: []string{id}})
+		if change, ok := prev.damageSample.changeTo(damage, 0.05); ok {
+			change.Unit, change.entityIDs = b.label(id), []string{id}
+			b.emit(change)
 		}
 		if recorded, ok := b.boarded[id]; vehicleID != prev.vehicleID && !(ok && recorded > prev.simS) {
 			kind, vehicle := "boarded", vehicleID
@@ -561,18 +560,27 @@ func (b *builder) vehicleRows(event Event, simS float64) {
 	for _, row := range event.Rows {
 		id := row[0]
 		onGround := row[5] == "true"
-		crew, _ := strconv.Atoi(row[8])
+		damage := sampledDamage(simS, row[9])
 		prev, seen := b.vehicles[id]
-		b.vehicles[id] = vehicleState{simS: simS, onGround: onGround, crew: crew}
-		if !seen || prev.onGround == onGround {
+		b.vehicles[id] = vehicleState{damageSample: damage, onGround: onGround}
+		if !seen {
+			continue
+		}
+		if change, ok := prev.damageSample.changeTo(damage, 0.05); ok {
+			change.Kind = "vehicle_" + change.Kind
+			change.Vehicle, change.entityIDs = b.label(id), []string{id}
+			b.emit(change)
+		}
+		if prev.onGround == onGround {
 			continue
 		}
 		height, _ := number(row[4])
 		// A wheel leaving the ground on a bump is not a takeoff.
 		if !onGround && height < 2 {
-			b.vehicles[id] = vehicleState{simS: simS, onGround: true, crew: crew}
+			b.vehicles[id] = vehicleState{damageSample: damage, onGround: true}
 			continue
 		}
+		crew, _ := strconv.Atoi(row[8])
 		between := [2]float64{prev.simS, simS}
 		out := TimelineEvent{AtSimS: simS, BetweenSimS: &between, Kind: "landed", Derived: true,
 			Vehicle: b.label(id), CrewCount: &crew, entityIDs: []string{id}}
@@ -594,6 +602,36 @@ func (b *builder) vehicleRows(event Event, simS float64) {
 		}
 		b.emit(out)
 	}
+}
+
+type damageSample struct {
+	simS  float64
+	value float64
+	valid bool
+}
+
+func sampledDamage(simS float64, text string) damageSample {
+	value, valid := number(text)
+	return damageSample{simS: simS, value: value, valid: valid}
+}
+
+func (prev damageSample) changeTo(now damageSample, threshold float64) (TimelineEvent, bool) {
+	if !prev.valid || !now.valid || now.simS <= prev.simS {
+		return TimelineEvent{}, false
+	}
+	var kind string
+	switch {
+	case now.value >= prev.value+threshold:
+		kind = "damaged"
+	case now.value <= prev.value-threshold:
+		kind = "damage_reduced"
+	default:
+		return TimelineEvent{}, false
+	}
+	return TimelineEvent{
+		Kind: kind, AtSimS: now.simS, BetweenSimS: &[2]float64{prev.simS, now.simS},
+		Derived: true, DamageFrom: &prev.value, DamageTo: &now.value,
+	}, true
 }
 
 // changes compares a line of a kind written only when changed with the last

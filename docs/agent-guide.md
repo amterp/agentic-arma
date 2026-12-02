@@ -1027,6 +1027,9 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    `--entity` to narrow the result. Continue with `--after-index` set to `next_after_index`
    and keep the same `--samples` setting. An event marked `derived` happened between the
    times in `between_sim_s`.
+   A `damaged` or `damage_reduced` event gives two damage readings, with `player_` and
+   `vehicle_` prefixes for the player and vehicles. The change describes the affected entity's
+   condition. The samples alone give no cause.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
    shows them. `--kind music` shows the engine's track starts and stops. `show` lists the first 20
