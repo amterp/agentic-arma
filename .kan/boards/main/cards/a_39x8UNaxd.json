@@ -3,18 +3,27 @@
   "alias": "run-several-games",
   "alias_explicit": false,
   "area": "bridge",
-  "column": "backlog-hi",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_3A3Qo5egj",
+      "body": "Built (8a9db79..0350e3f): aarma launch --parallel NAME --workspace WS starts another windowed game with a reusable named profile; aarma games lists running games (PID, profile, start time); a live command that could reach more than one game refuses without --pid, while a lone player game keeps working without one. Workspaces are claimed until their game exits; an uncertain launch stays reserved with recovery steps. Real game, two runs: two 1024x768 default-quality VR previews side by side, independent previews, recordings, feedback and screenshots (unfocused and minimized), stopping one left the other intact. Two default copies added ~7.2 GiB commit, leaving ~5 GiB at a 35 GiB limit; a larger page file allows more. Player-visible frame cost of a second copy is unmeasured.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796195398892
+    }
+  ],
   "created_at_millis": 1796180395080,
   "creator": "Alexander Terp",
   "description": "Agents that need the game queue for it: tonight three workers and a mission builder took turns on one game. The owner wants several copies running at once to become part of the regular flow (2026-12-01): \"it would allow agents to work on things that need the game simultaneously\".\n\nThe bridge already names its pipe by process ID and the live commands take `--pid`, but `launch` refuses while a game is running and nothing manages a profile per game. Probe first on a real machine: two or more copies with separate profiles, each driven through its own bridge; screenshots, previews and the feedback box in a copy that is not in front or is minimized; RAM, commit charge and VRAM per copy; what a second copy costs a player in the first. Then make it a supported workflow: `launch` starting another copy on request with its own profile, every live command and the guide picking a game unambiguously, how many copies fit on this machine, and which checks still need the game alone (frame-time measurement).",
   "effort": "l",
   "id": "a_39x8UNaxd",
-  "position": "b05",
+  "position": "Yzd",
   "provenance": "approved",
   "title": "Run several games side by side so agents can use the game at once",
   "type": "feature",
-  "updated_at_millis": 1796180395080,
+  "updated_at_millis": 1796195398892,
   "history": [
-    {"field":"column","value":"backlog-hi","at":1796180395080}
+    {"field":"column","value":"backlog-hi","at":1796180395080},
+    {"field":"column","value":"review","at":1796195398872}
   ]
 }
