@@ -1,6 +1,7 @@
 version: 1
 wall_limit_seconds: 40
 setup: |
+  0 fadeMusic 0.02;
   musicExampleEvents = [];
   addMusicEventHandler ["MusicStart", {
       params ["_trackClass"];
@@ -28,13 +29,14 @@ assertions:
   - name: the music is quieter while the line plays
     condition: |
       !isNil "musicExampleLineStartedAtS" && { isNil "musicExampleLineEndedAtS" } &&
-      { musicExampleEntryVolume > 0 } && { (musicVolume / musicExampleEntryVolume) < 0.35 }
+      { abs (musicExampleEntryVolume - 0.02) < 0.002 } &&
+      { (musicVolume / musicExampleEntryVolume) < 0.35 }
     true_within_sim_seconds: 12
   - name: the line lasts and the music returns to its starting level
     condition: |
       !isNil "musicExampleLineEndedAtS" && {
           musicExampleLineEndedAtS - musicExampleLineStartedAtS >= 1.5
-      } && { abs (musicVolume - musicExampleEntryVolume) < 0.03 }
+      } && { abs (musicVolume - musicExampleEntryVolume) < (0.06 * musicExampleEntryVolume) }
     true_within_sim_seconds: 13
   - name: the same track stops at the second cue
     condition: |
