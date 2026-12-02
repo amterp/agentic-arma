@@ -1,0 +1,34 @@
+{
+  "_v": 4,
+  "alias": "playthrough-watch",
+  "alias_explicit": false,
+  "area": "workflow",
+  "column": "review",
+  "comments": [
+    {
+      "id": "c_39JAykpw5",
+      "body": "Agent-approved: fixes a defect (a live request was missed). Fixed in 29d5934 with a test that fails without it; ./dev passes. Review pending.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796085159587
+    },
+    {
+      "id": "c_39uUBfyqd",
+      "body": "Fixed in d3538c1. Codex gpt-6.2-sol (high) review: two P2 (a guide line still described the old heartbeat rule; the test could not catch dropped kills) and one P3 (the guide's live note overstated that a joined unit is never switchable), all taken; the note is 70df92c.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796174079319
+    }
+  ],
+  "created_at_millis": 1796085157748,
+  "creator": "Alexander Terp",
+  "description": "**Seen:** 2026-11-30, following a live session with `playthrough watch --requests --kind task_state --kind kill --still 120s`. The player's \"!SEND ME REINFORCEMENTS\" was recorded (watched: false) but never printed, and the game told the player no agent was watching.\n\n**Cause:** `--requests` became the feedback kind only when no `--kind` was given, and the heartbeat goes only with a watch that would print a request.\n\n**Fix:** `--requests` adds requests beside any `--kind`.",
+  "effort": "s",
+  "id": "a_39JAvmd1x",
+  "position": "a1",
+  "provenance": "agent-approved",
+  "title": "playthrough watch drops requests when --kind is also given",
+  "type": "bug",
+  "updated_at_millis": 1796174079319,
+  "history": [
+    {"field":"column","value":"review","at":1796085157748}
+  ]
+}
