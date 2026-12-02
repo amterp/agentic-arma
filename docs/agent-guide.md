@@ -159,11 +159,8 @@ and minimized 640×480 checks, the engine accepted screenshot requests but wrote
 same failure occurred with one unfocused game at those settings. Count capture as evidence only
 when the CLI confirms a complete file. If it fails, restore the target window before retrying.
 
-After an unknown launch, keep the profile reservation and workspace claim while the task or its
-game could still start. The refusal names the task and state files. Check Task Scheduler and the
-running games. Once you can confirm the task and its possible process are gone, move the named
-state files aside to retry. To retire a named profile, first stop its game and keep any reports
-and screenshots you need. Then move the profile directory shown by `launch` aside.
+To retire a named profile, first stop its game and keep any reports and screenshots you need.
+Then move the profile directory shown by `launch` aside.
 
 ## Lookup
 
@@ -1295,6 +1292,10 @@ arrive before your change plays out.
   not record the selection. Keep both copies while reconciling. If Eden holds an unselected copy
   with work worth preserving, preserve it before reopening another copy. Do not use a guarded
   save on it as though it were the selected copy.
+- **A launch's outcome is unknown.** Keep the reported claim and profile reservation while the
+  scheduled task can still run or its game might be open. Check Task Scheduler and `aarma games`.
+  After you confirm the task and its possible game are gone, move the reported state files
+  aside to retry. Preserve the workspace's mission copies and the game's profile.
 - **An edit sequence failed.** Return to a known checkpoint after reading what the failed writes
   did and preserving work you still need. Restore makes and selects a new copy from the
   checkpoint. In a running managed Eden it first confirms that Eden opened the new copy. When

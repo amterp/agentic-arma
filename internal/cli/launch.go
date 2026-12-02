@@ -175,6 +175,15 @@ func (command launchCommand) run(ctx context.Context, stdout, stderr io.Writer, 
 		fmt.Fprintf(stderr, "%s launch: %v\n", name, err)
 		if errors.Is(err, game.ErrIndeterminate) {
 			fmt.Fprintf(stderr, "stage: %s\nexecutable: %s\narguments: %s\n", stageNoProcess, launched.Executable, launched.Arguments)
+			if active.MissionPath != "" {
+				fmt.Fprintf(stderr, "workspace_claim: %s\n", active.GameClaimPath())
+			}
+			if options.Parallel {
+				fmt.Fprintf(stderr, "profile_reservation: %s\n", filepath.Join(launched.ProfileDir, parallelRecordFile))
+			}
+			if active.MissionPath != "" || options.Parallel {
+				fmt.Fprintln(stderr, "Keep these files until you confirm the scheduled task and its possible game are gone. See `aarma guide recover`.")
+			}
 		}
 		return exitFailed
 	}

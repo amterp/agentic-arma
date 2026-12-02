@@ -72,7 +72,7 @@ func (r launchReservation) reserve(requestedAt time.Time, task string, planned g
 		}
 		if previous != nil {
 			if previous.State == launchIndeterminate {
-				return nil, fmt.Errorf("a previous start to %q is indeterminate (task %s, record %s)", dir, previous.Task,
+				return nil, fmt.Errorf("a previous start to %q is indeterminate (task %s, record %s). See `aarma guide recover`", dir, previous.Task,
 					filepath.Join(dir, parallelRecordFile))
 			}
 			if slices.ContainsFunc(running, previous.matches) {
@@ -141,7 +141,7 @@ func processClaim(process game.Process) workspace.GameClaim {
 
 func checkWorkspaceClaim(claim workspace.GameClaim, path string, target game.Process, running []game.Process) error {
 	if claim.Task != "" {
-		return fmt.Errorf("the workspace has a launch of unknown outcome (task %s, claim %s)", claim.Task, path)
+		return fmt.Errorf("the workspace has a launch of unknown outcome (task %s, claim %s). See `aarma guide recover`", claim.Task, path)
 	}
 	if slices.ContainsFunc(running, func(process game.Process) bool {
 		return claim == processClaim(process) && claim != processClaim(target)

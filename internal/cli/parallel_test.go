@@ -198,7 +198,12 @@ func TestParallelLaunchRetainsReservationsWhenStartIsUnknown(t *testing.T) {
 	runLaunchCommand(t, deps, 1, "launch", "--parallel", "one", "--workspace", "a")
 	host.registerErr = nil
 	host.taskPID = new(uint32)
-	runLaunchCommand(t, deps, 1, "launch", "--parallel", "one", "--workspace", "a")
+	_, unknown := runLaunchCommand(t, deps, 1, "launch", "--parallel", "one", "--workspace", "a")
+	for _, part := range []string{"workspace_claim:", "profile_reservation:", "aarma guide recover"} {
+		if !strings.Contains(unknown, part) {
+			t.Fatalf("launch did not report %q in its recovery instructions: %s", part, unknown)
+		}
+	}
 	calls := host.calls.String()
 	_, profileError := runLaunchCommand(t, deps, 1, "launch", "--parallel", "one", "--workspace", "b")
 	_, workspaceError := runLaunchCommand(t, deps, 1, "launch", "--parallel", "two", "--workspace", "a")
