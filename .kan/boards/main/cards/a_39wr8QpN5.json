@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "record-playthroughs",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1796179727989,
+  "creator": "Alexander Terp",
+  "description": "The owner wants to play a scenario and talk it over with an agent a day later, the agent reconstructing from the recording everything that happened: \"I would err on the side of really being detailed in that recording. There should be tons of stuff in there\" (2026-12-01).\n\nRecordings already hold the player each second, vehicles, tasks and triggers every 2 s, units and groups every 5 s, kills, chat, get-in/out, waypoints, task changes, Team Switch, feedback, spoken lines and script errors. Find what is still missing by taking recent real playthroughs and trying to answer what an owner would ask afterwards: who shot at me and from where, what did I hit, how hurt was I, what was I looking at or aiming at, what did the mission say or play (conversations, sounds, music, subtitles, markers), when did I open the map or pause, what did each AI group do. Record what closes those gaps, and show it answering them.\n\nKeep the cost to the player unnoticeable, measured in frame time in a busy mission, and the files a sensible size.",
+  "effort": "l",
+  "id": "a_39wr8QpN5",
+  "position": "b04",
+  "provenance": "approved",
+  "title": "Record playthroughs in enough detail to reconstruct them a day later",
+  "type": "feature",
+  "updated_at_millis": 1796179727989,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796179727989}
+  ]
+}
