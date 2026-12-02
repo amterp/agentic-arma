@@ -1,0 +1,20 @@
+{
+  "_v": 4,
+  "alias": "run-several-games",
+  "alias_explicit": false,
+  "area": "bridge",
+  "column": "backlog-hi",
+  "created_at_millis": 1796180395080,
+  "creator": "Alexander Terp",
+  "description": "Agents that need the game queue for it: tonight three workers and a mission builder took turns on one game. The owner wants several copies running at once to become part of the regular flow (2026-12-01): \"it would allow agents to work on things that need the game simultaneously\".\n\nThe bridge already names its pipe by process ID and the live commands take `--pid`, but `launch` refuses while a game is running and nothing manages a profile per game. Probe first on a real machine: two or more copies with separate profiles, each driven through its own bridge; screenshots, previews and the feedback box in a copy that is not in front or is minimized; RAM, commit charge and VRAM per copy; what a second copy costs a player in the first. Then make it a supported workflow: `launch` starting another copy on request with its own profile, every live command and the guide picking a game unambiguously, how many copies fit on this machine, and which checks still need the game alone (frame-time measurement).",
+  "effort": "l",
+  "id": "a_39x8UNaxd",
+  "position": "b05",
+  "provenance": "approved",
+  "title": "Run several games side by side so agents can use the game at once",
+  "type": "feature",
+  "updated_at_millis": 1796180395080,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796180395080}
+  ]
+}
