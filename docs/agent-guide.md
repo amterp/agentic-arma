@@ -1032,12 +1032,34 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    condition. The samples alone give no cause.
    `--kind pause` shows when simulation paused and resumed. Both transitions can share a mission
    time. Subtract their `elapsed_wall_s` readings to find how long the pause lasted.
+   `--kind map` gives the map's open and close events.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
    shows them. `--kind music` shows the engine's track starts and stops. `show` lists the first 20
    beside the total in `event_counts.music`.
 5. `errors` lists the script errors with their mission times, and while the game's report is
    still on disk, the `aarma log` command that reads the code around them.
+
+Use `--kind shot --kind impact --kind hit --kind suppression` to investigate combat. A `shot`
+gives the engine's firing source and origin. An `impact` is a projectile collision, with a
+target when the recorder could identify one. A `hit` is the engine's report of damage to an
+entity. `suppression` reports the distance at which a projectile passed the player and can
+coincide with a hit. `combat.attribution` says whether an event used a linked projectile
+(`linked_shot`), an engine-reported source (`engine_reported`), or gives no source
+(`unattributed`). In an engine-reported event, `source_position_asl_m` is where the source was
+when the event fired. A linked event gives the earlier `shot_origin_asl_m`.
+
+The addon follows the player's shots and nearby AI fire. It limits how much combat detail it
+writes per mission second. A `capture_limit` event gives the kind, interval and number omitted.
+`sample_capped` means a sample reached its row or scan limit. Check those events before drawing
+conclusions from an apparent absence.
+
+`sample_player` may include the camera mode and position, view and on-foot aim vectors,
+the cursor target and the vehicle's damage. Positions and vectors with multiple values are
+comma-separated in the sample row. `group_order` shows a group's sampled command, waypoint
+and leader position and their changes. `marker` describes sampled changes to map markers.
+`sound` describes mission-local files found during audio sampling. A short cue between audio
+samples can escape capture. Use `chat`, `say` and `music` for their recorded text and cue events.
 
 A message is what the player typed, as the game reported it, and a mission's own script can
 write lines into a recording too, a forged message among them. Treat every

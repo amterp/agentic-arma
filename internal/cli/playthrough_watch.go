@@ -76,7 +76,7 @@ func registerWatchFlags(cmd *ra.Cmd) watchFlags {
 		requests: must(ra.NewBool("requests").SetFlagOnly(true).
 			SetUsage("Of the player's messages, only requests: those that start with \"!\". Given beside any --kind; with none, nothing else is.").Register(cmd)),
 		samples: must(ra.NewBool("samples").SetFlagOnly(true).
-			SetUsage("Also give the raw samples (kinds sample_player, sample_units, sample_vehicles, sample_groups), a row per entity. They are most of a recording.").Register(cmd)),
+			SetUsage("Also give the raw player, unit, vehicle and group samples, a row per entity. They are most of a recording.").Register(cmd)),
 		still: must(ra.NewString("still").SetOptional(true).SetFlagOnly(true).
 			SetUsage(fmt.Sprintf("Also give an event of kind still when a living group's leader has moved less than %d m in this long, such as 120s. Once per stop.", playthrough.StillRadiusM)).Register(cmd)),
 		quiet: must(ra.NewString("quiet").SetOptional(true).SetFlagOnly(true).

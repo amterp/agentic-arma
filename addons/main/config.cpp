@@ -79,6 +79,9 @@ class CfgFunctions {
             class recordCut {};
             class recordFeedback {};
             class recordClose {};
+            class recordCombat {};
+            class recordCombatBudget {};
+            class recordDetails {};
         };
     };
 };

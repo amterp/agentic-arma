@@ -14,6 +14,19 @@ missionNamespace setVariable ["aarma_rec_seen", createHashMap];
 missionNamespace setVariable ["aarma_rec_last", createHashMap];
 missionNamespace setVariable ["aarma_rec_errors", 0];
 missionNamespace setVariable ["aarma_rec_due", [0, 0, 0]];
+missionNamespace setVariable ["aarma_rec_combat", [0, createHashMap, createHashMap, createHashMap]];
+
+addMissionEventHandler ["ProjectileCreated", {
+    [AARMA_REC_KIND_SHOT, _this] call (uiNamespace getVariable "aarma_fnc_recordCombat");
+}];
+
+addMissionEventHandler ["Map", {
+    params ["_open", "_forced"];
+    [AARMA_REC_KIND_MAP, [
+        [AARMA_REC_FIELD_ACTION, ["close", "open"] select _open],
+        [AARMA_REC_FIELD_MODE, ["", "forced"] select _forced]
+    ]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
+}];
 
 // The same token goes into the game's report and the recording's first
 // line, so a reader can find where this mission begins in the report.

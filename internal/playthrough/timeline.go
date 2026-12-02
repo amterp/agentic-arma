@@ -94,6 +94,10 @@ type TimelineEvent struct {
 
 	Rows    []map[string]string `json:"rows,omitempty"`
 	RowsCut bool                `json:"rows_cut,omitempty"`
+	Combat  *CombatObservation  `json:"combat,omitempty"`
+	Omitted int                 `json:"omitted,omitempty"`
+	Order   *GroupOrder         `json:"order,omitempty"`
+	Marker  *Marker             `json:"marker,omitempty"`
 
 	WallUnixMs int64 `json:"-"`
 	// FileLine is the recording line that produced the event.
@@ -179,6 +183,9 @@ type builder struct {
 	tasks        lastLine
 	taskTitle    map[string]string
 	triggers     lastLine
+	shots        map[string]combatShot
+	impacts      map[impactTarget]bool
+	observations map[Kind]*observedRows
 	// boarded holds the last mission time a handler recorded a unit getting
 	// in or out, so the same change is not derived again from samples.
 	boarded    map[string]float64
@@ -202,12 +209,15 @@ type builder struct {
 
 func newBuilder(header Line, open Event) *builder {
 	return &builder{
-		t:         &Timeline{Entities: map[string]Entity{}, Ending: Ending{State: "none"}, FirstWallMs: header.WallUnixMs, LastWallMs: header.WallUnixMs},
-		playerID:  open.PlayerID,
-		vehicles:  map[string]vehicleState{},
-		units:     map[string]unitState{},
-		taskTitle: map[string]string{},
-		boarded:   map[string]float64{},
+		t:            &Timeline{Entities: map[string]Entity{}, Ending: Ending{State: "none"}, FirstWallMs: header.WallUnixMs, LastWallMs: header.WallUnixMs},
+		playerID:     open.PlayerID,
+		vehicles:     map[string]vehicleState{},
+		units:        map[string]unitState{},
+		taskTitle:    map[string]string{},
+		boarded:      map[string]float64{},
+		shots:        map[string]combatShot{},
+		impacts:      map[impactTarget]bool{},
+		observations: map[Kind]*observedRows{},
 	}
 }
 
@@ -398,13 +408,19 @@ func (b *builder) add(record Record) {
 	case KindMusic:
 		out.TrackClass, out.Action = event.TrackClass, event.Action
 		b.emit(out)
-	case KindPause:
-		out.Action = event.Action
+	case KindPause, KindMap:
+		out.Action, out.Mode = event.Action, event.Mode
 		if record.WallUnixMs >= b.t.FirstWallMs {
 			elapsedWallS := (float64(record.WallUnixMs) - float64(b.t.FirstWallMs)) / 1000
 			out.ElapsedWallS = &elapsedWallS
 		}
 		b.emit(out)
+	case KindShot, KindImpact, KindHit, KindSuppression:
+		b.combat(record, out)
+	case KindCaptureLimit:
+		b.captureLimit(event, out)
+	case KindGroupOrders, KindMarkers, KindSounds:
+		b.observeRows(event, out)
 	case KindFeedback:
 		out.Text, out.Label = event.Text, MessageLabel(event.Text)
 		if event.Watched != "" {

@@ -6,6 +6,7 @@
 // variables can be gone by the time Eden reports, and the close line must be
 // written all the same.
 if !(uiNamespace getVariable ["aarma_rec_open", false]) exitWith {};
+["", false, 0, true] call (uiNamespace getVariable "aarma_fnc_recordCombatBudget");
 uiNamespace setVariable ["aarma_rec_open", false];
 uiNamespace setVariable ["aarma_rec_id", ""];
 missionNamespace setVariable ["aarma_rec_state", "off"];

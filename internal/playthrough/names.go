@@ -47,6 +47,15 @@ const (
 	KindSay              = format.KindSay
 	KindMusic            = format.KindMusic
 	KindPause            = format.KindPause
+	KindMap              = format.KindMap
+	KindShot             = format.KindShot
+	KindImpact           = format.KindImpact
+	KindHit              = format.KindHit
+	KindSuppression      = format.KindSuppression
+	KindCaptureLimit     = format.KindCaptureLimit
+	KindGroupOrders      = format.KindGroupOrders
+	KindMarkers          = format.KindMarkers
+	KindSounds           = format.KindSounds
 	KindVehicles         = format.KindVehicles
 	KindGroups           = format.KindGroups
 	KindTasks            = format.KindTasks

@@ -60,6 +60,9 @@ if (_entity isKindOf "CAManBase") exitWith {
         [AARMA_REC_FIELD_GROUP_ID, [group _entity] call (uiNamespace getVariable "aarma_fnc_recordEntity")]
     ];
     [AARMA_REC_KIND_ENTITY, _fields] call _record;
+    _entity addEventHandler ["Hit", {
+        [AARMA_REC_KIND_HIT, _this] call (uiNamespace getVariable "aarma_fnc_recordCombat");
+    }];
     _id
 };
 
@@ -72,6 +75,9 @@ if (crew _entity isNotEqualTo []) then {
 // The engine's vehicles list also holds crates and dropped-weapon holders,
 // which nobody boards.
 if (_entity isKindOf "LandVehicle" || {_entity isKindOf "Air"} || {_entity isKindOf "Ship"}) then {
+    _entity addEventHandler ["Hit", {
+        [AARMA_REC_KIND_HIT, _this] call (uiNamespace getVariable "aarma_fnc_recordCombat");
+    }];
     _entity addEventHandler ["GetIn", {
         params ["_vehicle", "_role", "_unit"];
         private _entity = uiNamespace getVariable "aarma_fnc_recordEntity";

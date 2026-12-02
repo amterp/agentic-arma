@@ -8,6 +8,7 @@ private _entity = uiNamespace getVariable "aarma_fnc_recordEntity";
 private _record = uiNamespace getVariable "aarma_fnc_recordEvent";
 private _rows = uiNamespace getVariable "aarma_fnc_recordRows";
 private _cut = uiNamespace getVariable "aarma_fnc_recordCut";
+private _detail = uiNamespace getVariable "aarma_fnc_recordDetails";
 
 if (_which == "player") exitWith {
     private _player = player;
@@ -22,8 +23,12 @@ if (_which == "player") exitWith {
             params ["", "_task"];
             [AARMA_REC_KIND_TASK_CURRENT, [[AARMA_REC_FIELD_TASK_ID, str _task]]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
         }];
+        _player addEventHandler ["Suppressed", {
+            [AARMA_REC_KIND_SUPPRESSION, _this] call (uiNamespace getVariable "aarma_fnc_recordCombat");
+        }];
     };
     private _vehicle = vehicle _player;
+    [] call (uiNamespace getVariable "aarma_fnc_recordCombatBudget");
     [AARMA_REC_KIND_PLAYER, [
         [AARMA_REC_FIELD_POS_ASL, (getPosASL _player) apply {_x toFixed 1}],
         [AARMA_REC_FIELD_DIR, (getDir _player) toFixed 0],
@@ -31,7 +36,8 @@ if (_which == "player") exitWith {
         [AARMA_REC_FIELD_DAMAGE, (damage _player) toFixed 2],
         [AARMA_REC_FIELD_ACC_TIME, accTime toFixed 2],
         [AARMA_REC_FIELD_FPS, diag_fps toFixed 0]
-    ]] call _record;
+    ] + (["view"] call _detail)] call _record;
+    ["sounds"] call _detail;
 };
 
 if (_which == "fast") exitWith {
@@ -60,6 +66,7 @@ if (_which == "fast") exitWith {
     [AARMA_REC_KIND_TRIGGERS, (_triggers select [0, AARMA_REC_MAX_TRIGGERS]) apply {
         [[_x] call _entity, str triggerActivated _x]
     }, true, count _triggers > AARMA_REC_MAX_TRIGGERS] call _rows;
+    ["markers"] call _detail;
 };
 
 private _units = allUnits + allDeadMen;
@@ -75,3 +82,4 @@ private _groups = allGroups;
     [[_x] call _entity, [leader _x] call _entity, behaviour leader _x, combatMode _x,
         (currentWaypoint _x) toFixed 0, (count units _x) toFixed 0]
 }, true, count _groups > AARMA_REC_MAX_GROUPS] call _rows;
+["groups", _groups] call _detail;

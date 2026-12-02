@@ -16,7 +16,7 @@ func sampleEvent(record *Record, playerID string) (TimelineEvent, bool) {
 		if len(event.PosASL) != 3 {
 			return TimelineEvent{}, false
 		}
-	case KindUnits, KindVehicles, KindGroups:
+	case KindUnits, KindVehicles, KindGroups, KindGroupOrders:
 		if len(event.Rows) == 0 {
 			return TimelineEvent{}, false
 		}
@@ -67,8 +67,21 @@ func (t *Timeline) includeSampleRows(entry *TimelineEvent, entity, side string) 
 	}
 	if event.K == KindPlayer {
 		if matches(playerID) {
-			add(playerID, map[string]string{"id": playerID, "x": event.PosASL[0], "y": event.PosASL[1],
-				"z": event.PosASL[2], "dir": event.Dir, "vehicle_id": event.VehicleID, "damage": event.Damage})
+			row := map[string]string{"id": playerID, "x": event.PosASL[0], "y": event.PosASL[1],
+				"z": event.PosASL[2], "dir": event.Dir, "vehicle_id": event.VehicleID, "damage": event.Damage}
+			for name, value := range map[string]string{
+				"camera_mode": string(event.CameraMode), "camera_pos_asl_m": string(event.CameraPosASLM),
+				"view_direction": string(event.ViewDirection), "aim_direction": string(event.AimDirection),
+				"vehicle_damage": string(event.VehicleDamage), "cursor_id": string(event.CursorID),
+			} {
+				if value != "" {
+					row[name] = value
+				}
+			}
+			if event.CursorID != "" {
+				row["cursor_target"] = Label(t.Entities, string(event.CursorID))
+			}
+			add(playerID, row)
 		}
 		return
 	}

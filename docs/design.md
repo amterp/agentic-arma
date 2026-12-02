@@ -346,6 +346,18 @@ inside that marking; counts and problem reports give such lines as a number.
 decoder as `watch --samples`. Filters apply to both kinds of evidence. The page index counts
 samples as well as events when this option is on, so a continuation keeps the same setting.
 
+The addon collects nearby firing and impacts in bounded batches with each observation's mission
+time. Separate limits reserve room for observations involving the player or their vehicle. The
+reader links a projectile to its origin and identifies the source the engine reported. A report
+of suppression gives a passing distance. Damage readings can establish an injury without
+identifying a projectile. The addon writes omission counts at the end of a mission second.
+
+Player samples include the view and on-foot aim. The addon records map and simulation-pause
+transitions and samples group orders, markers and active mission-local audio. The reader
+compares samples. It reports an item as absent only after a complete sample leaves it out.
+These additions use new kinds and optional fields in format 1. Older readers see the new
+kinds as unknown and mark the recording incomplete.
+
 The mission folder a recording names is forged as easily as any other field, and the CLI looks
 it up in the file system to find the workspace. On Windows it looks up only the form the game
 writes: a drive letter, a colon and a path with no doubled separator and no question mark. A UNC

@@ -117,6 +117,15 @@ const (
 	KindSay              Kind = "say"
 	KindMusic            Kind = "music"
 	KindPause            Kind = "pause"
+	KindMap              Kind = "map"
+	KindShot             Kind = "shot"
+	KindImpact           Kind = "impact"
+	KindHit              Kind = "hit"
+	KindSuppression      Kind = "suppression"
+	KindCaptureLimit     Kind = "capture_limit"
+	KindGroupOrders      Kind = "group_orders"
+	KindMarkers          Kind = "markers"
+	KindSounds           Kind = "sounds"
 	KindScriptError      Kind = "script_error"
 	KindScriptErrorLimit Kind = "script_error_limit"
 	KindEnded            Kind = "ended"
@@ -166,13 +175,19 @@ type Event struct {
 
 	ScreenshotSeq ScreenshotSequence `json:"screenshot_seq,omitempty"`
 
-	PlayerID  string   `json:"player_id,omitempty"`
-	PosASL    []string `json:"pos_asl,omitempty"`
-	Dir       string   `json:"dir,omitempty"`
-	VehicleID string   `json:"vehicle_id,omitempty"`
-	Damage    string   `json:"damage,omitempty"`
-	AccTime   string   `json:"acc_time,omitempty"`
-	FPS       string   `json:"fps,omitempty"`
+	PlayerID      string       `json:"player_id,omitempty"`
+	PosASL        []string     `json:"pos_asl,omitempty"`
+	Dir           string       `json:"dir,omitempty"`
+	VehicleID     string       `json:"vehicle_id,omitempty"`
+	Damage        string       `json:"damage,omitempty"`
+	AccTime       string       `json:"acc_time,omitempty"`
+	FPS           string       `json:"fps,omitempty"`
+	CameraMode    OptionalText `json:"camera_mode,omitempty"`
+	CameraPosASLM OptionalText `json:"camera_pos_asl_m,omitempty"`
+	ViewDirection OptionalText `json:"view_direction,omitempty"`
+	AimDirection  OptionalText `json:"aim_direction,omitempty"`
+	CursorID      OptionalText `json:"cursor_id,omitempty"`
+	VehicleDamage OptionalText `json:"vehicle_damage,omitempty"`
 
 	Rows    [][]string `json:"rows,omitempty"`
 	RowsCut string     `json:"rows_cut,omitempty"`
@@ -203,13 +218,15 @@ type Event struct {
 	Failed     string `json:"failed,omitempty"`
 }
 
-type ScreenshotSequence string
+type ScreenshotSequence = OptionalText
 
-func (s *ScreenshotSequence) UnmarshalJSON(data []byte) error {
-	var sequence string
-	// An invalid optional attachment must leave the message readable.
-	_ = json.Unmarshal(data, &sequence)
-	*s = ScreenshotSequence(sequence)
+type OptionalText string
+
+func (s *OptionalText) UnmarshalJSON(data []byte) error {
+	var value string
+	// Older readers ignored these fields even when their values were not text.
+	_ = json.Unmarshal(data, &value)
+	*s = OptionalText(value)
 	return nil
 }
 
@@ -244,11 +261,45 @@ var Kinds = map[Kind]KindSpec{
 	KindCombatMode:  {Required: []string{"sim_s", "group_id", "mode"}},
 	KindTaskCurrent: {Required: []string{"sim_s", "task_id"}},
 	// A radio message the game speaks without writing it has no text.
-	KindChat:             {Required: []string{"sim_s"}},
-	KindFeedback:         {Required: []string{"sim_s", "text"}},
-	KindSay:              {Required: []string{"sim_s", "channel", "text"}},
-	KindMusic:            {Required: []string{"sim_s", "track_class", "action"}},
-	KindPause:            {Required: []string{"sim_s", "action"}},
+	KindChat:     {Required: []string{"sim_s"}},
+	KindFeedback: {Required: []string{"sim_s", "text"}},
+	KindSay:      {Required: []string{"sim_s", "channel", "text"}},
+	KindMusic:    {Required: []string{"sim_s", "track_class", "action"}},
+	KindPause:    {Required: []string{"sim_s", "action"}},
+	KindMap:      {Required: []string{"sim_s", "action"}},
+	KindShot: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"observed_sim_s", "shot_id", "source_id", "instigator_id", "ammo_class", "east_asl_m", "north_asl_m", "alt_asl_m"},
+	},
+	KindImpact: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"observed_sim_s", "shot_id", "target_id", "source_id", "instigator_id", "ammo_class", "east_asl_m", "north_asl_m", "alt_asl_m", "mode"},
+	},
+	KindHit: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"observed_sim_s", "target_id", "source_id", "instigator_id", "damage", "source_east_asl_m", "source_north_asl_m", "source_alt_asl_m"},
+	},
+	KindSuppression: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"observed_sim_s", "shot_id", "target_id", "source_id", "instigator_id", "ammo_class", "distance_m", "source_east_asl_m", "source_north_asl_m", "source_alt_asl_m"},
+	},
+	KindCaptureLimit: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"kind", "omitted"},
+	},
+	KindGroupOrders: {
+		Required: []string{"sim_s", "rows"},
+		Columns: []string{"id", "leader_id", "east_asl_m", "north_asl_m", "alt_asl_m", "command", "waypoint_type",
+			"waypoint_east_asl_m", "waypoint_north_asl_m", "waypoint_alt_asl_m"},
+	},
+	KindMarkers: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"id", "text", "shape", "marker_type", "color", "alpha", "east_m", "north_m"},
+	},
+	KindSounds: {
+		Required: []string{"sim_s", "rows"},
+		Columns:  []string{"id", "sound"},
+	},
 	KindScriptError:      {Required: []string{"sim_s", "message"}},
 	KindScriptErrorLimit: {Required: []string{"sim_s"}},
 	KindEnded:            {Required: []string{"sim_s"}},
