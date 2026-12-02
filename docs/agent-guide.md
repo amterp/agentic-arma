@@ -149,16 +149,18 @@ restore can select a new copy on disk for its next launch.
 
 Check Windows committed memory before adding another game. In PowerShell,
 `Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory` reports `CommittedBytes` and `CommitLimit`.
-One VR test added about 3.7 GiB of system commit at default 1024×768 settings and 4.3 GiB with a
-3440×1440 full-size game. Two 640×480 low-quality previews added 5.8 GiB together. They fit a
-35.3 GiB commit limit with about 1.7 GiB to spare and a no-game baseline of 27.8 GiB. Add the
-cost of each copy to your baseline and leave room for startup and larger missions. Run frame-time
+In VR fixture tests, one default-quality 1024×768 game added about 3.5–3.7 GiB of system commit.
+Two added about 7.2 GiB together and left about 5 GiB free with a 23.1 GiB idle baseline and a
+35.3 GiB limit. A 3440×1440 full-size game added about 4.3 GiB. Two low-quality 640×480 previews
+added 5.8 GiB together and fit the same limit with a higher 27.8 GiB idle baseline. Add the cost
+of each copy to your baseline and leave room for startup and larger missions. Run frame-time
 checks with one game and keep the other workload steady.
 
-The minimized low-quality game continued its preview and recorded feedback. In the unfocused
-and minimized 640×480 checks, the engine accepted screenshot requests but wrote no PNG. The
-same failure occurred with one unfocused game at those settings. Count capture as evidence only
-when the CLI confirms a complete file. If it fails, restore the target window before retrying.
+At the tested default settings, the unfocused and minimized previews wrote complete PNGs in
+their own profiles. The minimized game kept its mission clock running and recorded feedback.
+The 640×480 low-quality checks accepted screenshot requests without writing a PNG, including
+with one unfocused game. Count capture as evidence only when the CLI confirms a complete file.
+If it fails, restore the target window and check its graphics settings before retrying.
 
 To retire a named profile, first stop its game and keep any reports and screenshots you need.
 Then move the profile directory shown by `launch` aside.

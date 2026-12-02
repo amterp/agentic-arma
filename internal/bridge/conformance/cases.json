@@ -7405,6 +7405,14 @@
     }
   },
   {
+    "name": "two default-quality windows write screenshots to their own profiles",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Start two 1024 by 768 default-quality games with separate named profiles. Preview a VR fixture in each. Capture by PID with both games unfocused, then minimize the second game and capture again.",
+      "observed": "The CLI confirmed complete PNGs in both selected profile directories, including a new PNG from the minimized copy. The minimized game also advanced its mission clock and recorded text submitted through the feedback display."
+    }
+  },
+  {
     "name": "a group's hashValue is its place within its side, and netId tells groups apart",
     "probe": {
       "game_version": "2.22.154089",
