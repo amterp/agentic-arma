@@ -13,33 +13,36 @@
     },
     {
       "id": "c_38dUbZwtU",
-      "body": "Owner, 2026-11-29: yes to a blind test, kept concise ('I don't have a ton of time'), preferably on the Mac Mini where he listens; also wants to type lines into a box and hear how fast and how good live generation is.",
+      "body": "Owner, 2026-11-29: yes to a blind test, kept concise ('I don't have a ton of time'); also wants to type lines into a box and hear how fast and how good live generation is.",
       "author": "Alexander Terp",
-      "created_at_millis": 1795985816254
+      "created_at_millis": 1795985816254,
+      "updated_at_millis": 1796184680139
     },
     {
       "id": "c_399tmA0eg",
-      "body": "Round 1 results, 2026-11-30, the owner on the Mac, plain clips (no radio effect), 8 engines over 4 lines (A contact call, B man down, C calm radio report, D panicked call; D only ranks 1, 2 and 4 given). VoxCPM2 with a designed voice ranked 1st on all four lines and Qwen3-TTS VoiceDesign 2nd on all four. Qwen3 CustomVoice Ryan 3-5 ('bit nasaly'), Kokoro george 3-6, Kokoro michael 3-7, OpenAI onyx 4-7, Chatterbox 4-7, ZONOS3-Mini last on every line. The page later gained a toggle that plays every clip through aarma's own voice.Radio, level-matched; the owner did not rank that pass, judging it would not change the order. Next: confirm the winner on Windows (the clips came from mlx-audio 8-bit on the Mac) and check one speaker's voice stays the same across lines, since both leaders design the voice from a text description per line.",
+      "body": "Round 1 results, 2026-11-30, plain clips (no radio effect), 8 engines over 4 lines (A contact call, B man down, C calm radio report, D panicked call; D only ranks 1, 2 and 4 given). VoxCPM2 with a designed voice ranked 1st on all four lines and Qwen3-TTS VoiceDesign 2nd on all four. Qwen3 CustomVoice Ryan 3-5 ('bit nasaly'), Kokoro george 3-6, Kokoro michael 3-7, OpenAI onyx 4-7, Chatterbox 4-7, ZONOS3-Mini last on every line. The page later gained a toggle that plays every clip through aarma's own voice.Radio, level-matched; the owner did not rank that pass, judging it would not change the order. Next: confirm the winner on Windows (the clips came from mlx-audio 8-bit on macOS) and check one speaker's voice stays the same across lines, since both leaders design the voice from a text description per line.",
       "author": "Alexander Terp",
-      "created_at_millis": 1796063048782
+      "created_at_millis": 1796063048782,
+      "updated_at_millis": 1796184680170
     },
     {
       "id": "c_39BfIBNcF",
-      "body": "Sixth revision of altis_air_assault (2026-11-30): VoxCPM2 runs on this PC's GPU through the command backend (user-installed, outside the repo; Apache-2.0 code and weights). On an RTX 4070 Ti SUPER, about 1.9 s of GPU time per second of speech and 21-26 s from process start to WAV per line, 6.1-6.5 GiB VRAM and about 9 GiB committed RAM per line's process (Windows counts GPU memory against commit, so building with the game open can fail with error 1455). Per speaker: calm reference, shouting reference, or designed per line; designed per line is the most expressive but drifts in pitch (one speaker 74-168 Hz), the matched calm/shouting references keep one voice and most of the urgency. The mission is built with the matched version; all 12 of its tests pass. Owner's comparison page: ~/voice-test-arma/mission.html on the Mac.",
+      "body": "Sixth revision of the owner's test mission (2026-11-30): VoxCPM2 runs on a local GPU through the command backend (user-installed, outside the repo; Apache-2.0 code and weights). On an RTX 4070 Ti SUPER, about 1.9 s of GPU time per second of speech and 21-26 s from process start to WAV per line, 6.1-6.5 GiB VRAM and about 9 GiB committed RAM per line's process (Windows counts GPU memory against commit, so building with the game open can fail with error 1455). Per speaker: calm reference, shouting reference, or designed per line; designed per line is the most expressive but drifts in pitch (one speaker 74-168 Hz), the matched calm/shouting references keep one voice and most of the urgency. The mission is built with the matched version; all 12 of its tests pass.",
       "author": "Alexander Terp",
-      "created_at_millis": 1796067258591
+      "created_at_millis": 1796067258591,
+      "updated_at_millis": 1796184680201
     }
   ],
   "created_at_millis": 1795984343107,
   "creator": "Alexander Terp",
-  "description": "Eight combat lines (shouted contact call, man down, calm sitrep, radio order, female pilot callout, whisper, argument, panic) across about twelve engine and voice variants (Kokoro, Qwen3-TTS, VoxCPM2, Chatterbox original, Zonos, Pocket TTS, one cloud reference), radio lines dry and filtered, ranked per line in two rounds; shortlist on the Mac, confirm finalists on Windows.",
+  "description": "Eight combat lines (shouted contact call, man down, calm sitrep, radio order, female pilot callout, whisper, argument, panic) across about twelve engine and voice variants (Kokoro, Qwen3-TTS, VoxCPM2, Chatterbox original, Zonos, Pocket TTS, one cloud reference), radio lines dry and filtered, ranked per line in two rounds; shortlist on macOS, confirm finalists on Windows.",
   "effort": "m",
   "id": "a_38csHWqi8",
   "position": "aB",
   "provenance": "approved",
   "title": "Blind listening test of combat lines across TTS engines",
   "type": "research",
-  "updated_at_millis": 1796067258591,
+  "updated_at_millis": 1796184685971,
   "history": [
     {"field":"column","value":"next","at":1795984343107}
   ]
