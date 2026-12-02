@@ -1,0 +1,42 @@
+id = "agent-camera-screenshot"
+question = "How does an agent take a still from another angle during live play?"
+tags = ["bridge", "addon", "cli", "camera"]
+paths = ["internal/bridge/protocol/operations.go", "internal/cli/operations.go", "addons/main/functions/fn_screenshotCamera.sqf", "addons/main/functions/fn_cameraCapture.sqf"]
+
+[[revisions]]
+id = "hk8kjq3h"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The screenshot command accepts a camera position and an aim point in meters above sea level. An alternate angle uses its own bridge capability in previews and played single-player missions. The addon warns the player in chat one second before switching. It claims the request just before taking the main view, holds the camera for two engine frames, and cleans up before replying. It cancels when the request expires or the scene no longer matches. The game writes the PNG and the CLI verifies it as for an ordinary screenshot.
+'''
+why = '''
+The owner approved a small feature that warns the player before taking the view. A render-to-texture camera could only appear in an engine screenshot on an object the player could see. Two frames of main view gave a clear still, including with PiP disabled. An older addon would ignore extra fields on the ordinary screenshot request and return the wrong image. A separate capability detects that case before the action reaches the game and keeps version 1.
+'''
+review = "The owner approved the feature and a heads-up before switching. The coordinates, capability, warning duration and cleanup behavior were chosen during the work."
+
+  [[revisions.evidence]]
+  by = "owner"
+  date = 2026-12-01
+  quote = "may as well build it if it doesn't add a lot of bloat to the project"
+  note = "Asked whether to build the alternate camera still after seeing the measured effect on the player's view."
+
+[[revisions]]
+id = "0mjolk9z"
+base = "hk8kjq3h"
+date = 2026-12-02
+recorded_by = "other"
+level = "none"
+proposed_by = "other"
+reversibility = "two-way"
+answer = '''
+The screenshot command accepts a camera position and an aim point in meters above sea level. An alternate angle uses its own bridge capability in previews and played single-player missions. The addon warns the player in chat one second before switching and declines while a scripted camera already holds the main view. It claims the request just before taking the gameplay view, holds the camera for two engine frames, and cleans up before replying. It uses switchCamera to leave mission picture-in-picture feeds active, and restores the gameplay view under any scripted effect that starts during capture. It cancels when the request expires or the scene no longer matches. The game writes the PNG and the CLI verifies it as for an ordinary screenshot.
+'''
+why = '''
+Two frames of main view gave a clear still from the requested angle. A full-screen cameraEffect blanked a mission picture-in-picture feed in the game test. switchCamera left the feed active and let the gameplay view return while a new scripted effect was still on screen. An older addon would ignore extra fields on the ordinary screenshot request and return the wrong image. A separate capability detects that case before the action reaches the game and keeps version 1.
+'''
+change = "Preserve mission camera effects while borrowing the gameplay view."
+review = "The owner approved the feature and a heads-up before switching. The coordinate format, capability, warning duration, and way to preserve mission camera effects were chosen during the work."

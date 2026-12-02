@@ -7875,6 +7875,30 @@
     }
   },
   {
+    "name": "a scripted main camera can leave the player reported as the camera subject",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a VR preview, sample cameraOn, cameraView and allCameras on foot, in an offroad's driver seat, and with a scripted full-screen camera.",
+      "observed": "On foot, cameraOn and the primary entry in allCameras both named the player. In the offroad, cameraOn named the vehicle and the primary entry still named the player. Both gameplay views reported an empty effect name. With the scripted camera taking the view, cameraOn and cameraView still reported the player and INTERNAL, but the primary entry named the scripted camera and reported an Internal effect."
+    }
+  },
+  {
+    "name": "switchCamera leaves an existing picture-in-picture feed running",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Set up a live render-to-texture feed on a TV in a VR preview. Take and restore the main view using cameraEffect with a separate camera, then repeat with switchCamera after restarting the feed. Compare ordinary screenshots of the TV before and after.",
+      "observed": "The full-screen cameraEffect sequence left the TV black. With switchCamera, allCameras still listed the TV feed during the switch and the TV still showed the feed after restoring the view. Setting the temporary camera's position and orientation before switchCamera gave the requested position and direction, as measured with positionCameraToWorld."
+    }
+  },
+  {
+    "name": "switchCamera can restore gameplay underneath a scripted camera effect",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Switch a VR preview's main view from the player's third-person camera to a temporary camera. Start a separate scripted full-screen camera effect. Switch back to the player, delete the temporary camera and terminate the scripted effect.",
+      "observed": "The scripted camera remained the primary camera at the same position after the gameplay camera switched back. When the scripted camera ended, the player was in third person again. Deleting the temporary camera without switching gameplay back left the scripted view on screen after the effect ended."
+    }
+  },
+  {
     "name": "kbTell resolves a .bikb sound path only with a leading backslash",
     "probe": {
       "game_version": "2.22.154089",

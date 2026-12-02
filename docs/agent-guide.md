@@ -996,7 +996,7 @@ holds no hints or radio voice. Feedback PNGs live in the profile's screenshot fo
 ## Live
 
 Follow a mission while a person plays it and take part in it: answer a request, help a squad
-that is stuck, command a side. Three commands do it. `playthrough watch` prints the running
+that is stuck, command a side. `playthrough watch` prints the running
 recording's events, `exec` changes the running mission, and `say` speaks in it as one of its
 characters. Read `aarma preferences` first. The tool has no rule about when to act or whether to
 ask the player first; the user's preferences decide that, and may give a message another
@@ -1190,6 +1190,24 @@ mission's folder:
 - Never write one into a mission opened with `--allow-original-mission`; that folder is the
   user's own.
 - The reply's `duration_s` is what the engine reports. It reports 1 for a file it did not find.
+
+### Taking a still from another angle
+
+```sh
+aarma screenshot --camera-position-asl-m '[4000,3980,12]' --aim-at-asl-m '[4010,4000,4]'
+```
+
+Give the camera and the point it should face as `[east,north,height]` in meters above sea level.
+The game shows a warning in chat one second before it switches the main view. It takes the
+still, restores the player's view, and returns the PNG path once the file is complete. This
+works in a running single-player mission or preview with an active, unpaused player view.
+The game declines an alternate angle during a scripted main view. Without the two flags,
+`screenshot` captures the current view.
+
+Use the alternate angle freely in unattended previews and tests. During live play, tell the
+player in chat before using it or wait for them to ask. In a fight, use it only when they ask.
+Check a distant shot for missing terrain or objects. The game gets only two frames at the
+new position to load the scene.
 
 ### Acting
 

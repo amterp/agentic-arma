@@ -6,6 +6,7 @@ if (_mode == "") exitWith {
 };
 
 if (_mode != uiNamespace getVariable ["aarma_mode", ""]) then {
+    [true] call (uiNamespace getVariable "aarma_fnc_cameraCapture");
     uiNamespace setVariable ["aarma_hello", []];
     uiNamespace setVariable ["aarma_partial", []];
     uiNamespace setVariable ["aarma_mode", _mode];
@@ -36,6 +37,7 @@ if (uiNamespace getVariable ["aarma_process", ""] == "") exitWith {};
 if (count (uiNamespace getVariable ["aarma_execution", createHashMap]) > 0) exitWith {};
 
 for "_chunkIndex" from 1 to 4 do {
+    if (!isNil {uiNamespace getVariable "aarma_camera_capture"}) exitWith {};
     // A request handled on the frame of a preview start could edit the
     // mission or start a preview before Eden announces the one that was
     // asked for. Checked before every poll: the start may have been

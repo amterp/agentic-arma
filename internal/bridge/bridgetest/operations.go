@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
 	edenattributes "github.com/amterp/agentic-arma/internal/eden"
@@ -212,6 +213,27 @@ func (g *Game) operate(ticket, connection string, hello negotiation, op protocol
 		if valid(json.Unmarshal(body, &request) == nil, request.FileName != "") {
 			accepted := eden.OnScreenshot == nil || eden.OnScreenshot(request.FileName)
 			reply(protocol.ScreenshotReply{Result: result, Accepted: accepted, ProfileName: eden.ProfileName})
+		}
+	case protocol.CameraScreenshot.Name:
+		var request protocol.CameraScreenshotRequest
+		if json.Unmarshal(body, &request) != nil {
+			reject(protocol.InvalidArguments)
+			return
+		}
+		position, positionOK := protocol.CameraPoint(request.CameraPositionASLM)
+		aim, aimOK := protocol.CameraPoint(request.AimAtASLM)
+		if !positionOK || !aimOK || position == aim || request.FileName == "" {
+			reject(protocol.InvalidArguments)
+			return
+		}
+		g.cameraShot = &cameraShot{
+			ticket: ticket, fileName: request.FileName,
+			deadline: hello.started.Add(time.Duration(request.RemainingMs) * time.Millisecond),
+			reply: func(accepted bool, reason string) {
+				result.Message = reason
+				reply(protocol.ScreenshotReply{Result: result, Accepted: accepted, ProfileName: eden.ProfileName})
+			},
+			reject: reject,
 		}
 	case protocol.PreviewStart.Name:
 		if valid() {

@@ -281,13 +281,13 @@ preview starts, ends through the debriefing and returns to the editor
 {"editor_generation":"2","elapsed_ms":N,"mode":"preview","outcome":"completed","pid":42,"preview_origin":"confirmed","preview_request_id":"request-2","preview_serial":1}
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-7","game_generation":"game-1","editor_generation":"2","mode":"preview","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set","mission_ending","watch_alive","say","music_tracks"],"paused":false}
+{"pid":42,"version":"1","operation":"hello","id":"request-7","game_generation":"game-1","editor_generation":"2","mode":"preview","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set","mission_ending","watch_alive","say","music_tracks","screenshot_camera"],"paused":false}
 ### RUN preview end ###
 ### STDOUT ###
 {"editor_generation":"4","elapsed_ms":N,"mode":"eden","outcome":"completed","pid":42}
 ### RUN status ###
 ### STDOUT ###
-{"pid":42,"version":"1","operation":"hello","id":"request-16","game_generation":"game-1","editor_generation":"4","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set","mission_ending","watch_alive","say","music_tracks"],"paused":false}
+{"pid":42,"version":"1","operation":"hello","id":"request-16","game_generation":"game-1","editor_generation":"4","mode":"eden","capabilities":["status","exec","eden_mission","eden_save","eden_set_attribute","screenshot","preview_start","preview_state","mission_end","debriefing_close","eden_scene","eden_waypoints","eden_place","eden_delete","eden_group","eden_add_waypoint","eden_state","eden_open_mission","game_info","config_classes","function_heads","preview_origin","eden_attributes","eden_set_attributes","eden_connect","eden_connections","eden_roles","eden_mission_get","eden_mission_set","mission_ending","watch_alive","say","music_tracks","screenshot_camera"],"paused":false}
 ### GAME ###
 mode eden, saves 0, mission file version=1;
 
@@ -613,3 +613,77 @@ aarma preview: the running preview is not the one request request-2 asked for: n
 1
 ### GAME ###
 mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot in a preview uses the normal PNG verification
+### SCENE ###
+mode preview
+screenshot partial-then-whole
+### RUN screenshot --camera-position-asl-m [4000,3980,12] --aim-at-asl-m [4010,4000,4] ###
+### STDOUT ###
+{"file":"<ROOT>/profile/Users/player/Screenshots/aarma/20260506T070809Z-id1.png","mode":"preview","outcome":"written","size_bytes":76}
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot is refused by an addon with only the ordinary screenshot
+### SCENE ###
+mode preview
+addon-without-camera
+### RUN screenshot --camera-position-asl-m [4000,3980,12] --aim-at-asl-m [4010,4000,4] ###
+### STDERR ###
+aarma screenshot: the addon in the game does not serve "screenshot_camera"; it is older than this program. Nothing was sent
+### EXIT ###
+3
+### GAME ###
+mode preview, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot is refused in Eden
+### RUN screenshot --camera-position-asl-m [4000,3980,12] --aim-at-asl-m [4010,4000,4] ###
+### STDERR ###
+aarma screenshot: the game rejected screenshot_camera and did nothing: operation is not available in this game state
+### EXIT ###
+1
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot requires an aim point
+### RUN screenshot --camera-position-asl-m [4000,3980,12] ###
+### STDERR ###
+aarma: Invalid args: 'camera-position-asl-m' requires 'aim-at-asl-m', but 'aim-at-asl-m' was not set
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot requires finite numeric triplets and different points
+### RUN screenshot --camera-position-asl-m [4000,3980,null] --aim-at-asl-m [4010,4000,4] ###
+### STDERR ###
+aarma screenshot: both camera flags need three finite coordinates, for example '[4000,3980,12]'
+### EXIT ###
+2
+### RUN screenshot --camera-position-asl-m [1e40,3980,12] --aim-at-asl-m [4010,4000,4] ###
+### STDERR ###
+aarma screenshot: both camera flags need three finite coordinates, for example '[4000,3980,12]'
+### EXIT ###
+2
+### RUN screenshot --camera-position-asl-m [4000,3980,12] --aim-at-asl-m [4000.00001,3980,12] ###
+### STDERR ###
+aarma screenshot: the camera position and aim point must differ
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;
+
+### TITLE ###
+camera screenshot rejects a timeout shorter than the warning and capture budget
+### RUN screenshot --timeout 1200ms --camera-position-asl-m [4000,3980,12] --aim-at-asl-m [4010,4000,4] ###
+### STDERR ###
+aarma screenshot: an alternate camera needs --timeout of at least 2s for the warning and capture
+### EXIT ###
+2
+### GAME ###
+mode eden, saves 0, mission file version=1;

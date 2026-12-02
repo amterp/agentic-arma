@@ -306,6 +306,8 @@ func runOperationsCase(t *testing.T, c *snap.Case) {
 					fake.Capabilities = append(fake.Capabilities, op.Capability)
 				}
 			}
+		case "addon-without-camera":
+			fake.Capabilities = []string{"status", "exec", "screenshot"}
 		case "addon-without-origin":
 			for _, op := range protocol.Operations {
 				if op.Name != protocol.PreviewOrigin.Name {

@@ -95,6 +95,10 @@ func render() []byte {
 	fmt.Fprintf(&out, "#define AARMA_MAX_BODY_BYTES %d\n", transport.MaxBodyBytes)
 	fmt.Fprintf(&out, "#define AARMA_MAX_TIMEOUT_MS %d\n", protocol.MaxTimeoutMs)
 	fmt.Fprintf(&out, "#define AARMA_WATCH_ALIVE_S %d\n", protocol.WatchAliveSeconds)
+	fmt.Fprintf(&out, "#define AARMA_CAMERA_WARNING_MS %d\n", protocol.CameraWarningMs)
+	fmt.Fprintf(&out, "#define AARMA_CAMERA_VIEW_UNAVAILABLE %q\n", protocol.CameraViewUnavailable)
+	fmt.Fprintf(&out, "#define AARMA_CAMERA_WARNING_DEADLINE %q\n", protocol.CameraWarningDeadline)
+	fmt.Fprintf(&out, "#define AARMA_CAMERA_SCENE_CHANGED %q\n", protocol.CameraSceneChanged)
 	fmt.Fprintf(&out, "#define AARMA_MAX_SAY_TEXT_CHARS %d\n", protocol.MaxSayTextChars)
 	for _, define := range [][2]string{{"SPEAKER_PATTERN", protocol.SaySpeakerPattern}, {"IDENTITY_PATTERN", protocol.SayIdentityPattern},
 		{"SOUND_PATTERN", protocol.SaySoundPattern}, {"SOUND_DEVICE_PATTERN", protocol.SaySoundDevicePattern}, {"PLAYER", protocol.SayPlayer}, {"DEFAULT_IDENTITY", protocol.SayDefaultIdentity},

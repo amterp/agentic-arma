@@ -44,6 +44,8 @@ class CfgFunctions {
             class edenDelete {};
             class edenGroup {};
             class screenshot {};
+            class screenshotCamera {};
+            class cameraCapture {};
             class previewStart {};
             class previewState {};
             class previewOrigin {};

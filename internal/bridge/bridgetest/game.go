@@ -41,8 +41,10 @@ type Game struct {
 	// Capabilities, when set, replaces the full list in the hello, as an
 	// older addon would send.
 	Capabilities []string
-	Eden         Editor
-	Mission      Mission
+	// AgentCameraActive is whether the fake's main view is on the agent camera.
+	AgentCameraActive bool
+	Eden              Editor
+	Mission           Mission
 	// Config is the game's config tree and Info what game_info reports.
 	Config ConfigClass
 	Info   protocol.GameInfoReply
@@ -67,6 +69,7 @@ type Game struct {
 	partial      assembly
 	aborted      func()
 	playthrough  playthroughRecording
+	cameraShot   *cameraShot
 	// Units are the mission's units besides the player, by the name of
 	// the variable that holds each.
 	Units map[string]Unit
@@ -188,6 +191,7 @@ func (g *Game) enterPreview(requestID string) {
 }
 
 func (g *Game) enter(mode protocol.Mode) {
+	g.finishCameraShot(protocol.CameraSceneChanged)
 	// Every change of mode unloads the mission's display, which is where
 	// the addon's recorder closes.
 	g.closeRecording()
@@ -284,6 +288,7 @@ func (g *Game) Frame() {
 		g.aborted()
 		g.aborted = nil
 	}
+	g.advanceCameraShot()
 	for range delivered {
 		g.pump()
 	}
@@ -292,6 +297,9 @@ func (g *Game) Frame() {
 
 func (g *Game) pump() {
 	for range 4 {
+		if g.cameraShot != nil {
+			return
+		}
 		chunk, ok := g.Extension.Call("poll", nil, g.OutputBytes)
 		if !ok || chunk == "" {
 			return

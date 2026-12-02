@@ -68,6 +68,13 @@ still need a helper in the desktop session, and the first spike showed neither d
   The CLI reads the file from disk. `aarma screenshot` chooses the file name itself, so the file
   cannot be one that was already there, and reports success only once a whole PNG is at that
   path: the engine's command returns true even when it then writes nothing.
+  With a camera position and aim point, the command uses the `screenshot_camera` capability
+  in a running preview or single-player mission. The addon warns the player one second
+  before taking the main view. It makes the capture on the second camera frame and restores
+  the view before it replies. It uses `switchCamera` to keep mission render-to-texture feeds
+  active and declines when a scripted camera already owns the main view. The same engine
+  command writes the PNG and the CLI checks it the same way. A game with the ordinary
+  screenshot operation alone declines the alternate angle before any capture request is sent.
 
 `launch` builds every argument the game receives and prints them: `-noPause`, `-window`,
 `-noSplash`, the mods, the profile directory, and with a mission `-skipIntro` and the path to its

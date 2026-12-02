@@ -2,6 +2,7 @@
 
 params ["_entry"];
 
+[true] call (uiNamespace getVariable "aarma_fnc_cameraCapture");
 private _registration = (uiNamespace getVariable ["aarma_registration", 0]) + 1;
 uiNamespace setVariable ["aarma_registration", _registration];
 uiNamespace setVariable ["aarma_generation", (uiNamespace getVariable ["aarma_generation", 0]) + 1];
@@ -34,6 +35,7 @@ addMissionEventHandler ["EachFrame", {
     if (count _execution > 0 && {diag_frameNo != (_execution get "frame")}) then {
         [true] call (uiNamespace getVariable "aarma_fnc_finishExec");
     };
+    [] call (uiNamespace getVariable "aarma_fnc_cameraCapture");
     [] call (uiNamespace getVariable "aarma_fnc_pump");
 }, [_registration]];
 

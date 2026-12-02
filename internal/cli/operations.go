@@ -422,16 +422,23 @@ type screenshotCommand struct {
 	bridgeFlags
 	used                       *bool
 	profileDir, screenshotsDir *string
+	cameraPosition, aimAt      *string
+	cmd                        *ra.Cmd
 }
 
 func registerScreenshot(root *ra.Cmd, stdout io.Writer) screenshotCommand {
 	cmd := newCommand("screenshot", "Capture the game's rendered frame to a PNG and confirm the file was written.", stdout)
 	return screenshotCommand{
+		cmd:  cmd,
 		used: must(root.RegisterCmd(cmd)),
 		profileDir: must(ra.NewString("profile-dir").SetOptional(true).SetFlagOnly(true).SetExcludes([]string{"screenshots-dir"}).
 			SetUsage("The profile directory the game was launched with. Default: aarma's own.").Register(cmd)),
 		screenshotsDir: must(ra.NewString("screenshots-dir").SetOptional(true).SetFlagOnly(true).
 			SetUsage("The Screenshots folder itself, for a game running on the player's own profile.").Register(cmd)),
+		cameraPosition: must(ra.NewString("camera-position-asl-m").SetOptional(true).SetFlagOnly(true).SetRequires([]string{"aim-at-asl-m"}).
+			SetUsage("Alternate camera position [east,north,height] in meters above sea level. The player is warned before the view switches.").Register(cmd)),
+		aimAt: must(ra.NewString("aim-at-asl-m").SetOptional(true).SetFlagOnly(true).SetRequires([]string{"camera-position-asl-m"}).
+			SetUsage("Point at [east,north,height] in meters above sea level.").Register(cmd)),
 		bridgeFlags: registerBridgeFlags(cmd, "screenshot", "20s"),
 	}
 }
@@ -452,6 +459,23 @@ func completePNG(path string) (int64, bool) {
 }
 
 func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dependencies) int {
+	alternate := c.cmd.Configured("camera-position-asl-m")
+	if alternate {
+		position, positionOK := protocol.CameraPoint(json.RawMessage(*c.cameraPosition))
+		aim, aimOK := protocol.CameraPoint(json.RawMessage(*c.aimAt))
+		if !positionOK || !aimOK {
+			fmt.Fprintf(stderr, "%s screenshot: both camera flags need three finite coordinates, for example '[4000,3980,12]'\n", name)
+			return exitUsage
+		}
+		if position == aim {
+			fmt.Fprintf(stderr, "%s screenshot: the camera position and aim point must differ\n", name)
+			return exitUsage
+		}
+		if timeout, err := time.ParseDuration(*c.timeout); err == nil && timeout < 2*time.Second {
+			fmt.Fprintf(stderr, "%s screenshot: an alternate camera needs --timeout of at least 2s for the warning and capture\n", name)
+			return exitUsage
+		}
+	}
 	d, ok := c.driver(stderr, deps)
 	if !ok {
 		return exitUsage
@@ -472,15 +496,28 @@ func (c screenshotCommand) run(ctx context.Context, stdout, stderr io.Writer, de
 	// The command picks the name, so it cannot match a file that was
 	// already there and the caller cannot aim the engine at another path.
 	fileName := fmt.Sprintf("%s-%s.png", d.Now().UTC().Format("20060102T150405Z"), strings.ToLower(deps.NewID()))
-	reply, err := drive.Send[protocol.ScreenshotRequest, protocol.ScreenshotReply](ctx, d, status, protocol.Screenshot,
-		func(action protocol.Action) protocol.ScreenshotRequest {
-			return protocol.ScreenshotRequest{Action: action, FileName: `aarma\` + fileName}
-		})
+	request := func(action protocol.Action) protocol.ScreenshotRequest {
+		return protocol.ScreenshotRequest{Action: action, FileName: `aarma\` + fileName}
+	}
+	var reply protocol.ScreenshotReply
+	if alternate {
+		reply, err = drive.Send[protocol.CameraScreenshotRequest, protocol.ScreenshotReply](ctx, d, status, protocol.CameraScreenshot,
+			func(action protocol.Action) protocol.CameraScreenshotRequest {
+				return protocol.CameraScreenshotRequest{ScreenshotRequest: request(action),
+					CameraPositionASLM: json.RawMessage(*c.cameraPosition), AimAtASLM: json.RawMessage(*c.aimAt)}
+			})
+	} else {
+		reply, err = drive.Send[protocol.ScreenshotRequest, protocol.ScreenshotReply](ctx, d, status, protocol.Screenshot, request)
+	}
 	if err != nil {
 		return c.fail(stdout, stderr, err)
 	}
 	if !reply.Accepted {
-		fmt.Fprintf(stderr, "%s screenshot: the engine refused to take the screenshot. No file was written\n", name)
+		reason := reply.Message
+		if reason == "" {
+			reason = "the engine refused to take the screenshot"
+		}
+		fmt.Fprintf(stderr, "%s screenshot: %s. No file was written\n", name, reason)
 		return exitFailed
 	}
 	path := filepath.Join(*c.screenshotsDir, "aarma", fileName)

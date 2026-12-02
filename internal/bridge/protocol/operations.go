@@ -17,13 +17,14 @@ var Operations = []Operation{Status, Exec, EdenMission, EdenSave, EdenSetAttribu
 	PreviewStart, PreviewState, MissionEnd, DebriefingClose, EdenScene, EdenWaypoints, EdenPlace, EdenDelete, EdenGroup, EdenAddWaypoint,
 	EdenState, EdenOpenMission, GameInfo, ConfigClasses, FunctionHeads,
 	PreviewOrigin, EdenAttributes, EdenSetAttributes, EdenConnect, EdenConnections, EdenRoles,
-	EdenMissionGet, EdenMissionSet, MissionEnding, WatchAlive, Say, MusicTracks}
+	EdenMissionGet, EdenMissionSet, MissionEnding, WatchAlive, Say, MusicTracks, CameraScreenshot}
 
 var (
 	EdenMission      = read[ActionRequest, EdenMissionReply]("eden_mission", "aarma_fnc_edenMission", []Mode{Eden})
 	EdenSave         = operation[ActionRequest, EdenSaveReply]("eden_save", "eden_save", "aarma_fnc_edenSave", []Mode{Eden})
 	EdenSetAttribute = operation[EdenSetAttributeRequest, EdenSetAttributeReply]("eden_set_attribute", "eden_set_attribute", "aarma_fnc_edenSetAttribute", []Mode{Eden})
 	Screenshot       = operation[ScreenshotRequest, ScreenshotReply]("screenshot", "screenshot", "aarma_fnc_screenshot", AllModes)
+	CameraScreenshot = operation[CameraScreenshotRequest, ScreenshotReply]("screenshot_camera", "screenshot_camera", "aarma_fnc_screenshotCamera", []Mode{Preview, SinglePlay})
 	PreviewStart     = operation[ActionRequest, PreviewStartReply]("preview_start", "preview_start", "aarma_fnc_previewStart", []Mode{Eden})
 	PreviewState     = read[ActionRequest, PreviewStateReply]("preview_state", "aarma_fnc_previewState", []Mode{Preview, Debrief})
 	PreviewOrigin    = read[ActionRequest, PreviewOriginReply]("preview_origin", "aarma_fnc_previewOrigin", []Mode{Preview, Debrief})
@@ -131,6 +132,28 @@ type EdenSetAttributeReply struct {
 type ScreenshotRequest struct {
 	Action
 	FileName string `json:"file_name"`
+}
+
+const CameraWarningMs = 1000
+
+const (
+	CameraViewUnavailable = "the player must be in a normal unpaused view for an agent camera screenshot"
+	CameraWarningDeadline = "the screenshot deadline leaves no time to warn the player"
+	CameraSceneChanged    = "the mission changed before the screenshot finished"
+)
+
+type CameraScreenshotRequest struct {
+	ScreenshotRequest
+	CameraPositionASLM json.RawMessage `json:"camera_position_asl_m"`
+	AimAtASLM          json.RawMessage `json:"aim_at_asl_m"`
+}
+
+func CameraPoint(raw json.RawMessage) ([3]float32, bool) {
+	var axes []*float32
+	if err := json.Unmarshal(raw, &axes); err != nil || len(axes) != 3 || slices.Contains(axes, nil) {
+		return [3]float32{}, false
+	}
+	return [3]float32{*axes[0], *axes[1], *axes[2]}, true
 }
 
 type ScreenshotReply struct {

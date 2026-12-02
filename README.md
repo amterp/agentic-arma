@@ -30,7 +30,7 @@ otherwise. The linked page has the measurement.
 | Read the game's log and its script errors | `log` | [The warm lap](docs/lap.md) |
 | Record every preview and single-player mission, with what the player typed as feedback, and read it back later | `playthrough` | Recorded and read back in previews; the feedback box opened by script, not yet by a key press ([design](docs/design.md#playthrough-recording-in-the-game)) |
 | Follow a mission while a person plays it, answer their requests and speak in it as a unit or a headquarters | `playthrough watch`, `say`, `exec` | Run in previews with messages typed by script; how the lines look on screen is not yet checked by a person ([design](docs/design.md#playthrough-recording-in-the-game)) |
-| Capture the rendered frame | `screenshot` | [The warm lap](docs/lap.md) |
+| Capture the rendered frame or take a still from another angle during play | `screenshot` | [The warm lap](docs/lap.md) |
 | Check a mission folder's structure and scripts offline | `check` | Component tests; its rules await game and corpus verification |
 | Search a local index of the wiki's command reference, and reviewed notes | `wiki`, `notes` | Offline; `wiki fetch` downloads the index when you run it |
 | Copy reviewed scripts for tasks, endings, reactions, spoken dialogue and music | `notes show`, `notes search` | Thirteen of fifteen proven by a scenario test with a clean log ([testing](docs/testing.md#recipes)) |
@@ -420,6 +420,10 @@ To read feedback from an older custom profile, pass its `Screenshots` folder to
 
 An agent can follow a mission while you play it, act on what you ask, and answer in the mission
 as one of its characters.
+
+In a running mission or preview, an agent can also take a still from another angle with
+`screenshot --camera-position-asl-m … --aim-at-asl-m …`. The game gives a one-second warning in
+chat, briefly switches to the requested view, then returns to the player's camera.
 
 ```sh
 aarma playthrough watch --requests --still 120s

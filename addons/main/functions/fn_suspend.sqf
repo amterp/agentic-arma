@@ -1,3 +1,4 @@
+[true] call (uiNamespace getVariable "aarma_fnc_cameraCapture");
 if (uiNamespace getVariable ["aarma_process", ""] != "") then {
     "aarma" callExtension ["stop", []];
 };
