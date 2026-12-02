@@ -8048,5 +8048,45 @@
       "input": "kbTell 13 sentences whose text is \"OK\" from a B_Soldier_F 25 m from the player, with forceRadio true and once false, and read the playthrough recording's HandleChatMessage events.",
       "observed": "Each sentence gave one chat event at its start with text \"OK\", channel 1, typed false, from the speaker's group callsign (\"Alpha 1-2\") and the speaker's unit. The sentence sent with forceRadio false also arrived on channel 1."
     }
+  },
+  {
+    "name": "projectiles report a firing source, impacts and player suppression",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "In a disposable preview, observe ProjectileCreated, Fired, projectile HitPart, and Suppressed on the player. Fire once from the player and let another unit fire past and into the player. Compare projectile identity and the operands of each observation.",
+      "observed": "At creation and Fired the projectile had the same object identity, the same ASL position, and both shot parents. HitPart named the projectile, the object struck or null, the firing object, an ASL impact position, and the instigator. One projectile produced several geometry callbacks when it passed through a unit. Suppressed identified the source, instigator, projectile and distance and could occur for shots that hit."
+    }
+  },
+  {
+    "name": "splash and damage readings carry different evidence",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Log Hit and Dammaged on the player and a target, and the projectile's HitPart and HitExplosion. Apply a scripted damage change and fire a controlled hit. Set the parent of a delayed explosive to the player's vehicle, move the vehicle and let the explosive resolve beside the target.",
+      "observed": "Dammaged repeated for several selections and some repeats lost the projectile, while Hit named the source and instigator. Hit reported the vehicle and the player as distinct values for delayed splash, even after the vehicle moved. HitExplosion reported the same projectile and the actual recipient. Direct setDamage changed the numeric reading without a projectile impact."
+    }
+  },
+  {
+    "name": "pause and map state remain observable while simulation is stopped",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Log Map and read isGamePaused and the pause display on EachFrame. Open and close the map, open the native pause display, and close it after two wall seconds.",
+      "observed": "Map fired at each transition with the open and forced flags. Opening the map did not pause simulation. The pause display changed isGamePaused to true, and closing it made the flag false at the same mission timestamp about two wall seconds later."
+    }
+  },
+  {
+    "name": "audio polling identifies active mission files",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Play a generated mission WAV with playSoundUI and playSound3D. Read soundParams for the returned IDs and enumerate the active IDs. Show a standalone subtitle while recording chat events and look for it in the active display controls.",
+      "observed": "Both playing IDs were in the list and their first property was the full mission file path. The list also held engine sound sets such as vehicle audio. A standalone subtitle gave no chat event and did not appear in the enumerated display controls. A separate system chat line did appear in the chat handler."
+    }
+  },
+  {
+    "name": "camera, group orders and markers expose sampled state in a preview",
+    "probe": {
+      "game_version": "2.22.154089",
+      "input": "Read positionCameraToWorld, getCameraViewDirection and weaponDirection with the player on foot. Add a MOVE waypoint to a group and read its waypoint type and position. Add, edit and remove a synthetic marker, reading the map marker set at each step.",
+      "observed": "The camera and weapon provided separate direction observations and the camera position converted to ASL above the player. The waypoint had the assigned MOVE type and its position was relative to ground. The set and label reflected marker creation, the label edit and deletion."
+    }
   }
 ]
