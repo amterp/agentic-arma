@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "workflow",
   "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_3A2rvvZFP",
+      "body": "Agent-approved: fixes a defect met while building a mission (first test, defect); overturns no decision, adds no interface or dependency, changes nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796194058356
+    }
+  ],
   "created_at_millis": 1796194051858,
   "creator": "Alexander Terp",
   "description": "Seen while building a mission's scenario tests (game 2.22.154089): a `setup` ending in an assignment (for example `x = 1`) fails with \"GIAS pre stack size violation\" from the bridge's fn_execute.sqf, and the run is `could_not_run`. Ending the setup with `true` works. Either make the executor accept a setup whose last statement returns nothing, or refuse it before the run with that advice, and record the engine's answer as a conformance case.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "A test setup whose last statement is an assignment cannot run",
   "type": "bug",
-  "updated_at_millis": 1796194051858,
+  "updated_at_millis": 1796194058356,
   "history": [
     {"field":"column","value":"backlog-hi","at":1796194051858}
   ]

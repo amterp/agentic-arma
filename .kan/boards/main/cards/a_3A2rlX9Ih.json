@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "workflow",
   "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_3A2rvz22L",
+      "body": "Agent-approved: fixes a defect met while building a mission (first test, defect); overturns no decision, adds no interface or dependency, changes nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796194058393
+    }
+  ],
   "created_at_millis": 1796194051921,
   "creator": "Alexander Terp",
   "description": "A `//` comment in a scenario test's `setup` is a script error, because setup goes to the game unpreprocessed, as `exec` does. The guide says so for `exec` but not for test setup; an agent writing tests met it. Say it where the test format is described, or strip comments before sending if that is safe.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "Say in the guide that a test's setup is not preprocessed",
   "type": "bug",
-  "updated_at_millis": 1796194051921,
+  "updated_at_millis": 1796194058393,
   "history": [
     {"field":"column","value":"backlog-hi","at":1796194051921}
   ]

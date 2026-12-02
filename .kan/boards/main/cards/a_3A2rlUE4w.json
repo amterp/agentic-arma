@@ -4,6 +4,14 @@
   "alias_explicit": false,
   "area": "workflow",
   "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_3A2rvxc0t",
+      "body": "Agent-approved: fixes a defect met while building a mission (first test, defect); overturns no decision, adds no interface or dependency, changes nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796194058375
+    }
+  ],
   "created_at_millis": 1796194051890,
   "creator": "Alexander Terp",
   "description": "The death screen slows time to 0.1, and `aarma test` leaves every assertion unjudged once time acceleration changes, so a test of the native death-screen Team Switch cannot be judged unless its setup holds `setAccTime 1`. That path is the one players use, so it deserves a test that works as written: either tolerate the death screen's own slow motion (it ends when the player switches) or say in the guide exactly what the setup must do. Related: a_38iqKKDjO.",
@@ -13,7 +21,7 @@
   "provenance": "agent-approved",
   "title": "A Team Switch test through the death screen ends unjudged",
   "type": "bug",
-  "updated_at_millis": 1796194051890,
+  "updated_at_millis": 1796194058375,
   "history": [
     {"field":"column","value":"backlog-hi","at":1796194051890}
   ]
