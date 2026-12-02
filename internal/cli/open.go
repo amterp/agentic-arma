@@ -44,6 +44,8 @@ func (c openCommand) run(ctx context.Context, stdout, stderr io.Writer, deps Dep
 	if !ok {
 		return exitUsage
 	}
+	ctx, cancel := context.WithTimeout(ctx, d.Deadline.Sub(d.Now()))
+	defer cancel()
 	store, err := workspaceStore(deps, *c.root)
 	if err != nil {
 		return c.fail(stdout, stderr, err)

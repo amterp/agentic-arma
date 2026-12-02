@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	"github.com/amterp/agentic-arma/internal/bridge/bridgetest"
 	"github.com/amterp/agentic-arma/internal/bridge/protocol"
@@ -139,6 +140,20 @@ func TestOpenWorkspaceInRunningEden(t *testing.T) {
 		copiesDir := filepath.Dir(filepath.Dir(filepath.Dir(first.MissionPath)))
 		if copies, err := os.ReadDir(copiesDir); err != nil || len(copies) != 1 {
 			t.Fatalf("a refused return left a staged copy behind: %v, %v", copies, err)
+		}
+		checkMission(target)
+
+		nextID := deps.NewID
+		deps.NewID = func() string {
+			time.Sleep(2 * time.Second)
+			return nextID()
+		}
+		if _, diagnostic := run(3, "open", first.Workspace, "--timeout", "1s"); !strings.Contains(diagnostic, "context deadline exceeded") {
+			t.Fatalf("open with its deadline exceeded while staging: %s", diagnostic)
+		}
+		deps.NewID = nextID
+		if copies, err := os.ReadDir(copiesDir); err != nil || len(copies) != 1 {
+			t.Fatalf("a timed out stage left a copy behind: %v, %v", copies, err)
 		}
 		checkMission(target)
 
