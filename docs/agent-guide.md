@@ -1030,6 +1030,8 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    A `damaged` or `damage_reduced` event gives two damage readings, with `player_` and
    `vehicle_` prefixes for the player and vehicles. The change describes the affected entity's
    condition. The samples alone give no cause.
+   `--kind pause` shows when simulation paused and resumed. Both transitions can share a mission
+   time. Subtract their `elapsed_wall_s` readings to find how long the pause lasted.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
    shows them. `--kind music` shows the engine's track starts and stops. `show` lists the first 20

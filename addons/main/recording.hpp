@@ -39,6 +39,7 @@
 #define AARMA_REC_KIND_MISSION_END "mission_end"
 #define AARMA_REC_KIND_MUSIC "music"
 #define AARMA_REC_KIND_OPEN "open"
+#define AARMA_REC_KIND_PAUSE "pause"
 #define AARMA_REC_KIND_PLAYER "player"
 #define AARMA_REC_KIND_PLAYER_CHANGED "player_changed"
 #define AARMA_REC_KIND_SAY "say"

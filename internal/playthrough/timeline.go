@@ -38,11 +38,12 @@ const ChatNoText = "chat_no_text"
 type TimelineEvent struct {
 	// Index is the event's place in a finished recording's timeline. An
 	// event of a followed recording has none.
-	Index       int         `json:"index,omitempty"`
-	AtSimS      float64     `json:"at_sim_s"`
-	BetweenSimS *[2]float64 `json:"between_sim_s,omitempty"`
-	Kind        string      `json:"kind"`
-	Derived     bool        `json:"derived,omitempty"`
+	Index        int         `json:"index,omitempty"`
+	AtSimS       float64     `json:"at_sim_s"`
+	ElapsedWallS *float64    `json:"elapsed_wall_s,omitempty"`
+	BetweenSimS  *[2]float64 `json:"between_sim_s,omitempty"`
+	Kind         string      `json:"kind"`
+	Derived      bool        `json:"derived,omitempty"`
 	// UnknownKind is the kind's name as the recording wrote it, when this
 	// reader does not know it and Kind is UnknownKind.
 	UnknownKind string `json:"unknown_kind,omitempty"`
@@ -396,6 +397,13 @@ func (b *builder) add(record Record) {
 		b.emit(out)
 	case KindMusic:
 		out.TrackClass, out.Action = event.TrackClass, event.Action
+		b.emit(out)
+	case KindPause:
+		out.Action = event.Action
+		if record.WallUnixMs >= b.t.FirstWallMs {
+			elapsedWallS := (float64(record.WallUnixMs) - float64(b.t.FirstWallMs)) / 1000
+			out.ElapsedWallS = &elapsedWallS
+		}
 		b.emit(out)
 	case KindFeedback:
 		out.Text, out.Label = event.Text, MessageLabel(event.Text)

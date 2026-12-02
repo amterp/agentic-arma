@@ -116,6 +116,7 @@ const (
 	// written before the engine is asked to show it.
 	KindSay              Kind = "say"
 	KindMusic            Kind = "music"
+	KindPause            Kind = "pause"
 	KindScriptError      Kind = "script_error"
 	KindScriptErrorLimit Kind = "script_error_limit"
 	KindEnded            Kind = "ended"
@@ -247,6 +248,7 @@ var Kinds = map[Kind]KindSpec{
 	KindFeedback:         {Required: []string{"sim_s", "text"}},
 	KindSay:              {Required: []string{"sim_s", "channel", "text"}},
 	KindMusic:            {Required: []string{"sim_s", "track_class", "action"}},
+	KindPause:            {Required: []string{"sim_s", "action"}},
 	KindScriptError:      {Required: []string{"sim_s", "message"}},
 	KindScriptErrorLimit: {Required: []string{"sim_s"}},
 	KindEnded:            {Required: []string{"sim_s"}},

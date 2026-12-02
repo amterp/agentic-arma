@@ -3,8 +3,8 @@
 
 // Runs every frame of a mission. It opens the recording on the first frame
 // of a preview or single-player mission that has a player, then takes each
-// sample when the mission clock reaches its time. A paused mission's clock
-// stands still, so it writes nothing.
+// sample when the mission clock reaches its time. Pause transitions use
+// frames because the mission clock stops during a pause.
 private _state = missionNamespace getVariable ["aarma_rec_state", "off"];
 if (_state == "off") exitWith {};
 
@@ -76,6 +76,12 @@ if (!isNull _display && {!(_display getVariable ["aarma_rec_hooked", false])}) t
     _display displayAddEventHandler ["Unload", {
         [] call (uiNamespace getVariable "aarma_fnc_recordClose");
     }];
+};
+
+private _paused = isGamePaused;
+if (_paused isNotEqualTo (missionNamespace getVariable ["aarma_rec_paused", false])) then {
+    missionNamespace setVariable ["aarma_rec_paused", _paused];
+    [AARMA_REC_KIND_PAUSE, [[AARMA_REC_FIELD_ACTION, ["end", "start"] select _paused]]] call (uiNamespace getVariable "aarma_fnc_recordEvent");
 };
 
 // Read every frame and not with the samples: a mission that fails stops the
