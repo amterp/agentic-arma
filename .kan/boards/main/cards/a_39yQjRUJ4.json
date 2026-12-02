@@ -1,0 +1,28 @@
+{
+  "_v": 4,
+  "alias": "git-checkout-guard",
+  "alias_explicit": false,
+  "area": "meta",
+  "column": "backlog-hi",
+  "comments": [
+    {
+      "id": "c_39yQjX1tc",
+      "body": "Agent-approved: fixes a defect (test-one, part 1); overturns no decision, adds no interface or dependency, changes nothing outside the repo.",
+      "author": "Alexander Terp",
+      "created_at_millis": 1796183479672
+    }
+  ],
+  "created_at_millis": 1796183479619,
+  "creator": "Alexander Terp",
+  "description": "localstate.GitCheckout counts any `.git` entry above a directory as a checkout (internal/localstate/checkout.go). Codex's sandbox on WSL puts an empty, read-only /tmp/.git in place while a sandboxed command runs, and that entry is visible on the host too. Every test that writes a cache or playthrough directory under t.TempDir() then fails with \"the cache directory ... is inside the git checkout /tmp\", inside the sandbox and in an ordinary ./dev run on the same machine; a rerun a minute later passes. It also could refuse a real user's cache for the same reason.\n\nRecognize a checkout only by what git itself needs (a .git directory holding HEAD, or a .git file naming a gitdir), with a test for an empty .git directory and for a worktree's .git file.",
+  "effort": "xs",
+  "id": "a_39yQjRUJ4",
+  "position": "b06",
+  "provenance": "agent-approved",
+  "title": "Git-checkout guard mistakes an empty /tmp/.git for a repository",
+  "type": "bug",
+  "updated_at_millis": 1796183479672,
+  "history": [
+    {"field":"column","value":"backlog-hi","at":1796183479619}
+  ]
+}
