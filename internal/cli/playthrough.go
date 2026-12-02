@@ -88,6 +88,7 @@ type playthroughCommand struct {
 	eventsLimit    *int
 	eventsAfter    *int
 	eventsNoText   *bool
+	eventsSamples  *bool
 
 	showScreenshotsDir, feedbackScreenshotsDir, eventsScreenshotsDir *string
 
@@ -158,6 +159,8 @@ func registerPlaythrough(root *ra.Cmd, stdout io.Writer) playthroughCommand {
 			SetUsage("Maximum number of events in the page.").Register(events)),
 		eventsAfter: must(ra.NewInt("after-index").SetDefault(0).SetOptional(true).SetFlagOnly(true).SetMin(0, true).
 			SetUsage("Continue after the event with this index, as next_after_index of the page before says.").Register(events)),
+		eventsSamples: must(ra.NewBool("samples").SetFlagOnly(true).
+			SetUsage("Include player, unit, vehicle and group samples in time order. Use the same --samples setting on each page.").Register(events)),
 		eventsNoText:         chatNoTextFlag(events),
 		eventsScreenshotsDir: feedbackScreenshotsFlag(events),
 
@@ -275,7 +278,7 @@ func (s playthroughSelector) pick(store playthrough.Store) (string, error) {
 	return *s.id, nil
 }
 
-func (s playthroughSelector) load(store playthrough.Store) (string, *playthrough.Recording, *playthrough.Timeline, int, error) {
+func (s playthroughSelector) load(store playthrough.Store, includeSamples bool) (string, *playthrough.Recording, *playthrough.Timeline, int, error) {
 	id, err := s.pick(store)
 	if err != nil {
 		return "", nil, nil, exitUsage, err
@@ -283,6 +286,9 @@ func (s playthroughSelector) load(store playthrough.Store) (string, *playthrough
 	rec, err := store.Read(id)
 	if err != nil {
 		return "", nil, nil, exitFailed, err
+	}
+	if includeSamples {
+		return id, rec, playthrough.BuildWithSamples(rec), 0, nil
 	}
 	return id, rec, playthrough.Build(rec), 0, nil
 }
@@ -637,7 +643,7 @@ const shownErrors = 10
 const shownMusicEvents = 20
 
 func (c playthroughCommand) runShow(ctx context.Context, deps Dependencies, store playthrough.Store, now time.Time) (any, int, error) {
-	id, rec, timeline, code, err := c.showSelector.load(store)
+	id, rec, timeline, code, err := c.showSelector.load(store, false)
 	if err != nil {
 		return nil, code, err
 	}
@@ -757,7 +763,7 @@ func (c playthroughCommand) runFeedback(deps Dependencies, store playthrough.Sto
 	if err != nil {
 		return nil, exitUsage, err
 	}
-	id, rec, timeline, code, err := c.feedbackSelector.load(store)
+	id, rec, timeline, code, err := c.feedbackSelector.load(store, false)
 	if err != nil {
 		return nil, code, err
 	}
@@ -819,7 +825,7 @@ func (c playthroughCommand) runFeedback(deps Dependencies, store playthrough.Sto
 }
 
 func (c playthroughCommand) runEvents(deps Dependencies, store playthrough.Store) (any, int, error) {
-	id, rec, timeline, code, err := c.eventsSelector.load(store)
+	id, rec, timeline, code, err := c.eventsSelector.load(store, *c.eventsSamples)
 	if err != nil {
 		return nil, code, err
 	}
@@ -845,6 +851,7 @@ func (c playthroughCommand) runEvents(deps Dependencies, store playthrough.Store
 			continue
 		}
 		if len(page) < *c.eventsLimit {
+			timeline.IncludeSampleRows(&event, *c.eventsEntity)
 			page = append(page, event)
 			next = event.Index
 		}
@@ -939,7 +946,7 @@ func markerOffset(path string, needle []byte) int64 {
 }
 
 func (c playthroughCommand) runErrors(deps Dependencies, store playthrough.Store) (any, int, error) {
-	id, rec, timeline, code, err := c.errsSelector.load(store)
+	id, rec, timeline, code, err := c.errsSelector.load(store, false)
 	if err != nil {
 		return nil, code, err
 	}

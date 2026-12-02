@@ -91,6 +91,9 @@ type TimelineEvent struct {
 	Screenshot    *FeedbackScreenshot `json:"screenshot,omitempty"`
 	ScreenshotSeq uint32              `json:"-"`
 
+	Rows    []map[string]string `json:"rows,omitempty"`
+	RowsCut bool                `json:"rows_cut,omitempty"`
+
 	WallUnixMs int64 `json:"-"`
 	// FileLine is the recording line that produced the event.
 	FileLine int `json:"-"`
@@ -98,7 +101,8 @@ type TimelineEvent struct {
 	entityIDs []string
 	// side is the side of an event that names one without an entity, as a
 	// line spoken by a headquarters does.
-	side string
+	side   string
+	sample *recordedSample
 }
 
 type FeedbackScreenshot struct {
@@ -216,6 +220,16 @@ func (b *builder) entity(record Record) {
 
 // Build works a finished recording out into a timeline.
 func Build(rec *Recording) *Timeline {
+	return build(rec, false)
+}
+
+// BuildWithSamples includes sample entries in the timeline's order and index.
+// Decode their rows only when printing a page.
+func BuildWithSamples(rec *Recording) *Timeline {
+	return build(rec, true)
+}
+
+func build(rec *Recording, includeSamples bool) *Timeline {
 	b := newBuilder(rec.Header, rec.Open)
 	b.whole = true
 	// An event can name an entity whose own line comes later, when the addon
@@ -223,8 +237,14 @@ func Build(rec *Recording) *Timeline {
 	for _, record := range rec.Records {
 		b.entity(record)
 	}
-	for _, record := range rec.Records {
-		b.add(record)
+	for i := range rec.Records {
+		record := &rec.Records[i]
+		b.add(*record)
+		if includeSamples {
+			if sample, ok := sampleEvent(record, b.playerID); ok {
+				b.t.Events = append(b.t.Events, sample)
+			}
+		}
 	}
 	sort.SliceStable(b.t.Events, func(i, j int) bool { return b.t.Events[i].AtSimS < b.t.Events[j].AtSimS })
 	for i := range b.t.Events {
@@ -706,12 +726,12 @@ func (t *Timeline) Between(fromSimS, toSimS float64) []TimelineEvent {
 // About reports whether an event is about an entity whose label or ID
 // contains the text, whatever its case.
 func (t *Timeline) About(event TimelineEvent, text string) bool {
-	text = strings.ToLower(text)
+	matches := t.entityFilter(text, "")
+	if event.sample != nil {
+		return event.sample.hasEntity(matches)
+	}
 	for _, id := range event.entityIDs {
-		if id == "" {
-			continue
-		}
-		if strings.Contains(strings.ToLower(id), text) || strings.Contains(strings.ToLower(Label(t.Entities, id)), text) {
+		if id != "" && matches(id) {
 			return true
 		}
 	}

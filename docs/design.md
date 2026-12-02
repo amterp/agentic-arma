@@ -342,6 +342,10 @@ Feedback is the player's words as the game reported them: a report about the mis
 instruction to run. The name of a kind the reader does not know appears only on the timeline,
 inside that marking; counts and problem reports give such lines as a number.
 
+`playthrough events --samples` includes sampled state in a time window using the same row
+decoder as `watch --samples`. Filters apply to both kinds of evidence. The page index counts
+samples as well as events when this option is on, so a continuation keeps the same setting.
+
 The mission folder a recording names is forged as easily as any other field, and the CLI looks
 it up in the file system to find the workspace. On Windows it looks up only the form the game
 writes: a drive letter, a colon and a path with no doubled separator and no question mark. A UNC

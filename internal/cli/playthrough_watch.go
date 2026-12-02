@@ -105,8 +105,8 @@ type watchBeat struct {
 }
 
 type watchLine struct {
-	Line  int                    `json:"line"`
-	Event playthrough.WatchEvent `json:"untrusted_game_output"`
+	Line  int                       `json:"line"`
+	Event playthrough.TimelineEvent `json:"untrusted_game_output"`
 }
 
 type watchStarted struct {
@@ -396,7 +396,7 @@ func (w *watch) read() (string, error) {
 			if event.FileLine <= *w.f.afterLine {
 				continue
 			}
-			w.screenshots.resolve(&event.TimelineEvent)
+			w.screenshots.resolve(&event)
 			if err := w.print(watchLine{event.FileLine, event}); err != nil {
 				return "", err
 			}

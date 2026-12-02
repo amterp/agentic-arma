@@ -5,16 +5,11 @@ import (
 	"math"
 	"slices"
 	"strconv"
-	"strings"
 )
 
-// Kinds only a watch gives: the two signals it works out and the samples it
-// passes on.
 const (
 	KindStill = "still"
 	KindQuiet = "quiet"
-
-	SamplePrefix = "sample_"
 )
 
 // StillRadiusM is how far a group's leader may move and still count as
@@ -43,14 +38,6 @@ type WatchOptions struct {
 // PrintsRequests reports whether a request the player types would be given.
 func (o WatchOptions) PrintsRequests() bool {
 	return o.Requests || len(o.Kinds) == 0 || slices.Contains(o.Kinds, string(KindFeedback))
-}
-
-// WatchEvent is a timeline event, or one sample with a row per entity.
-type WatchEvent struct {
-	TimelineEvent
-	// Rows are a sample's rows, each cell under its column's name as the
-	// recording format spells it, with the entity's name and side added.
-	Rows []map[string]string `json:"rows,omitempty"`
 }
 
 type stillGroup struct {
@@ -91,11 +78,11 @@ func NewWatcher(header Line, open Event, options WatchOptions) *Watcher {
 func (w *Watcher) Timeline() *Timeline { return w.follower.Timeline() }
 
 // Add takes the next record and returns what the watch gives for it.
-func (w *Watcher) Add(record Record) []WatchEvent {
-	var out []WatchEvent
+func (w *Watcher) Add(record Record) []TimelineEvent {
+	var out []TimelineEvent
 	for _, event := range w.follower.Add(record) {
 		if w.wanted(event) && w.concerns(event) {
-			out = append(out, WatchEvent{TimelineEvent: event})
+			out = append(out, event)
 		}
 	}
 	if record.UnknownKind {
@@ -105,12 +92,15 @@ func (w *Watcher) Add(record Record) []WatchEvent {
 	for _, event := range w.signals(record.Event, simS) {
 		event.FileLine, event.WallUnixMs = record.FileLine, record.WallUnixMs
 		if w.concerns(event) {
-			out = append(out, WatchEvent{TimelineEvent: event})
+			out = append(out, event)
 		}
 	}
 	if w.options.Samples {
-		if sample, ok := w.sample(record, simS); ok {
-			out = append(out, sample)
+		if sample, ok := sampleEvent(&record, w.follower.b.playerID); ok {
+			w.follower.b.t.includeSampleRows(&sample, w.options.Entity, w.options.Side)
+			if len(sample.Rows) > 0 {
+				out = append(out, sample)
+			}
 		}
 	}
 	return out
@@ -143,15 +133,6 @@ func (w *Watcher) concerns(event TimelineEvent) bool {
 	}
 	named := slices.ContainsFunc(event.entityIDs, func(id string) bool { return id != "" })
 	return !named || timeline.About(event, w.options.Entity)
-}
-
-func (w *Watcher) concernsEntity(id string) bool {
-	timeline := w.follower.b.t
-	if w.options.Side != "" && !strings.EqualFold(timeline.Entities[id].Side, w.options.Side) {
-		return false
-	}
-	text := strings.ToLower(w.options.Entity)
-	return text == "" || strings.Contains(strings.ToLower(id), text) || strings.Contains(strings.ToLower(Label(timeline.Entities, id)), text)
 }
 
 func cell(row []string, kind Kind, column string) string {
@@ -251,41 +232,4 @@ func (w *Watcher) stillGroup(row []string, simS float64) (TimelineEvent, bool) {
 		still.WaypointIndex = &index
 	}
 	return still, true
-}
-
-func (w *Watcher) sample(record Record, simS float64) (WatchEvent, bool) {
-	event := record.Event
-	sample := WatchEvent{TimelineEvent: TimelineEvent{AtSimS: simS, Kind: SamplePrefix + string(event.K),
-		FileLine: record.FileLine, WallUnixMs: record.WallUnixMs}}
-	entities := w.follower.b.t.Entities
-	add := func(id string, row map[string]string) {
-		if !w.concernsEntity(id) {
-			return
-		}
-		if entity, known := entities[id]; known {
-			row["name"], row["side"] = Label(entities, id), entity.Side
-		}
-		sample.Rows = append(sample.Rows, row)
-	}
-	switch event.K {
-	case KindPlayer:
-		if len(event.PosASL) != 3 {
-			return sample, false
-		}
-		id := w.follower.b.playerID
-		add(id, map[string]string{"id": id, "x": event.PosASL[0], "y": event.PosASL[1], "z": event.PosASL[2],
-			"dir": event.Dir, "vehicle_id": event.VehicleID, "damage": event.Damage})
-	case KindUnits, KindVehicles, KindGroups:
-		columns := Kinds[event.K].Columns
-		for _, cells := range event.Rows {
-			row := make(map[string]string, len(columns)+2)
-			for i, column := range columns {
-				row[column] = cells[i]
-			}
-			add(row["id"], row)
-		}
-	default:
-		return sample, false
-	}
-	return sample, len(sample.Rows) > 0
 }

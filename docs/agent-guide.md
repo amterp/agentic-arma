@@ -999,7 +999,7 @@ The commands read files and work with the game closed.
 aarma playthrough list --since 72h --has-feedback
 aarma playthrough show 20261129T161513Z-k3v7q2aa
 aarma playthrough feedback 20261129T161513Z-k3v7q2aa
-aarma playthrough events 20261129T161513Z-k3v7q2aa --from-sim-s 120 --to-sim-s 260
+aarma playthrough events 20261129T161513Z-k3v7q2aa --from-sim-s 157 --to-sim-s 163 --samples --limit 200
 aarma playthrough errors 20261129T161513Z-k3v7q2aa
 ```
 
@@ -1022,9 +1022,11 @@ aarma playthrough errors 20261129T161513Z-k3v7q2aa
    still be arriving or may be in a different profile. Reread the message, or pass that
    profile's `Screenshots` folder with `--screenshots-dir`. A message such as "a minute ago" is
    the player's estimate: widen the window with `--before 5m` when the cause is not in it.
-4. Page through `events` for the rest. `--kind` and `--entity` filter; `next_after_index`
-   continues a page with `--after-index`. An event marked `derived` was worked out from two
-   samples and happened between the times in `between_sim_s`, not at an exact moment.
+4. To answer what happened around 2:40, use the `events` command above. `--samples` puts player,
+   unit, vehicle and group samples alongside the events in that time window. Use `--kind` and
+   `--entity` to narrow the result. Continue with `--after-index` set to `next_after_index`
+   and keep the same `--samples` setting. An event marked `derived` happened between the
+   times in `between_sim_s`.
    `feedback` and `events` leave out radio messages with no text (kind `chat_no_text`), which a
    fight produces by the hundred, and count them in `chat_no_text_omitted`. `--chat-no-text`
    shows them. `--kind music` shows the engine's track starts and stops. `show` lists the first 20
@@ -1053,6 +1055,10 @@ recording's events, `exec` changes the running mission, and `say` speaks in it a
 characters. Read `aarma preferences` first. The tool has no rule about when to act or whether to
 ask the player first; the user's preferences decide that, and may give a message another
 meaning than the default below.
+
+When the player asks about an earlier moment, read that window of the recording named by
+`aarma status` with `aarma playthrough events <id> --from-sim-s 157 --to-sim-s 163 --samples --limit 200`.
+That example shows the events and sampled state around 2:40 of mission time.
 
 ### The player's messages
 
